@@ -141,7 +141,8 @@ class _Bruecke:
 
     def _symbol_pfad(self, name):
         """'Category/Name' or just 'Name' (case-insensitive) -> file path."""
-        name = name.replace("\\", "/").lower()
+        einfach = lambda s: " ".join(s.split()).lower()   # some file names have double spaces
+        name = einfach(name.replace("\\", "/"))
         if name.endswith(".katieblock"):
             name = name[:-len(".katieblock")]
         treffer = []
@@ -153,7 +154,7 @@ class _Bruecke:
                 if not f.endswith(".katieblock"):
                     continue
                 stem = f[:-len(".katieblock")]
-                if name in (stem.lower(), f"{kat}/{stem}".lower()):
+                if name in (einfach(stem), einfach(f"{kat}/{stem}")):
                     treffer.append(os.path.join(kdir, f))
         if not treffer:
             raise ValueError(f"symbol {name!r} not found (see list_symbols)")
