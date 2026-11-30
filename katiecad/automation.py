@@ -27,6 +27,18 @@ SYMBOL_DIR = os.path.join(os.path.dirname(os.path.dirname(
 PORT = 8765
 
 
+def Bruecke_json(o):
+    """Element data -> JSON-safe (sets/tuples -> lists, unknown objects -> str)."""
+    if isinstance(o, dict):
+        return {str(k): Bruecke_json(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple, set, frozenset)):
+        werte = [Bruecke_json(v) for v in o]
+        return sorted(werte, key=str) if isinstance(o, (set, frozenset)) else werte
+    if o is None or isinstance(o, (bool, int, float, str)):
+        return o
+    return str(o)
+
+
 class _Bruecke:
     def __init__(self, app):
         self.app = app
@@ -58,6 +70,14 @@ class _Bruecke:
             "switch_sheet": self.switch_sheet,
             "save_project": self.save_project,
             "place_terminal": self.place_terminal,
+            "open_project": self.open_project,
+            "place_cable": self.place_cable,
+            "move_element": self.move_element,
+            "rotate_element": self.rotate_element,
+            "mirror_element": self.mirror_element,
+            "set_symbol_values": self.set_symbol_values,
+            "get_element": self.get_element,
+            "find_elements": self.find_elements,
             "open_drawing": self.open_drawing,
             "list_menu": self.list_menu,
             "invoke_menu": self.invoke_menu,
@@ -291,6 +311,191 @@ class _Bruecke:
     def zoom_extents(self, r):
         self.app.zoom_grenzen()
         return {}
+
+    # ---- editing placed elements ------------------------------------
+    def _element(self, r):
+        liste = self.app._ziel_liste()
+        i = int(r["index"])
+        if not 0 <= i < len(liste):
+            raise ValueError(f"index {i} out of range (0..{len(liste) - 1}; see list_elements)")
+        return liste[i]
+
+    @staticmethod
+    def _bezugspunkt(el):
+        """Insertion point if the element has one, else the bbox centre."""
+        if isinstance(getattr(el, "x", None), (int, float)) and \
+                isinstance(getattr(el, "y", None), (int, float)):
+            return float(el.x), float(el.y)
+        x1, y1, x2, y2 = el.bbox()
+        return (x1 + x2) / 2.0, (y1 + y2) / 2.0
+
+    def _geaendert(self, el):
+        if isinstance(el, BlockReferenz):
+            el._cache = None                       # resolved children are cached
+        self.app.redraw()
+        return {"element": self._beschreiben(el, self.app._ziel_liste().index(el))}
+
+    def move_element(self, r):
+        el = self._element(r)
+        if r.get("x") is not None or r.get("y") is not None:
+            bx, by = self._bezugspunkt(el)
+            dx = float(r["x"]) - bx if r.get("x") is not None else 0.0
+            dy = float(r["y"]) - by if r.get("y") is not None else 0.0
+        else:
+            dx, dy = float(r.get("dx", 0.0)), float(r.get("dy", 0.0))
+        self.app._snapshot()
+        el.verschieben(dx, dy)
+        return self._geaendert(el)
+
+    def rotate_element(self, r):
+        el = self._element(r)
+        cx, cy = self._bezugspunkt(el)
+        if r.get("cx") is not None:
+            cx = float(r["cx"])
+        if r.get("cy") is not None:
+            cy = float(r["cy"])
+        self.app._snapshot()
+        el.drehen(cx, cy, -float(r["angle"]))      # app: positive = clockwise; here CCW
+        return self._geaendert(el)
+
+    def mirror_element(self, r):
+        el = self._element(r)
+        self.app._snapshot()
+        if isinstance(el, BlockReferenz):
+            el.gespiegelt = not el.gespiegelt          # about the symbol's own vertical axis
+        elif hasattr(el, "spiegeln"):
+            cx, cy = self._bezugspunkt(el)
+            if r.get("axis", "vertical") == "horizontal":
+                el.spiegeln(cx, cy, cx + 1.0, cy)
+            else:
+                el.spiegeln(cx, cy, cx, cy + 1.0)
+        else:
+            raise ValueError(f"a {el.typ} cannot be mirrored")
+        return self._geaendert(el)
+
+    def set_symbol_values(self, r):
+        el = self._element(r)
+        werte = {str(k): "" if v is None else str(v) for k, v in (r.get("values") or {}).items()}
+        if isinstance(el, BlockReferenz):
+            m = el.geraet_maske()
+            bekannt = {ad.tag for ad in el.attribut_definitionen()} | \
+                (set(m.werte) if m is not None else set())
+        elif isinstance(getattr(el, "werte", None), dict):            # mask, terminal, cable
+            m, bekannt = None, set(el.werte)
+        else:
+            raise ValueError(f"a {el.typ} has no values to set")
+        unbekannt = sorted(set(werte) - bekannt)
+        if unbekannt:
+            raise ValueError(f"unknown fields {unbekannt}; this element has {sorted(bekannt)}")
+        self.app._snapshot()
+        # New dicts instead of in-place edits: the undo snapshot shares these dicts
+        # (shallow to_dict), so mutating them would change the snapshot as well.
+        if isinstance(el, BlockReferenz):
+            if m is not None:
+                m.werte = {**m.werte, **{k: v for k, v in werte.items() if k in m.werte}}
+            el.attribute = dict(el.attribute)
+            el.setze_attribute(werte)
+        else:
+            el.werte = {**el.werte, **werte}
+        return self._geaendert(el)
+
+    # ---- inspecting elements ------------------------------------------
+    def _beschreiben(self, el, index, voll=False):
+        d = {"index": index, "type": el.typ, "layer": el.layer}
+        try:
+            d["bbox"] = [round(v, 3) for v in el.bbox()]
+        except Exception:
+            pass
+        if isinstance(el, BlockReferenz):
+            m = el.geraet_maske()
+            d.update({"name": el.block_name, "x": el.x, "y": el.y, "rotation": el.winkel,
+                      "scale": el.skalierung, "mirrored": el.gespiegelt})
+            if m is not None:
+                d["values"] = {t: str(el.attribute.get(t, m.werte.get(t, ""))) for t in m.FELDER}
+                d["role"] = {"haupt": "main", "hilfs": "auxiliary"}.get(m.rolle, m.rolle)
+                d["contact_mirror"] = {"liste": "list", "rechts": "right",
+                                       "unten": "below"}.get(m.spiegel, m.spiegel)
+            if voll:
+                d["attributes"] = dict(el.attribute)
+                d["pins"] = self._pins(el)
+                d["references"] = [list(o) for o in getattr(el, "refs", [])]
+        else:
+            if voll:
+                daten = el.to_dict()
+                daten.pop("elemente", None)
+                d["properties"] = Bruecke_json(daten)
+            if hasattr(el, "werte") and isinstance(el.werte, dict):
+                d["values"] = dict(el.werte)
+            if hasattr(el, "anschluss_oben"):
+                d["top"] = [round(v, 3) for v in el.anschluss_oben()]
+                d["bottom"] = [round(v, 3) for v in el.anschluss_unten()]
+            if isinstance(el, Querverweis):
+                d["base"] = [round(v, 3) for v in el.basis_punkt()]
+                d["tip"] = [round(v, 3) for v in el.spitze_punkt()]
+            if el.typ == "kabel":
+                d["crossings"] = [round(v, 3) for v in getattr(el, "kreuzungen", []) or []]
+        return d
+
+    def get_element(self, r):
+        el = self._element(r)
+        return {"element": self._beschreiben(el, int(r["index"]), voll=True)}
+
+    def find_elements(self, r):
+        typ = (r.get("type") or "").lower()
+        name = (r.get("name") or "").lower()
+        ind = (r.get("ind") or "").strip().lower()
+        out = []
+        for i, el in enumerate(self.app._ziel_liste()):
+            if typ and el.typ != typ:
+                continue
+            if name and name not in str(getattr(el, "block_name", "")).lower():
+                continue
+            if ind:
+                kennung = ""
+                if isinstance(el, BlockReferenz):
+                    kennung = str(el.attribute.get("IND", ""))
+                elif isinstance(getattr(el, "werte", None), dict):
+                    kennung = str(el.werte.get("IND") or el.werte.get("CAB") or "")
+                if kennung.strip().lower().lstrip("-") != ind.lstrip("-"):
+                    continue
+            out.append(self._beschreiben(el, i))
+        return {"elements": out}
+
+    # ---- cables -----------------------------------------------------------
+    def place_cable(self, r):
+        """Cable line from (x, y) to the right (like the electrical toolbar's cable tool);
+        vertical wires crossing it get core markings automatically."""
+        from katiecad.model.core import E_CABLE, Kabel
+        a = self.app
+        laenge = float(r.get("length", 40.0))
+        if laenge < 1.0:
+            raise ValueError("length must be at least 1 mm")
+        werte = {k: str(r[f]) for k, f in (("CAB", "cab"), ("MAN", "man"), ("TYP", "typ"))
+                 if r.get(f)}
+        daten = a._layer_daten_fuer(E_CABLE)
+        daten["staerke"] = None
+        a._snapshot()
+        kb = Kabel(float(r["x"]), float(r["y"]), werte, laenge=laenge, **daten)
+        a._ziel_liste().append(kb)
+        a.redraw()
+        return {"element": self._beschreiben(kb, len(a._ziel_liste()) - 1, voll=True)}
+
+    def open_project(self, r):
+        a = self.app
+        pfad = os.path.abspath(r["path"])
+        if not os.path.isfile(pfad):
+            raise ValueError(f"{pfad} does not exist")
+        from katiecad.model.project import Projekt, ProjektFehler
+        try:
+            Projekt.laden(pfad)                    # fail here, not in a modal message box
+        except ProjektFehler as e:
+            raise ValueError(f"not a valid project file ({e})")
+        neuer_tab = a._tabs_da() and not a._tab_unberuehrt()
+        if not neuer_tab and (a._dirty or a.projekt is not None):
+            raise ValueError("save/close the open drawing or project first")
+        if not a.projekt_aus_datei_oeffnen(pfad, neuer_tab=neuer_tab):
+            raise ValueError("the project could not be opened")
+        return {"sheets": self._blattliste(a.projekt)}
 
     # ---- projects and sheets (the app's own project functions, without dialogs) ----
     def _projekt(self):

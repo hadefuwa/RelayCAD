@@ -215,6 +215,65 @@ def place_terminal(x: float, y: float, strip: str = "-X1", number: str = "1",
 
 
 @mcp.tool()
+def open_project(path: str) -> dict:
+    """Open a .katieprj project (in a new tab when the current drawing has content)."""
+    return _call("open_project", path=path)
+
+
+@mcp.tool()
+def place_cable(x: float, y: float, length: float = 40.0, cab: str = "", typ: str = "",
+                man: str = "") -> dict:
+    """Place a cable: a horizontal line from (x, y) `length` mm to the right with its
+    designation (`cab`, e.g. "-W1"), type and manufacturer. Vertical wires crossing it
+    get core markings automatically (see `crossings` in the result)."""
+    return _call("place_cable", x=x, y=y, length=length, cab=cab, typ=typ, man=man)
+
+
+@mcp.tool()
+def move_element(index: int, dx: float = 0.0, dy: float = 0.0,
+                 x: float | None = None, y: float | None = None) -> dict:
+    """Move an element by (dx, dy), or to an absolute position (x and/or y of its
+    insertion point - for symbols the point they were placed at)."""
+    return _call("move_element", index=index, dx=dx, dy=dy, x=x, y=y)
+
+
+@mcp.tool()
+def rotate_element(index: int, angle: float, cx: float | None = None,
+                   cy: float | None = None) -> dict:
+    """Rotate an element counter-clockwise by `angle` degrees about (cx, cy),
+    default its insertion point."""
+    return _call("rotate_element", index=index, angle=angle, cx=cx, cy=cy)
+
+
+@mcp.tool()
+def mirror_element(index: int, axis: str = "vertical") -> dict:
+    """Mirror an element. Symbols flip about their own vertical axis (toggle); other
+    elements about a vertical or horizontal axis through their insertion point."""
+    return _call("mirror_element", index=index, axis=axis)
+
+
+@mcp.tool()
+def set_symbol_values(index: int, values: dict[str, str]) -> dict:
+    """Change a symbol's device fields (IND, MAN, TYP, PER), pin labels (VP1, VP2, ...)
+    or other attributes; also IND/NUM of terminals and CAB/TYP of cables."""
+    return _call("set_symbol_values", index=index, values=values)
+
+
+@mcp.tool()
+def get_element(index: int) -> dict:
+    """All properties of one element. Symbols: block name, position, rotation, scale,
+    mirrored, device values and role, attributes, absolute pins and references."""
+    return _call("get_element", index=index)
+
+
+@mcp.tool()
+def find_elements(type: str = "", name: str = "", ind: str = "") -> dict:
+    """Find elements by type (e.g. "block", "leitung", "klemme", "kabel", "text"),
+    symbol block name (substring) and/or device designation (`ind`, e.g. "K1" or "-K1")."""
+    return _call("find_elements", type=type, name=name, ind=ind)
+
+
+@mcp.tool()
 def open_drawing(path: str) -> dict:
     """Open a .cadjson drawing (in a new tab when the current drawing has content)."""
     return _call("open_drawing", path=path)
