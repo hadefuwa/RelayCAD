@@ -52,6 +52,12 @@ class _Bruecke:
             "screenshot": self.screenshot,
             "export_pdf": self.export_pdf,
             "save_drawing": self.save_drawing,
+            "create_project": self.create_project,
+            "list_sheets": self.list_sheets,
+            "add_sheet": self.add_sheet,
+            "switch_sheet": self.switch_sheet,
+            "save_project": self.save_project,
+            "place_terminal": self.place_terminal,
             "open_drawing": self.open_drawing,
             "list_menu": self.list_menu,
             "invoke_menu": self.invoke_menu,
@@ -285,6 +291,111 @@ class _Bruecke:
     def zoom_extents(self, r):
         self.app.zoom_grenzen()
         return {}
+
+    # ---- projects and sheets (the app's own project functions, without dialogs) ----
+    def _projekt(self):
+        p = self.app.projekt
+        if p is None:
+            raise ValueError("no project open (create_project first)")
+        return p
+
+    def _blattdaten(self, r):
+        """Sheet content: a copied .cadjson drawing or an empty sheet."""
+        a = self.app
+        quelle = r.get("from_drawing")
+        if not quelle:
+            return a._leere_zeichnung_daten(einstellungen_uebernehmen=False)
+        import json as _json
+        with open(os.path.abspath(quelle), "r", encoding="utf-8") as f:
+            daten = _json.load(f)
+        if not a._daten_gueltig(daten):
+            raise ValueError(f"{quelle} is not a drawing file")
+        return daten
+
+    def create_project(self, r):
+        from katiecad.model.project import Projekt
+        a = self.app
+        if a.projekt is not None:
+            raise ValueError("a project is already open")
+        basis = os.path.abspath(r["folder"])
+        daten = self._blattdaten(r)
+        neuer_tab = a._tabs_da() and not a._tab_unberuehrt()
+        if not neuer_tab and a._dirty:
+            raise ValueError("the open drawing has unsaved changes - save it first")
+        p = Projekt.erstellen(r["name"], basis)           # <folder>/<name>/
+        b = p.blatt_hinzufuegen(r.get("sheet_name") or "Sheet 1")
+        a._json_atomar_schreiben(p.blatt_pfad(b), daten)
+        p.speichern()
+        if neuer_tab:
+            a.tab_neu()
+        a.projekt = p
+        a._einpolig_sync()
+        a._undo_pro_blatt = {}
+        a._blatt_laden(0)
+        p.speichern()
+        return {"project": p.projektdatei, "sheets": self._blattliste(p)}
+
+    @staticmethod
+    def _blattliste(p):
+        return [{"index": i, "number": p.nummer(i), "name": b.name, "file": b.datei,
+                 "active": i == p.aktiv} for i, b in enumerate(p.blaetter)]
+
+    def list_sheets(self, r):
+        return {"sheets": self._blattliste(self._projekt())}
+
+    def add_sheet(self, r):
+        a, p = self.app, self._projekt()
+        daten = self._blattdaten(r)
+        if not a._blatt_sichern():
+            raise ValueError("could not save the current sheet")
+        a._stacks_merken(p.blatt_pfad(p.aktiv))
+        aktiv_blatt = p.blaetter[p.aktiv]
+        b = p.blatt_hinzufuegen(r.get("name") or None)           # appended
+        a._json_atomar_schreiben(p.blatt_pfad(b), daten)
+        ziel = r.get("position")
+        if ziel is not None:
+            ziel = max(0, min(int(ziel), len(p.blaetter) - 1))
+            i = p.blaetter.index(b)
+            while i > ziel:
+                i = p.blatt_verschieben(i, -1)
+        p.aktiv = p.blaetter.index(aktiv_blatt)
+        p.speichern()
+        a._blatt_laden(p.blaetter.index(b))
+        p.speichern()
+        return {"sheets": self._blattliste(p)}
+
+    def switch_sheet(self, r):
+        a, p = self.app, self._projekt()
+        i = int(r["index"])
+        if not 0 <= i < len(p.blaetter):
+            raise ValueError(f"sheet index {i} out of range (0..{len(p.blaetter) - 1})")
+        if not a.blatt_wechseln(i):
+            raise ValueError("could not switch the sheet")
+        return {"sheets": self._blattliste(p)}
+
+    def save_project(self, r):
+        self._projekt()
+        if not self.app.projekt_speichern():
+            raise ValueError("saving the project failed")
+        return {"project": self.app.projekt.projektdatei}
+
+    def place_terminal(self, r):
+        """Terminal (like the electrical toolbar's terminal tool); snaps into a wire
+        that runs through (x, y)."""
+        from katiecad.model.core import E_CLAMPS, Klemme
+        a = self.app
+        werte = {"IND": r.get("strip", "-X1"), "NUM": str(r.get("number", "1"))}
+        daten = a._layer_daten_fuer(E_CLAMPS)
+        daten["staerke"] = None
+        kl = Klemme(r["x"], r["y"], werte,
+                    darstellung="kasten" if r.get("style") == "box" else "kreis", **daten)
+        a._snapshot()
+        a._ziel_liste().append(kl)
+        eingerastet = a._einrasten([kl])
+        a.redraw()
+        return {"index": len(a._ziel_liste()) - 1, "snapped_into_wire": bool(eingerastet),
+                "top": [round(v, 3) for v in kl.anschluss_oben()],
+                "bottom": [round(v, 3) for v in kl.anschluss_unten()]}
 
     def save_drawing(self, r):
         """Save the open single drawing as .cadjson, like File > Save as (no dialog)."""

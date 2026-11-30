@@ -172,6 +172,49 @@ def save_drawing(path: str, overwrite: bool = False) -> dict:
 
 
 @mcp.tool()
+def create_project(folder: str, name: str, sheet_name: str = "Sheet 1",
+                   from_drawing: str = "") -> dict:
+    """Create a multi-sheet project in <folder>/<name>/ and open it. The first sheet is
+    empty, or a copy of the .cadjson drawing `from_drawing`. Device references
+    (relay coil <-> contacts) and cross-reference arrows then work across sheets."""
+    return _call("create_project", folder=folder, name=name, sheet_name=sheet_name,
+                 from_drawing=from_drawing or None)
+
+
+@mcp.tool()
+def add_sheet(name: str = "", position: int | None = None, from_drawing: str = "") -> dict:
+    """Add a sheet to the open project and switch to it. `position` is the 0-based
+    place in the sheet order (default: at the end); `from_drawing` copies a .cadjson."""
+    return _call("add_sheet", name=name, position=position, from_drawing=from_drawing or None)
+
+
+@mcp.tool()
+def list_sheets() -> dict:
+    """Sheets of the open project (index, number, name, active)."""
+    return _call("list_sheets")
+
+
+@mcp.tool()
+def switch_sheet(index: int) -> dict:
+    """Switch to sheet `index` (0-based); the current sheet is saved first."""
+    return _call("switch_sheet", index=index)
+
+
+@mcp.tool()
+def save_project() -> dict:
+    """Save the current sheet and the project file."""
+    return _call("save_project")
+
+
+@mcp.tool()
+def place_terminal(x: float, y: float, strip: str = "-X1", number: str = "1",
+                   style: str = "circle") -> dict:
+    """Place a terminal (strip designation e.g. "-X6", terminal number). Placed on a
+    wire it snaps into it. `style`: "circle" or "box". Returns top/bottom points."""
+    return _call("place_terminal", x=x, y=y, strip=strip, number=number, style=style)
+
+
+@mcp.tool()
 def open_drawing(path: str) -> dict:
     """Open a .cadjson drawing (in a new tab when the current drawing has content)."""
     return _call("open_drawing", path=path)
