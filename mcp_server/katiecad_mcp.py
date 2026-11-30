@@ -103,9 +103,11 @@ def place_symbol(name: str, x: float, y: float, rotation: float = 0.0,
     """Place a library symbol (name from list_symbols, optionally
     'Category/Name'). Symbols are vertical by default with ~5 mm pole pitch.
     `values` fills the device mask, e.g. {"IND": "K1", "TYP": "LC1D09"}.
-    `mirror` sets where a coil's contact mirror (cross-reference of its contacts)
-    is drawn: "below" (relay default - then end the A2 wire in a bottom rail so the
-    mirror sits under it, not on the wire), "right", or "list" (sheet references).
+    `mirror` sets how a coil shows its contacts: "list" (default: coil alone with a
+    sheet-reference list; the contacts are separate symbols placed in their own
+    circuits, each referring back to the coil), "below" (contact-mirror graphic
+    under the coil - end the A2 wire in a bottom rail so it sits under the rail)
+    or "right".
     Returns the element index and the absolute pin positions; pins that touch
     other pins get wired automatically."""
     return _call("place_symbol", name=name, x=x, y=y, rotation=rotation,

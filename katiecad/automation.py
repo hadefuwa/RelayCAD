@@ -198,7 +198,8 @@ class _Bruecke:
             for k, v in werte.items():
                 if k in m.werte:
                     m.werte[k] = str(v)
-            spiegel = r.get("mirror")
+            # default like a drawing engineer would: coil alone, contacts elsewhere
+            spiegel = r.get("mirror") or ("list" if m.spiegel == "unten" else None)
             if spiegel:
                 # contact mirror of relays/devices: list | right | below
                 art = {"list": "liste", "right": "rechts", "below": "unten"}.get(spiegel)

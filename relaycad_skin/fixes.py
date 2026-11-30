@@ -123,9 +123,26 @@ def platzhalter_nicht_zeichnen(core_modul):
     cls.aufgeloest = aufgeloest
 
 
+def spule_ohne_kontaktspiegel(cls):
+    """Newly inserted relay coils: no contact-mirror graphic under the coil, just the
+    reference list (EPLAN style - contacts are separate symbols elsewhere, each
+    referring back to the coil). The library symbols default to the mirror below;
+    the insert dialog still offers it per device. Existing drawings are unchanged."""
+    original = cls._attribute_abfragen
+
+    def _attribute_abfragen(self, ref):
+        m = ref.geraet_maske() if hasattr(ref, "geraet_maske") else None
+        if m is not None and m.spiegel == "unten":
+            m.spiegel = "liste"
+        return original(self, ref)
+
+    cls._attribute_abfragen = _attribute_abfragen
+
+
 def anwenden(app_modul):
     from katiecad.electrical import logic
     from katiecad.model import core
     layout_zoom_ohne_viewport(app_modul.CadApp)
     kontaktspiegel_pro_pol(logic, app_modul)
     platzhalter_nicht_zeichnen(core)
+    spule_ohne_kontaktspiegel(app_modul.CadApp)
