@@ -46,5 +46,86 @@ def layout_zoom_ohne_viewport(cls):
     cls._viewport_modus_anzeige_aktualisieren = _viewport_modus_anzeige_aktualisieren
 
 
+def _kontakte_aufteilen(art, pins, ort):
+    """One mirror entry of a multi-pole device -> one entry per pole.
+
+    Upstream types a device from ALL its pins at once, so a 3-pole main contact
+    (1-2, 3-4, 5-6) turns into one 'changeover' (digits 1, 2, 4 present).
+      - single-digit pins in odd/even pairs (1-2, 3-4, 5-6, 7-8): main contacts,
+        each a make contact (IEC);
+      - two-digit auxiliary pins (13-14, 21-22, 11-12-14): grouped by the
+        ordinal (first) digit, each group typed by its function digits.
+    Anything else is returned unchanged."""
+    from katiecad.electrical.logic import kontakt_art
+    ps = [str(p).strip() for p in pins if str(p).strip()]
+    if len(ps) < 3 or not all(p.isdigit() for p in ps):
+        return [(art, pins, ort)]
+    if all(len(p) == 1 for p in ps):
+        zahlen = sorted(int(p) for p in ps)
+        paare = [(a, a + 1) for a in zahlen if a % 2 == 1 and a + 1 in zahlen]
+        if 2 * len(paare) != len(zahlen):
+            return [(art, pins, ort)]
+        return [("schliesser", (str(a), str(b)), ort) for a, b in paare]
+    if all(len(p) == 2 for p in ps):
+        gruppen = {}
+        for p in ps:
+            gruppen.setdefault(p[0], []).append(p)
+        if len(gruppen) < 2:
+            return [(art, pins, ort)]
+        return [(kontakt_art(g), tuple(sorted(g)), ort)
+                for _k, g in sorted(gruppen.items())]
+    return [(art, pins, ort)]
+
+
+def kontaktspiegel_pro_pol(logic_modul, app_modul):
+    """Contact mirror lists every pole of multi-pole contacts separately, typed
+    correctly (see _kontakte_aufteilen)."""
+    original = logic_modul.geraete_referenzen
+
+    def geraete_referenzen(eigene, *a, **kw):
+        erg = original(eigene, *a, **kw)
+        for g in eigene:
+            kont = getattr(g["obj"], "kontakte", None)
+            if kont:
+                neu = [e for k in kont for e in _kontakte_aufteilen(*k)]
+                neu.sort(key=lambda k: (k[1], str(k[2])))
+                g["obj"].kontakte = neu
+        return erg
+
+    logic_modul.geraete_referenzen = geraete_referenzen
+    app_modul.geraete_referenzen = geraete_referenzen      # imported by name there
+
+
+# Field names that library symbols carry as literal default values ("not filled in").
+_PLATZHALTER_FELDER = ("MAN", "TYP", "PER")
+
+
+def platzhalter_nicht_zeichnen(core_modul):
+    """Device masks: the library symbols ship with the literal defaults MAN / TYP /
+    PER, which upstream treats as "not filled in" in its lists but still draws.
+    Draw them as empty fields instead (IND stays visible, so an untagged device
+    still shows that it needs a tag). Values in the files are unchanged."""
+    cls = core_modul.ElektroMaske
+    original = cls.aufgeloest
+
+    def aufgeloest(self, platzhalter=None):
+        ersetzt = {t: v for t, v in self.werte.items()
+                   if t in _PLATZHALTER_FELDER and str(v).strip() == t}
+        if not ersetzt:
+            return original(self, platzhalter)
+        for t in ersetzt:
+            self.werte[t] = ""
+        try:
+            return original(self, platzhalter)
+        finally:
+            self.werte.update(ersetzt)
+
+    cls.aufgeloest = aufgeloest
+
+
 def anwenden(app_modul):
+    from katiecad.electrical import logic
+    from katiecad.model import core
     layout_zoom_ohne_viewport(app_modul.CadApp)
+    kontaktspiegel_pro_pol(logic, app_modul)
+    platzhalter_nicht_zeichnen(core)
