@@ -7,6 +7,11 @@
 
 <p align="center"><b>Electrical CAD for control panels, distribution boards and building installation.</b></p>
 
+> **RelayCAD is a fork of [KatieCAD](https://github.com/Merecete/KatieCAD)** by Merecete.
+> We reskinned it with a professional, EPLAN-style look (and a new name and logo) so it
+> can be presented to management as a serious engineering tool. The CAD engine and its
+> features are KatieCAD's; see [Relationship to KatieCAD](#relationship-to-katiecad).
+
 RelayCAD covers the whole electrical project: circuit diagrams over many sheets, wires and
 device tags with automatic cross-references, and project documentation (cover sheet, table
 of contents, device list, terminal plan, cable plan) generated at the push of a button. It
@@ -97,9 +102,15 @@ the mouse or takes the keyboard focus. See [mcp_server/README.md](../mcp_server/
 
 ## Relationship to KatieCAD
 
-RelayCAD is based on [KatieCAD](https://github.com/Merecete/KatieCAD) by Merecete. The
-RelayCAD look, name and fixes are an overlay (`relaycad.py`, `relaycad_skin/`) on top of
-an unmodified KatieCAD code base, so new KatieCAD versions can be merged in:
+RelayCAD is a fork of [KatieCAD](https://github.com/Merecete/KatieCAD) by Merecete. What
+RelayCAD changes is the presentation: the original's playful look (anime mascot, purple
+neon theme) was replaced by a sober, EPLAN-style workspace, a new name and a new logo, so
+the software reads as a professional engineering tool to management. The KatieCAD branding
+files were removed from this repository.
+
+The RelayCAD look, name and a few fixes are an overlay (`relaycad.py`, `relaycad_skin/`)
+on top of the KatieCAD code base (the program package is still called `katiecad`, and
+symbol files keep the `.katieblock` format), so new KatieCAD versions can be merged in:
 
 ```bash
 git fetch upstream

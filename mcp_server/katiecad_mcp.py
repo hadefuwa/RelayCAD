@@ -99,14 +99,17 @@ def list_symbols(category: str = "") -> dict:
 @mcp.tool()
 def place_symbol(name: str, x: float, y: float, rotation: float = 0.0,
                  scale: float = 1.0, mirrored: bool = False,
-                 values: dict[str, str] | None = None) -> dict:
+                 values: dict[str, str] | None = None, mirror: str = "") -> dict:
     """Place a library symbol (name from list_symbols, optionally
     'Category/Name'). Symbols are vertical by default with ~5 mm pole pitch.
     `values` fills the device mask, e.g. {"IND": "K1", "TYP": "LC1D09"}.
+    `mirror` sets where a coil's contact mirror (cross-reference of its contacts)
+    is drawn: "below" (relay default - then end the A2 wire in a bottom rail so the
+    mirror sits under it, not on the wire), "right", or "list" (sheet references).
     Returns the element index and the absolute pin positions; pins that touch
     other pins get wired automatically."""
     return _call("place_symbol", name=name, x=x, y=y, rotation=rotation,
-                 scale=scale, mirrored=mirrored, values=values or {})
+                 scale=scale, mirrored=mirrored, values=values or {}, mirror=mirror)
 
 
 @mcp.tool()

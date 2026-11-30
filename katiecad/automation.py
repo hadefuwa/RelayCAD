@@ -198,6 +198,13 @@ class _Bruecke:
             for k, v in werte.items():
                 if k in m.werte:
                     m.werte[k] = str(v)
+            spiegel = r.get("mirror")
+            if spiegel:
+                # contact mirror of relays/devices: list | right | below
+                art = {"list": "liste", "right": "rechts", "below": "unten"}.get(spiegel)
+                if art is None:
+                    raise ValueError("mirror must be 'list', 'right' or 'below'")
+                m.spiegel = art
         ref.setze_attribute(werte)
         a._ziel_liste().append(ref)
         a.redraw()
