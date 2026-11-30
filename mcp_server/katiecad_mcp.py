@@ -128,6 +128,18 @@ def draw_wire(points: list[list[float]]) -> dict:
 
 
 @mcp.tool()
+def draw_cross_reference(x: float, y: float, text: str, direction: str = "down",
+                         incoming: bool = True, external: bool = False) -> dict:
+    """Place an off-sheet cross-reference arrow (connector to another sheet), e.g. a
+    supply coming in from sheet 3. (x, y) is the centre of the arrow base; `direction`
+    is where the tip points (down/up/left/right); `text` is the signal name that
+    matches its counterpart (e.g. "L6"). `external` = no counterpart expected.
+    Returns the base and tip points to wire to."""
+    return _call("draw_cross_reference", x=x, y=y, text=text, direction=direction,
+                 incoming=incoming, external=external)
+
+
+@mcp.tool()
 def list_elements() -> dict:
     """List elements (index, type, layer, bounding box) in the active space."""
     return _call("list_elements")

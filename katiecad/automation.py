@@ -19,7 +19,7 @@ import threading
 from katiecad.electrical.logic import anschlusspunkte
 from katiecad.model.blocks import block_laden
 from katiecad.model.core import (BlockReferenz, Bogen, E_LINES, Kreis, Leitung,
-                                 Linie, Polylinie, Rechteck, Text)
+                                 Linie, Polylinie, Querverweis, Rechteck, Text)
 
 SYMBOL_DIR = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "symbols")
@@ -44,6 +44,7 @@ class _Bruecke:
             "place_symbol": self.place_symbol,
             "get_pins": self.get_pins,
             "draw_wire": self.draw_wire,
+            "draw_cross_reference": self.draw_cross_reference,
             "list_elements": self.list_elements,
             "delete_elements": self.delete_elements,
             "undo": self.undo,
@@ -231,6 +232,25 @@ class _Bruecke:
             liste.append(Leitung(p[0], p[1], q[0], q[1], layer=layer))
         a.redraw()
         return {"segments": len(pts) - 1}
+
+    def draw_cross_reference(self, r):
+        """Off-sheet connector arrow, as created by the app's cross-reference tool."""
+        richtung = {"right": 0, "up": 90, "left": 180, "down": 270}.get(r.get("direction", "down"))
+        if richtung is None:
+            raise ValueError("direction must be 'right', 'up', 'left' or 'down'")
+        a = self.app
+        daten = a._layer_daten_fuer(E_LINES)
+        if "Schrift" in a.layers:
+            daten["farbe"] = a.layers["Schrift"].farbe
+        daten["eig_farbe"] = True
+        daten["staerke"] = None
+        q = Querverweis(r["x"], r["y"], str(r["text"]),
+                        "ankommend" if r.get("incoming", True) else "abgehend", richtung,
+                        extern=bool(r.get("external", False)), **daten)
+        res = self._add(q)
+        res["tip"] = [round(v, 3) for v in q.spitze_punkt()]
+        res["base"] = [round(v, 3) for v in q.basis_punkt()]
+        return res
 
     def list_elements(self, r):
         out = []
