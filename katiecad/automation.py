@@ -51,6 +51,8 @@ class _Bruecke:
             "zoom_extents": self.zoom_extents,
             "screenshot": self.screenshot,
             "export_pdf": self.export_pdf,
+            "save_drawing": self.save_drawing,
+            "open_drawing": self.open_drawing,
             "list_menu": self.list_menu,
             "invoke_menu": self.invoke_menu,
             "set_view": self.set_view,
@@ -283,6 +285,44 @@ class _Bruecke:
     def zoom_extents(self, r):
         self.app.zoom_grenzen()
         return {}
+
+    def save_drawing(self, r):
+        """Save the open single drawing as .cadjson, like File > Save as (no dialog)."""
+        a = self.app
+        if a.projekt is not None:
+            raise ValueError("a project is open - projects are saved with Project > Save")
+        pfad = os.path.abspath(r["path"])
+        if not pfad.lower().endswith(".cadjson"):
+            pfad += ".cadjson"
+        if os.path.exists(pfad) and not r.get("overwrite") and pfad != a._datei_pfad:
+            raise ValueError(f"{pfad} exists - pass overwrite=true to replace it")
+        if not os.path.isdir(os.path.dirname(pfad)):
+            raise ValueError(f"folder does not exist: {os.path.dirname(pfad)}")
+        daten = a._zeichnung_daten()
+        a._json_atomar_schreiben(pfad, daten)          # atomic; keeps a .bak
+        a._mark_clean()
+        a._datei_pfad = pfad
+        a._update_titel()
+        a.status.set(f"Saved: {pfad}")
+        return {"path": pfad, "bytes": os.path.getsize(pfad),
+                "elements": len(daten.get("elemente", []))}
+
+    def open_drawing(self, r):
+        """Open a .cadjson drawing; in a new tab when the current one has content."""
+        import json as _json
+        a = self.app
+        pfad = os.path.abspath(r["path"])
+        with open(pfad, "r", encoding="utf-8") as f:
+            daten = _json.load(f)                      # fail here, not in a modal box
+        if not a._daten_gueltig(daten):
+            raise ValueError(f"{pfad} is not a drawing file")
+        if a._tabs_da() and not a._tab_unberuehrt():
+            a.tab_neu()
+        elif a._dirty:
+            raise ValueError("the open drawing has unsaved changes - save it first")
+        a._einzeldatei_laden(pfad)
+        a.zoom_grenzen()
+        return {"path": pfad, "elements": len(a.elemente)}
 
     def export_pdf(self, r):
         from katiecad.fileio.pdf import pdf_erzeugen

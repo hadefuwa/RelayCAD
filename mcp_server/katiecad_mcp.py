@@ -164,6 +164,20 @@ def zoom_extents() -> dict:
 
 
 @mcp.tool()
+def save_drawing(path: str, overwrite: bool = False) -> dict:
+    """Save the open drawing as a .cadjson file (like File > Save as, no dialog).
+    Refuses to replace an existing file unless `overwrite`, and refuses while a
+    project is open."""
+    return _call("save_drawing", path=path, overwrite=overwrite)
+
+
+@mcp.tool()
+def open_drawing(path: str) -> dict:
+    """Open a .cadjson drawing (in a new tab when the current drawing has content)."""
+    return _call("open_drawing", path=path)
+
+
+@mcp.tool()
 def export_pdf(path: str, source: str = "model", colour: bool = True,
                frame: bool = False) -> dict:
     """Write the drawing as a one-page PDF. `source` is "model" or "layout"

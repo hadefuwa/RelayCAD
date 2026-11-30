@@ -139,6 +139,25 @@ def spule_ohne_kontaktspiegel(cls):
     cls._attribute_abfragen = _attribute_abfragen
 
 
+def pinbeschriftung_lesbar(core_modul):
+    """Pin labels in rotated symbols: upstream keeps block texts upright, but pin labels
+    follow the pin direction, so a symbol turned by 180 deg (e.g. a contact with its
+    common on top) gets upside-down pin numbers. Between 90 and 270 deg the label is
+    now written upright and right-aligned to the same point - same side of the pin,
+    readable. Files are unchanged."""
+    cls = core_modul.Verbindungspunkt
+    original = cls.text_element
+
+    def text_element(self):
+        t = original(self)
+        if t is not None and 90.0 + 1e-6 < t.winkel % 360.0 < 270.0 - 1e-6:
+            t.winkel = (t.winkel + 180.0) % 360.0
+            t.einfuegepunkt = "mitte_rechts"
+        return t
+
+    cls.text_element = text_element
+
+
 def anwenden(app_modul):
     from katiecad.electrical import logic
     from katiecad.model import core
@@ -146,3 +165,4 @@ def anwenden(app_modul):
     kontaktspiegel_pro_pol(logic, app_modul)
     platzhalter_nicht_zeichnen(core)
     spule_ohne_kontaktspiegel(app_modul.CadApp)
+    pinbeschriftung_lesbar(core)
