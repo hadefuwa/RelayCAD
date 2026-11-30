@@ -1,0 +1,44 @@
+# RelayCAD
+
+RelayCAD is [KatieCAD](https://github.com/Merecete/KatieCAD) (BSD 3-Clause, © Merecete)
+with a professional, EPLAN-inspired skin: charcoal interface, white drawing sheet,
+blue symbols and device tags, red wires, and RelayCAD branding.
+
+## Run
+
+Double-click `start_relaycad.bat`. On first run it creates `.venv` and installs the
+dependencies, then starts RelayCAD with the MCP drawing bridge on. Equivalent:
+
+```
+python relaycad.py --bridge
+```
+
+`python main.py` still starts plain, unskinned KatieCAD.
+
+## How the skin works
+
+Nothing under `katiecad/` is edited. `relaycad.py` starts the app and calls
+`relaycad_skin.anwenden()`, which patches a few points at start-up:
+
+| What | Where |
+|---|---|
+| Interface colours | `relaycad_skin/palette.py` → `CHROME`, `CHROME_LITERALE` |
+| Drawing colours (main canvas only) | `palette.py` → `ZEICHNUNG`, `SHEET_BG`, `SHEET_RASTER` |
+| Product name | `palette.py` → `NAME` |
+| Logo, icon, About banner | `relaycad_skin/assets/` (regenerate with `python relaycad_skin/make_assets.py`) |
+
+Drawing colours are swapped only when drawn on screen, so saved files keep upstream's
+colours and stay compatible with KatieCAD. The skin needs the default Kivy interface
+(not `KATIECAD_UI=tk`).
+
+## Taking upstream updates
+
+```
+git fetch upstream
+git merge upstream/main
+```
+
+Conflicts can only come from the 4-line MCP bridge hook in `main()` of
+`katiecad/ui/app.py`. If upstream renames one of the patched functions
+(`_base.farbe`, `_symbol_datei`, `lade_konfiguration`, `CadApp.__init__`,
+`Wm.title`), adjust `relaycad_skin/__init__.py`.
