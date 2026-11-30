@@ -27,8 +27,10 @@ Nothing under `katiecad/` is edited. `relaycad.py` starts the app and calls
 | Product name | `palette.py` → `NAME` |
 | Logo, icon, About banner | `relaycad_skin/assets/` (regenerate with `python relaycad_skin/make_assets.py`) |
 
-Drawing colours are swapped only when drawn on screen, so saved files keep upstream's
-colours and stay compatible with KatieCAD. The skin needs the default Kivy interface
+Drawing colours are swapped only on screen and in coloured PDF/print output, so saved
+files keep upstream's colours and stay compatible with KatieCAD. Only upstream's exact
+palette colours are swapped; a colour a user picks is drawn as picked. Dialogs that list
+raw colour values (e.g. the Layers dialog) still show upstream's hex codes. The skin needs the default Kivy interface
 (not `KATIECAD_UI=tk`).
 
 ## Taking upstream updates

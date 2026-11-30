@@ -5,15 +5,16 @@ A pure overlay: nothing in katiecad/ is edited, so upstream updates merge cleanl
 
   * colours   - the Kivy layer's colour parser (`katiecad.ui.kt._base.farbe`) and the
                 FARBEN scheme: violet chrome -> charcoal, purple accent -> blue;
-                on the drawing canvas only, violet element colours -> EPLAN-style
-                blue/red/green on a white sheet. Saved files keep their colours.
+                on the drawing canvas and in coloured PDF output, upstream's
+                default element colours -> EPLAN-style blue/red/green on a white
+                sheet. Only exact palette colours are swapped (a violet the user
+                picks stays violet), and saved files keep their colours.
   * name      - window titles and UI texts say RelayCAD instead of KatieCAD.
   * images    - logo, window icon, About banner from relaycad_skin/assets;
                 the mascot is not shown.
 
 Works with the default Kivy interface (not with KATIECAD_UI=tk).
 """
-import colorsys
 import os
 import sys
 
@@ -39,39 +40,15 @@ def _hex(s):
     return s
 
 
-def _violett_ziehen(hexfarbe, ziel_hue, saettigung=1.0):
-    """Moves a violet-ish colour to the target hue; other colours unchanged (None)."""
-    s = _hex(hexfarbe)
-    if not (s.startswith("#") and len(s) == 7):
-        return None
-    try:
-        r, g, b = (int(s[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    except ValueError:
-        return None
-    h, l, sat = colorsys.rgb_to_hls(r, g, b)
-    lo, hi = P.VIOLETT_HUE
-    if sat < 0.12 or not (lo <= h * 360 <= hi):
-        return None
-    r, g, b = colorsys.hls_to_rgb(ziel_hue / 360, l, sat * saettigung)
-    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
-
-
 def _chrome(farbe):
     s = _hex(farbe)
-    neu = P.CHROME_LITERALE.get(s)
-    if neu is None:
-        neu = _violett_ziehen(s, P.CHROME_ZIEL_HUE, 0.35)
-    return neu or farbe
+    return P.CHROME_LITERALE.get(s, farbe)
 
 
 def _zeichnung(farbe):
     if not isinstance(farbe, str) or not farbe:
         return farbe
-    s = _hex(farbe)
-    neu = P.ZEICHNUNG.get(s)
-    if neu is None:
-        neu = _violett_ziehen(s, P.ZEICHNUNG_ZIEL_HUE, 0.9)
-    return neu or farbe
+    return P.ZEICHNUNG.get(_hex(farbe), farbe)
 
 
 # ------------------------------------------------------------ patches
@@ -140,10 +117,23 @@ def zeichenflaeche_patchen(canvas):
 
 def _texte_patchen():
     from katiecad.common.i18n import TEXTE
-    for sprache in TEXTE.values():
+    for code, sprache in TEXTE.items():
         for k, v in sprache.items():
             if isinstance(v, str) and P.UPSTREAM_NAME in v:
                 sprache[k] = v.replace(P.UPSTREAM_NAME, P.NAME)
+        if "menu.farbschema.violett" in sprache:
+            sprache["menu.farbschema.violett"] = P.SCHEMA_NAME.get(code, P.SCHEMA_NAME["en"])
+
+
+def _pdf_patchen():
+    """PDF / print in colour: same drawing colours as on screen (black/white unchanged)."""
+    from katiecad.fileio import pdf
+    original = pdf._pdf_farbe
+
+    def _pdf_farbe(el, layers, farbig):
+        return _zeichnung(original(el, layers, farbig))
+
+    pdf._pdf_farbe = _pdf_farbe
 
 
 def _titel_patchen():
@@ -220,6 +210,7 @@ def anwenden():
     _farben_patchen()
     _texte_patchen()
     _titel_patchen()
+    _pdf_patchen()
     from katiecad.ui import app as app_modul
     _konfig_patchen(app_modul)
     _bilder_patchen(app_modul)

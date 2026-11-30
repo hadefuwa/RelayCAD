@@ -147,6 +147,15 @@ def zoom_extents() -> dict:
 
 
 @mcp.tool()
+def export_pdf(path: str, source: str = "model", colour: bool = True,
+               frame: bool = False) -> dict:
+    """Write the drawing as a one-page PDF. `source` is "model" or "layout"
+    (the active layout sheet); `colour` False prints black; `frame` draws
+    viewport frames in layouts."""
+    return _call("export_pdf", path=path, source=source, colour=colour, frame=frame)
+
+
+@mcp.tool()
 def screenshot() -> Image:
     """Screenshot of the drawing canvas (PNG)."""
     return Image(data=base64.b64decode(_call("screenshot")["png_base64"]),

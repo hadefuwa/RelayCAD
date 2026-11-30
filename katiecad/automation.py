@@ -49,6 +49,7 @@ class _Bruecke:
             "undo": self.undo,
             "zoom_extents": self.zoom_extents,
             "screenshot": self.screenshot,
+            "export_pdf": self.export_pdf,
         }
 
     # ---- main-thread pump -------------------------------------------
@@ -246,6 +247,18 @@ class _Bruecke:
     def zoom_extents(self, r):
         self.app.zoom_grenzen()
         return {}
+
+    def export_pdf(self, r):
+        from katiecad.fileio.pdf import pdf_erzeugen
+        pfad = os.path.abspath(r["path"])
+        quelle = r.get("source", "model")
+        if quelle not in ("model", "layout"):
+            raise ValueError("source must be 'model' or 'layout'")
+        daten = pdf_erzeugen(self.app, "modell" if quelle == "model" else "layout",
+                             bool(r.get("colour", True)), bool(r.get("frame", False)))
+        with open(pfad, "wb") as f:
+            f.write(daten)
+        return {"path": pfad, "bytes": len(daten)}
 
     def screenshot(self, r):
         from PIL import ImageGrab

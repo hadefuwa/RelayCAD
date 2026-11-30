@@ -74,9 +74,14 @@ ZEICHNUNG = {
     "#ff1744": "#d03030",
     "#ff9500": "#d97a00",
     "#7a5ab8": "#c4c4c4",   # grid
+    # theme colours the app also draws on the sheet (viewport frames, markers, ...)
+    CHROME["cyan"]: "#2525df",
+    CHROME["text"]: "#1a1a1a",
+    CHROME["magenta"]: "#008a00",
+    CHROME["gelb"]: "#b08800",
+    CHROME["gruen"]: "#00a000",
 }
 
-# Any other violet-ish colour (hue in this range) is pulled to these hues.
-VIOLETT_HUE = (245.0, 335.0)
-CHROME_ZIEL_HUE = 210.0
-ZEICHNUNG_ZIEL_HUE = 240.0
+# Menu label of the default colour scheme (upstream calls it "Violet").
+SCHEMA_NAME = {"de": "Graphit (Standard)", "en": "Graphite (default)",
+               "es": "Grafito (predeterminado)", "fr": "Graphite (par défaut)"}
