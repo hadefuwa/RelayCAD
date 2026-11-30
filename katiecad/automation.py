@@ -50,10 +50,18 @@ class _Bruecke:
             "zoom_extents": self.zoom_extents,
             "screenshot": self.screenshot,
             "export_pdf": self.export_pdf,
+            "list_menu": self.list_menu,
+            "invoke_menu": self.invoke_menu,
+            "set_view": self.set_view,
+            "close_dialogs": self.close_dialogs,
+            "press_button": self.press_button,
         }
 
     # ---- main-thread pump -------------------------------------------
     def pumpe(self):
+        # Reschedule first: a command may open a modal dialog whose nested event
+        # loop keeps running the pump, so later commands (screenshot, close) still work.
+        self.app.root.after(30, self.pumpe)
         try:
             while True:
                 req, antwort = self.q.get_nowait()
@@ -67,7 +75,6 @@ class _Bruecke:
                     antwort.put({"ok": False, "error": f"{type(e).__name__}: {e}"})
         except queue.Empty:
             pass
-        self.app.root.after(30, self.pumpe)
 
     def aufrufen(self, req, timeout=30):
         antwort = queue.Queue()
@@ -260,9 +267,167 @@ class _Bruecke:
             f.write(daten)
         return {"path": pfad, "bytes": len(daten)}
 
+    # ---- menus, views, dialogs (no mouse: everything runs inside the app) ----
+    def _menues(self):
+        """[(label, tk.Menu)] of the menu bar."""
+        leiste = getattr(self.app, "_menuleiste", None)
+        if leiste is not None and getattr(leiste, "_eintraege", None):
+            return [(w.cget("text"), m) for w, m in leiste._eintraege]
+        bar = self.app.root.nametowidget(self.app.root.cget("menu"))
+        return [(bar.entrycget(i, "label"), bar.nametowidget(bar.entrycget(i, "menu")))
+                for i in range(bar.index("end") + 1) if bar.type(i) == "cascade"]
+
+    @staticmethod
+    def _norm(text):
+        """Label for matching: no '...', no radio/check marks, single spaces, lower case."""
+        s = str(text).replace("…", "").replace("...", "").replace("&", "")
+        s = s.strip().lstrip("●○✓• ")
+        return " ".join(s.split()).lower()
+
+    def _eintraege(self, menu):
+        ende = menu.index("end")
+        for i in range(0 if ende is None else ende + 1):
+            typ = menu.type(i)
+            if typ in ("separator", "tearoff"):
+                continue
+            yield i, typ, menu.entrycget(i, "label")
+
+    def list_menu(self, r):
+        out = []
+
+        def lauf(menu, pfad, tiefe):
+            for i, typ, label in self._eintraege(menu):
+                p = f"{pfad}/{label}"
+                if typ == "cascade":
+                    if tiefe < 4:
+                        lauf(menu.nametowidget(menu.entrycget(i, "menu")), p, tiefe + 1)
+                else:
+                    out.append({"path": p, "state": menu.entrycget(i, "state")})
+
+        for label, menu in self._menues():
+            lauf(menu, label, 0)
+        return {"items": out}
+
+    def invoke_menu(self, r):
+        teile = [self._norm(t) for t in str(r["path"]).split("/") if t.strip()]
+        if len(teile) < 2:
+            raise ValueError("path needs at least 'Menu/Item', e.g. 'Help/About'")
+        menu = next((m for l, m in self._menues() if self._norm(l) == teile[0]), None)
+        if menu is None:
+            raise ValueError(f"no menu {teile[0]!r}")
+        for n, teil in enumerate(teile[1:], 1):
+            treffer = [(i, typ) for i, typ, l in self._eintraege(menu)
+                       if self._norm(l) == teil]
+            if not treffer:
+                raise ValueError(f"no entry {teil!r} under {'/'.join(teile[:n])!r}")
+            i, typ = treffer[0]
+            if typ == "cascade":
+                menu = menu.nametowidget(menu.entrycget(i, "menu"))
+                continue
+            if n != len(teile) - 1:
+                raise ValueError(f"{teil!r} is not a sub menu")
+            if menu.entrycget(i, "state") == "disabled":
+                raise ValueError(f"{teil!r} is disabled")
+            # deferred: a dialog's modal loop must not block this reply
+            self.app.root.after(10, lambda m=menu, i=i: m.invoke(i))
+            return {"invoked": str(r["path"])}
+        raise ValueError(f"{r['path']!r} names a sub menu, not an entry")
+
+    def set_view(self, r):
+        a = self.app
+        ansicht = r["view"]
+        if ansicht in ("model", "layout"):
+            if a.ansicht3d_aktiv():
+                a.ansicht3d_umschalten()
+            if ansicht == "model":
+                a.ansicht.set("modell")
+            else:
+                n = int(r.get("layout", 0))
+                if not 0 <= n < len(a.layouts):
+                    raise ValueError(f"layout index {n} out of range (0..{len(a.layouts) - 1})")
+                a.ansicht.set(f"layout:{n}")
+            a.ansicht_wechseln()
+        elif ansicht == "3d":
+            if a._ist_layout():                     # 3D belongs to the model view
+                a.ansicht.set("modell")
+                a.ansicht_wechseln()
+            if not a.ansicht3d_aktiv():
+                a.ansicht3d_umschalten()
+        else:
+            raise ValueError("view must be 'model', 'layout' or '3d'")
+        return {"view": ansicht}
+
+    def _knoepfe(self, w=None):
+        """All widgets with a text and an invoke() (buttons), depth first."""
+        w = w or self.app.root
+        for k in w.winfo_children():
+            try:
+                if hasattr(k, "invoke") and k.cget("text"):
+                    yield k
+            except Exception:
+                pass
+            yield from self._knoepfe(k)
+
+    def press_button(self, r):
+        ziel = self._norm(r["text"])
+        treffer = [k for k in self._knoepfe() if self._norm(k.cget("text")) == ziel]
+        if not treffer:
+            raise ValueError(f"no button {r['text']!r}")
+        k = treffer[int(r.get("nth", 0))]
+        self.app.root.after(10, k.invoke)          # deferred, like invoke_menu
+        return {"pressed": k.cget("text"), "matches": len(treffer)}
+
+    def close_dialogs(self, r):
+        tk = sys.modules["tkinter"]
+        n = 0
+        for w in list(self.app.root.winfo_children()):
+            if isinstance(w, tk.Toplevel):
+                try:
+                    w.destroy()
+                    n += 1
+                except Exception:
+                    pass
+        leiste = getattr(self.app, "_menuleiste", None)
+        if leiste is not None:
+            leiste.schliessen()
+        return {"closed": n}
+
+    def _kivy_bild(self):
+        """Whole app window from Kivy's framebuffer: no raising, no focus change."""
+        import tempfile
+        from kivy.core.window import Window
+        from PIL import Image
+        self.app.root.update()
+        pfad = Window.screenshot(name=os.path.join(tempfile.gettempdir(),
+                                                   "katiecad_bridge.png"))
+        try:
+            with Image.open(pfad) as img:
+                return img.convert("RGB")
+        finally:
+            try:
+                os.remove(pfad)
+            except OSError:
+                pass
+
     def screenshot(self, r):
+        if getattr(sys.modules.get("tkinter"), "KT_SCHICHT", False):
+            img = self._kivy_bild()
+            if not r.get("window"):
+                c, root = self.app.canvas, self.app.root
+                f = img.width / max(1, root.winfo_width())
+                x, y = c.winfo_rootx() - root.winfo_rootx(), c.winfo_rooty() - root.winfo_rooty()
+                img = img.crop((round(x * f), round(y * f),
+                                round((x + c.winfo_width()) * f),
+                                round((y + c.winfo_height()) * f)))
+            buf = io.BytesIO()
+            img.save(buf, "PNG")
+            return {"png_base64": base64.b64encode(buf.getvalue()).decode()}
+        return self._screenshot_tk(r)
+
+    def _screenshot_tk(self, r):
+        """Tk interface: screen grab (raises the window briefly)."""
         from PIL import ImageGrab
-        c = self.app.canvas
+        c = self.app.root if r.get("window") else self.app.canvas
         root = self.app.root
         root.deiconify()
         root.lift()
@@ -270,10 +435,6 @@ class _Bruecke:
         root.update()
         try:
             x, y = c.winfo_rootx(), c.winfo_rooty()
-            if getattr(sys.modules.get("tkinter"), "KT_SCHICHT", False):
-                # Kivy layer: root coordinates are relative to the one OS window
-                from kivy.core.window import Window
-                x, y = x + int(Window.left), y + int(Window.top)
             img = ImageGrab.grab(bbox=(x, y, x + c.winfo_width(),
                                        y + c.winfo_height()))
         finally:

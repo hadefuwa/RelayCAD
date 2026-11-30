@@ -19,7 +19,18 @@ Lets an MCP client (Claude) draw in a running KatieCAD window.
 }
 ```
 
-Tools: `get_info`, `draw_line`, `draw_circle`, `draw_rectangle`, `draw_arc`,
-`draw_polyline`, `draw_text`, `list_elements`, `delete_elements`, `undo`,
-`zoom_extents`, `screenshot`. Units are the drawing unit (mm), angles in degrees.
-Every change goes through the normal undo history.
+Tools:
+
+- Drawing: `get_info`, `draw_line`, `draw_circle`, `draw_rectangle`, `draw_arc`,
+  `draw_polyline`, `draw_text`, `list_elements`, `delete_elements`, `undo`,
+  `zoom_extents`. Units are the drawing unit (mm), angles in degrees. Every change
+  goes through the normal undo history.
+- Electrical: `list_symbols`, `place_symbol`, `get_pins`, `draw_wire`.
+- Output: `screenshot` (canvas, or `window=True` for the whole window with dialogs),
+  `export_pdf`.
+- UI: `list_menu`, `invoke_menu` ('Help/About'), `press_button` ('Layers...'),
+  `set_view` (model / layout / 3d), `close_dialogs`.
+
+Everything runs inside the app: the user's mouse, keyboard and window focus are
+never touched, and screenshots are read from the app's own framebuffer (Kivy
+interface), so the window does not need to be in front.

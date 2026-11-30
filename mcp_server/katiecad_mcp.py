@@ -156,10 +156,46 @@ def export_pdf(path: str, source: str = "model", colour: bool = True,
 
 
 @mcp.tool()
-def screenshot() -> Image:
-    """Screenshot of the drawing canvas (PNG)."""
-    return Image(data=base64.b64decode(_call("screenshot")["png_base64"]),
+def screenshot(window: bool = False) -> Image:
+    """Screenshot (PNG) of the drawing canvas, or of the whole app window with
+    menus and dialogs when `window` is true. Taken inside the app: the window is
+    not raised and the user's mouse and focus are not touched."""
+    return Image(data=base64.b64decode(_call("screenshot", window=window)["png_base64"]),
                  format="png")
+
+
+@mcp.tool()
+def list_menu() -> dict:
+    """All menu entries as 'Menu/Sub menu/Item' paths with their state."""
+    return _call("list_menu")
+
+
+@mcp.tool()
+def invoke_menu(path: str) -> dict:
+    """Run a menu entry by its label path, e.g. 'Help/About' or 'Settings/Colour
+    scheme/Light' (case-insensitive, '...' optional). Dialogs it opens stay open;
+    look with screenshot(window=True) and close them with close_dialogs."""
+    return _call("invoke_menu", path=path)
+
+
+@mcp.tool()
+def set_view(view: str, layout: int = 0) -> dict:
+    """Switch the view: 'model', 'layout' (sheet `layout`, 0-based) or '3d'."""
+    return _call("set_view", view=view, layout=layout)
+
+
+@mcp.tool()
+def press_button(text: str, nth: int = 0) -> dict:
+    """Press a button by its text, e.g. 'Layers...' on the toolbar or 'OK' / 'Cancel'
+    in an open dialog ('...' optional, case-insensitive). `nth` picks among several
+    buttons with the same text."""
+    return _call("press_button", text=text, nth=nth)
+
+
+@mcp.tool()
+def close_dialogs() -> dict:
+    """Close every open dialog window and menu."""
+    return _call("close_dialogs")
 
 
 if __name__ == "__main__":
