@@ -416,6 +416,8 @@ class _Bruecke:
                 c, root = self.app.canvas, self.app.root
                 f = img.width / max(1, root.winfo_width())
                 x, y = c.winfo_rootx() - root.winfo_rootx(), c.winfo_rooty() - root.winfo_rooty()
+                # the framebuffer also holds the app's own title bar above the root widget
+                y += max(0.0, img.height / f - root.winfo_height())
                 img = img.crop((round(x * f), round(y * f),
                                 round((x + c.winfo_width()) * f),
                                 round((y + c.winfo_height()) * f)))
