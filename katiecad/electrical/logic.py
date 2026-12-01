@@ -805,6 +805,48 @@ def _seg_key(x1, y1, x2, y2):
     return (a, b) if a <= b else (b, a)
 
 
+def _gestylt(l):
+    """True if a wire carries its own colour or weight (e.g. a black 0 V wire drawn by
+    the user); such a wire wins over a plain automatic duplicate of the same piece."""
+    from katiecad.model.core import LEITUNG_FARBE, LEITUNG_STAERKE
+    return (str(l.farbe).lower() != LEITUNG_FARBE.lower()
+            or (l.staerke is not None and abs(l.staerke - LEITUNG_STAERKE) > 1e-6))
+
+
+def _abgedeckt(x1, y1, x2, y2, leitungen, tol=0.3):
+    """True if the straight piece (x1, y1)-(x2, y2) is already fully drawn by other
+    collinear wires (e.g. a rail drawn in several segments with T-junctions)."""
+    senkrecht = abs(x1 - x2) <= TOL
+    if not senkrecht and abs(y1 - y2) > TOL:
+        return False
+    lo, hi = sorted((y1, y2) if senkrecht else (x1, x2))
+    stuecke = []
+    for l in leitungen:
+        if senkrecht and abs(l.x1 - l.x2) <= TOL and abs(l.x1 - x1) <= tol:
+            stuecke.append(tuple(sorted((l.y1, l.y2))))
+        elif not senkrecht and abs(l.y1 - l.y2) <= TOL and abs(l.y1 - y1) <= tol:
+            stuecke.append(tuple(sorted((l.x1, l.x2))))
+    erreicht = lo
+    for a, b in sorted(stuecke):
+        if a > erreicht + tol:
+            break
+        erreicht = max(erreicht, b)
+        if erreicht >= hi - tol:
+            return True
+    return False
+
+
+def _behalten(vorhanden, k, l, weg):
+    """Duplicate of piece k: keep the styled wire, drop the other one."""
+    alt = vorhanden[k]
+    if _gestylt(l) and not _gestylt(alt):
+        weg.append(alt)
+        l.auto = True
+        vorhanden[k] = l
+    else:
+        weg.append(l)
+
+
 def leitungen_automatisch(elemente):
     """Reconciles the automatic wires with the connection points (in
     place): missing ones are created, no longer possible ones removed.
@@ -825,7 +867,7 @@ def leitungen_automatisch(elemente):
         k = _seg_key(l.x1, l.y1, l.x2, l.y2)
         if k in soll:
             if k in vorhanden:                   # duplicate
-                weg.append(l)
+                _behalten(vorhanden, k, l, weg)
                 continue
             l.auto = True
             vorhanden[k] = l
@@ -844,18 +886,30 @@ def leitungen_automatisch(elemente):
                 break
         if treffer is not None:
             if treffer in vorhanden:
-                weg.append(l)                    # duplication
+                l.x1, l.y1, l.x2, l.y2 = soll[treffer][:4]
+                _behalten(vorhanden, treffer, l, weg)    # duplication
             else:
                 l.x1, l.y1, l.x2, l.y2 = soll[treffer][:4]
                 l.auto = True
                 vorhanden[treffer] = l
         elif l.auto:
             weg.append(l)                        # no longer possible
+    # An automatic piece that other wires already draw completely is not needed
+    # (a rail drawn in segments must not get a second, default-styled wire on top).
+    gezeichnet = [l for l in elemente if isinstance(l, Leitung) and l not in weg]
+    for k, l in list(vorhanden.items()):
+        if not _gestylt(l) and _abgedeckt(l.x1, l.y1, l.x2, l.y2,
+                                          [m for m in gezeichnet if m is not l]):
+            weg.append(l)
+            del vorhanden[k]
+            gezeichnet.remove(l)
     for l in weg:
         elemente.remove(l)
     neu = 0
     for k, (x1, y1, x2, y2, bes) in soll.items():
         if k in vorhanden:
+            continue
+        if _abgedeckt(x1, y1, x2, y2, gezeichnet):
             continue
         elemente.append(Leitung(x1, y1, x2, y2, auto=True, layer=E_LINES))
         neu += 1

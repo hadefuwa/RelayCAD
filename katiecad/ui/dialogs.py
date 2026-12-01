@@ -3723,7 +3723,7 @@ class FestMaskeDialog(tk.Toplevel):
                 row=row, column=0, sticky=tk.NW, pady=(6, 2))
             df = ttk.Frame(f)
             df.grid(row=row, column=1, sticky=tk.W, pady=(6, 2))
-            for w in ("kreis", "kasten"):
+            for w in ("kreis", "kasten", "schraeg"):
                 ttk.Radiobutton(df, text=tr("dlg.klemme.darstellung." + w), value=w,
                                 variable=self.v_darst).pack(anchor=tk.W)
             row += 1

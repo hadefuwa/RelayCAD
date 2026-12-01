@@ -25,7 +25,15 @@ Tools:
   `draw_polyline`, `draw_text`, `list_elements`, `delete_elements`, `undo`,
   `zoom_extents`. Units are the drawing unit (mm), angles in degrees. Every change
   goes through the normal undo history.
-- Electrical: `list_symbols`, `place_symbol`, `get_pins`, `draw_wire`.
+- Styled drawing: `draw_hatch` (solid fills), `draw_styled` (several lines, rectangles,
+  circles, arcs, polylines and aligned / bold texts with colour and line weight in one
+  step), `draw_table`, `draw_image`.
+- Electrical: `list_symbols`, `place_symbol`, `get_pins`, `draw_wire` (optional colour and
+  width), `place_black_box` (a device as a box with named pins: PLC cards, power supplies,
+  network switches), `place_terminal`, `draw_cross_reference`, `number_wires`, `list_nets`.
+- Projects: `create_project`, `add_sheet`, `set_sheet_info`, `set_project_data`,
+  `setup_sheet_layout` (paper format, 1:1 viewport and title block), `export_project_pdf`
+  (all sheets in one PDF).
 - Output: `screenshot` (canvas, or `window=True` for the whole window with dialogs),
   `export_pdf`.
 - UI: `list_menu`, `invoke_menu` ('Help/About'), `press_button` ('Layers...'),

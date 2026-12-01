@@ -131,6 +131,13 @@ def _pdf_patchen():
     original = pdf._pdf_farbe
 
     def _pdf_farbe(el, layers, farbig):
+        # Upstream prints every light colour black (its sheets are dark). On RelayCAD's
+        # white sheet a colour the user picked (white text on a black box, a yellow
+        # fill) prints as picked; only upstream's default white stays black.
+        f = getattr(el, "farbe", None)
+        if farbig and getattr(el, "eig_farbe", False) and isinstance(f, str) \
+                and len(_hex(f)) == 7 and _hex(f) != "#ffffff":
+            return _zeichnung(f)
         return _zeichnung(original(el, layers, farbig))
 
     pdf._pdf_farbe = _pdf_farbe

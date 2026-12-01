@@ -4486,7 +4486,8 @@ class Querverweis(Element):
 
     def __init__(self, x, y, text="", art="abgehend", richtung=0,
                  extern=False, text_hoehe=None, ziel_hoehe=None,
-                 text_dx=0.0, text_dy=0.0, ziel_dx=0.0, ziel_dy=0.0, **kw):
+                 text_dx=0.0, text_dy=0.0, ziel_dx=0.0, ziel_dy=0.0,
+                 name_sichtbar=True, **kw):
         kw.setdefault("eig_farbe", True)
         super().__init__("querverweis", **kw)
         self.x, self.y = x, y
@@ -4501,11 +4502,19 @@ class Querverweis(Element):
         self.ziel_hoehe = float(ziel_hoehe) if ziel_hoehe else None
         self.text_dx, self.text_dy = float(text_dx), float(text_dy)
         self.ziel_dx, self.ziel_dy = float(ziel_dx), float(ziel_dy)
+        # False: only the target note "(3-A-2)" is shown, the identifier stays
+        # hidden (it still pairs the arrows and names the net)
+        self.name_sichtbar = bool(name_sichtbar)
 
     def to_dict(self):
         d = super().to_dict()
         d.pop("ziel", None)
+        if self.name_sichtbar:
+            d.pop("name_sichtbar", None)        # default: older files stay identical
         return d
+
+    def _name_zeigen(self):
+        return bool(self.text.strip()) and getattr(self, "name_sichtbar", True)
 
     def hoehe_text(self):
         return self.text_hoehe or self.TEXT_HOEHE
@@ -4559,7 +4568,7 @@ class Querverweis(Element):
         links = (ex * sx + ey * sy) > 0
         ziel = self.ziel_text()
         tx, ty, zx, zy = qx, qy, qx, qy
-        if ziel and self.text.strip():
+        if ziel and self._name_zeigen():
             wi = pdf_textbreite(self.text, self.hoehe_text() / CAD_VERSALHOEHE)
             wz = pdf_textbreite(ziel, self.hoehe_ziel() / CAD_VERSALHOEHE)
             if links:                          # text runs away from the arrow
@@ -4578,7 +4587,7 @@ class Querverweis(Element):
         ziel = self.ziel_text()
         stil = dict(layer=self.layer, farbe=self.farbe,
                     linientyp=self.linientyp, eig_farbe=self.eig_farbe)
-        if self.text.strip():
+        if self._name_zeigen():
             out.append(Text(tx + self.text_dx, ty + self.text_dy, self.text,
                             self.hoehe_text(), a, "Arial",
                             einfuegepunkt=anker, **stil))
@@ -4612,7 +4621,7 @@ class Querverweis(Element):
     def griffe(self):
         _, _, (tx, ty), (zx, zy) = self._text_lage()
         g = [("p", self.x, self.y)]
-        if self.text.strip():
+        if self._name_zeigen():
             g.append(("t", tx + self.text_dx, ty + self.text_dy))
         if self.ziel_text():
             g.append(("z", zx + self.ziel_dx, zy + self.ziel_dy))
@@ -5228,7 +5237,9 @@ class Klemme(_FestMaske):
 
     # Second representation "kasten": a rectangle with the number (NUM) in the middle, so that
     # terminals placed side by side (distance KASTEN_B) form a terminal strip.
-    DARSTELLUNGEN = ("kreis", "kasten")
+    # Third representation "schraeg": IEC 60617 terminal, a larger circle with a diagonal stroke.
+    DARSTELLUNGEN = ("kreis", "kasten", "schraeg")
+    SCHRAEG_D = 3.0
     KASTEN_B = 5.0
     KASTEN_H = 8.0
     KASTEN_NUM = 2.5
@@ -5244,6 +5255,8 @@ class Klemme(_FestMaske):
         return d
 
     def _hoehe(self):
+        if self.darstellung == "schraeg":
+            return self.SCHRAEG_D
         return self.KASTEN_H if self.darstellung == "kasten" else self.DURCHMESSER
 
     def _zeilen(self):
@@ -5251,6 +5264,8 @@ class Klemme(_FestMaske):
         Hidden fields leave no gap: the visible ones move up."""
         if self.darstellung == "kasten":
             return self._zeilen_kasten()
+        if self.darstellung == "schraeg":
+            return self._zeilen_schraeg()
         out = [z for z in self.ZEILEN if z[0] == "IND"]
         y = -3.0
         for tag in ("MAN", "TYP", "PER"):
@@ -5279,6 +5294,19 @@ class Klemme(_FestMaske):
         out.append(("NUM", 0.0, 0.0, self.KASTEN_NUM, "mitte_zentriert"))
         return out
 
+    def _zeilen_schraeg(self):
+        """Slashed circle: IND above NUM, small, right of the circle; TYP/PER left."""
+        r = self.SCHRAEG_D / 2.0
+        out = [("IND", r + 0.7, 0.9, 1.4, "mitte_links"),
+               ("NUM", r + 0.7, -0.9, 1.4, "mitte_links")]
+        y = -r - 1.0
+        for tag in ("MAN", "TYP", "PER"):
+            if tag in self.ausgeblendet or (tag == "MAN" and not self.werte.get("MAN", "")):
+                continue
+            out.append((tag, -r - 1.0, y, 1.5, "mitte_rechts"))
+            y -= 2.5
+        return out
+
     def anschluss_oben(self):
         return (self.x, self.y + self._hoehe() / 2.0)
 
@@ -5293,6 +5321,11 @@ class Klemme(_FestMaske):
     def _zusatz(self, ph, st):
         if self.darstellung == "kasten":
             return [Polylinie(self.kasten_ecken(), True, staerke=0.25, **st)]
+        if self.darstellung == "schraeg":
+            r = self.SCHRAEG_D / 2.0
+            d = r * 0.8
+            return [Kreis(self.x, self.y, r, staerke=0.35, **st),
+                    Linie(self.x - d, self.y - d, self.x + d, self.y + d, staerke=0.35, **st)]
         return [Kreis(self.x, self.y, self.DURCHMESSER / 2.0,
                       staerke=0.25, **st)]
 

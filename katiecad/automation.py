@@ -16,6 +16,7 @@ import socketserver
 import sys
 import threading
 
+from katiecad.automation_zeichnen import ZeichnenMixin
 from katiecad.electrical.logic import anschlusspunkte
 from katiecad.model.blocks import block_laden
 from katiecad.model.core import (BlockReferenz, Bogen, E_LINES, Kreis, Leitung,
@@ -39,7 +40,7 @@ def Bruecke_json(o):
     return str(o)
 
 
-class _Bruecke:
+class _Bruecke(ZeichnenMixin):
     def __init__(self, app):
         self.app = app
         self.q = queue.Queue()
@@ -89,6 +90,7 @@ class _Bruecke:
             "close_dialogs": self.close_dialogs,
             "press_button": self.press_button,
         }
+        self.befehle.update({n: getattr(self, n) for n in ZeichnenMixin.BEFEHLE})
 
     # ---- main-thread pump -------------------------------------------
     def pumpe(self):
@@ -240,6 +242,8 @@ class _Bruecke:
                     raise ValueError("mirror must be 'list', 'right' or 'below'")
                 m.spiegel = art
         ref.setze_attribute(werte)
+        if r.get("hide"):                        # mask fields not shown, e.g. ["TYP"]
+            ref.setze_ausgeblendet(r["hide"])
         a._ziel_liste().append(ref)
         a.redraw()
         return {"index": len(a._ziel_liste()) - 1, "name": d.name,
@@ -260,8 +264,13 @@ class _Bruecke:
         a._snapshot()
         layer = a._elektro_layer(E_LINES)
         liste = a._ziel_liste()
+        stil = {}
+        if r.get("color"):                        # e.g. black 0 V, red +24 V
+            stil.update(farbe=r["color"], eig_farbe=True)
+        if r.get("width"):
+            stil["staerke"] = float(r["width"])
         for p, q in zip(pts, pts[1:]):
-            liste.append(Leitung(p[0], p[1], q[0], q[1], layer=layer))
+            liste.append(Leitung(p[0], p[1], q[0], q[1], layer=layer, **stil))
         a.redraw()
         return {"segments": len(pts) - 1}
 
@@ -278,7 +287,9 @@ class _Bruecke:
         daten["staerke"] = None
         q = Querverweis(r["x"], r["y"], str(r["text"]),
                         "ankommend" if r.get("incoming", True) else "abgehend", richtung,
-                        extern=bool(r.get("external", False)), **daten)
+                        extern=bool(r.get("external", False)),
+                        text_hoehe=r.get("text_height"), ziel_hoehe=r.get("target_height"),
+                        name_sichtbar=bool(r.get("show_name", True)), **daten)
         res = self._add(q)
         res["tip"] = [round(v, 3) for v in q.spitze_punkt()]
         res["base"] = [round(v, 3) for v in q.basis_punkt()]
@@ -471,7 +482,7 @@ class _Bruecke:
         return {"nets": drahtnummern.nummerieren(
             self.app, names=r.get("names"), start=int(r.get("start", 1)),
             min_len=float(r.get("min_length", 12.0)), hoehe=float(r.get("height", 2.0)),
-            behalten=bool(r.get("keep", True)))}
+            behalten=bool(r.get("keep", True)), nur_benannt=bool(r.get("only_named", False)))}
 
     def list_nets(self, r):
         from relaycad_skin import drahtnummern
@@ -497,7 +508,9 @@ class _Bruecke:
         daten = a._layer_daten()
         daten["staerke"] = None
         kf = Koordinatenfeld(float(r["x"]), float(r["y"]), breite=float(r["width"]),
-                             hoehe=float(r["height"]), spalten=spalten, zeilen=zeilen, **daten)
+                             hoehe=float(r["height"]), spalten=spalten, zeilen=zeilen,
+                             rand=float(r.get("margin", 5.0)),
+                             text_hoehe=float(r.get("text_height", 3.5)), **daten)
         a._ziel_liste().append(kf)
         a.redraw()
         return {"index": len(a._ziel_liste()) - 1, "cells": kf.zellen_rect(),
@@ -646,7 +659,8 @@ class _Bruecke:
         daten = a._layer_daten_fuer(E_CLAMPS)
         daten["staerke"] = None
         kl = Klemme(r["x"], r["y"], werte,
-                    darstellung="kasten" if r.get("style") == "box" else "kreis", **daten)
+                    darstellung={"box": "kasten", "slash": "schraeg"}.get(r.get("style"), "kreis"),
+                    **daten)
         a._snapshot()
         a._ziel_liste().append(kl)
         eingerastet = a._einrasten([kl])

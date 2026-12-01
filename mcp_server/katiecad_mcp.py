@@ -99,7 +99,8 @@ def list_symbols(category: str = "") -> dict:
 @mcp.tool()
 def place_symbol(name: str, x: float, y: float, rotation: float = 0.0,
                  scale: float = 1.0, mirrored: bool = False,
-                 values: dict[str, str] | None = None, mirror: str = "") -> dict:
+                 values: dict[str, str] | None = None, mirror: str = "",
+                 hide: list[str] | None = None) -> dict:
     """Place a library symbol (name from list_symbols, optionally
     'Category/Name'). Symbols are vertical by default with ~5 mm pole pitch.
     `values` fills the device mask, e.g. {"IND": "K1", "TYP": "LC1D09"}.
@@ -108,10 +109,13 @@ def place_symbol(name: str, x: float, y: float, rotation: float = 0.0,
     circuits, each referring back to the coil), "below" (contact-mirror graphic
     under the coil - end the A2 wire in a bottom rail so it sits under the rail)
     or "right".
+    `values` may also set pin labels (VP1, VP2, ...). `hide` lists device fields not
+    to show, e.g. ["MAN", "TYP", "PER"].
     Returns the element index and the absolute pin positions; pins that touch
     other pins get wired automatically."""
     return _call("place_symbol", name=name, x=x, y=y, rotation=rotation,
-                 scale=scale, mirrored=mirrored, values=values or {}, mirror=mirror)
+                 scale=scale, mirrored=mirrored, values=values or {}, mirror=mirror,
+                 hide=hide or [])
 
 
 @mcp.tool()
@@ -121,22 +125,28 @@ def get_pins(index: int) -> dict:
 
 
 @mcp.tool()
-def draw_wire(points: list[list[float]]) -> dict:
+def draw_wire(points: list[list[float]], color: str = "", width: float = 0.0) -> dict:
     """Draw an electrical wire through [[x, y], ...]; use pin positions from
-    place_symbol/get_pins as end points."""
-    return _call("draw_wire", points=points)
+    place_symbol/get_pins as end points. Optional `color` (e.g. '#111111' for 0 V)
+    and line `width` in mm; a styled wire wins over an automatic duplicate."""
+    return _call("draw_wire", points=points, color=color, width=width or None)
 
 
 @mcp.tool()
 def draw_cross_reference(x: float, y: float, text: str, direction: str = "down",
-                         incoming: bool = True, external: bool = False) -> dict:
+                         incoming: bool = True, external: bool = False,
+                         show_name: bool = True, text_height: float = 0.0,
+                         target_height: float = 0.0) -> dict:
     """Place an off-sheet cross-reference arrow (connector to another sheet), e.g. a
     supply coming in from sheet 3. (x, y) is the centre of the arrow base; `direction`
     is where the tip points (down/up/left/right); `text` is the signal name that
     matches its counterpart (e.g. "L6"). `external` = no counterpart expected.
-    Returns the base and tip points to wire to."""
+    `show_name` False prints only the target "(3-A-2)"; the text still pairs the
+    arrows (use a unique text per pair, e.g. "L1a") and number_wires can map it to
+    a wire name. Returns the base and tip points to wire to."""
     return _call("draw_cross_reference", x=x, y=y, text=text, direction=direction,
-                 incoming=incoming, external=external)
+                 incoming=incoming, external=external, show_name=show_name,
+                 text_height=text_height or None, target_height=target_height or None)
 
 
 @mcp.tool()
@@ -210,7 +220,8 @@ def save_project() -> dict:
 def place_terminal(x: float, y: float, strip: str = "-X1", number: str = "1",
                    style: str = "circle") -> dict:
     """Place a terminal (strip designation e.g. "-X6", terminal number). Placed on a
-    wire it snaps into it. `style`: "circle" or "box". Returns top/bottom points."""
+    wire it snaps into it. `style`: "circle", "box" or "slash" (IEC circle with a
+    diagonal stroke, 3 mm). Returns top/bottom points."""
     return _call("place_terminal", x=x, y=y, strip=strip, number=number, style=style)
 
 
@@ -232,18 +243,22 @@ def place_cable(x: float, y: float, length: float = 40.0, cab: str = "", typ: st
 
 @mcp.tool()
 def add_coordinate_frame(x: float, y: float, width: float, height: float,
-                         columns: int = 20, rows: int = 12, replace: bool = False) -> dict:
+                         columns: int = 20, rows: int = 12, replace: bool = False,
+                         margin: float = 5.0, text_height: float = 3.5) -> dict:
     """Add the sheet's coordinate frame: column numbers along the top, row letters
     (A = top) down the left, lower-left corner at (x, y). Device references and
     cross-reference arrows then name the zone, e.g. "(4-J-15)" = sheet 4, row J,
-    column 15. Make it enclose the whole drawing."""
+    column 15. Make it enclose the whole drawing. `margin` = width of the label
+    strip (mm), `text_height` of the labels."""
     return _call("add_coordinate_frame", x=x, y=y, width=width, height=height,
-                 columns=columns, rows=rows, replace=replace)
+                 columns=columns, rows=rows, replace=replace, margin=margin,
+                 text_height=text_height)
 
 
 @mcp.tool()
 def number_wires(names: dict[str, str] | None = None, start: int = 1,
-                 min_length: float = 12.0, height: float = 2.0, keep: bool = True) -> dict:
+                 min_length: float = 12.0, height: float = 2.0, keep: bool = True,
+                 only_named: bool = False) -> dict:
     """Wire numbers (EPLAN style) for the current sheet: one name per net, written on
     each of its wire segments (along vertical wires). A net continues through
     terminals; devices separate nets. Names: `names` keyed by a pin on the net,
@@ -251,9 +266,11 @@ def number_wires(names: dict[str, str] | None = None, start: int = 1,
     the text of a cross-reference arrow on the net (e.g. "L2"), else the next free
     number from `start`. Re-running replaces the labels. Segments shorter than
     `min_length` mm get no label (unless the net has no longer one). Same as
-    Electrical > Number wires in RelayCAD."""
+    Electrical > Number wires in RelayCAD. `names` may also be keyed by a
+    cross-reference arrow text (e.g. {"L1a": "L1"}); a name "" leaves that net
+    unlabelled; `only_named` labels only nets that got a name."""
     return _call("number_wires", names=names or {}, start=start, min_length=min_length,
-                 height=height, keep=keep)
+                 height=height, keep=keep, only_named=only_named)
 
 
 @mcp.tool()
@@ -334,6 +351,118 @@ def screenshot(window: bool = False) -> Image:
     not raised and the user's mouse and focus are not touched."""
     return Image(data=base64.b64decode(_call("screenshot", window=window)["png_base64"]),
                  format="png")
+
+
+@mcp.tool()
+def draw_hatch(color: str, points: list[list[float]] | None = None,
+               rect: list[float] | None = None, circle: list[float] | None = None,
+               outline: bool = False, outline_color: str = "", width: float = 0.35,
+               layer: str = "") -> dict:
+    """Solid fill in `color` of a polygon `points`, a rectangle `rect` [x1, y1, x2, y2]
+    or a circle `circle` [cx, cy, r]; `outline` adds a border (`outline_color`,
+    `width` mm). For panel layouts, coloured device faces, logos."""
+    return _call("draw_hatch", color=color, points=points, rect=rect, circle=circle,
+                 outline=outline, outline_color=outline_color, width=width,
+                 **_style(layer, ""))
+
+
+@mcp.tool()
+def draw_styled(items: list[dict]) -> dict:
+    """Several primitives in one undo step. Each item: {"type": "line" (x1, y1, x2,
+    y2) | "rect" (x1, y1, x2, y2) | "circle" (cx, cy, r) | "arc" (cx, cy, r, start,
+    end) | "polyline" (points, closed) | "text" (x, y, text, height, angle, align
+    e.g. "middle_center", bold, font), "color", "width" (mm), "linetype" ("solid",
+    "thick", "dashed", "dashdot")}."""
+    return _call("draw_styled", items=items)
+
+
+@mcp.tool()
+def draw_table(x: float, y: float, columns: list[float], rows: list[list[str]],
+               row_height: float | list[float] = 7.0, text_height: float = 2.5,
+               header: int = 1, title: str = "", title_height: float = 12.0,
+               title_text_height: float = 5.0, padding: float = 1.5,
+               border_width: float = 0.7, grid_width: float = 0.35, color: str = "",
+               text_color: str = "") -> dict:
+    """Table with its top-left corner at (x, y): column widths (mm), rows of cell
+    texts (use \n for a second line), one height or a list per row; the first
+    `header` rows are bold; optional title row. Returns the bottom y."""
+    return _call("draw_table", x=x, y=y, columns=columns, rows=rows,
+                 row_height=row_height, text_height=text_height, header=header,
+                 title=title, title_height=title_height,
+                 title_text_height=title_text_height, padding=padding,
+                 border_width=border_width, grid_width=grid_width, color=color,
+                 text_color=text_color)
+
+
+@mcp.tool()
+def draw_image(path: str, x: float, y: float, width: float, height: float = 0.0) -> dict:
+    """Place a PNG/JPG with its lower-left corner at (x, y), `width` mm (height from
+    the aspect ratio unless given)."""
+    return _call("draw_image", path=path, x=x, y=y, width=width, height=height or None)
+
+
+@mcp.tool()
+def place_black_box(x: float, y: float, width: float, height: float,
+                    pins: list[dict], values: dict[str, str] | None = None,
+                    texts: list[dict] | None = None, lines: list | None = None,
+                    circles: list[list[float]] | None = None, hide: list[str] | None = None,
+                    mask_at: list[float] | None = None, color: str = "",
+                    text_color: str = "", tag_color: str = "", role: str = "haupt") -> dict:
+    """Device drawn as a box with named pins - PLC cards, power supplies, switches,
+    PCs - when no library symbol fits. (x, y) = lower-left corner. Each pin:
+    {"name", "x", "y" (local, on an edge), "dir": "up"|"down"|"left"|"right",
+    "style": "screw"|"circle"|"dot"|"rj45"|"box"|"none", "label", "label_offset",
+    "label_height", "note" (e.g. "Spare", drawn rotated further in), "note_offset"}.
+    `values` = IND, MAN, TYP, PER; `mask_at` = local lower-right corner of the device
+    tag; `texts`/`lines`/`circles` add graphics in local coordinates; `role` "hilfs"
+    makes the box an auxiliary part of a device shown elsewhere. Pins join nets like
+    symbol pins ("IND:name")."""
+    return _call("place_black_box", x=x, y=y, width=width, height=height, pins=pins,
+                 values=values or {}, texts=texts or [], lines=lines or [],
+                 circles=circles or [], hide=hide or [], mask_at=mask_at, color=color,
+                 text_color=text_color, tag_color=tag_color, role=role)
+
+
+@mcp.tool()
+def setup_sheet_layout(format: str = "A4", title_block: str = "",
+                       title_block_at: list[float] | None = None,
+                       values: dict[str, str] | None = None,
+                       model_origin: list[float] | None = None, frame: bool = False) -> dict:
+    """Make the current sheet print-ready: its layout gets paper `format` (A4..A0), a
+    locked 1:1 viewport over the whole page (model point `model_origin`, default 0,0,
+    = lower-left paper corner), optionally RelayCAD's frame, and the title block
+    template `title_block` (name from title_blocks/ in the program or project folder,
+    or a .cadjson path) at `title_block_at` (default: frame corner) with custom field
+    `values`. Automatic fields (PAGE, PAGES, SHEET, PROJECT, DRAWN, ...) fill in."""
+    return _call("setup_sheet_layout", format=format, title_block=title_block,
+                 title_block_at=title_block_at, values=values or {},
+                 model_origin=model_origin, frame=frame)
+
+
+@mcp.tool()
+def set_project_data(values: dict) -> dict:
+    """Project properties for title blocks (Project > Project properties), e.g.
+    {"zeichnungsnummer": "HA0001-1", "gezeichnet": "HA", "firma": "...",
+    "rev": [{"stand": "A", "aenderung": "", "name": "", "datum": ""}]}."""
+    return _call("set_project_data", values=values)
+
+
+@mcp.tool()
+def set_sheet_info(index: int | None = None, name: str | None = None,
+                   description: str | None = None, location: str | None = None) -> dict:
+    """Rename a sheet or set its description / installation location."""
+    return _call("set_sheet_info", index=index, name=name, description=description,
+                 location=location)
+
+
+@mcp.tool()
+def export_project_pdf(path: str, sheets: list[int] | None = None, source: str = "layout",
+                       colour: bool = True) -> dict:
+    """All sheets (or `sheets`, 0-based) of the open project into one PDF, like
+    Project > Print sheets: cross-references, device references and title blocks
+    are resolved across the project."""
+    return _call("export_project_pdf", path=path, sheets=sheets, source=source,
+                 colour=colour)
 
 
 @mcp.tool()

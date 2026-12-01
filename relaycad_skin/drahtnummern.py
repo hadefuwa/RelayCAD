@@ -91,14 +91,18 @@ def _bisherige_namen(netzliste, alte_texte):
     return namen
 
 
-def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True):
-    """Numbers the wires of the current sheet. Returns [{name, pins, arrows, labels}]."""
+def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True,
+                nur_benannt=False):
+    """Numbers the wires of the current sheet. Returns [{name, pins, arrows, labels}].
+    A name "" in `names` leaves that net without a label; `nur_benannt` labels only
+    nets that got a name (from `names`, an earlier label or a cross-reference arrow)."""
     namen = {str(k).strip(): str(v) for k, v in (names or {}).items()}
     elemente = app._ziel_liste()
     netzliste = netze(elemente)
     if not netzliste:
         raise ValueError("no wires on this sheet")
-    bekannt = {p for n in netzliste for p in n["pins"]}
+    bekannt = {p for n in netzliste for p in n["pins"]} | \
+        {a for n in netzliste for a in n["pfeile"]}          # arrow texts name nets too
     fehlt = sorted(k for k in namen if k not in bekannt)
     if fehlt:
         raise ValueError(f"pins not found on this sheet: {fehlt} (format '-IND:pin')")
@@ -123,9 +127,15 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
     ergebnis = []
     for i in reihenfolge:
         n = netzliste[i]
-        name = next((namen[p] for p in n["pins"] if p in namen), None) or bisher.get(i)
+        name = next((namen[p] for p in n["pins"] + n["pfeile"] if namen.get(p)), None) \
+            or bisher.get(i)
+        leer = any(namen.get(p) == "" for p in n["pins"] + n["pfeile"])
         if name is None and n["pfeile"]:
             name = n["pfeile"][0]
+        if leer or (name is None and nur_benannt):
+            ergebnis.append({"name": "", "pins": n["pins"], "arrows": n["pfeile"],
+                             "labels": 0})
+            continue
         if name is None:
             while str(naechste) in vergeben:
                 naechste += 1
