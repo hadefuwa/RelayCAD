@@ -72,6 +72,8 @@ class _Bruecke:
             "place_terminal": self.place_terminal,
             "open_project": self.open_project,
             "place_cable": self.place_cable,
+            "add_coordinate_frame": self.add_coordinate_frame,
+            "zone_at": self.zone_at,
             "move_element": self.move_element,
             "rotate_element": self.rotate_element,
             "mirror_element": self.mirror_element,
@@ -460,6 +462,42 @@ class _Bruecke:
                     continue
             out.append(self._beschreiben(el, i))
         return {"elements": out}
+
+    # ---- coordinate frame -------------------------------------------------
+    def add_coordinate_frame(self, r):
+        """Zone grid of the sheet (like the app's coordinate-field tool): column numbers
+        along the top, row letters down the left. References then name the zone."""
+        from katiecad.model.core import Koordinatenfeld
+        a = self.app
+        spalten, zeilen = int(r.get("columns", 20)), int(r.get("rows", 12))
+        if not 1 <= spalten <= 99 or not 1 <= zeilen <= 26:
+            raise ValueError("columns must be 1..99 and rows 1..26")
+        if any(getattr(e, "typ", "") == "koordinatenfeld" for e in a._ziel_liste()) \
+                and not r.get("replace"):
+            raise ValueError("this sheet already has a coordinate frame (replace=true to swap it)")
+        a._snapshot()
+        if r.get("replace"):
+            a._ziel_liste()[:] = [e for e in a._ziel_liste()
+                                   if getattr(e, "typ", "") != "koordinatenfeld"]
+        daten = a._layer_daten()
+        daten["staerke"] = None
+        kf = Koordinatenfeld(float(r["x"]), float(r["y"]), breite=float(r["width"]),
+                             hoehe=float(r["height"]), spalten=spalten, zeilen=zeilen, **daten)
+        a._ziel_liste().append(kf)
+        a.redraw()
+        return {"index": len(a._ziel_liste()) - 1, "cells": kf.zellen_rect(),
+                "column_width": round((kf.zellen_rect()[2] - kf.zellen_rect()[0]) / spalten, 3),
+                "row_height": round((kf.zellen_rect()[3] - kf.zellen_rect()[1]) / zeilen, 3)}
+
+    def zone_at(self, r):
+        """Zone ("row-column", e.g. "J-15") of a point on the current sheet, or ""."""
+        for e in self.app._ziel_liste():
+            if getattr(e, "typ", "") == "koordinatenfeld":
+                z = e.zone(float(r["x"]), float(r["y"]))
+                if z:
+                    spalte, _, zeile = z.partition("/")
+                    return {"zone": f"{zeile}-{spalte}"}
+        return {"zone": ""}
 
     # ---- cables -----------------------------------------------------------
     def place_cable(self, r):

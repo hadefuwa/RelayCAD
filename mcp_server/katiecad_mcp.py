@@ -230,6 +230,23 @@ def place_cable(x: float, y: float, length: float = 40.0, cab: str = "", typ: st
 
 
 @mcp.tool()
+def add_coordinate_frame(x: float, y: float, width: float, height: float,
+                         columns: int = 20, rows: int = 12, replace: bool = False) -> dict:
+    """Add the sheet's coordinate frame: column numbers along the top, row letters
+    (A = top) down the left, lower-left corner at (x, y). Device references and
+    cross-reference arrows then name the zone, e.g. "(4-J-15)" = sheet 4, row J,
+    column 15. Make it enclose the whole drawing."""
+    return _call("add_coordinate_frame", x=x, y=y, width=width, height=height,
+                 columns=columns, rows=rows, replace=replace)
+
+
+@mcp.tool()
+def zone_at(x: float, y: float) -> dict:
+    """Zone of a point on the current sheet as "row-column" (e.g. "J-15"), or ""."""
+    return _call("zone_at", x=x, y=y)
+
+
+@mcp.tool()
 def move_element(index: int, dx: float = 0.0, dy: float = 0.0,
                  x: float | None = None, y: float | None = None) -> dict:
     """Move an element by (dx, dy), or to an absolute position (x and/or y of its

@@ -158,6 +158,56 @@ def pinbeschriftung_lesbar(core_modul):
     cls.text_element = text_element
 
 
+def _ort_eplan(o):
+    """Reference target as sheet-row-column, e.g. (4, "15/J") -> "4-J-15", (2, "") -> "2".
+    Upstream writes "4/15/J". Sheet numbers lose leading zeros ("004" -> "4")."""
+    if isinstance(o, (tuple, list)):
+        blatt, feld = o[0], (o[1] if len(o) > 1 else "")
+    else:
+        blatt, feld = o, ""
+    blatt = str(blatt)
+    if blatt.isdigit():
+        blatt = str(int(blatt))
+    if not feld:
+        return blatt
+    spalte, _, zeile = str(feld).partition("/")
+    return f"{blatt}-{zeile}-{spalte}" if zeile else f"{blatt}-{spalte}"
+
+
+def referenzen_eplan_stil(core_modul):
+    """References like EPLAN: "(4-J-15)" = sheet 4, row J, column 15 of the sheet's
+    coordinate frame, without the word "Sheet". Applies to device/contact references,
+    contact mirrors, cross-reference arrows and the generated lists."""
+    from katiecad.common.i18n import tr
+    core_modul.ort_text = _ort_eplan
+    for name in ("daten", "daten_listen", "daten_sps"):
+        try:
+            mod = __import__(f"katiecad.reports.{name}", fromlist=["ort_text"])
+            if hasattr(mod, "ort_text"):
+                mod.ort_text = _ort_eplan
+        except ImportError:
+            pass
+
+    def ohne_blattwort(s):
+        return s.replace("(" + tr("qv.blatt") + " ", "(") if isinstance(s, str) else s
+
+    qv = core_modul.Querverweis
+    orig_ziel = qv.ziel_text
+    qv.ziel_text = lambda self: ohne_blattwort(orig_ziel(self))
+
+    for cls in (core_modul.ElektroMaske, core_modul.Kabel):
+        original = cls.aufgeloest
+
+        def aufgeloest(self, platzhalter=None, _o=original):
+            out = _o(self, platzhalter)
+            for t in out:
+                if isinstance(getattr(t, "inhalt", None), str) and "(" in t.inhalt:
+                    t.inhalt = ohne_blattwort(t.inhalt)
+            return out
+
+        cls.aufgeloest = aufgeloest
+
+
 def anwenden(app_modul):
     from katiecad.electrical import logic
     from katiecad.model import core
@@ -166,3 +216,4 @@ def anwenden(app_modul):
     platzhalter_nicht_zeichnen(core)
     spule_ohne_kontaktspiegel(app_modul.CadApp)
     pinbeschriftung_lesbar(core)
+    referenzen_eplan_stil(core)
