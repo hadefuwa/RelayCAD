@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.ui import sidebar as S
+from relaycad.ui import sidebar as S
 
 ok = 0
 def check(c, m):

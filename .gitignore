@@ -2,5 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 *.katieprj.bak
+*.relayprj.bak
 .idea/
 .vscode/

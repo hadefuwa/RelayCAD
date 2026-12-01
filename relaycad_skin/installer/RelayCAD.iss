@@ -1,9 +1,9 @@
-; Inno Setup script - Windows installer for RelayCAD (KatieCAD + RelayCAD skin)
+; Inno Setup script - Windows installer for RelayCAD
 ; Build:  relaycad_skin\installer\build_windows.bat
-;         iscc /DAppVersion=1.2.3 relaycad_skin\installer\RelayCAD.iss
-; Own AppId, folder, shortcuts and file types, so it installs side by side with KatieCAD.
+;         iscc /DAppVersion=1.3.0 relaycad_skin\installer\RelayCAD.iss
+; Own AppId, folder, shortcuts and file types.
 #ifndef AppVersion
-  #define AppVersion "1.2.3"
+  #define AppVersion "1.3.0"
 #endif
 
 [Setup]
@@ -39,10 +39,10 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Messages]
-english.WelcomeLabel2=This wizard installs [name/ver] on your computer.%n%nRelayCAD is an electrical CAD program for circuit diagrams, multi-sheet projects and automatic documentation, with 2D drafting and simple 3D. Based on the open-source KatieCAD (BSD 3-Clause license).%n%nPlease close all other applications before you continue.
-german.WelcomeLabel2=Dieser Assistent installiert [name/ver] auf Ihrem Computer.%n%nRelayCAD ist ein Elektro-CAD-Programm für Stromlaufpläne, mehrseitige Projekte und automatische Dokumentation, mit 2D-Zeichnen und einfachem 3D. Basiert auf dem quelloffenen KatieCAD (BSD-3-Clause-Lizenz).%n%nSchließen Sie vor dem Fortfahren bitte alle anderen Anwendungen.
-spanish.WelcomeLabel2=Este asistente instalará [name/ver] en su equipo.%n%nRelayCAD es un programa de CAD eléctrico para esquemas, proyectos de varias hojas y documentación automática, con dibujo 2D y 3D sencillo. Basado en KatieCAD, de código abierto (licencia BSD de 3 cláusulas).%n%nAntes de continuar, cierre las demás aplicaciones.
-french.WelcomeLabel2=Cet assistant installe [name/ver] sur votre ordinateur.%n%nRelayCAD est un logiciel de CAO électrique pour schémas, projets multi-feuilles et documentation automatique, avec dessin 2D et 3D simple. Basé sur KatieCAD, open source (licence BSD à 3 clauses).%n%nVeuillez fermer toutes les autres applications avant de continuer.
+english.WelcomeLabel2=This wizard installs [name/ver] on your computer.%n%nRelayCAD is an electrical CAD program for circuit diagrams, multi-sheet projects and automatic documentation, with 2D drafting and simple 3D. Based on the open-source RelayCAD (BSD 3-Clause license).%n%nPlease close all other applications before you continue.
+german.WelcomeLabel2=Dieser Assistent installiert [name/ver] auf Ihrem Computer.%n%nRelayCAD ist ein Elektro-CAD-Programm für Stromlaufpläne, mehrseitige Projekte und automatische Dokumentation, mit 2D-Zeichnen und einfachem 3D. Basiert auf dem quelloffenen RelayCAD (BSD-3-Clause-Lizenz).%n%nSchließen Sie vor dem Fortfahren bitte alle anderen Anwendungen.
+spanish.WelcomeLabel2=Este asistente instalará [name/ver] en su equipo.%n%nRelayCAD es un programa de CAD eléctrico para esquemas, proyectos de varias hojas y documentación automática, con dibujo 2D y 3D sencillo. Basado en RelayCAD, de código abierto (licencia BSD de 3 cláusulas).%n%nAntes de continuar, cierre las demás aplicaciones.
+french.WelcomeLabel2=Cet assistant installe [name/ver] sur votre ordinateur.%n%nRelayCAD est un logiciel de CAO électrique pour schémas, projets multi-feuilles et documentation automatique, avec dessin 2D et 3D simple. Basé sur RelayCAD, open source (licence BSD à 3 clauses).%n%nVeuillez fermer toutes les autres applications avant de continuer.
 
 [CustomMessages]
 english.AssocFiles=Open drawings and projects (.cadjson, .relayprj) with RelayCAD (double click)
@@ -71,7 +71,7 @@ Name: "bridge"; Description: "{cm:Bridge}"; Flags: unchecked
 ; per-user or per-machine, depending on the install mode; removed again on uninstall
 Root: HKA; Subkey: "Software\Classes\.cadjson"; ValueType: string; ValueName: ""; ValueData: "RelayCAD.Zeichnung"; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\.relayprj"; ValueType: string; ValueName: ""; ValueData: "RelayCAD.Projekt"; Flags: uninsdeletevalue; Tasks: assoc
-; older projects from KatieCAD (.katieprj) open in RelayCAD too
+; older projects from RelayCAD (.katieprj) open in RelayCAD too
 Root: HKA; Subkey: "Software\Classes\.katieprj"; ValueType: string; ValueName: ""; ValueData: "RelayCAD.Projekt"; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Zeichnung"; ValueType: string; ValueName: ""; ValueData: "{cm:FileCadjson}"; Flags: uninsdeletekey; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Zeichnung\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\RelayCAD.exe,0"; Tasks: assoc

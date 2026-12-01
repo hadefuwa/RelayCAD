@@ -4,7 +4,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.ui.app as A
+import relaycad.ui.app as A
 
 tmp = tempfile.mkdtemp()
 cfg = {}

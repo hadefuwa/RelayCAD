@@ -4,8 +4,8 @@ import sys, os, re
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I
-from katiecad.common import config as C
+import relaycad.common.i18n as I
+from relaycad.common import config as C
 ok = 0
 def check(c, m):
     global ok
@@ -41,7 +41,7 @@ I.SPRACHE["aktuell"] = "en"
 import ast, glob
 _fehler = []
 _benutzt = set()
-_wurzel = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "katiecad")
+_wurzel = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "relaycad")
 for _f in glob.glob(os.path.join(_wurzel, "**", "*.py"), recursive=True):
     if _f.endswith("i18n.py"):
         continue

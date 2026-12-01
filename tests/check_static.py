@@ -4,10 +4,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
 import types, ast, symtable, builtins
 import importlib
-mods = ["katiecad.model.core", "katiecad.common.i18n", "katiecad.model.project",
-        "katiecad.model.blocks", "katiecad.ui.widgets", "katiecad.ui.dialogs",
-        "katiecad.electrical.logic", "katiecad.ui.sidebar", "katiecad.fileio.pdf",
-        "katiecad.common.config", "katiecad.ui.app"]
+mods = ["relaycad.model.core", "relaycad.common.i18n", "relaycad.model.project",
+        "relaycad.model.blocks", "relaycad.ui.widgets", "relaycad.ui.dialogs",
+        "relaycad.electrical.logic", "relaycad.ui.sidebar", "relaycad.fileio.pdf",
+        "relaycad.common.config", "relaycad.ui.app"]
 loaded = {m: importlib.import_module(m) for m in mods}
 print("Imports OK")
 
@@ -47,6 +47,6 @@ def attr_check(modname, clsname):
         if a not in assigned and not hasattr(base, a):
             print(f"[{modname}] self.{a} nie definiert (Zeile {ln})")
             problems += 1
-attr_check("katiecad.ui.app", "CadApp")
-attr_check("katiecad.ui.sidebar", "Seitenleiste")
+attr_check("relaycad.ui.app", "CadApp")
+attr_check("relaycad.ui.sidebar", "Seitenleiste")
 print("Probleme:", problems)

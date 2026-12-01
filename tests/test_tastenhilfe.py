@@ -3,10 +3,10 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I
-from katiecad.model.core import BEFEHLE
-from katiecad.ui import tastenhilfe as TH
-from katiecad.ui import tastenhilfe_es as THES
+import relaycad.common.i18n as I
+from relaycad.model.core import BEFEHLE
+from relaycad.ui import tastenhilfe as TH
+from relaycad.ui import tastenhilfe_es as THES
 ok = 0
 def check(c, m):
     global ok
@@ -27,7 +27,7 @@ for sp in ("de", "en", "es"):
     check(any(t == "F1" for t, _x in ab[0][1]), "F1 in der Liste")
     check(all(a and b for _t, z in ab for a, b in z), "keine leeren Zeilen")
 # registered keys really exist as bindings
-src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "katiecad", "ui", "app.py"), encoding="utf-8").read()
+src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "relaycad", "ui", "app.py"), encoding="utf-8").read()
 for k in ("F1", "F2", "F3", "F4", "F7", "F8", "F9"):
     check(f'self.root.bind("<{k}>"' in src, f"Taste {k} gebunden")
 print(f"OK ({ok} Pruefungen)")

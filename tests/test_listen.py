@@ -2,10 +2,10 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.electrical.logic as L
-from katiecad.reports import netz as N, daten as D, seiten as S, daten_listen as DL
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.electrical.logic as L
+from relaycad.reports import netz as N, daten as D, seiten as S, daten_listen as DL
 ok = 0
 def check(c, m):
     global ok
@@ -81,7 +81,7 @@ check(any(s.key == "hersteller" for s in tab["stueckliste"][0]), "Stueckliste ha
 
 
 # ---- automatische Nummerierung
-import katiecad.electrical.nummerierung as NU
+import relaycad.electrical.nummerierung as NU
 check(NU.zerlegen("-K12") == ("-K", 12) and NU.zerlegen("-K") == ("-K", None) and NU.zerlegen("K?") == ("K", None)
       and NU.zerlegen("") == (None, None) and NU.zerlegen("IND") == (None, None), "Nummerierung: zerlegen")
 a1 = geraet(10, 10, "-K", "3RT"); a2 = geraet(30, 10, "-K5", "3RT"); a3 = geraet(50, 10, "-K?", "3RT")
@@ -104,7 +104,7 @@ b = geraet(0, 0, "-K", "x"); b2 = geraet(0, 30, "-K", "x")
 aend, _o = NU.plan([(0, [b, b2])])
 check([n for _h, _k, _a, n, _b in aend] == ["-K1", "-K2"] and aend[0][0] is b2.attribute, "Nummerierung: oben vor unten")
 
-de = set(katiecad_i18n.TEXTE["de"]); en = set(katiecad_i18n.TEXTE["en"])
+de = set(relaycad_i18n.TEXTE["de"]); en = set(relaycad_i18n.TEXTE["en"])
 check(de == en, "i18n Paritaet %s" % (de ^ en))
 for t in S.TYPEN:
     check("rep." + t in de, "i18n rep." + t)

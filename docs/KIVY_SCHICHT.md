@@ -1,14 +1,14 @@
-# Die Kivy-Schicht (`katiecad/ui/kt/`)
+# Die Kivy-Schicht (`relaycad/ui/kt/`)
 
-Dieses Dokument richtet sich an alle, die am Code von KatieCAD arbeiten. Es erklärt, wie
+Dieses Dokument richtet sich an alle, die am Code von RelayCAD arbeiten. Es erklärt, wie
 die Oberfläche auf Kivy läuft, obwohl das Programm gegen die **tkinter**-Schnittstelle
 geschrieben ist, wo welcher Teil liegt und worauf man beim Ändern achten muss.
 
 ## Grundidee in einem Satz
 
-Das gesamte Programm (`katiecad/ui/app.py`, Dialoge, Seitenleiste …) ruft ganz normal
+Das gesamte Programm (`relaycad/ui/app.py`, Dialoge, Seitenleiste …) ruft ganz normal
 `tkinter`, `tkinter.ttk`, `tkinter.font` usw. auf. Beim Start ersetzt
-`katiecad/ui/kt/installieren()` diese Module in `sys.modules` durch eigene Module, die
+`relaycad/ui/kt/installieren()` diese Module in `sys.modules` durch eigene Module, die
 dieselbe Schnittstelle anbieten, aber mit Kivy (OpenGL) zeichnen. **Die Programmlogik
 merkt davon nichts** – sie bleibt reiner Tk-Code.
 
@@ -16,8 +16,8 @@ merkt davon nichts** – sie bleibt reiner Tk-Code.
  app.py, dialogs.py, …     import tkinter as tk; tk.Canvas(...).create_line(...)
             │
             ▼
- sys.modules["tkinter"]  ──►  katiecad/ui/kt/tkmod.py   (statt des echten tkinter)
- sys.modules["tkinter.ttk"] ► katiecad/ui/kt/ttkmod.py
+ sys.modules["tkinter"]  ──►  relaycad/ui/kt/tkmod.py   (statt des echten tkinter)
+ sys.modules["tkinter.ttk"] ► relaycad/ui/kt/ttkmod.py
             │
             ▼
  Kivy: ein Fenster, Uhr (Clock), Maus/Tastatur, OpenGL-Zeichenbefehle
@@ -25,30 +25,30 @@ merkt davon nichts** – sie bleibt reiner Tk-Code.
 
 ## Tk oder Kivy – wer entscheidet?
 
-`katiecad/ui/kt/__init__.py`, Funktion `oberflaeche_waehlen()` (aufgerufen ganz am Anfang
-von `main.py` / `katiecad/__main__.py`):
+`relaycad/ui/kt/__init__.py`, Funktion `oberflaeche_waehlen()` (aufgerufen ganz am Anfang
+von `main.py` / `relaycad/__main__.py`):
 
 | Situation | Ergebnis |
 |---|---|
 | normal | Kivy |
-| Umgebungsvariable `KATIECAD_UI=tk` | echtes Tk wie früher |
+| Umgebungsvariable `RELAYCAD_UI=tk` | echtes Tk wie früher |
 | Kivy fehlt oder kann kein OpenGL-Fenster öffnen | automatisch echtes Tk |
-| `KATIECAD_TITELLEISTE=system` | Kivy, aber mit der Titelleiste des Betriebssystems |
-| `KATIECAD_SCHRIFT=<Name>` | Linux, Schriftfamilie der Oberfläche (Standard: Noto Sans / Open Sans / Liberation Sans, sonst DejaVu Sans) |
-| `KATIECAD_SKALIERUNG=1.25` | Kivy, Schriftgrößen um den Faktor vergrößert (0,5 bis 3), falls die Oberfläche auf einem Bildschirm zu klein wirkt |
+| `RELAYCAD_TITELLEISTE=system` | Kivy, aber mit der Titelleiste des Betriebssystems |
+| `RELAYCAD_SCHRIFT=<Name>` | Linux, Schriftfamilie der Oberfläche (Standard: Noto Sans / Open Sans / Liberation Sans, sonst DejaVu Sans) |
+| `RELAYCAD_SKALIERUNG=1.25` | Kivy, Schriftgrößen um den Faktor vergrößert (0,5 bis 3), falls die Oberfläche auf einem Bildschirm zu klein wirkt |
 
 Die Tk-Variante ist **keine Altlast**, sondern die Rückfallebene: Auf Rechnern ohne
-brauchbares OpenGL startet KatieCAD damit trotzdem. Sie darf deshalb nicht entfernt werden,
+brauchbares OpenGL startet RelayCAD damit trotzdem. Sie darf deshalb nicht entfernt werden,
 und neuer Programmcode muss weiterhin unter beiden Oberflächen laufen.
 
 Zum Vergleichen und Fehlersuchen einfach beide Varianten starten:
 
 ```powershell
 python main.py
-$env:KATIECAD_UI = "tk"; python main.py
+$env:RELAYCAD_UI = "tk"; python main.py
 ```
 
-Im Logbuch steht beim Start, welche Oberfläche läuft (`[KatieCAD] Oberflaeche: Kivy, Text: GDI (wie Tk)`).
+Im Logbuch steht beim Start, welche Oberfläche läuft (`[RelayCAD] Oberflaeche: Kivy, Text: GDI (wie Tk)`).
 
 ## Die Dateien
 
@@ -68,8 +68,8 @@ Im Logbuch steht beim Start, welche Oberfläche läuft (`[KatieCAD] Oberflaeche:
 | `dlgmod.py` | `filedialog`, `colorchooser` (systemeigene Dialoge), `messagebox`, `simpledialog` |
 | `titelleiste.py` | eigene Titelleiste des Hauptfensters inkl. Knopf „über alle Monitore“ |
 
-Dazu gehört `installer/hooks/hook-katiecad.ui.kt.py`: Er sorgt dafür, dass PyInstaller die
-Kivy-Bibliotheken (SDL2, GLEW, ANGLE) in die fertige `KatieCAD.exe` packt.
+Dazu gehört `installer/hooks/hook-relaycad.ui.kt.py`: Er sorgt dafür, dass PyInstaller die
+Kivy-Bibliotheken (SDL2, GLEW, ANGLE) in die fertige `RelayCAD.exe` packt.
 
 ## Namenskonventionen
 
@@ -146,7 +146,7 @@ Scrollbar scrollt) sind – wie in Tk – Bindungen auf den Klassennamen und ste
 * Datei- und Farbauswahl bleiben die Dialoge des Betriebssystems: `dlgmod.py` öffnet sie
   über ein unsichtbares echtes Tk.
 * Kontextmenüs (`Menu.tk_popup`) und Combobox-Listen sind Popups aus `klassen.py`. Die
-  Menüleiste zeichnet KatieCAD selbst (`katiecad/ui/menuleiste.py`).
+  Menüleiste zeichnet RelayCAD selbst (`relaycad/ui/menuleiste.py`).
 
 ## Bekannte Unterschiede zu Tk – und wie sie abgefangen sind
 
@@ -175,7 +175,7 @@ Diese Stellen haben schon Fehler verursacht; wer dort ändert, sollte sie kennen
    oder das Widget selbst; Canvas in `canvas.py`; ttk in `ttkmod.py`).
 3. Ändert sie Größe oder Lage: `self._kt_layout_planen()`; ändert sie nur das Aussehen:
    `self._kt_neu_zeichnen()`. Nie direkt zeichnen.
-4. Beide Oberflächen starten und vergleichen (`KATIECAD_UI=tk`).
+4. Beide Oberflächen starten und vergleichen (`RELAYCAD_UI=tk`).
 
 ## Prüfen
 

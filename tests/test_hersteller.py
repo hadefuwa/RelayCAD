@@ -2,10 +2,10 @@ import sys, os, json, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-from katiecad.model import blocks as B
-from katiecad.reports import netz as N, daten as D, daten_listen as DL, seiten as S
+import relaycad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+from relaycad.model import blocks as B
+from relaycad.reports import netz as N, daten as D, daten_listen as DL, seiten as S
 ok = 0
 def check(c, m):
     global ok
@@ -115,14 +115,14 @@ try:
         {"typ": "linie", "x1": 0, "y1": 0, "x2": 1, "y2": 1},
         {"typ": "maske", "x": 1, "y": 2, "werte": {"IND": "IND", "TYP": "TYP", "PER": "PER"}, "rolle": "haupt"},
         {"typ": "maske", "x": 1, "y": 2, "werte": {"IND": "IND", "MAN": "Mein", "TYP": "TYP", "PER": "PER"}}]}}
-    for name, nl in (("a.katieblock", "\n"), ("b.katieblock", "\r\n")):
+    for name, nl in (("a.relayblock", "\n"), ("b.relayblock", "\r\n")):
         txt = json.dumps(daten, indent=2, ensure_ascii=False)
         with open(os.path.join(tmp, name), "w", encoding="utf-8", newline="") as f:
             f.write(txt.replace("\n", nl))
-    vor = {n: open(os.path.join(tmp, n), encoding="utf-8", newline="").read() for n in ("a.katieblock", "b.katieblock")}
+    vor = {n: open(os.path.join(tmp, n), encoding="utf-8", newline="").read() for n in ("a.relayblock", "b.relayblock")}
     check(SM.main([tmp, "--pruefen"]) == 0 and all(open(os.path.join(tmp, n), encoding="utf-8", newline="").read() == v for n, v in vor.items()), "Prüfmodus ändert nichts")
     SM.main([tmp])
-    for name, nl in (("a.katieblock", "\n"), ("b.katieblock", "\r\n")):
+    for name, nl in (("a.relayblock", "\n"), ("b.relayblock", "\r\n")):
         roh = open(os.path.join(tmp, name), encoding="utf-8", newline="").read()
         neu = json.loads(roh)
         w = [e for e in neu["block"]["elemente"] if e["typ"] == "maske"]
@@ -130,15 +130,15 @@ try:
         check(w[1]["werte"]["MAN"] == "Mein", "vorhandenes MAN bleibt " + name)
         check(("\r\n" in roh) == (nl == "\r\n") and ("\n" in roh.replace("\r\n", "")) == (nl == "\n"), "Zeilenenden bleiben " + name)
         check(neu["block"]["elemente"][0] == daten["block"]["elemente"][0], "Rest unverändert " + name)
-    roh1 = open(os.path.join(tmp, "a.katieblock"), encoding="utf-8", newline="").read()
+    roh1 = open(os.path.join(tmp, "a.relayblock"), encoding="utf-8", newline="").read()
     SM.main([tmp])
-    check(open(os.path.join(tmp, "a.katieblock"), encoding="utf-8", newline="").read() == roh1, "zweiter Lauf ändert nichts")
+    check(open(os.path.join(tmp, "a.relayblock"), encoding="utf-8", newline="").read() == roh1, "zweiter Lauf ändert nichts")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 # --- bundled symbols: every device mask has MAN, nothing else changed in the field list
 import glob
-sym = glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "symbols", "*", "*.katieblock"))
+sym = glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "symbols", "*", "*.relayblock"))
 if sym:
     fehlt = []
     for f in sym:

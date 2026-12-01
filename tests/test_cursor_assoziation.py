@@ -4,8 +4,8 @@ from types import SimpleNamespace as NS
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.model.core import BEFEHLE
-from katiecad.ui import app as A
+from relaycad.model.core import BEFEHLE
+from relaycad.ui import app as A
 
 ok = 0
 def check(c, m):
@@ -37,22 +37,22 @@ check(kreuz(1)[0][2] - kreuz(1)[0][0] >= 6, "Mindestlaenge")
 check(A.CadApp._cursor_prozent_lesen.__func__ if hasattr(A.CadApp._cursor_prozent_lesen, "__func__") else A.CadApp._cursor_prozent_lesen, "lesen vorhanden")
 
 # file association
-iss = lies("installer/KatieCAD.iss")
+iss = lies("relaycad_skin/installer/RelayCAD.iss")
 check("ChangesAssociations=yes" in iss and ".cadjson" in iss and ".katieprj" in iss, "Inno: Zuordnung")
 check('Tasks: assoc' in iss and 'Name: "assoc"' in iss and '"%1"' in iss, "Inno: Aufgabe und Befehl mit %1")
 check(iss.count("uninsdeletekey") >= 2, "Inno: wird beim Deinstallieren entfernt")
 import xml.dom.minidom as md
-d = md.parseString(lies("installer/katiecad-mime.xml"))
+d = md.parseString(lies("installer/relaycad-mime.xml"))
 globs = [g.getAttribute("pattern") for g in d.getElementsByTagName("glob")]
-check(globs == ["*.cadjson", "*.katieprj"], "MIME: Endungen")
+check(globs == ["*.cadjson", "*.relayprj", "*.katieprj"], "MIME: Endungen")
 for f in ("installer/build_deb.sh", "installer/build_appimage.sh"):
     t = lies(f)
-    check("MimeType=application/x-katiecad;application/x-katiecad-project;" in t and "katiecad-mime.xml" in t, f)
+    check("MimeType=application/x-relaycad;application/x-relaycad-project;" in t and "relaycad-mime.xml" in t, f)
 check("update-mime-database" in lies("installer/build_deb.sh"), "deb: MIME-Datenbank aktualisieren")
 check("%F" in lies("installer/build_deb.sh"), "Exec mit %F")
 check("CFBundleDocumentTypes" in lies("tools/macos_plist.py"), "macOS")
-check("datei_von_aussen_oeffnen" in lies("katiecad/ui/app.py") and "sys.argv[1:]" in lies("katiecad/ui/app.py"), "Start mit Dateiargument")
-check(re.search(r'eigene_farbe = tk\.BooleanVar\(value=False\)', lies("katiecad/ui/app.py")), "Standard: Farbe von Layer")
+check("datei_von_aussen_oeffnen" in lies("relaycad/ui/app.py") and "sys.argv[1:]" in lies("relaycad/ui/app.py"), "Start mit Dateiargument")
+check(re.search(r'eigene_farbe = tk\.BooleanVar\(value=False\)', lies("relaycad/ui/app.py")), "Standard: Farbe von Layer")
 # layer list: shows the layer of the selection; choosing moves objects, current layer stays
 class Var:
     def __init__(s, v): s.v = v

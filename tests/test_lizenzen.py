@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import lizenzen_sammeln as L
-from katiecad.ui import dialogs
+from relaycad.ui import dialogs
 
 ok = 0
 def check(c, m):

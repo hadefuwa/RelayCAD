@@ -3,7 +3,7 @@ import sys, os, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.fileio import dwg_schreiben as W, cad_import
+from relaycad.fileio import dwg_schreiben as W, cad_import
 
 ok = 0
 def check(c, m):
@@ -101,7 +101,7 @@ neu.fail_32 = False
 txt = cad_import.dxf_doc_als_dwg_speichern(Doc(ents[:1]), "z.dwg")
 check(txt.startswith("ezdwg:") and "1 Elemente" in txt, "cad_import nutzt ezdwg")
 check(not hasattr(cad_import, "oda_verfuegbar"), "ODA entfernt")
-from katiecad.common import i18n
+from relaycad.common import i18n
 for lang in ("de", "en", "es"):
     check(all(k in i18n.TEXTE[lang] for k in ("msg.dwg.bericht", "menu.datei.import", "menu.datei.export", "menu.datei.export_projekt", "dlg.import.alle", "menu.einst.leistung", "msg.leistung", "dlg.import.unbekannt", "msg.dwgp.fertig", "dlg.importziel.titel", "dlg.importziel.frage", "dlg.importziel.neu", "dlg.importziel.einfuegen")), "i18n DWG " + lang)
 import tempfile

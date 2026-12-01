@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata: shown by GNOME Software, KDE Discover and others for the .deb / AppImage.
+     @VERSION@ and @DATE@ are replaced by the build scripts. -->
+<component type="desktop-application">
+  <id>io.github.hadefuwa.RelayCAD</id>
+  <name>RelayCAD</name>
+  <pkgname>relaycad</pkgname>
+  <icon type="stock">relaycad</icon>
+  <summary>2D/3D CAD for electrical engineering</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <developer id="io.github.merecete">
+    <name>Merecete</name>
+  </developer>
+  <description>
+    <p>RelayCAD is a free and open-source 2D/3D CAD program for electrical engineering: switchgear construction, distribution boards and building installation.</p>
+    <p>Wires, devices, cross references, terminals and cables, projects with several sheets, a symbol library, automatic documentation (device list, terminal plan, cable plan, parts list) and simple 3D modelling of control cabinets with layout views and PDF output.</p>
+    <p>Open source under the BSD 3-Clause license. German and English user interface.</p>
+  </description>
+  <categories>
+    <category>Graphics</category>
+    <category>Engineering</category>
+    <category>Electronics</category>
+  </categories>
+  <keywords>
+    <keyword>CAD</keyword>
+    <keyword>electrical</keyword>
+    <keyword>schematic</keyword>
+    <keyword>switchgear</keyword>
+    <keyword>DXF</keyword>
+  </keywords>
+  <url type="homepage">https://github.com/hadefuwa/RelayCAD</url>
+  <url type="bugtracker">https://github.com/hadefuwa/RelayCAD/issues</url>
+  <launchable type="desktop-id">relaycad.desktop</launchable>
+  <provides>
+    <binary>relaycad</binary>
+    <mediatype>application/x-relaycad</mediatype>
+    <mediatype>application/x-relaycad-project</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

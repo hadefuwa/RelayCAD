@@ -2,9 +2,9 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.ui.app as A
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.ui.app as A
 ok = 0
 def check(c, m):
     global ok
@@ -96,7 +96,7 @@ t = a._finde_snap_in_liste([core.Kreis(0, 0, 10), core.Linie(30, 0, 40, 0)], 10.
 check(t is None, "kein Schnitt, wenn die Linie den Kreis nicht trifft")
 # ---- Von Layer: Staerke der neuen Objekte
 a.linienstaerke = Var(); a.linienstaerke.set("0,5"); check(a._staerke_neu() == 0.5, "Staerke 0,5")
-a.linienstaerke.set(katiecad_i18n.tr("tb.von_layer")); check(a._staerke_neu() is None, "Staerke Von Layer = None")
-de = set(katiecad_i18n.TEXTE["de"]); en = set(katiecad_i18n.TEXTE["en"])
+a.linienstaerke.set(relaycad_i18n.tr("tb.von_layer")); check(a._staerke_neu() is None, "Staerke Von Layer = None")
+de = set(relaycad_i18n.TEXTE["de"]); en = set(relaycad_i18n.TEXTE["en"])
 check(de == en, "i18n Paritaet %s" % (de ^ en))
 print(ok, "Checks bestanden")

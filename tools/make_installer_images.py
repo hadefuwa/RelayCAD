@@ -1,4 +1,4 @@
-"""Creates the Windows installer images (Inno Setup) from installer/KatieCAD_Setup_Banner.png.
+"""Creates the Windows installer images (Inno Setup) from installer/RelayCAD_Setup_Banner.png.
 
 Run:  python tools/make_installer_images.py
 Writes installer/wizard_large_<w>.bmp (welcome / finish page, tall) and
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 INST = os.path.join(os.path.dirname(HIER), "installer")
-QUELLE = os.path.join(INST, "KatieCAD_Setup_Banner.png")
+QUELLE = os.path.join(INST, "RelayCAD_Setup_Banner.png")
 
 GROSS = [(164, 314), (192, 386), (246, 459), (328, 604), (410, 797)]
 KLEIN = [(55, 55), (64, 68), (83, 80), (110, 106), (138, 140)]

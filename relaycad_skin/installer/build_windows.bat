@@ -2,8 +2,7 @@
 rem RelayCAD - Windows build (PyInstaller), from anywhere:  relaycad_skin\installer\build_windows.bat
 rem Output: relaycad_skin\installer\dist\RelayCAD\RelayCAD.exe
 rem Next:   iscc relaycad_skin\installer\RelayCAD.iss   (Inno Setup 6) -> ...\release\
-rem Mirrors upstream's installer\build_windows.bat, but starts relaycad.py (skinned) and
-rem ships the RelayCAD assets instead of the KatieCAD mascot/banners.
+rem Starts main.py and ships the RelayCAD assets.
 setlocal
 set "INST=%~dp0"
 pushd "%~dp0..\.."
@@ -33,13 +32,13 @@ pyinstaller --noconfirm --windowed --name RelayCAD ^
   --icon "%ROOT%\relaycad_skin\assets\RelayCAD.ico" ^
   --distpath "%INST%dist" --workpath "%OUT%\work" --specpath "%OUT%" ^
   --additional-hooks-dir "%ROOT%\installer\hooks" ^
-  --collect-submodules katiecad --collect-submodules relaycad_skin ^
+  --collect-submodules relaycad --collect-submodules relaycad_skin ^
   --collect-submodules ezdxf --collect-submodules pypdf --collect-all ezdwg ^
   --add-data "%ROOT%\symbols;symbols" --add-data "%ROOT%\title_blocks;title_blocks" ^
   --add-data "%ROOT%\report_templates;report_templates" --add-data "%OUT%\licenses;licenses" ^
   --add-data "%ROOT%\LICENSE;." --add-data "%ROOT%\THIRD_PARTY_NOTICES.txt;." %DOCS% ^
   --add-data "%ROOT%\relaycad_skin\assets;relaycad_skin\assets" ^
-  "%ROOT%\relaycad.py" || goto fail
+  "%ROOT%\main.py" || goto fail
 
 popd
 echo Done: %INST%dist\RelayCAD\RelayCAD.exe   (next: iscc "%INST%RelayCAD.iss")

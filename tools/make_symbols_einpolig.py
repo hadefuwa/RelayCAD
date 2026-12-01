@@ -17,7 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools import make_symbols as MS                      # noqa: E402
-from katiecad.model.core import (ElektroMaske, AttributDefinition,   # noqa: E402
+from relaycad.model.core import (ElektroMaske, AttributDefinition,   # noqa: E402
                                  Verbindungspunkt)
 
 KATEGORIE = "12 Single-pole"

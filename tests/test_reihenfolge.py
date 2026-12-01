@@ -4,7 +4,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.ui.app import CadApp
+from relaycad.ui.app import CadApp
 
 f = CadApp.reihenfolge_aendern
 

@@ -4,11 +4,11 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.ui.app as A
-import katiecad.electrical.logic as E
-from katiecad.model.project import Projekt
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.ui.app as A
+import relaycad.electrical.logic as E
+from relaycad.model.project import Projekt
 NS = types.SimpleNamespace
 ok = 0
 def check(c, m):
@@ -42,7 +42,7 @@ def make():
 
 
 
-import katiecad.model.geom2d as G
+import relaycad.model.geom2d as G
 import copy
 
 # ---- Messen
@@ -141,7 +141,7 @@ check(isinstance(n, core.Polylinie) and near(n.punkte[1][0], 8) and near(n.punkt
 check(a.versatz_erzeugen(core.Text(0, 0, "x"), (0, 0), 1) is None, "Versatz Text -> None")
 
 # ---- Schnellauswahl
-import katiecad.model.auswahl as AU
+import relaycad.model.auswahl as AU
 els = [core.Linie(0, 0, 1, 1, layer="A"), core.Linie(0, 0, 2, 2, layer="B"), core.Kreis(0, 0, 1, layer="A")]
 check(len(AU.schnellauswahl(els, {"typ": "linie"})) == 2, "QS: Typ")
 check(len(AU.schnellauswahl(els, {"layer": "A"})) == 2, "QS: Layer")
@@ -172,14 +172,14 @@ check(near(dist(a.elemente[0]), dist(a.elemente[1]), 1e-6), "Kette: gleicher Abs
 
 
 # ---- Werkzeug-Icons
-import katiecad.ui.icons as IC
+import relaycad.ui.icons as IC
 png = {n: IC.icon_png(n, "#c29bff") for n in IC.NAMEN}
 check(all(v and v[:4] == b"\x89PNG" for v in png.values()), "Icons: alle als PNG")
 check(len(set(png.values())) == len(IC.NAMEN), "Icons: jedes Symbol ist verschieden")
 check(IC.icon_png("auswahl", "#ff0000") != png["auswahl"], "Icons: Farbe wirkt")
 for k in ("auswahl", "linie", "polylinie", "kreis", "bogen", "ellipse", "spline", "rechteck", "text", "bemassung", "stutzen", "brechen",
           "vpunkt", "verbindung", "querverweis", "maske", "klemme", "kabel", "koordinatenfeld"):
-    check(k in IC.NAMEN and "tb.wz." + k in katiecad_i18n.TEXTE["de"], "Icon + Tooltip-Text: " + k)
+    check(k in IC.NAMEN and "tb.wz." + k in relaycad_i18n.TEXTE["de"], "Icon + Tooltip-Text: " + k)
 
 # ---- Ellipse
 el = core.Ellipse(5, 5, 10, 4, 30)
@@ -281,7 +281,7 @@ a._winkel_linien_klick((5, 0)); a._winkel_linien_klick((5, 1))
 check(a._pts == [], "Winkel 2 Linien: parallel abgelehnt")
 
 # Suche/Ersetzen sieht Winkeltext weiterhin
-import katiecad.electrical.suchen as SU
+import relaycad.electrical.suchen as SU
 bt = core.Bemassung(0, 0, 10, 0, x3=0, y3=10, mx=5, my=5, richtung="winkel", text_override="W1")
 check(len(SU.suche([bt], "W1")) == 1, "Suche: Winkel-Text")
 
@@ -291,6 +291,6 @@ for k, v in (("MESS", "messen"), ("DI", "messen"), ("ABRUNDEN", "abrunden"), ("F
              ("WINKEL", "bem:winkel"), ("KETTE", "bem:kette"), ("VERSATZ", "versatz"), ("QS", "schnellauswahl"), ("WINKELLINIEN", "bem:winkel_linien")):
     check(core.BEFEHLE.get(k) == v, "Befehl " + k)
 
-de = set(katiecad_i18n.TEXTE["de"]); en = set(katiecad_i18n.TEXTE["en"])
+de = set(relaycad_i18n.TEXTE["de"]); en = set(relaycad_i18n.TEXTE["en"])
 check(de == en, "i18n Paritaet %s" % (de ^ en))
 print(ok, "Checks bestanden")

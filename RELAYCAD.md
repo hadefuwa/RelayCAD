@@ -1,8 +1,9 @@
-# RelayCAD
+# RelayCAD developer notes
 
-RelayCAD is [KatieCAD](https://github.com/Merecete/KatieCAD) (BSD 3-Clause, © Merecete)
-with a professional, EPLAN-inspired skin: charcoal interface, white drawing sheet,
-blue symbols and device tags, red wires, and RelayCAD branding.
+RelayCAD is an electrical CAD program for circuit diagrams, multi-sheet projects and
+automatic documentation. It began as a fork of [KatieCAD](https://github.com/Merecete/KatieCAD)
+by Merecete (BSD 3-Clause, (c) Merecete) and is now its own project. The licence and the
+credit to KatieCAD stay (see `LICENSE` and `THIRD_PARTY_NOTICES.txt`).
 
 ## Run
 
@@ -10,28 +11,37 @@ Double-click `start_relaycad.bat`. On first run it creates `.venv` and installs 
 dependencies, then starts RelayCAD with the MCP drawing bridge on. Equivalent:
 
 ```
-python relaycad.py --bridge
+python main.py --bridge
 ```
 
-`python main.py` still starts plain, unskinned KatieCAD.
+`python -m relaycad` does the same. `RELAYCAD_UI=tk python main.py` starts the plain Tk
+interface without the RelayCAD look.
 
-## How the skin works
+## Layout of the code
 
-Nothing under `katiecad/` is edited. `relaycad.py` starts the app and calls
-`relaycad_skin.anwenden()`, which patches a few points at start-up:
+| Folder | Content |
+|---|---|
+| `relaycad/` | the program: model, electrical logic, file I/O, reports, UI, MCP bridge (`automation.py`) |
+| `relaycad_skin/` | the RelayCAD look (charcoal interface, white sheet, blue symbols, red wires), behaviour fixes and the tutorial. Applied at start-up by `relaycad_skin.anwenden()` (called from `main.py`) |
+| `mcp_server/` | the MCP server (`relaycad_mcp.py`) that talks to the running program |
+| `symbols/` | the symbol library (`*.relayblock`) |
+| `installer/`, `relaycad_skin/installer/` | PyInstaller hooks and packaging; the Windows build is `relaycad_skin/installer/build_windows.bat` + `RelayCAD.iss` |
+| `tests/` | standalone test scripts: `python tests/test_xxx.py` |
+
+## The look (relaycad_skin)
+
+`relaycad_skin.anwenden()` patches a few well-defined points at start-up:
 
 | What | Where |
 |---|---|
-| Interface colours | `relaycad_skin/palette.py` → `CHROME`, `CHROME_LITERALE` |
-| Drawing colours (main canvas only) | `palette.py` → `ZEICHNUNG`, `SHEET_BG`, `SHEET_RASTER` |
-| Product name | `palette.py` → `NAME` |
+| Interface colours | `relaycad_skin/palette.py` -> `CHROME`, `CHROME_LITERALE` |
+| Drawing colours (main canvas only) | `palette.py` -> `ZEICHNUNG`, `SHEET_BG`, `SHEET_RASTER` |
+| Product name | `palette.py` -> `NAME` |
 | Logo, icon, About banner | `relaycad_skin/assets/` (regenerate with `python relaycad_skin/make_assets.py`) |
 
-Drawing colours are swapped only on screen and in coloured PDF/print output, so saved
-files keep upstream's colours and stay compatible with KatieCAD. Only upstream's exact
-palette colours are swapped; a colour a user picks is drawn as picked. Dialogs that list
-raw colour values (e.g. the Layers dialog) still show upstream's hex codes. The skin needs the default Kivy interface
-(not `KATIECAD_UI=tk`).
+Drawing colours are swapped only on screen and in coloured PDF/print output, so saved files
+keep the original colours. Only exact palette colours are swapped; a colour a user picks is
+drawn as picked. The look needs the default Kivy interface (not `RELAYCAD_UI=tk`).
 
 ## Tutorial: first circuit
 
@@ -41,26 +51,32 @@ yellow card beside it says what to do. Nothing is simulated: the user does each 
 tour watches the program's own state (symbol bar open, symbol picked, block placed, wires
 drawn) to move on. A symbol placed off its target is undone with an explanation, because its
 pins would not meet the next symbol's pins. The card can always be left with "Quit tour".
+The tour also offers itself once, the first time RelayCAD starts.
 
 It lives in `relaycad_skin/tutorial.py` and adds its Help entry by wrapping
-`CadApp._build_menu`. Texts are English and German (Spanish and French show English).
-For tests, the MCP bridge has `pick_symbol` and `click_canvas`, which do what a double-click
-in the symbol bar and a mouse click on the drawing do.
+`CadApp._build_menu`. Texts are English and German (Spanish and French show English). For
+tests, the MCP bridge has `pick_symbol` and `click_canvas`, which do what a double-click in the
+symbol bar and a mouse click on the drawing do.
 
-## Project files
+## Files and compatibility
 
-RelayCAD projects are saved as `<name>.relayprj` (same content as KatieCAD's
-`.katieprj`). Older `.katieprj` projects open normally and keep saving to their own
-file; renaming a project converts it. Sheets stay `.cadjson`.
+| | RelayCAD writes | Also opens |
+|---|---|---|
+| Drawings | `.cadjson` | |
+| Projects | `<name>.relayprj` | `.katieprj` (keeps its own file; renaming converts it) |
+| Block / device files | `*.relayblock` | `*.katieblock` |
 
-## Taking upstream updates
+The `"format"` marker inside these files keeps KatieCAD's spelling (`katiecad-block`,
+`katiecad-projekt`), so the contents stay interchangeable with KatieCAD; only the file
+extension differs.
 
-```
-git fetch upstream
-git merge upstream/main
-```
+Settings live in `%APPDATA%\RelayCAD\` (Windows; `~/.config/RelayCAD` on Linux). On the first
+start after the rename the old `KatieCAD` settings folder is copied there and left in place.
+Environment variables are `RELAYCAD_*`; the old `KATIECAD_*` names still work.
 
-Conflicts can only come from the 4-line MCP bridge hook in `main()` of
-`katiecad/ui/app.py`. If upstream renames one of the patched functions
-(`_base.farbe`, `_symbol_datei`, `lade_konfiguration`, `CadApp.__init__`,
-`Wm.title`), adjust `relaycad_skin/__init__.py`.
+## Taking changes from KatieCAD
+
+The code is no longer a thin layer over KatieCAD: the package was renamed to `relaycad`,
+so `git merge upstream/main` will conflict wherever upstream touched a file. To take a new
+KatieCAD release, diff it against the version this code was last synced with
+(upstream v1.2.3) and port what is wanted by hand.

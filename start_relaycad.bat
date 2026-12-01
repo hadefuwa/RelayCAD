@@ -1,5 +1,5 @@
 @echo off
-rem Starts RelayCAD (KatieCAD + RelayCAD skin) with the MCP bridge on.
+rem Starts RelayCAD with the MCP drawing bridge on.
 rem First run: creates .venv and installs the dependencies.
 setlocal
 cd /d "%~dp0"
@@ -24,7 +24,7 @@ echo Setting up .venv ...
 ".venv\Scripts\python.exe" -m pip install -q -r requirements.txt -r mcp_server\requirements.txt || goto fail
 
 :run
-".venv\Scripts\python.exe" relaycad.py --bridge
+".venv\Scripts\python.exe" main.py --bridge
 if errorlevel 1 pause
 exit /b 0
 

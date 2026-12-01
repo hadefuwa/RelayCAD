@@ -1,7 +1,7 @@
 """Backup files (.bak) and autosave (fileio/sicherung.py) - without Tk."""
 import os, sys, tempfile, json, time
 sys.path.insert(0, ".")
-from katiecad.fileio import sicherung as S
+from relaycad.fileio import sicherung as S
 
 n = 0
 def ok(c, t):

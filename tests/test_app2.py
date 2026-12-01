@@ -4,10 +4,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.ui.app as A
-from katiecad.model.project import Projekt
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.ui.app as A
+from relaycad.model.project import Projekt
 NS = types.SimpleNamespace
 ok = 0
 def check(c, m):
@@ -163,7 +163,7 @@ a.blatt_umbenennen(1); check(p.blaetter[1].name == "Abgang" and mb.showinfo.call
 shutil.rmtree(tmp, ignore_errors=True)
 
 # ---- Rename project
-from katiecad.model.project import ProjektFehler as _PF
+from relaycad.model.project import ProjektFehler as _PF
 _t = tempfile.mkdtemp()
 _p = Projekt.erstellen("Alt", _t); _p.blatt_hinzufuegen("B1")
 open(_p.blatt_pfad(0), "w").write("{}"); _p.speichern()
@@ -188,7 +188,7 @@ assert _q.umbenennen("Q2") is False and os.path.isfile(os.path.join(_t, "Sonstwi
 print("Projekt umbenennen OK")
 
 # ---- Only one dialog at a time
-import katiecad.ui.dialogs as _D
+import relaycad.ui.dialogs as _D
 class _FD:
     def __init__(self, master=None): self.master = master; self.alive = True
     def winfo_exists(self): return self.alive

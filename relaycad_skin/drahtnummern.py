@@ -1,5 +1,5 @@
 """Wire numbers (EPLAN style) for the current sheet - used by the Electrical menu, the
-toolbar button and the MCP bridge (katiecad.automation.number_wires).
+toolbar button and the MCP bridge (relaycad.automation.number_wires).
 
 A net = wire segments joined where their ends meet, at junctions and THROUGH terminals
 (the number continues across a terminal); devices separate nets. Each net gets one
@@ -12,8 +12,8 @@ already shows (so re-running keeps your numbers) > a cross-reference arrow on th
 import math
 from collections import Counter
 
-from katiecad.electrical.logic import verbindungspunkte
-from katiecad.model.core import (BlockReferenz, Klemme, Layer, Leitung, Querverweis, Text,
+from relaycad.electrical.logic import verbindungspunkte
+from relaycad.model.core import (BlockReferenz, Klemme, Layer, Leitung, Querverweis, Text,
                                  Verbindung)
 
 LAYER = "WIRE_NO"

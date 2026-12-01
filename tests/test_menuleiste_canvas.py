@@ -20,7 +20,7 @@ fake.TclError, fake.Frame, fake.Toplevel, fake.Canvas, fake.Label = TclError, _W
 fake.LEFT = fake.BOTH = fake.X = fake.RIGHT = None
 sys.modules["tkinter"] = fake
 font = types.ModuleType("tkinter.font"); sys.modules["tkinter.font"] = font; fake.font = font
-from katiecad.ui import menuleiste as ml
+from relaycad.ui import menuleiste as ml
 class Menu:
     def __init__(self, e): self.e = e; self.tk = types.SimpleNamespace(globalgetvar=lambda v: 1)
     def index(self, _): return len(self.e) - 1

@@ -1,5 +1,14 @@
 # Changes
 
+## 1.3.0 (RelayCAD)
+- New: **Tutorial: first circuit** (Help menu): a guided tour inside the program. A pulsing yellow ring marks where to click and a yellow card says what to do; you build a motor starter (breaker, contactor, motor) and see the wires draw themselves. It waits for you, undoes a symbol placed off its target and can be left at any time. It also offers itself once, the first time the program starts.
+- New: **MCP drawing interface** (54 tools): draw, place library symbols and wires, edit and inspect elements, sheets and projects, terminals and cables, cross references, wire numbers and nets, PDF export, menus, buttons and views, screenshots.
+- New: EPLAN-style references (sheet-row-column), wire numbering (Electrical > Number wires), relay coils without contact-mirror graphic, a contact mirror that lists each pole, readable pin labels in rotated symbols.
+- Change: **Renamed to RelayCAD throughout.** Program package `relaycad`, settings in `RelayCAD` (the old KatieCAD settings are copied on the first start), environment variables `RELAYCAD_*` (the old `KATIECAD_*` still work), MCP server `relaycad`. Block files are now `*.relayblock` and projects `*.relayprj`; `*.katieblock` and `*.katieprj` files still open. The format marker inside files is unchanged, so contents stay interchangeable with KatieCAD.
+- Fix: Layout bar Zoom + / - / Fit work without an active viewport; oversized A3 title block templates (English, French).
+
+The entries below are the changes of KatieCAD, on which RelayCAD is based (BSD 3-Clause, (c) Merecete).
+
 ## 1.2.3
 - Fix: **Ctrl shortcuts (Ctrl+C, Ctrl+V, Ctrl+X and others) on Windows:** if the system reports the control character instead of the letter for Ctrl+letter, the shortcut was not recognised. The letter is now taken from the key itself. With the environment variable `KATIECAD_TASTENLOG=1` the program prints every key press to the terminal (for troubleshooting).
 - Fix: **Input windows in the colours of the program:** the small prompt windows (scale factor, page number, names, dimensions and more) were white in the plain Tk look and in English only ("Cancel", "Illegal value"). They now use the colours and controls of the other dialogs, with labels and error messages in all four languages.

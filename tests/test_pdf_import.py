@@ -2,7 +2,7 @@ import sys, os, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.fileio import pdf_import as P
+from relaycad.fileio import pdf_import as P
 
 
 def pdf_bauen(inhalt, form=None, mit_layern=True):
@@ -97,8 +97,8 @@ def test_tounicode():
 
 def test_bild():
     from PIL import Image
-    from katiecad.fileio import bild_import as B
-    from katiecad.model import core
+    from relaycad.fileio import bild_import as B
+    from relaycad.model import core
     td = tempfile.mkdtemp()
     f1 = os.path.join(td, "a.png"); f2 = os.path.join(td, "b.png")
     Image.new("RGB", (40, 20), (200, 30, 30)).save(f1)
@@ -129,8 +129,8 @@ def test_bild():
 
 
 def test_layer_export():
-    from katiecad.model import core
-    from katiecad.fileio import pdf_import as P
+    from relaycad.model import core
+    from relaycad.fileio import pdf_import as P
     td = tempfile.mkdtemp()
     sp = core.PdfSeite(210, 297)
     sp.ebene = "Wände"; sp.linie([(10, 10), (100, 10)], 0.3)

@@ -4,11 +4,11 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.ui.app as A
-import katiecad.electrical.logic as E
-from katiecad.model.project import Projekt
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.ui.app as A
+import relaycad.electrical.logic as E
+from relaycad.model.project import Projekt
 NS = types.SimpleNamespace
 ok = 0
 def check(c, m):
@@ -41,7 +41,7 @@ def make():
     return a
 
 
-import katiecad.electrical.suchen as SU
+import relaycad.electrical.suchen as SU
 import tempfile, shutil, json
 
 # ---- Find / replace on element objects
@@ -85,7 +85,7 @@ check(len(th2) == 1 and th2[0].art == "maske" and th2[0].feld == "IND", "Maskenw
 shutil.rmtree(tmp, ignore_errors=True)
 
 # ---- Dialog logic (without Tk): search + replace over the whole project
-import katiecad.ui.dialogs as D
+import relaycad.ui.dialogs as D
 D.messagebox = MagicMock(); D.messagebox.askyesno.return_value = True
 tmp = tempfile.mkdtemp()
 pr = Projekt.erstellen("T", tmp); pr.blatt_hinzufuegen("A"); pr.blatt_hinzufuegen("B"); pr.aktiv = 0
@@ -131,7 +131,7 @@ check(len(dl._treffer) == 1 and dl._treffer[0].element is t2, "Nur Auswahl: nur 
 dl.ersetzen(nur_auswahl=False)
 check(t1.inhalt == "Motor A" and t2.inhalt == "Pumpe B", "Nur Auswahl: ersetzt nur im markierten Objekt")
 ap.auswahl = []; dl.v_status = MagicMock(); dl.suchen()
-check(dl._treffer == [] and dl.v_status.set.call_args[0][0] == katiecad_i18n.tr("dlg.sr.keine_auswahl"), "Nur Auswahl ohne Markierung: Hinweis")
+check(dl._treffer == [] and dl.v_status.set.call_args[0][0] == relaycad_i18n.tr("dlg.sr.keine_auswahl"), "Nur Auswahl ohne Markierung: Hinweis")
 shutil.rmtree(tmp, ignore_errors=True)
 
 # ---- Match properties
@@ -149,7 +149,7 @@ check((sz.winkel, sz.abstand) == (30.0, 2.0), "Schraffur: Winkel/Abstand")
 
 # ---- Purge unused layers
 a = make()
-from katiecad.model.core import Layer
+from relaycad.model.core import Layer
 a.layers = {"0": Layer("0"), "Alt": Layer("Alt"), "Genutzt": Layer("Genutzt"), "NurBlock": Layer("NurBlock"), "E_LINES": Layer("E_LINES")}
 a.elemente = [core.Linie(0, 0, 1, 1, layer="Genutzt"),
               core.BlockReferenz(0, 0, "B", [core.Linie(0, 0, 1, 1, layer="NurBlock")])]
@@ -159,6 +159,6 @@ a.aktiver_layer = NS(get=lambda: "Alt")
 check(a.ungenutzte_layer() == [], "Bereinigen: aktiver Layer bleibt")
 
 # ---- i18n parity
-de = set(katiecad_i18n.TEXTE["de"]); en = set(katiecad_i18n.TEXTE["en"])
+de = set(relaycad_i18n.TEXTE["de"]); en = set(relaycad_i18n.TEXTE["en"])
 check(de == en, "i18n Paritaet %s" % (de ^ en))
 print(ok, "Checks bestanden")

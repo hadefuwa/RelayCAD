@@ -1,19 +1,21 @@
-"""RelayCAD skin for KatieCAD.
+"""RelayCAD look and behaviour layer.
 
-A pure overlay: nothing in katiecad/ is edited, so upstream updates merge cleanly.
-`anwenden()` patches a few well-defined points at start-up (see relaycad.py):
+RelayCAD started as a fork of KatieCAD (BSD 3-Clause, (c) Merecete). This package holds what makes it
+RelayCAD: the EPLAN-style look and the behaviour changes. `anwenden()` patches a few well-defined
+points at start-up (see main.py):
 
-  * colours   - the Kivy layer's colour parser (`katiecad.ui.kt._base.farbe`) and the
+  * colours   - the Kivy layer's colour parser (`relaycad.ui.kt._base.farbe`) and the
                 FARBEN scheme: violet chrome -> charcoal, purple accent -> blue;
-                on the drawing canvas and in coloured PDF output, upstream's
-                default element colours -> EPLAN-style blue/red/green on a white
+                on the drawing canvas and in coloured PDF output, the default
+                element colours -> EPLAN-style blue/red/green on a white
                 sheet. Only exact palette colours are swapped (a violet the user
                 picks stays violet), and saved files keep their colours.
-  * name      - window titles and UI texts say RelayCAD instead of KatieCAD.
+  * name      - window titles and UI texts say RelayCAD.
   * images    - logo, window icon, About banner from relaycad_skin/assets;
                 the mascot is not shown.
+  * tutorial  - Help > Tutorial: first circuit (tutorial.py).
 
-Works with the default Kivy interface (not with KATIECAD_UI=tk).
+Works with the default Kivy interface (not with RELAYCAD_UI=tk).
 """
 import os
 import sys
@@ -24,11 +26,11 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 # upstream file name -> skin file (None = hide)
 BILDER = {
-    "KatieCAD.png": "RelayCAD.png",
-    "KatieCAD.ico": "RelayCAD.ico",
-    "KatieCAD_Banner.png": "RelayCAD_Banner.png",
-    "KatieCAD_Banner_dunkel.png": "RelayCAD_Banner_hell.png",
-    "KatieCAD_Maskottchen.png": None,
+    "RelayCAD.png": "RelayCAD.png",
+    "RelayCAD.ico": "RelayCAD.ico",
+    "RelayCAD_Banner.png": "RelayCAD_Banner.png",
+    "RelayCAD_Banner_dunkel.png": "RelayCAD_Banner_hell.png",
+    "RelayCAD_Maskottchen.png": None,
 }
 
 
@@ -53,11 +55,11 @@ def _zeichnung(farbe):
 
 # ------------------------------------------------------------ patches
 def _farben_patchen():
-    from katiecad.model import core
+    from relaycad.model import core
     core.FARBSCHEMEN["violett"].update(P.CHROME)
     core.FARBEN.update(P.CHROME)
 
-    from katiecad.ui.kt import _base
+    from relaycad.ui.kt import _base
     original = _base.farbe
 
     def farbe(name, standard=(0, 0, 0, 1)):
@@ -116,7 +118,7 @@ def zeichenflaeche_patchen(canvas):
 
 
 def _texte_patchen():
-    from katiecad.common.i18n import TEXTE
+    from relaycad.common.i18n import TEXTE
     for code, sprache in TEXTE.items():
         for k, v in sprache.items():
             if isinstance(v, str) and P.UPSTREAM_NAME in v:
@@ -127,7 +129,7 @@ def _texte_patchen():
 
 def _pdf_patchen():
     """PDF / print in colour: same drawing colours as on screen (black/white unchanged)."""
-    from katiecad.fileio import pdf
+    from relaycad.fileio import pdf
     original = pdf._pdf_farbe
 
     def _pdf_farbe(el, layers, farbig):
@@ -209,12 +211,12 @@ def _app_patchen(app_modul):
 
 
 def anwenden():
-    """Call after katiecad.ui.kt.oberflaeche_waehlen() and before app.main()."""
+    """Call after relaycad.ui.kt.oberflaeche_waehlen() and before app.main()."""
     from relaycad_skin import fixes, tutorial
     tk = sys.modules.get("tkinter")
     if not getattr(tk, "KT_SCHICHT", False):
         print("[RelayCAD] skin needs the Kivy interface; running unskinned.")
-        from katiecad.ui import app as app_modul
+        from relaycad.ui import app as app_modul
         fixes.anwenden(app_modul)              # behaviour fixes: any interface
         tutorial.anwenden(app_modul)           # Help > Tutorial
         return False
@@ -222,7 +224,7 @@ def anwenden():
     _texte_patchen()
     _titel_patchen()
     _pdf_patchen()
-    from katiecad.ui import app as app_modul   # only after the colour patches
+    from relaycad.ui import app as app_modul   # only after the colour patches
     _konfig_patchen(app_modul)
     _bilder_patchen(app_modul)
     _app_patchen(app_modul)

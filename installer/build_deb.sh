@@ -1,63 +1,64 @@
 #!/bin/sh
-# Builds a .deb package from the PyInstaller output (dist/KatieCAD).
+# Builds a .deb package from the PyInstaller output (dist/RelayCAD).
 # Usage: installer/build_deb.sh <version> [arch]
 set -e
 VER="$1"; ARCH="${2:-amd64}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PKG="$ROOT/build/deb/katiecad_${VER}_${ARCH}"
+PKG="$ROOT/build/deb/relaycad_${VER}_${ARCH}"
 rm -rf "$PKG"
-mkdir -p "$PKG/DEBIAN" "$PKG/opt/katiecad" "$PKG/usr/bin" \
+mkdir -p "$PKG/DEBIAN" "$PKG/opt/relaycad" "$PKG/usr/bin" \
          "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/256x256/apps" "$PKG/usr/share/pixmaps"
-cp -r "$ROOT/dist/KatieCAD/." "$PKG/opt/katiecad/"
-ln -s /opt/katiecad/KatieCAD "$PKG/usr/bin/katiecad"
-cp "$ROOT/KatieCAD.png" "$PKG/usr/share/icons/hicolor/256x256/apps/katiecad.png"
-cp "$ROOT/KatieCAD.png" "$PKG/usr/share/pixmaps/katiecad.png"
-mkdir -p "$PKG/usr/share/doc/katiecad"
-cp "$ROOT/THIRD_PARTY_NOTICES.txt" "$PKG/usr/share/doc/katiecad/THIRD_PARTY_NOTICES.txt"
+cp -r "$ROOT/dist/RelayCAD/." "$PKG/opt/relaycad/"
+ln -s /opt/relaycad/RelayCAD "$PKG/usr/bin/relaycad"
+cp "$ROOT/RelayCAD.png" "$PKG/usr/share/icons/hicolor/256x256/apps/relaycad.png"
+cp "$ROOT/RelayCAD.png" "$PKG/usr/share/pixmaps/relaycad.png"
+mkdir -p "$PKG/usr/share/doc/relaycad"
+cp "$ROOT/THIRD_PARTY_NOTICES.txt" "$PKG/usr/share/doc/relaycad/THIRD_PARTY_NOTICES.txt"
 mkdir -p "$PKG/usr/share/mime/packages"
-cp "$ROOT/installer/katiecad-mime.xml" "$PKG/usr/share/mime/packages/katiecad.xml"
-cat > "$PKG/usr/share/applications/katiecad.desktop" <<DESK
+cp "$ROOT/installer/relaycad-mime.xml" "$PKG/usr/share/mime/packages/relaycad.xml"
+cat > "$PKG/usr/share/applications/relaycad.desktop" <<DESK
 [Desktop Entry]
 Type=Application
-Name=KatieCAD
+Name=RelayCAD
 GenericName=Electrical CAD
 Comment=2D/3D CAD for electrical engineering
-Exec=/opt/katiecad/KatieCAD %F
-Icon=katiecad
+Exec=/opt/relaycad/RelayCAD %F
+Icon=relaycad
 Terminal=false
 Categories=Graphics;Engineering;Electronics;
 Keywords=CAD;electrical;schematic;switchgear;DXF;
-MimeType=application/x-katiecad;application/x-katiecad-project;
-StartupWMClass=KatieCAD
+MimeType=application/x-relaycad;application/x-relaycad-project;
+StartupWMClass=RelayCAD
 DESK
 # AppStream metadata (software centres show licence, web site and description) and copyright file
-mkdir -p "$PKG/usr/share/metainfo" "$PKG/usr/share/doc/katiecad"
+mkdir -p "$PKG/usr/share/metainfo" "$PKG/usr/share/doc/relaycad"
 sed -e "s/@VERSION@/$VER/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/" \
-    "$ROOT/installer/io.github.merecete.KatieCAD.metainfo.xml" \
-    > "$PKG/usr/share/metainfo/io.github.merecete.KatieCAD.metainfo.xml"
-cat > "$PKG/usr/share/doc/katiecad/copyright" <<COPY
+    "$ROOT/installer/io.github.hadefuwa.RelayCAD.metainfo.xml" \
+    > "$PKG/usr/share/metainfo/io.github.hadefuwa.RelayCAD.metainfo.xml"
+cat > "$PKG/usr/share/doc/relaycad/copyright" <<COPY
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: KatieCAD
-Source: https://github.com/Merecete/KatieCAD
+Upstream-Name: RelayCAD
+Source: https://github.com/hadefuwa/RelayCAD
+Comment: RelayCAD is based on KatieCAD by Merecete (https://github.com/Merecete/KatieCAD), BSD 3-Clause.
 
 Files: *
 Copyright: 2026 Merecete
 License: BSD-3-Clause
 COPY
 sed -n '/^Redistribution and use/,$p' "$ROOT/LICENSE" | sed -e 's/^$/./' -e 's/^/ /' \
-    >> "$PKG/usr/share/doc/katiecad/copyright"
+    >> "$PKG/usr/share/doc/relaycad/copyright"
 SIZE_KB=$(du -sk "$PKG" | cut -f1)        # shown as "installed size" by software centres
 cat > "$PKG/DEBIAN/control" <<CTRL
-Package: katiecad
+Package: relaycad
 Version: $VER
 Section: graphics
 Priority: optional
 Architecture: $ARCH
 Installed-Size: $SIZE_KB
 Maintainer: Merecete <noreply@github.com>
-Homepage: https://github.com/Merecete/KatieCAD
+Homepage: https://github.com/hadefuwa/RelayCAD
 Description: 2D/3D CAD for electrical engineering (open source, BSD-3-Clause)
- KatieCAD is a free and open-source 2D/3D CAD program for electrical
+ RelayCAD is a free and open-source 2D/3D CAD program for electrical
  engineering: switchgear construction, distribution boards and building
  installation.
  .
@@ -88,4 +89,4 @@ POST
 chmod 755 "$PKG/DEBIAN/$T"
 done
 mkdir -p "$ROOT/release"
-dpkg-deb --build --root-owner-group "$PKG" "$ROOT/release/KatieCAD-${VER}-Linux-${ARCH}.deb"
+dpkg-deb --build --root-owner-group "$PKG" "$ROOT/release/RelayCAD-${VER}-Linux-${ARCH}.deb"

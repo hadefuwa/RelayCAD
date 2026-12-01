@@ -3,11 +3,11 @@ from unittest.mock import MagicMock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.electrical.logic as L
-import katiecad.ui.app as A
-from katiecad.model.project import Projekt
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.electrical.logic as L
+import relaycad.ui.app as A
+from relaycad.model.project import Projekt
 NS = types.SimpleNamespace
 ok = 0
 def check(c, m):
@@ -135,7 +135,7 @@ a._geraete_aktualisieren()
 check(hauptg.refs == [(2, "")], f"Blatt 2 ohne Feld -> nur Blattnummer: {hauptg.refs}")
 
 # ---------- Print/DXF: no outline ----------
-from katiecad.fileio import pdf as PDF
+from relaycad.fileio import pdf as PDF
 check(PDF.Koordinatenfeld is core.Koordinatenfeld, "PDF kennt das Koordinatenfeld")
 # ---------- COPYBASE: base point is kept ----------
 import inspect

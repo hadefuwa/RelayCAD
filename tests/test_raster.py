@@ -3,7 +3,7 @@ import sys, os, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.ui.app as A
+import relaycad.ui.app as A
 
 ok = 0
 def check(c, m):
@@ -51,10 +51,10 @@ fl = {k["fill"] for a, k in lauf(2.0, 50, 50) if "fill" in k}
 check("#c8c8c8" in fl and "#909090" in fl, "Standard-Rasterfarben unveraendert")
 fr = {k["fill"] for a, k in lauf(2.0, 50, 50, farbe="#d14d4d") if "fill" in k}
 check("#c8c8c8" not in fr and len(fr) >= 3, "gewaehlte Rasterfarbe")
-from katiecad.model import core as _c
+from relaycad.model import core as _c
 check(_c.farbe_mischen("#000000", "#ffffff", 0.5) == "#808080" and _c.farbe_mischen("#102030", "#102030", 0.7) == "#102030", "farbe_mischen")
 check(len(_c.RASTER_PRESETS) == 8, "Raster-Vorgaben")
-from katiecad.common import i18n
+from relaycad.common import i18n
 for lang in ("de", "en", "es"):
     check(all(("dlg.rasterfarbe.preset_%d" % i) in i18n.TEXTE[lang] for i in range(8)) and all(k in i18n.TEXTE[lang] for k in ("dlg.farbe.eigene", "tb.rasterfarbe", "menu.ansicht.rasterfarbe", "menu.ansicht.rasterfarbe_std", "dlg.rasterfarbe.standard")), "i18n Rasterfarbe " + lang)
 print(f"test_raster - OK ({ok} Pruefungen)")

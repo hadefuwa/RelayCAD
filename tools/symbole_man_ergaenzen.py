@@ -3,7 +3,7 @@
 tools/symbole_man_ergaenzen.py - adds the manufacturer field <MAN> to the device masks of
 the symbol library (version 1.1.2).
 
-What it does (and ONLY this): in every .katieblock file below the given folder, each device
+What it does (and ONLY this): in every .relayblock file below the given folder, each device
 mask (typ "maske") that has no MAN field yet gets  "MAN": "MAN"  right after "IND".
 Nothing else in the files is touched; files without a change are not rewritten, line
 endings and the final newline stay as they are. Running it twice changes nothing.
@@ -74,7 +74,7 @@ def main(argv):
     dateien = geaendert = masken = fehler = 0
     for pfad, _d, namen in os.walk(wurzel):
         for fn in sorted(namen):
-            if not fn.lower().endswith(".katieblock"):
+            if not fn.lower().endswith((".relayblock", ".katieblock")):
                 continue
             dateien += 1
             voll = os.path.join(pfad, fn)

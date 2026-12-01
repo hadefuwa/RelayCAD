@@ -3,8 +3,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.model import titleblock as TB
-from katiecad.model.core import AttributDefinition, Viewport
+from relaycad.model import titleblock as TB
+from relaycad.model.core import AttributDefinition, Viewport
 
 ok = 0
 def check(c, m):

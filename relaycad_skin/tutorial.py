@@ -11,7 +11,7 @@ The ring and the callout are borderless pop-up windows (like tooltips), so they 
 and never swallow clicks on the thing they point at (the ring is four thin bars, not a pane).
 Texts exist in English and German; Spanish and French show English.
 
-Part of the skin: nothing under katiecad/ is edited. anwenden() adds the Help entry by wrapping
+Part of the skin: nothing under relaycad/ is edited. anwenden() adds the Help entry by wrapping
 CadApp._build_menu (which also runs again after a language change). The tour also offers itself
 once, the first time RelayCAD starts (see _erststart).
 """
@@ -20,8 +20,8 @@ import sys
 import tkinter as tk
 import tkinter.font as tkfont
 
-from katiecad.common.i18n import SPRACHE
-from katiecad.model.core import BlockReferenz, Leitung
+from relaycad.common.i18n import SPRACHE
+from relaycad.model.core import BlockReferenz, Leitung
 
 GELB = "#ffd400"
 GELB_DUNKEL = "#e0a800"
@@ -174,7 +174,7 @@ class Tutorial:
             a.view["oy"] = ch * 0.07 + 175.0 * zoom
             a.redraw()
         except Exception as ex:
-            print(f"[KatieCAD] Tutorial: view: {ex}")
+            print(f"[RelayCAD] Tutorial: view: {ex}")
 
     # ------------------------------------------------------------ steps
     def _schritte_bauen(self):
@@ -326,7 +326,7 @@ class Tutorial:
             self.beenden()
             return
         except Exception as ex:
-            print(f"[KatieCAD] Tutorial: {ex}")
+            print(f"[RelayCAD] Tutorial: {ex}")
         if self._laeuft:
             self._after = self.root.after(TAKT, self._takt)
 
@@ -521,7 +521,7 @@ def _erststart(app):
     """Starts the tour once, the first time RelayCAD runs. The flag is set when the offer is
     shown, so it never comes back by itself (Help > Tutorial always works). Skipped when the
     program was started to open a file, or when something is already open."""
-    from katiecad.common.config import lade_konfiguration, speichere_konfiguration
+    from relaycad.common.config import lade_konfiguration, speichere_konfiguration
     try:
         cfg = lade_konfiguration()
         if cfg.get(ERSTSTART_SCHLUESSEL):

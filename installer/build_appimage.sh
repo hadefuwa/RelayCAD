@@ -1,47 +1,47 @@
 #!/bin/sh
-# Builds a single-file AppImage from the PyInstaller output (dist/KatieCAD).
+# Builds a single-file AppImage from the PyInstaller output (dist/RelayCAD).
 # Usage: installer/build_appimage.sh <version> [arch]      (arch: x86_64 (default) or aarch64)
-# Needs: dist/KatieCAD (run PyInstaller first); curl, wget or python3 to download appimagetool. appimagetool is downloaded if it is not
+# Needs: dist/RelayCAD (run PyInstaller first); curl, wget or python3 to download appimagetool. appimagetool is downloaded if it is not
 # found in PATH or via the APPIMAGETOOL variable. No FUSE needed (extract-and-run).
 set -e
 VER="$1"; ARCH="${2:-x86_64}"
 [ -n "$VER" ] || { echo "Usage: $0 <version> [arch]"; exit 1; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-[ -x "$ROOT/dist/KatieCAD/KatieCAD" ] || { echo "dist/KatieCAD/KatieCAD missing - run PyInstaller first"; exit 1; }
-APPDIR="$ROOT/build/KatieCAD.AppDir"
+[ -x "$ROOT/dist/RelayCAD/RelayCAD" ] || { echo "dist/RelayCAD/RelayCAD missing - run PyInstaller first"; exit 1; }
+APPDIR="$ROOT/build/RelayCAD.AppDir"
 rm -rf "$APPDIR"
-mkdir -p "$APPDIR/usr/lib/katiecad" "$APPDIR/usr/share/applications" \
+mkdir -p "$APPDIR/usr/lib/relaycad" "$APPDIR/usr/share/applications" \
          "$APPDIR/usr/share/icons/hicolor/256x256/apps"
-cp -r "$ROOT/dist/KatieCAD/." "$APPDIR/usr/lib/katiecad/"
-cp "$ROOT/KatieCAD.png" "$APPDIR/katiecad.png"
-cp "$ROOT/KatieCAD.png" "$APPDIR/.DirIcon"
+cp -r "$ROOT/dist/RelayCAD/." "$APPDIR/usr/lib/relaycad/"
+cp "$ROOT/RelayCAD.png" "$APPDIR/relaycad.png"
+cp "$ROOT/RelayCAD.png" "$APPDIR/.DirIcon"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.txt" "$APPDIR/"
-cp "$ROOT/KatieCAD.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/katiecad.png"
-cat > "$APPDIR/katiecad.desktop" <<DESK
+cp "$ROOT/RelayCAD.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/relaycad.png"
+cat > "$APPDIR/relaycad.desktop" <<DESK
 [Desktop Entry]
 Type=Application
-Name=KatieCAD
+Name=RelayCAD
 GenericName=Electrical CAD
 Comment=2D/3D CAD for electrical engineering
-Exec=KatieCAD %F
-Icon=katiecad
+Exec=RelayCAD %F
+Icon=relaycad
 Terminal=false
 Categories=Graphics;Engineering;Electronics;
 Keywords=CAD;electrical;schematic;switchgear;DXF;
-MimeType=application/x-katiecad;application/x-katiecad-project;
-StartupWMClass=KatieCAD
+MimeType=application/x-relaycad;application/x-relaycad-project;
+StartupWMClass=RelayCAD
 DESK
 mkdir -p "$APPDIR/usr/share/metainfo"
 sed -e "s/@VERSION@/$VER/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/" \
-    "$ROOT/installer/io.github.merecete.KatieCAD.metainfo.xml" \
-    > "$APPDIR/usr/share/metainfo/io.github.merecete.KatieCAD.appdata.xml"
-cp "$APPDIR/katiecad.desktop" "$APPDIR/usr/share/applications/katiecad.desktop"
+    "$ROOT/installer/io.github.hadefuwa.RelayCAD.metainfo.xml" \
+    > "$APPDIR/usr/share/metainfo/io.github.hadefuwa.RelayCAD.appdata.xml"
+cp "$APPDIR/relaycad.desktop" "$APPDIR/usr/share/applications/relaycad.desktop"
 mkdir -p "$APPDIR/usr/share/mime/packages"
-cp "$ROOT/installer/katiecad-mime.xml" "$APPDIR/usr/share/mime/packages/katiecad.xml"
+cp "$ROOT/installer/relaycad-mime.xml" "$APPDIR/usr/share/mime/packages/relaycad.xml"
 cat > "$APPDIR/AppRun" <<'RUN'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/usr/lib/katiecad/KatieCAD" "$@"
+exec "$HERE/usr/lib/relaycad/RelayCAD" "$@"
 RUN
 chmod +x "$APPDIR/AppRun"
 
@@ -92,7 +92,7 @@ if [ -z "$TOOL" ]; then
 fi
 command -v file >/dev/null 2>&1 || { echo "The 'file' command is required by appimagetool. Debian/Ubuntu: sudo apt install file"; exit 1; }
 mkdir -p "$ROOT/release"
-OUT="$ROOT/release/KatieCAD-${VER}-Linux-${ARCH}.AppImage"
+OUT="$ROOT/release/RelayCAD-${VER}-Linux-${ARCH}.AppImage"
 ARCH="$ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream "$APPDIR" "$OUT"
 chmod +x "$OUT"
 echo "Done: $OUT"

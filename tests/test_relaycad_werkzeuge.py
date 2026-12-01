@@ -5,9 +5,9 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.model.core import (Klemme, Kreis, Linie, Leitung, Querverweis, Text,
+from relaycad.model.core import (Klemme, Kreis, Linie, Leitung, Querverweis, Text,
                                  LEITUNG_FARBE)
-from katiecad.electrical import logic as L
+from relaycad.electrical import logic as L
 
 ok = 0
 
@@ -68,7 +68,7 @@ check("nur_benannt" in inspect.signature(D.nummerieren).parameters, "Option nur_
 # --- PDF colours on the white sheet ------------------------------------------
 import relaycad_skin
 relaycad_skin._pdf_patchen()
-from katiecad.fileio import pdf
+from relaycad.fileio import pdf
 t = Text(0, 0, "PSU1", farbe="#fefefe", eig_farbe=True)
 check(pdf._pdf_farbe(t, {}, True) == "#fefefe", "gewaehltes Weiss bleibt weiss")
 gelb = Text(0, 0, "SR1", farbe="#ffff00", eig_farbe=True)

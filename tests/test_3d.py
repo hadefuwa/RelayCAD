@@ -2,12 +2,12 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-from katiecad.model.core import Rechteck, Koerper3D, Gruppe3D
-from katiecad.model import geom3d as G, szene3d as S
-import katiecad.ui.app as A
-import katiecad.ui.ansicht3d as W
+import relaycad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+from relaycad.model.core import Rechteck, Koerper3D, Gruppe3D
+from relaycad.model import geom3d as G, szene3d as S
+import relaycad.ui.app as A
+import relaycad.ui.ansicht3d as W
 ok = 0
 def check(c, m):
     global ok
@@ -42,7 +42,7 @@ liste = [r]
 neu = S.extrudieren(liste, [r], 15)
 check(len(neu) == 1 and isinstance(liste[0], Koerper3D) and abs(liste[0].hoehe - 15) < 1e-9, "extrudieren")
 # icons
-from katiecad.ui import icons as IC
+from relaycad.ui import icons as IC
 for n in ("raster3d", "flaeche3d", "skizze_kreis", "skizze_rechteck", "skizze_poly", "ebene0",
           "bem3d", "mass3d"):
     check(n in IC.NAMEN and (not IC.PIL_OK or IC.icon_png(n, "#c29bff")), "Icon " + n)
@@ -111,7 +111,7 @@ check(S.clip_segment(((-10, 5), (10, 5)), (0, 0, 5, 10)) == ((0.0, 5.0), (5.0, 5
 check(S.clip_segment(((-10, 50), (10, 50)), (0, 0, 5, 10)) is None, "Clip aussen")
 vp2 = a._dict_zu_element(vp.to_dict())
 check(vp2.ansicht3d["yaw"] == 45.0, "Viewport Round-Trip")
-from katiecad.fileio import pdf as PDF
+from relaycad.fileio import pdf as PDF
 class _L:
     def __init__(s): s.farbe = "#000000"; s.staerke = 0.35; s.sichtbar = True
 seite = PDF.PdfSeite(297, 210)
@@ -119,7 +119,7 @@ PDF._pdf_viewport(seite, vp, els + [core.Bemassung3D((0, 0, 0), (40, 0, 0), (0, 
                   {"0": _L()}, False, True, 1.0, True)
 check(len(seite.to_bytes()) > 500, "PDF mit 3D-Viewport")
 # toolbar docking (pure helpers)
-from katiecad.ui import toolbar_dock as TD
+from relaycad.ui import toolbar_dock as TD
 check(TD.ziel_position(0.95, 0.5) == "rechts" and TD.ziel_position(0.5, 0.9) == "unten"
       and TD.ziel_position(0.5, 0.05) == "oben" and TD.ziel_position(0.5, 0.5, "unten") == "unten",
       "Docking-Zielposition")
@@ -159,7 +159,7 @@ for spr in ("de", "en"):
         check("tb.wz." + n in T, "tooltip " + n)
 
 # ---- snap candidates, line sketch, toolbars per department (v1.1.0, round 3) ----
-from katiecad.model.core import Kreis as _Kr, Linie as _Li
+from relaycad.model.core import Kreis as _Kr, Linie as _Li
 _kand = S.fang_kandidaten([core.quader(0, 0, 40, 30, 0, 20), _Kr(5, 5, 3), _Li(0, 0, 10, 0)])
 _arten = {a for _p, a in _kand}
 check(_arten == {"end", "mitte", "zentrum"}, "Fangarten end/mitte/zentrum")
@@ -254,7 +254,7 @@ for k in ("d3.modus.text", "d3.modus.messen", "d3.msg.mess_ok", "d3.msg.nur_2d")
     check(k in I.TEXTE["de"] and k in I.TEXTE["en"], k)
 for k in ("dlg.prop.breite", "dlg.prop.hoehe", "dlg.prop.anker", "dlg.prop.anker_ecke", "dlg.prop.anker_mitte"):
     check(k in I.TEXTE["de"] and k in I.TEXTE["en"], k)
-from katiecad.model import schrank as SCH
+from relaycad.model import schrank as SCH
 _g = SCH.schrank_bauen(600, 1800, 300, 10, 20, 0, (499, 1696), 100)
 _bb = {t.bez: t.bbox3() for t in _g.teile}
 check(set(_bb) == {"Sockel", "Schaltschrank", "Montageplatte"}, "Schrank: Teile")
@@ -310,10 +310,10 @@ _zz = _tf.zuege3()
 check(_zz and all(abs(p[1]) < 1e-9 for z in _zz for p in z), "Text3D liegt in der Fläche (vorne)")
 check(max(p[2] for z in _zz for p in z) <= 30.0 + 1e-9, "Text3D Höhe")
 _ft = core.Text3D((0, 0, 0), "X", 5); check(_ft.zuege3() == [], "Text3D ohne Ebene: kein Strichtext")
-from katiecad.model import ral as RAL
+from relaycad.model import ral as RAL
 check(len(RAL.RAL_CLASSIC) > 200 and RAL.ral_suchen("RAL 5015")[2] == "#2874b2" and RAL.ral_suchen("ral3020")[0] == 3020, "RAL-Suche")
 check(RAL.ral_suchen("140") is None and RAL.ral_suchen("abc") is None, "RAL unbekannt")
-from katiecad.model import aci as ACI
+from relaycad.model import aci as ACI
 check(len(ACI.ACI_TABELLE) == 256 and ACI.aci_hex(1) == "#ff0000" and ACI.aci_hex(5) == "#0000ff" and ACI.aci_hex(10) == "#ff0000", "ACI Basis")
 check(ACI.aci_hex(140) == "#00bfff" and ACI.aci_hex(0) is None and ACI.aci_hex(256) is None and ACI.aci_hex("x") is None, "ACI 140/Grenzen")
 check(ACI.naechstes_aci("#ff0000")[2] and ACI.naechstes_aci("#00bfff")[0] == 140, "ACI naechstes")
@@ -334,7 +334,7 @@ check(abs(_kk[0].teile[0].bbox3()[0] - _sc.teile[0].bbox3()[0] - 900.0) < 1e-6, 
 check(abs(_kk[0].teile[0].bbox3()[1] - _sc.teile[0].bbox3()[1] - 300.0) < 1e-6, "Kopie um +300 in Y verschoben")
 check(len(_kk[0].teile) == len(_sc.teile), "Kopie: gleiche Teile (Tür, Griff ...)")
 # --- hidden edges (solid view)
-from katiecad.model import schrank as _SCH2
+from relaycad.model import schrank as _SCH2
 _k = G.Kamera()
 _wf = core.quader(0, 0, 100, 100, 0, 100)
 _gr = G.sichtbare_linien_je([("a", [_wf.netz()])], _k, 400, 300)
@@ -355,7 +355,7 @@ _ge = G.sichtbare_linien_je([(t.bez, t.netze()) for t in _gs.teile], _k, 450, 30
 check(len(_ge["Montageplatte"][0]) == 0 and len(_ge["Montageplatte"][1]) > 0, "Schrank mit Tür: Montageplatte ist verdeckt")
 check(len(_ge["Tür"][0]) == 4, "Schrank mit Tür: Türrahmen sichtbar")
 # --- Schrank ohne Tür: vorne offen, Montageplatte sichtbar --------------------------
-from katiecad.model import szene3d as _S3
+from relaycad.model import szene3d as _S3
 _go = _SCH2.schrank_bauen(600, 1800, 300, 0, 0, 0, (500, 1600), 100, False, False, False, False)
 _pa, _of = _S3.koerper_netze_offen([_go])
 check(len(_of) == 1 and abs(_of[next(iter(_of))][1] + 1) < 1e-6, "Schrank ohne Tür: offene Seite = Front (-Y)")
@@ -393,7 +393,7 @@ check("d3.vp.verdeckt" in I.TEXTE["de"] and "d3.vp.verdeckt" in I.TEXTE["en"], "
 # --- Verschmelzen (Boolesche Vereinigung) ---------------------------------------------
 import json as _json
 import math
-from katiecad.model import csg3d as _C
+from relaycad.model import csg3d as _C
 
 
 def _vol(d):
@@ -498,7 +498,7 @@ check(_bt.text(1.0, False) == "150", "Maßtext: eigener Text")
 _bt.text_override = "ca. <> mm"
 check(_bt.text(1.0, False) == "ca. 148.50 mm", "Maßtext: <> = Messwert")
 check(core.BEFEHLE.get("MASSTEXT") == "masstext", "Befehl MASSTEXT") if hasattr(core, "BEFEHLE") else None
-from katiecad.model import schrank as _SC
+from relaycad.model import schrank as _SC
 for _rot in (0, 90, 180, 270):
     _g = _SC.schrank_bauen(800, 2000, 600, 0, 0, 0, platte=None)
     _g.drehen(0, 0, _rot)

@@ -2,8 +2,8 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import stub  # noqa
-from katiecad.model.core import Querverweis, ElektroMaske, Klemme, Kabel
-from katiecad.electrical.pruefung import pruefe
+from relaycad.model.core import Querverweis, ElektroMaske, Klemme, Kabel
+from relaycad.electrical.pruefung import pruefe
 
 
 def M(per, rolle="haupt", x=0):
@@ -21,7 +21,7 @@ def test_haupt_doppelt():
 
 
 def test_klemmen_leiste_geerbt():
-    from katiecad.model.core import Klemme
+    from relaycad.model.core import Klemme
     ks = [Klemme(20, 100, {"IND": "-X10", "NUM": "1"}), Klemme(30, 100, {"NUM": "2"}),
           Klemme(60, 100, {"IND": "-X11", "NUM": "1"}), Klemme(70, 100, {"NUM": "2"})]
     b = pruefe([(0, "A", ks)])
@@ -62,8 +62,8 @@ def test_klemme():
 
 
 def test_kontaktspiegel():
-    from katiecad.electrical.logic import (kontakt_art, geraete, geraete_referenzen)
-    from katiecad.model.core import Text
+    from relaycad.electrical.logic import (kontakt_art, geraete, geraete_referenzen)
+    from relaycad.model.core import Text
     assert kontakt_art(["13", "14"]) == "schliesser"
     assert kontakt_art(["21", "22"]) == "oeffner"
     assert kontakt_art(["11", "12", "14"]) == "wechsler"
@@ -90,8 +90,8 @@ def test_kontaktspiegel():
 
 
 def test_eigenschaften():
-    from katiecad.model.core import Linie, Text
-    from katiecad.model.eigenschaften import gemeinsame, anwenden, VERSCHIEDEN
+    from relaycad.model.core import Linie, Text
+    from relaycad.model.eigenschaften import gemeinsame, anwenden, VERSCHIEDEN
     l = Linie(0, 0, 1, 1, staerke=0.35)
     t = Text(0, 0, "x", 2.0)
     g = gemeinsame([l, t])
@@ -109,7 +109,7 @@ def test_eigenschaften():
 
 
 def test_spiegel_griff():
-    from katiecad.model.core import BlockReferenz, Linie, Rechteck
+    from relaycad.model.core import BlockReferenz, Linie, Rechteck
     m = ElektroMaske(-4, -5, {"IND": "K1"}, rolle="haupt", spiegel="unten")
     b = BlockReferenz(10, 20, "B", [Rechteck(-5, -7.5, 5, 7.5), m])
     b.kontakte = [("schliesser", ("13", "14"), 2)]
@@ -128,9 +128,9 @@ def test_spiegel_griff():
 
 def test_kabel_rundreise():
     import json
-    import katiecad.ui.app as A
-    from katiecad.electrical.logic import geraete, geraete_referenzen
-    from katiecad.model.core import Kabel, Klemme
+    import relaycad.ui.app as A
+    from relaycad.electrical.logic import geraete, geraete_referenzen
+    from relaycad.model.core import Kabel, Klemme
     k = Kabel(0, 0, {"CAB": "W1"}, laenge=20)
     kl = Klemme(5, 5, {"IND": "X1", "NUM": "1"})
     geraete_referenzen(geraete([k, kl], 1), 1, {})
@@ -144,7 +144,7 @@ def test_kabel_rundreise():
 
 def test_skalieren_spiegeln():
     import math, json
-    from katiecad.model.core import (Linie, Kreis, Bogen, Rechteck, Polylinie, Text,
+    from relaycad.model.core import (Linie, Kreis, Bogen, Rechteck, Polylinie, Text,
                                      BlockReferenz, Querverweis, Verbindung, Kabel,
                                      Verbindungspunkt, punkt_spiegeln)
     l = Linie(1, 1, 3, 1); l.skalieren(0, 0, 2); assert (l.x1, l.x2, l.y1) == (2, 6, 2)
@@ -174,7 +174,7 @@ def test_skalieren_spiegeln():
 
 
 def test_klemme_felder_ausblenden():
-    from katiecad.model.core import Klemme
+    from relaycad.model.core import Klemme
     w = {"IND": "X1", "TYP": "WDU", "PER": "2.5", "NUM": "1"}
 
     def texte(**kw):
@@ -193,9 +193,9 @@ def test_klemme_felder_ausblenden():
 def test_dxf_projekt_mit_texten():
     """Regression: the PDF page code gives texts font arguments; the DXF page must accept them."""
     from types import SimpleNamespace
-    from katiecad.model import core
-    from katiecad.model.core import Layout, Layer
-    from katiecad.fileio import dxf_projekt as D
+    from relaycad.model import core
+    from relaycad.model.core import Layout, Layer
+    from relaycad.fileio import dxf_projekt as D
     lay = Layout("L1", Layout.STANDARD_FORMAT, "#1c132d")
     lay.elemente.append(core.Text(20, 20, "Titel", 5.0))
     lay.elemente.append(core.Linie(0, 0, 100, 100))
@@ -209,9 +209,9 @@ def test_dxf_projekt_mit_texten():
 
 def test_dxf_projekt_und_log():
     import sys
-    from katiecad.fileio.dxf_projekt import (DxfSeite, dxf_projekt_schreiben,
+    from relaycad.fileio.dxf_projekt import (DxfSeite, dxf_projekt_schreiben,
                                              gitter_positionen)
-    from katiecad.common import logbuch
+    from relaycad.common import logbuch
 
     class Ent:
         def __init__(self, k, a): self.k, self.a = k, a
@@ -250,7 +250,7 @@ def test_dxf_projekt_und_log():
     logbuch.leeren()
     alt = sys.stdout
     logbuch.installieren()
-    print("[KatieCAD] Testeintrag")
+    print("[RelayCAD] Testeintrag")
     sys.stderr.write("Boese\n")
     t = logbuch.text()
     assert "Testeintrag" in t and "Boese" in t and logbuch.anzahl_fehler() >= 1

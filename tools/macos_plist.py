@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Sets version/name in the Info.plist of the macOS app and signs it again
-(ad hoc). Usage: python tools/macos_plist.py dist/KatieCAD.app <version>"""
+(ad hoc). Usage: python tools/macos_plist.py dist/RelayCAD.app <version>"""
 import plistlib, subprocess, sys
 
 app, ver = sys.argv[1], sys.argv[2]
@@ -9,13 +9,13 @@ with open(pfad, "rb") as f:
     pl = plistlib.load(f)
 pl["CFBundleShortVersionString"] = ver
 pl["CFBundleVersion"] = ver
-pl["CFBundleName"] = "KatieCAD"
-pl["CFBundleDisplayName"] = "KatieCAD"
+pl["CFBundleName"] = "RelayCAD"
+pl["CFBundleDisplayName"] = "RelayCAD"
 pl["NSHumanReadableCopyright"] = "BSD 3-Clause License - Merecete"
-pl["CFBundleDocumentTypes"] = [        # double click on .cadjson / .katieprj opens KatieCAD
-    {"CFBundleTypeName": "KatieCAD drawing", "CFBundleTypeRole": "Editor",
+pl["CFBundleDocumentTypes"] = [        # double click on .cadjson / .katieprj opens RelayCAD
+    {"CFBundleTypeName": "RelayCAD drawing", "CFBundleTypeRole": "Editor",
      "CFBundleTypeExtensions": ["cadjson"], "LSHandlerRank": "Owner"},
-    {"CFBundleTypeName": "KatieCAD project", "CFBundleTypeRole": "Editor",
+    {"CFBundleTypeName": "RelayCAD project", "CFBundleTypeRole": "Editor",
      "CFBundleTypeExtensions": ["katieprj"], "LSHandlerRank": "Owner"},
 ]
 with open(pfad, "wb") as f:

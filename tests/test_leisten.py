@@ -2,8 +2,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
-from katiecad.ui import toolbar_dock as TD
+import relaycad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
+from relaycad.ui import toolbar_dock as TD
 ok = 0
 def check(c, m):
     global ok

@@ -3,11 +3,11 @@ from unittest.mock import MagicMock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as i18n; i18n.SPRACHE["aktuell"] = "en"
-import katiecad.model.core as core
-import katiecad.model.titleblock as TB
-import katiecad.ui.app as A
-from katiecad.model.project import Projekt, ProjektFehler
+import relaycad.common.i18n as i18n; i18n.SPRACHE["aktuell"] = "en"
+import relaycad.model.core as core
+import relaycad.model.titleblock as TB
+import relaycad.ui.app as A
+from relaycad.model.project import Projekt, ProjektFehler
 NS = types.SimpleNamespace
 ok = 0
 def check(c, m):

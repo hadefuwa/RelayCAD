@@ -1,4 +1,4 @@
-"""Behaviour fixes for upstream KatieCAD, applied like the skin (no edits under katiecad/).
+"""Behaviour fixes for upstream RelayCAD, applied like the skin (no edits under relaycad/).
 
 Each fix wraps one upstream method and falls back to the original otherwise, so an
 upstream fix of the same problem simply makes the wrapper a no-op.
@@ -56,7 +56,7 @@ def _kontakte_aufteilen(art, pins, ort):
       - two-digit auxiliary pins (13-14, 21-22, 11-12-14): grouped by the
         ordinal (first) digit, each group typed by its function digits.
     Anything else is returned unchanged."""
-    from katiecad.electrical.logic import kontakt_art
+    from relaycad.electrical.logic import kontakt_art
     ps = [str(p).strip() for p in pins if str(p).strip()]
     if len(ps) < 3 or not all(p.isdigit() for p in ps):
         return [(art, pins, ort)]
@@ -178,11 +178,11 @@ def referenzen_eplan_stil(core_modul):
     """References like EPLAN: "(4-J-15)" = sheet 4, row J, column 15 of the sheet's
     coordinate frame, without the word "Sheet". Applies to device/contact references,
     contact mirrors, cross-reference arrows and the generated lists."""
-    from katiecad.common.i18n import tr
+    from relaycad.common.i18n import tr
     core_modul.ort_text = _ort_eplan
     for name in ("daten", "daten_listen", "daten_sps"):
         try:
-            mod = __import__(f"katiecad.reports.{name}", fromlist=["ort_text"])
+            mod = __import__(f"relaycad.reports.{name}", fromlist=["ort_text"])
             if hasattr(mod, "ort_text"):
                 mod.ort_text = _ort_eplan
         except ImportError:
@@ -229,8 +229,8 @@ _DRAHT_TEXTE = {
 def drahtnummern_ui(app_modul):
     """Electrical > Number wires and a button on the Electrical toolbar
     (relaycad_skin.drahtnummern; re-running keeps the numbers already shown)."""
-    from katiecad.common.i18n import TEXTE, tr
-    from katiecad.ui import icons
+    from relaycad.common.i18n import TEXTE, tr
+    from relaycad.ui import icons
     from relaycad_skin import drahtnummern
     for key, sprachen in _DRAHT_TEXTE.items():
         for code, tabelle in TEXTE.items():
@@ -320,7 +320,7 @@ def projektendung(app_modul):
     """RelayCAD projects use .relayprj. Older .katieprj projects still open (double click,
     open dialogs, MCP) and keep saving to their own file; renaming converts them."""
     import os
-    from katiecad.model import project
+    from relaycad.model import project
     project.PROJEKT_ENDUNG = PROJEKT_ENDUNG           # new projects, renaming
     app_modul.PROJEKT_ENDUNG = PROJEKT_ENDUNG         # dialogs, "is this a project?"
     P = project.Projekt
@@ -380,8 +380,8 @@ def projektendung(app_modul):
 
 
 def anwenden(app_modul):
-    from katiecad.electrical import logic
-    from katiecad.model import core
+    from relaycad.electrical import logic
+    from relaycad.model import core
     layout_zoom_ohne_viewport(app_modul.CadApp)
     kontaktspiegel_pro_pol(logic, app_modul)
     platzhalter_nicht_zeichnen(core)

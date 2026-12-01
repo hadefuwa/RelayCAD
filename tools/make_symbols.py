@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generator for the basic symbol library (symbols/<category>/*.katieblock).
+"""Generator for the basic symbol library (symbols/<category>/*.relayblock).
 
 Run from the project root:   python tools/make_symbols.py
 
@@ -16,11 +16,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from katiecad.model.core import (BlockDefinition, Linie, Kreis, Bogen, Rechteck,
+from relaycad.model.core import (BlockDefinition, Linie, Kreis, Bogen, Rechteck,
                                  Polylinie, Text, Verbindungspunkt, ElektroMaske,
                                  AttributDefinition,
                                  Schraffur, vp_tags_eindeutig)
-from katiecad.model.blocks import block_speichern, vorschlag_dateiname
+from relaycad.model.blocks import block_speichern, vorschlag_dateiname
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "symbols")
 STYLE = dict(layer="0", farbe="#c29bff", linientyp="Volllinie (schmal)", eig_farbe=True)

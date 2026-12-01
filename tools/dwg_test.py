@@ -11,7 +11,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import ezdxf
-from katiecad.fileio import dwg_schreiben, cad_import
+from relaycad.fileio import dwg_schreiben, cad_import
 
 
 def beispiel():
@@ -53,7 +53,7 @@ def zaehlen(pfad):
 
 
 def main():
-    ziel = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="katiecad_dwgtest_")
+    ziel = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="relaycad_dwgtest_")
     os.makedirs(ziel, exist_ok=True)
     doc = beispiel()
     doc.saveas(os.path.join(ziel, "vergleich.dxf"))

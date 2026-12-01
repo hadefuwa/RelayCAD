@@ -4,8 +4,8 @@ from types import SimpleNamespace as NS
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.ui.app as A
-from katiecad.model.core import Linie
+import relaycad.ui.app as A
+from relaycad.model.core import Linie
 
 ok = 0
 def check(c, m):

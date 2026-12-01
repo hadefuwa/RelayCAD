@@ -4,12 +4,12 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.electrical.logic as L
-from katiecad.electrical import nummerierung as NU
-from katiecad.electrical.pruefung import pruefe
-from katiecad.reports import netz as N, daten as D, daten_listen as DL, daten_sps as DS
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.electrical.logic as L
+from relaycad.electrical import nummerierung as NU
+from relaycad.electrical.pruefung import pruefe
+from relaycad.reports import netz as N, daten as D, daten_listen as DL, daten_sps as DS
 ok = 0
 
 

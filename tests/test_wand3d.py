@@ -3,8 +3,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.model import core, szene3d as S
-from katiecad.common import i18n
+from relaycad.model import core, szene3d as S
+from relaycad.common import i18n
 
 ok = 0
 def check(c, m):
@@ -56,7 +56,7 @@ check(len(S.virtuelle_netze(W)) == 1, "Wand = ein Netz")
 _k = S.virtuelle_netze(W)[0].kanten
 check(len(_k) < 60, f"wenige Kanten {len(_k)}")
 # wall hit by ray / tool wiring
-from katiecad.model import geom3d as G
+from relaycad.model import geom3d as G
 check(S.wand_treffer([W], G.Kamera(skala=0.12, ziel=(2000, 0, 1000)), 400, 300, 400, 300) is not None, "Wand-Treffer")
 check(S.wand_treffer([core.Linie(0, 0, 1, 1)], G.Kamera(), 400, 300, 400, 300) is None, "kein Treffer")
 Fz = core.Oeffnung("fenster", 100, 0); Fz.bruestung = 500
@@ -64,7 +64,7 @@ S_verschieben = S.verschieben_achse([Fz], "z", 200)
 check(Fz.bruestung == 700, "Fenster per Z-Pfeil hoeher")
 S.verschieben_achse([Fz], "z", -5000)
 check(Fz.bruestung == 0, "nicht unter den Boden")
-from katiecad.ui import ansicht3d as A3
+from relaycad.ui import ansicht3d as A3
 check(set(A3.BAU_MODI) == {"treppe", "wand", "raum", "decke", "dach", "tuer", "fenster", "durchbruch", "wandverb"} and all(m in A3.Ansicht3D.MODI for m in A3.BAU_MODI), "Bau-Modi")
 for sp in ("de", "en", "es", "fr"):
     for m in A3.BAU_MODI:
@@ -87,7 +87,7 @@ for sp in ("de", "en", "es", "fr"):
     check(i18n.TEXTE[sp].get("d3.fang.achse"), "i18n achse " + sp)
 
 # ---- floor / ceiling (Decke) ----
-from katiecad.ui import dialogs as _dlg
+from relaycad.ui import dialogs as _dlg
 _dk = core.Decke([(0, 0), (4000, 0), (4000, 3000), (0, 3000)], art="decke", dicke=200, hoehe=2500)
 check(_dk.typ == "decke" and _dk.geschlossen and _dk.z_bereich() == (2500, 2700), "Decke z-Bereich")
 _bd = core.Decke([(0, 0), (4000, 0), (4000, 3000)], art="boden", dicke=250, hoehe=0)
@@ -101,7 +101,7 @@ check(S.hat_netze(_dk) and S.zuege3(_dk) == [], "Decke: 3D-Koerper, nicht flach"
 _dk.hoehe = 3000
 check(min(p[2] for p in S.virtuelle_netze(_dk)[0].punkte) == 3000, "Cache folgt der Hoehe")
 _e = core.Decke([(0, 0), (10, 0), (10, 10)]); _e.skalieren(0, 0, 2) if hasattr(_e, "skalieren") else None
-from katiecad.ui import app as _app
+from relaycad.ui import app as _app
 check(A3.BAU_PUNKTE.count("decke") == 1 and A3.WERKZEUG_3D["decke"] == "decke", "3D-Werkzeug decke")
 for sp in ("de", "en", "es", "fr"):
     for k in ("tb.wz.decke", "menu.einfuegen.decke", "dlg.decke.titel_vorgabe", "dlg.decke.titel", "dlg.decke.art", "dlg.decke.art.boden",
@@ -112,7 +112,7 @@ print("test_wand3d Decke OK", ok)
 
 # ---- command line always ready ----
 from unittest.mock import MagicMock
-import katiecad.ui.app as _A
+import relaycad.ui.app as _A
 def _app_fokus(fokus_widget, toplevels=(), grab=None):
     a = _A.CadApp.__new__(_A.CadApp)
     a.root = MagicMock(); a.entry_eingabe = MagicMock()
@@ -243,7 +243,7 @@ print("test_wand3d Treppe Gelaender/Durchbruch OK", ok)
 
 # ---- roofs ----
 import math
-from katiecad.model import dach as _DM
+from relaycad.model import dach as _DM
 _rp = [(0, 0), (10000, 0), (10000, 6000), (0, 6000)]
 _r1 = core.Dach(_rp)
 check(abs(_r1.firsthoehe_berechnet() - 3000 * math.tan(math.radians(35))) < 1.0, "Walmdach: Firsthoehe aus Neigung")
@@ -287,11 +287,11 @@ for sp in ("de", "en", "es", "fr"):
 print("test_wand3d Dach OK", ok)
 
 # ---- project print / DXF: every layout of a sheet gets its own page ----
-import katiecad.ui.app as A
-import katiecad.ui.ansicht3d as AV
+import relaycad.ui.app as A
+import relaycad.ui.ansicht3d as AV
 from types import SimpleNamespace as NS
-from katiecad.fileio.pdf import pdf_mehrseitig_erzeugen
-from katiecad.fileio.dxf_projekt import seiten_sammeln
+from relaycad.fileio.pdf import pdf_mehrseitig_erzeugen
+from relaycad.fileio.dxf_projekt import seiten_sammeln
 def _lay(n, fmt, leer=False):
     l = core.Layout(n, fmt, "#fff")
     if not leer:

@@ -4,7 +4,7 @@ meaning-coded drawing colours). Everything the skin changes visually is set here
 
 NAME = "RelayCAD"
 NAME_HAUPT, NAME_AKZENT = "Relay", "CAD"      # wordmark: light part + blue part
-UPSTREAM_NAME = "KatieCAD"
+UPSTREAM_NAME = "RelayCAD"
 
 BRAND_BLUE = "#1f6fc5"
 
@@ -61,7 +61,7 @@ SHEET_RASTER = "#b4b4b4"      # grid base colour on the white sheet (mixed light
 ALTE_HINTERGRUENDE = {"#120a1f", "#1c132d"}
 
 # Element colours on the drawing canvas only (files keep their original colours,
-# so drawings stay compatible with upstream KatieCAD).
+# so drawings stay compatible with upstream RelayCAD).
 ZEICHNUNG = {
     "#c29bff": "#2525df",   # layer 0 / symbols / device tags -> EPLAN blue
     "#b886fb": "#4a4a4a",   # construction

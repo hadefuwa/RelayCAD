@@ -3,14 +3,14 @@
 Reads the DWG with the built-in ezdwg (LibreDWG as fallback), and prints: entity types in the model space, extents, blocks with base points and INSERTs. Optionally
 saves the converted DXF of each engine next to the given path (name_<engine>.dxf) so you can open
 them in a CAD program and compare - this shows whether a wrong picture comes from the DWG
-conversion or from KatieCAD's import.
+conversion or from RelayCAD's import.
 """
 import os
 import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from katiecad.fileio import cad_import
+from relaycad.fileio import cad_import
 
 
 def bericht(doc, name, ausgabe):

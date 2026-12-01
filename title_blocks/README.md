@@ -5,7 +5,7 @@ project folder) appears in **Insert > Frame + title block**.
 
 How to make your own:
 
-1. Draw the title block in the **model** of a normal KatieCAD drawing.
+1. Draw the title block in the **model** of a normal RelayCAD drawing.
 2. The drawing's origin `(0, 0)` is the **lower right corner of the sheet frame**.
    The title block therefore extends to the left (x < 0) and upwards (y > 0).
    Units are millimetres.

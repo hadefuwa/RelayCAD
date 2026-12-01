@@ -1,12 +1,12 @@
-# KatieCAD
+# RelayCAD
 
-**KatieCAD is an open-source electrical CAD for switchgear construction, distribution boards and building installation, built with Python and Kivy (OpenGL).**
+**RelayCAD is an open-source electrical CAD for switchgear construction, distribution boards and building installation, built with Python and Kivy (OpenGL).**
 
 It covers the complete workflow of an electrical project: draw circuit diagrams across several sheets, connect devices with wires, let cross references and device designations be generated automatically, and produce the documentation (cover sheet, table of contents, device list, terminal plan, cable plan) at the push of a button. At the same time it is a full 2D CAD with simple 3D modelling: you can draw freely without a project, build bodies in 3D, create, save and reuse your own blocks, and print 2D and 3D views on the same sheet.
 
-KatieCAD brings everything you need for daily work into one tool: electrical diagrams with automatic documentation, a complete 2D CAD and simple 3D modelling, ready to use, free and open source.
+RelayCAD brings everything you need for daily work into one tool: electrical diagrams with automatic documentation, a complete 2D CAD and simple 3D modelling, ready to use, free and open source.
 
-![KatieCAD Banner1](Screenshots/KatieCAD_Banner.png)
+![RelayCAD](relaycad_skin/assets/RelayCAD_Banner_hell.png)
 
 ![Screenshot1](Screenshots/Screenshot1.png)
 
@@ -35,7 +35,7 @@ KatieCAD brings everything you need for daily work into one tool: electrical dia
 - **Object snap:** Endpoint, Midpoint, Center, Intersection, Quadrant, Perpendicular, Nearest; ortho mode and input line (`500,1000`, `@dx,dy`, `length<angle`)
 - **Layers & styles:** Layer management, line types, line weights, element colours
 - **Dimensions:** Linear, aligned, radius, diameter, decimal comma toggle; distance measuring
-- **Blocks with attributes:** create, save (`*.katieblock`) and reuse
+- **Blocks with attributes:** create, save (`*.relayblock`) and reuse
 - **Layout view:** Paper space with viewports, standard scales, title block
 - **DXF import/export** (via `ezdxf`), **DWG import** (via `ezdwg`)
 - **Multilingual UI:** German, English and Spainish (switchable at runtime)
@@ -52,23 +52,7 @@ KatieCAD brings everything you need for daily work into one tool: electrical dia
 
 ## Download
 
-Ready-made installers for **Windows**, **Linux** (`.deb` / `.tar.gz`) and **macOS** are available on the [Releases](../../releases) page.
-
-### Linux one-liners
-
-**Debian/Ubuntu** (`.deb` from the Releases page):
-
-```bash
-sudo apt install ./KatieCAD-*Linux-*.deb
-katiecad
-```
-
-**Arch Linux** ([`katiecad-git`](https://aur.archlinux.org/packages/katiecad-git), tracks `main`):
-
-```bash
-yay -S katiecad-git
-katiecad
-```
+Ready-made **Windows** installer on the [Releases](../../releases) page. Packaging scripts for Linux and macOS are in `installer/` (not part of the release builds, not tested for RelayCAD).
 
 ## Run from source
 
@@ -80,8 +64,8 @@ Requirements:
   `requirements.txt`)
 
 ```bash
-git clone https://github.com/Merecete/KatieCAD.git
-cd KatieCAD
+git clone https://github.com/hadefuwa/RelayCAD.git
+cd RelayCAD
 
 ## Windows:
 
@@ -106,7 +90,7 @@ python3 main.py
 ```
 
 `requirements.txt` installs `kivy` (user interface), `ezdxf` (DXF), `ezdwg` (DWG) and the
-other dependencies. To start with the old Tkinter interface instead, set `KATIECAD_UI=tk`.
+other dependencies. To start with the old Tkinter interface instead, set `RELAYCAD_UI=tk`.
 How the Kivy interface works is described in [docs/KIVY_SCHICHT.md](docs/KIVY_SCHICHT.md).
 
 ## Documentation
@@ -115,4 +99,4 @@ How the Kivy interface works is described in [docs/KIVY_SCHICHT.md](docs/KIVY_SC
 
 ## License
 
-KatieCAD is released under the [BSD-3-Clause license](LICENSE).
+RelayCAD is released under the [BSD-3-Clause license](LICENSE). It is based on [KatieCAD](https://github.com/Merecete/KatieCAD) by Merecete (BSD-3-Clause, © 2026 Merecete); that copyright notice stays in the licence file.

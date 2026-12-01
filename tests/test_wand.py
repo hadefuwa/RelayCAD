@@ -1,10 +1,10 @@
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-from katiecad.model.core import Wand, Oeffnung, wand_verknuepfen, wand_in_linien
-import katiecad.fileio.pdf as PDF
+import relaycad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+from relaycad.model.core import Wand, Oeffnung, wand_verknuepfen, wand_in_linien
+import relaycad.fileio.pdf as PDF
 ok = 0
 def check(c, m):
     global ok
@@ -156,7 +156,7 @@ for k in ("tb.wz.wand", "tb.wz.tuer", "tb.wz.fenster", "dlg.wand.titel", "dlg.wa
 check(core.BEFEHLE.get("WAND") == "tool:wand", "Befehl WAND")
 check(core.BEFEHLE.get("WANDVERBINDEN") == "wand:verbinden", "Befehl WANDVERBINDEN")
 check(core.WAND_LAYER_FARBE[0] == "#c29bff", "Wandebene in der Standardfarbe")
-from katiecad.ui import icons as IC
+from relaycad.ui import icons as IC
 check(all(n in IC.NAMEN for n in ("wand", "tuer", "fenster", "wandverb")), "Icons registriert")
 # doppelt liegende Waende: eine Tuer / ein Fenster schneidet in alle
 _a = core.Wand([(0, 0), (4000, 0)], dicke=240, schraffur="schraeg")
@@ -293,7 +293,7 @@ for _xr in (560, 900):
 
 # Strecken: Wandende + Tuer im Fenster wandern mit
 import types
-from katiecad.ui.app import CadApp as _CA
+from relaycad.ui.app import CadApp as _CA
 _w1 = core.Wand([(0, 0), (4000, 0)], dicke=240)
 _o = core.Oeffnung("tuer", 4000, 0, 0, dicke=240)
 _a = types.SimpleNamespace(_op=None, layers={}, _aktuelle_elemente_liste=lambda: [_w1, _o])

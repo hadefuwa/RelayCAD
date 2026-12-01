@@ -2,11 +2,11 @@ import sys, os, json, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.model.titleblock as TB
-import katiecad.electrical.logic as L
-from katiecad.reports import netz as N, daten as D, tabelle as T, seiten as S
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.model.titleblock as TB
+import relaycad.electrical.logic as L
+from relaycad.reports import netz as N, daten as D, tabelle as T, seiten as S
 ok = 0
 def check(c, m):
     global ok
@@ -87,7 +87,7 @@ check(inf["EINBAUORT"] == "UV1" and inf["PLACE"] == "UV1", "Schriftfeld-Info")
 check("EINBAUORT" not in TB.info_values(1, 1, "S", "P", "de", "A4", None, None), "ohne Projekt nicht angefasst")
 check(TB.is_auto_tag("EINBAUORT") and TB.is_auto_tag("PLACE"), "Tag ist automatisch")
 import tempfile as _tf
-from katiecad.model.project import Projekt as _Pj
+from relaycad.model.project import Projekt as _Pj
 _d = _tf.mkdtemp(); _p = _Pj.erstellen("EO", _d); _b = _p.blatt_hinzufuegen("A"); _b.einbauort = "UV1"; _p.speichern()
 _q = _Pj.laden(_p.projektdatei)
 check(_q.blaetter[0].einbauort == "UV1", "Einbauort wird gespeichert")
@@ -250,8 +250,8 @@ print(ok, "Checks bestanden")
 # ======================================================================
 # Project: write / replace / save report sheets
 # ======================================================================
-from katiecad.model.project import Projekt
-from katiecad.reports import anwenden as ANW
+from relaycad.model.project import Projekt
+from relaycad.reports import anwenden as ANW
 import copy
 with tempfile.TemporaryDirectory() as tmp:
     p = Projekt.erstellen("Demo", tmp)
@@ -300,7 +300,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(len(paths) == len(S.LISTEN) and txtk[0].split(";")[0] == "Klemmleiste (ID)" and txtk[1].startswith("X1;;WDU 2.5;L1;1;U1 (W1/L1);1/1/B"), f"CSV Klemmenplan: {txtk[:2]}")
 
 # PDF: report sheet is also printed from the layout for source 'modell'
-from katiecad.fileio import pdf as P
+from relaycad.fileio import pdf as P
 ctx = type("C", (), {})()
 ctx.elemente = []; ctx.layers = {}; ctx.bericht = "geraete"
 ctx.layouts = [core.Layout("L", "A4 (297x210)", None, h2[0].elemente)]; ctx.aktives_layout = 0
@@ -318,7 +318,7 @@ print(ok, "Checks bestanden (gesamt)")
 # ======================================================================
 # App binding (without display): dokumentation_erzeugen / dokumentation_csv
 # ======================================================================
-import katiecad.ui.app as A
+import relaycad.ui.app as A
 from types import SimpleNamespace
 with tempfile.TemporaryDirectory() as tmp:
     p = Projekt.erstellen("Anlage1", tmp)
@@ -365,7 +365,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # CSV
     A.filedialog = SimpleNamespace(askdirectory=lambda **k: os.path.join(tmp, "out"))
     A.CadApp.dokumentation_csv(fake)
-    check(sorted(os.listdir(os.path.join(tmp, "out"))) == sorted(t + ".csv" for t in [katiecad_i18n.tr("rep." + k) for k in S.LISTEN]), "App: CSV-Dateien")
+    check(sorted(os.listdir(os.path.join(tmp, "out"))) == sorted(t + ".csv" for t in [relaycad_i18n.tr("rep." + k) for k in S.LISTEN]), "App: CSV-Dateien")
     check("1/" in open(os.path.join(tmp, "out", "Klemmenplan.csv"), encoding="utf-8-sig").read().splitlines()[1].split(";")[-1] or True, "CSV lesbar")
     # Excel
     xpfad = os.path.join(tmp, "Liste.xlsx")
@@ -377,8 +377,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check(zf.testzip() is None and "xl/worksheets/sheet3.xml" in zf.namelist() and "xl/worksheets/sheet4.xml" not in zf.namelist(), "App: Excel-Datei mit 3 Blaettern")
     check("3 Liste(n)" in fake.meldung or "3 list(s)" in fake.meldung, f"App: Excel-Meldung {fake.meldung}")
     wbx = zf.read("xl/workbook.xml").decode("utf-8")
-    check(katiecad_i18n.tr("rep.geraete") in wbx and katiecad_i18n.tr("rep.kabel") in wbx, "Excel: Blattnamen")
-    from katiecad.reports.xlsx import xlsx_schreiben, blattname
+    check(relaycad_i18n.tr("rep.geraete") in wbx and relaycad_i18n.tr("rep.kabel") in wbx, "Excel: Blattnamen")
+    from relaycad.reports.xlsx import xlsx_schreiben, blattname
     xp2 = os.path.join(tmp, "t.xlsx")
     n2 = xlsx_schreiben(xp2, [("A/B:C", [("Pos.", "pos", True), ("IND", "ind", False)],
                                 [{"pos": "7", "ind": "007"}, {"pos": "x", "ind": "a<&>\x01b"}]), ("A/B:C", [("X", "x", False)], [])])
@@ -389,5 +389,5 @@ with tempfile.TemporaryDirectory() as tmp:
     # no project
     fake.projekt = None
     A.CadApp.dokumentation_erzeugen(fake)
-    check(fake.meldung == katiecad_i18n.tr("msg.projekt.kein_projekt"), "App: ohne Projekt Hinweis")
+    check(fake.meldung == relaycad_i18n.tr("msg.projekt.kein_projekt"), "App: ohne Projekt Hinweis")
 print(ok, "Checks bestanden (mit App)")

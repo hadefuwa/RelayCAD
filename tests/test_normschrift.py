@@ -3,9 +3,9 @@ import sys, os, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.ui.app as A
-import katiecad.model.core as core
-from katiecad.model import normschrift as N
+import relaycad.ui.app as A
+import relaycad.model.core as core
+from relaycad.model import normschrift as N
 
 ok = 0
 def check(c, m):
@@ -59,7 +59,7 @@ check(abs(a.canvas.l[0][1]["width"] - 3.5 * 0.1 * 4.0) < 1e-6, "Bildschirm: Stri
 ys_px = [v for (args, _k) in a.canvas.l for v in args[1::2]]
 check(min(ys_px) >= 0 and max(ys_px) <= 400, "Bildschirm: Text liegt am Einfuegepunkt")
 # old development names still work
-check(N.ist_normschrift("KatieCAD Normschrift kursiv") and N.ist_kursiv("KatieCAD Normschrift kursiv"), "alte Namen als Alias")
+check(N.ist_normschrift("RelayCAD Normschrift kursiv") and N.ist_kursiv("RelayCAD Normschrift kursiv"), "alte Namen als Alias")
 # strokes in drawing coordinates: same as PDF baseline logic
 zw = N.zuege_welt("HI", 10, 20, 5, 0.0)
 check(abs(min(p[0] for z in zw for p in z) - 10) < 1e-9 and abs(min(p[1] for z in zw for p in z) - 20) < 1e-9, "zuege_welt: Grundlinie am Startpunkt")
@@ -71,7 +71,7 @@ check(sw and min(p[0] for z in sw for p in z) >= 5 - 1e-9 and min(p[1] for z in 
 check(core.Text(0, 0, "A", 3, 0, "Arial").striche_welt() is None, "keine Striche fuer andere Schriften")
 
 # DXF (fake ezdxf objects): text mode -> TEXT with ISO style, lines mode -> polylines
-from katiecad.fileio import dxf_projekt as DP
+from relaycad.fileio import dxf_projekt as DP
 class FakeStyles(dict):
     def add(self, name, font=""):
         st = types.SimpleNamespace(dxf=types.SimpleNamespace(oblique=0.0, font=font)); self[name] = st; return st
@@ -105,7 +105,7 @@ pl = [e for e in d.m.e if e.k == "pl" and e.att.get("layer") == "Blatt_01"]
 check(len(pl) >= 3 and len([e for e in d.m.e if e.k == "text" and e.a == "Ab"]) == 1, "DXF Linien-Modus: Striche als Polylinien, Arial bleibt Text")
 
 # reports: chosen font is used for all report texts, default stays Arial
-from katiecad.reports import seiten as S
+from relaycad.reports import seiten as S
 bi = [S.BlattInfo("B1", [core.Linie(0, 0, 10, 0)], "")]
 v, h = S.berichte_erzeugen(bi, "Demo", {"anlage": "X"}, {"deckblatt", "inhalt"}, None, "de", schrift="ISO")
 fams = {e.schriftart for sei in v for e in sei.elemente if isinstance(e, core.Text)}

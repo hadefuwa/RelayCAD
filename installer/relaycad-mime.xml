@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-relaycad">
+    <comment>RelayCAD drawing</comment>
+    <comment xml:lang="de">RelayCAD-Zeichnung</comment>
+    <comment xml:lang="es">Dibujo de RelayCAD</comment>
+    <comment xml:lang="fr">Dessin RelayCAD</comment>
+    <icon name="relaycad"/>
+    <glob pattern="*.cadjson"/>
+    <sub-class-of type="application/json"/>
+  </mime-type>
+  <mime-type type="application/x-relaycad-project">
+    <comment>RelayCAD project</comment>
+    <comment xml:lang="de">RelayCAD-Projekt</comment>
+    <comment xml:lang="es">Proyecto de RelayCAD</comment>
+    <comment xml:lang="fr">Projet RelayCAD</comment>
+    <icon name="relaycad"/>
+    <glob pattern="*.relayprj"/>
+    <glob pattern="*.katieprj"/>
+    <sub-class-of type="application/json"/>
+  </mime-type>
+</mime-info>

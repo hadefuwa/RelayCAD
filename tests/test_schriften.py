@@ -2,9 +2,9 @@ import sys, os, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-from katiecad.model import schriften as SF
+import relaycad.common.i18n as I; I.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+from relaycad.model import schriften as SF
 ok = 0
 def check(c, m):
     global ok

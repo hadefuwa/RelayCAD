@@ -3,9 +3,9 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.model import core
-from katiecad.common import i18n
-from katiecad.ui import toolbar_dock as TD, icons
+from relaycad.model import core
+from relaycad.common import i18n
+from relaycad.ui import toolbar_dock as TD, icons
 
 ok = 0
 def check(c, m):

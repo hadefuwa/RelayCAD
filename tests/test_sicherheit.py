@@ -3,9 +3,9 @@ import os, sys, json, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from katiecad.model.project import Projekt, ProjektFehler, blattdatei_sicher, FORMAT_KENNUNG
-from katiecad.model.core import polygon_schraffur, Wand
-from katiecad.reports.anwenden import csv_sicher, csv_schreiben
+from relaycad.model.project import Projekt, ProjektFehler, blattdatei_sicher, FORMAT_KENNUNG
+from relaycad.model.core import polygon_schraffur, Wand
+from relaycad.reports.anwenden import csv_sicher, csv_schreiben
 
 ok = 0
 def check(c, m):
@@ -63,7 +63,7 @@ check(len(w2._schraffurlinien()) > 3, "normale Wand-Schraffur")
 # ---- pictures: memory bomb in a manipulated drawing ----------------------------------------
 import io, base64
 from PIL import Image
-from katiecad.fileio import bild_import as BI
+from relaycad.fileio import bild_import as BI
 buf = io.BytesIO(); Image.new("RGB", (9000, 9000)).save(buf, "PNG")      # 81 million pixels
 try:
     BI.pil_bild(base64.b64encode(buf.getvalue()).decode("ascii"))

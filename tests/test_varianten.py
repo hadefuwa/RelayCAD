@@ -3,9 +3,9 @@ import sys, os, tempfile, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.ui.app as A
-import katiecad.model.core as core
-from katiecad.model.blocks import block_speichern, block_laden
+import relaycad.ui.app as A
+import relaycad.model.core as core
+from relaycad.model.blocks import block_speichern, block_laden
 
 ok = 0
 def check(c, m):
@@ -26,7 +26,7 @@ check([n for n, _ in d.variante_liste()] == ["A", "B", "C"], "drei Varianten")
 d.variante_hinzufuegen("B", var((0, -8)))
 check(len(d.variante_liste()) == 3, "gleicher Name ersetzt")
 
-pfad = os.path.join(tempfile.mkdtemp(), "x.katieblock")
+pfad = os.path.join(tempfile.mkdtemp(), "x.relayblock")
 block_speichern(pfad, d)
 d2 = block_laden(pfad, a._dict_zu_element)
 check([n for n, _ in d2.variante_liste()] == ["A", "B", "C"], "Speichern/Laden: Varianten bleiben")
@@ -107,7 +107,7 @@ a.layers["F-Pieces"].farbe = "#00ff00"; a._block_layer_sicherstellen("E-DEVICES"
 check(a.layers["F-Pieces"].farbe == "#00ff00", "vorhandene Layer bleiben unveraendert")
 
 # Menue auf dem zweiten Monitor bleibt auf diesem Monitor (nicht auf dem Hauptbildschirm)
-from katiecad.ui.menuleiste import menue_position
+from relaycad.ui.menuleiste import menue_position
 hs = (0, 0, 1920, 1080)
 m2r = (1920, 0, 3840, 1080)           # zweiter Monitor rechts
 m2l = (-1920, 0, 0, 1080)             # zweiter Monitor links

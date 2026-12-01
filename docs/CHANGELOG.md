@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.3.0 (RelayCAD)
+- Neu: **Tutorial: Erster Stromlaufplan** (Menü Hilfe): eine geführte Tour im Programm. Ein pulsierender gelber Ring zeigt, wo du klicken sollst, eine gelbe Karte sagt, was zu tun ist; du baust einen Motorstarter (Leitungsschutzschalter, Schütz, Motor) und siehst, wie sich die Leitungen von selbst zeichnen. Die Tour wartet auf dich, macht ein falsch platziertes Symbol rückgängig und lässt sich jederzeit beenden. Sie bietet sich außerdem einmal beim ersten Programmstart an.
+- Neu: **MCP-Zeichenschnittstelle** (54 Werkzeuge): Zeichnen, Bibliothekssymbole und Leitungen setzen, Elemente bearbeiten und abfragen, Blätter und Projekte, Klemmen und Kabel, Querverweise, Leitungsnummern und Netze, PDF-Export, Menüs, Schaltflächen und Ansichten, Bildschirmfotos.
+- Neu: Referenzen im EPLAN-Stil (Blatt-Zeile-Spalte), Leitungsnummerierung (Elektro > Leitungen nummerieren), Relaisspulen ohne Kontaktspiegel-Grafik, ein Kontaktspiegel, der jeden Pol einzeln aufführt, lesbare Anschlussbeschriftungen in gedrehten Symbolen.
+- Änderung: **Durchgehend in RelayCAD umbenannt.** Programmpaket `relaycad`, Einstellungen in `RelayCAD` (die alten KatieCAD-Einstellungen werden beim ersten Start kopiert), Umgebungsvariablen `RELAYCAD_*` (die alten `KATIECAD_*` funktionieren weiter), MCP-Server `relaycad`. Blockdateien heißen jetzt `*.relayblock`, Projekte `*.relayprj`; `*.katieblock`- und `*.katieprj`-Dateien lassen sich weiterhin öffnen. Die Formatkennung in den Dateien ist unverändert, der Inhalt bleibt mit KatieCAD austauschbar.
+- Fix: Die Zoom-Knöpfe + / - / Alles der Layout-Leiste funktionieren auch ohne aktiven Ansichtsbereich; zu große A3-Schriftfeldvorlagen (Englisch, Französisch).
+
+Die folgenden Einträge sind die Änderungen von KatieCAD, auf dem RelayCAD basiert (BSD 3-Clause, © Merecete).
+
 ## 1.2.3
 - Fix: **Tastenkürzel mit Strg (Strg+C, Strg+V, Strg+X u. a.) unter Windows:** Wenn das System für Strg+Buchstabe das Steuerzeichen statt des Buchstabens meldet, wurde das Kürzel nicht erkannt. Der Buchstabe wird jetzt aus der Taste selbst bestimmt. Mit der Umgebungsvariable `KATIECAD_TASTENLOG=1` schreibt das Programm jeden Tastendruck ins Terminal (zur Fehlersuche).
 - Fix: **Eingabefenster in den Farben des Programms:** Die kleinen Abfragefenster (Skalierfaktor, Seitenzahl, Namen, Maße u. a.) waren weiß im Standard-Tk-Aussehen und englisch („Cancel“, „Illegal value“). Sie verwenden jetzt die Farben und Bedienelemente der übrigen Dialoge, deutsche/englische/spanische/französische Beschriftung und Fehlermeldungen.

@@ -3,10 +3,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)   # Tk stub
-import katiecad.model.core as core
-import katiecad.ui.app as appmod
-from katiecad.model.project import Projekt, ProjektFehler, name_pruefen
-from katiecad.model.blocks import block_speichern, block_laden, vorschlag_dateiname
+import relaycad.model.core as core
+import relaycad.ui.app as appmod
+from relaycad.model.project import Projekt, ProjektFehler, name_pruefen
+from relaycad.model.blocks import block_speichern, block_laden, vorschlag_dateiname
 
 holder = types.SimpleNamespace()
 holder._dict_zu_element = lambda d: appmod.CadApp._dict_zu_element(holder, d)
@@ -70,15 +70,15 @@ check(isinstance(fa, core.AttributDefinition) and fa.prompt == "Betriebsmittel",
 tmp = tempfile.mkdtemp()
 try:
     pf = os.path.join(tmp, vorschlag_dateiname('Sch:ütz/1'))
-    check(pf.endswith(".katieblock") and ":" not in os.path.basename(pf), "Dateiname bereinigt")
+    check(pf.endswith(".relayblock") and ":" not in os.path.basename(pf), "Dateiname bereinigt")
     block_speichern(pf, d)
     dl = block_laden(pf, fac)
     check(dl.name == "Schuetz" and len(dl.attribut_definitionen()) == 3, "Blockdatei Roundtrip")
-    open(os.path.join(tmp, "x.katieblock"), "w").write("{kaputt")
-    try: block_laden(os.path.join(tmp, "x.katieblock"), fac); check(False, "kaputt")
+    open(os.path.join(tmp, "x.relayblock"), "w").write("{kaputt")
+    try: block_laden(os.path.join(tmp, "x.relayblock"), fac); check(False, "kaputt")
     except Exception as e: check(True, "kaputte Blockdatei -> Fehler")
-    open(os.path.join(tmp, "y.katieblock"), "w").write('{"foo": 1}')
-    try: block_laden(os.path.join(tmp, "y.katieblock"), fac); check(False, "fremd")
+    open(os.path.join(tmp, "y.relayblock"), "w").write('{"foo": 1}')
+    try: block_laden(os.path.join(tmp, "y.relayblock"), fac); check(False, "fremd")
     except Exception as e: check(True, "fremdes JSON -> Fehler")
 
     # ---------- 4) Project ----------
@@ -103,7 +103,7 @@ try:
     b4 = q.blatt_hinzufuegen("Neu")
     check(b4.datei == "Blatt_004.cadjson", "IDs werden nicht wiederverwendet")
     # Foreign file in the folder + block folder
-    os.makedirs(q.bloecke_ordner); block_speichern(os.path.join(q.bloecke_ordner, "a.katieblock"), d)
+    os.makedirs(q.bloecke_ordner); block_speichern(os.path.join(q.bloecke_ordner, "a.relayblock"), d)
     open(os.path.join(q.ordner, "notizen.txt"), "w").write("fremd")
     q.speichern()
     weg, rest = q.loeschen()

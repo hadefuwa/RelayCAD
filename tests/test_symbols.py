@@ -2,9 +2,9 @@ import sys, os, glob
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.ui.app as A
-import katiecad.model.core as core
-from katiecad.model.blocks import block_laden, symbol_ordner, vorschau_geometrie
+import relaycad.ui.app as A
+import relaycad.model.core as core
+from relaycad.model.blocks import block_laden, symbol_ordner, vorschau_geometrie
 
 ok = 0
 def check(c, m):
@@ -13,7 +13,7 @@ def check(c, m):
     ok += 1
 
 a = A.CadApp.__new__(A.CadApp)
-files = sorted(glob.glob(os.path.join(symbol_ordner(), "*", "*.katieblock")))
+files = sorted(glob.glob(os.path.join(symbol_ordner(), "*", "*.relayblock")))
 check(len(files) >= 30, "symbol library has files: %d" % len(files))
 names = set()
 for f in files:

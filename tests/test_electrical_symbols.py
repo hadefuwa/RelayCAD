@@ -4,10 +4,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.ui.app as A
-from katiecad.electrical.logic import *
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.ui.app as A
+from relaycad.electrical.logic import *
 NS = types.SimpleNamespace
 holder = NS(); holder._dict_zu_element = lambda d: A.CadApp._dict_zu_element(holder, d)
 fac = holder._dict_zu_element

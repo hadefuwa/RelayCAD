@@ -1,6 +1,6 @@
 # Symbol library
 
-Basic symbols for electrical diagrams, ready to use in KatieCAD. Open them with
+Basic symbols for electrical diagrams, ready to use in RelayCAD. Open them with
 **Blocks > Insert block/device (I)**; the library appears there as **symbols**
 (German UI: *Symbole*) with one sub-folder per category.
 
@@ -131,6 +131,6 @@ channel address (rename it in the reference, e.g. `I4.2`). This marks an object 
   protection switch and the overload relay are particularly simplified.
 * **Regenerate / extend:** the files are produced by `tools/make_symbols.py`. Add a symbol
   there (a few lines of drawing code) and run `python tools/make_symbols.py`. Hand-made blocks
-  can simply be placed in any sub-folder of `symbols/` as `*.katieblock` files
+  can simply be placed in any sub-folder of `symbols/` as `*.relayblock` files
   (**Blocks > Save block as file...**), but regenerating deletes the category sub-folders first,
   so keep your own symbols in your own block folder or add them to the script.

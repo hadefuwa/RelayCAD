@@ -1,19 +1,19 @@
-# KatieCAD MCP server
+# RelayCAD MCP server
 
-Lets an MCP client (Claude) draw in a running KatieCAD window.
+Lets an MCP client (Claude) draw in a running RelayCAD window.
 
 1. `pip install -r requirements.txt` (Python 3.10+)
-2. Start KatieCAD with the bridge enabled: `python main.py --bridge`
-   (or `KATIECAD_BRIDGE=1`). It listens on 127.0.0.1:8765 only
-   (`KATIECAD_BRIDGE_PORT` to change). Without the flag nothing is opened.
+2. Start RelayCAD with the bridge enabled: `python main.py --bridge`
+   (or `RELAYCAD_BRIDGE=1`). It listens on 127.0.0.1:8765 only
+   (`RELAYCAD_BRIDGE_PORT` to change). Without the flag nothing is opened.
 3. Register the server, e.g. in `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "katiecad": {
+    "relaycad": {
       "command": "python",
-      "args": ["mcp_server/katiecad_mcp.py"]
+      "args": ["mcp_server/relaycad_mcp.py"]
     }
   }
 }

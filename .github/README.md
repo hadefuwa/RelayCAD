@@ -40,6 +40,9 @@ a built-in MCP server.
 - Boxes, cylinders, cones, spheres and extrusions with a view cube, orbit, pan and zoom
 - 3D views on the same printed sheet as 2D
 
+**Learning**
+- **Help > Tutorial: first circuit** - a guided tour with yellow rings and cards that builds a motor starter with you; it offers itself the first time RelayCAD starts
+
 **Look**
 - EPLAN-style workspace: charcoal interface, white drawing sheet, blue symbols and device tags, red wires
 - Drawings and PDFs use the same colours
@@ -68,14 +71,14 @@ MCP bridge on. The equivalent by hand:
 ```bat
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt -r mcp_server\requirements.txt
-.venv\Scripts\python relaycad.py --bridge
+.venv\Scripts\python main.py --bridge
 ```
 
 ## AI drawing (MCP)
 
 With RelayCAD running (`--bridge`), Claude Code and other MCP clients can draw in the open
 window. The `.mcp.json` in this repository registers the server; open the repository folder
-in Claude Code and approve the `katiecad` server.
+in Claude Code and approve the `relaycad` server.
 
 | | Tools |
 |---|---|
@@ -97,29 +100,21 @@ the mouse or takes the keyboard focus. See [mcp_server/README.md](../mcp_server/
    Result: `relaycad_skin\installer\dist\RelayCAD\RelayCAD.exe`
 2. Build the setup with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
    ```bat
-   iscc /DAppVersion=1.2.3 relaycad_skin\installer\RelayCAD.iss
+   iscc /DAppVersion=1.3.0 relaycad_skin\installer\RelayCAD.iss
    ```
-   Result: `relaycad_skin\installer\release\RelayCAD-1.2.3-Windows-Setup.exe`
+   Result: `relaycad_skin\installer\release\RelayCAD-1.3.0-Windows-Setup.exe`
 
 ## Relationship to KatieCAD
 
-RelayCAD is a fork of [KatieCAD](https://github.com/Merecete/KatieCAD) by Merecete. What
-RelayCAD changes is the presentation: the original's playful look (anime mascot, purple
-neon theme) was replaced by a sober, EPLAN-style workspace, a new name and a new logo, so
-the software reads as a professional engineering tool to management. The KatieCAD branding
-files were removed from this repository.
+RelayCAD began as a fork of [KatieCAD](https://github.com/Merecete/KatieCAD) by Merecete and
+keeps its CAD engine. What RelayCAD changes: a sober EPLAN-style workspace, a new name and logo,
+EPLAN-style references and wire numbers, a guided first-circuit tutorial and a large MCP drawing
+interface. The KatieCAD branding files were removed from this repository.
 
-The RelayCAD look, name and a few fixes are an overlay (`relaycad.py`, `relaycad_skin/`)
-on top of the KatieCAD code base (the program package is still called `katiecad`, and
-symbol files keep the `.katieblock` format), so new KatieCAD versions can be merged in:
-
-```bash
-git fetch upstream
-git merge upstream/main
-```
-
-`python main.py` still starts plain KatieCAD. Details of the overlay are in
-[RELAYCAD.md](../RELAYCAD.md).
+Since 1.3.0 the code is renamed throughout (the program package is `relaycad`, block files are
+`*.relayblock`, projects `*.relayprj`). Older KatieCAD files still open, and the content of the
+files stays interchangeable with KatieCAD. New KatieCAD versions are no longer merged
+automatically; they are ported by hand. Details are in [RELAYCAD.md](../RELAYCAD.md).
 
 ## License
 

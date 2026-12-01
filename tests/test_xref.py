@@ -4,11 +4,11 @@ from unittest.mock import MagicMock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-import katiecad.ui.app as A
-import katiecad.model.core as C
-from katiecad.model.core import (XrefElement, BlockReferenz, ZUSAMMENGESETZT, Linie, Text, Wand,
+import relaycad.ui.app as A
+import relaycad.model.core as C
+from relaycad.model.core import (XrefElement, BlockReferenz, ZUSAMMENGESETZT, Linie, Text, Wand,
                                  Oeffnung, Polylinie, Layer)
-from katiecad.common import i18n
+from relaycad.common import i18n
 
 ok = 0
 def check(c, m):

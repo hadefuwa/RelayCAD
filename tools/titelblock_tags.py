@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Lists the fields (attribute tags) of a title block template and shows which
-ones KatieCAD fills in automatically.
+ones RelayCAD fills in automatically.
 
 Usage (inside the repository folder):
     python tools/titelblock_tags.py title_blocks/MeinSchriftkopf.cadjson
@@ -10,7 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from katiecad.model import titleblock as TB   # noqa: E402
+from relaycad.model import titleblock as TB   # noqa: E402
 
 
 def finde(obj, out):

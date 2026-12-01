@@ -4,11 +4,11 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
-import katiecad.common.i18n as katiecad_i18n; katiecad_i18n.SPRACHE["aktuell"] = "de"
-import katiecad.model.core as core
-import katiecad.ui.app as A
-import katiecad.electrical.logic as E
-from katiecad.model.project import Projekt
+import relaycad.common.i18n as relaycad_i18n; relaycad_i18n.SPRACHE["aktuell"] = "de"
+import relaycad.model.core as core
+import relaycad.ui.app as A
+import relaycad.electrical.logic as E
+from relaycad.model.project import Projekt
 NS = types.SimpleNamespace
 ok = 0
 def check(c, m):
@@ -115,7 +115,7 @@ a._vb_vorgabe = {"arme": [90, 180, 270], "punkt": True}
 a._verbindung_platzieren(20.1, 0.1)
 check(sum(isinstance(e, core.Leitung) for e in a.elemente) == 2 and any(isinstance(e, core.Verbindung) for e in a.elemente), "App: Verbindung teilt Leitung")
 a.elemente = [core.Leitung(0, 0, 40, 0)]
-import katiecad.ui.dialogs as D
+import relaycad.ui.dialogs as D
 A.VerbindungspunktDialog = lambda *x, **k: NS(result={"wert": "P", "sichtbar": True})
 a._vp_platzieren(20, 0.2)
 check(sum(isinstance(e, core.Leitung) for e in a.elemente) == 2, "App: Pin teilt Leitung")
@@ -242,14 +242,14 @@ a._block_erzeugen_fertig((0, 0))
 refs_ = [e for e in a.elemente if isinstance(e, core.BlockReferenz)]
 check(len(refs_) == 1 and refs_[0].geraet_maske().rolle == "hilfs", "Gerät erstellt, Rolle Hilfsgerät in der Definition")
 import os as _os
-check(_os.path.isfile(_os.path.join(_bd, "Schuetz.katieblock")), "Block wurde direkt als Datei im gewaehlten Ordner gespeichert")
+check(_os.path.isfile(_os.path.join(_bd, "Schuetz.relayblock")), "Block wurde direkt als Datei im gewaehlten Ordner gespeichert")
 
 # Create device: errors are reported, not swallowed; mask in block -> separate hint
 a2 = make(); a2.view = {"zoom": 2.0, "ox": 0, "oy": 0}
 a2._block_erzeuge_auswahl = None; a2._update_eingabe_hinweis = MagicMock()
 inner = core.BlockReferenz(0, 0, "G2", [core.ElektroMaske(0, 0, {"IND": "K9"})])
 a2.auswahl = [inner]; a2.geraet_erzeugen()
-check(a2.status.set.call_args[0][0] == katiecad_i18n.TEXTE["de"]["msg.geraet.maske_im_block"], "Maske im platzierten Block: eigener Hinweis")
+check(a2.status.set.call_args[0][0] == relaycad_i18n.TEXTE["de"]["msg.geraet.maske_im_block"], "Maske im platzierten Block: eigener Hinweis")
 a2._block_erzeuge_auswahl = [mk]; a2._geraet_modus = True
 a2._block_erzeugen_fertig_intern = MagicMock(side_effect=RuntimeError("boom"))
 A.messagebox.showerror.reset_mock()
@@ -332,6 +332,6 @@ a._op_start("stretch")
 check(a._op["stufe"] == "fenster" and a.auswahl == [l2], "Strecken: ohne Fenster bleibt Fenster-Abfrage, Auswahl erhalten")
 
 # ---- i18n parity
-de = set(katiecad_i18n.TEXTE["de"]); en = set(katiecad_i18n.TEXTE["en"])
+de = set(relaycad_i18n.TEXTE["de"]); en = set(relaycad_i18n.TEXTE["en"])
 check(de == en, "i18n Paritaet %s" % (de ^ en))
 print(ok, "Checks bestanden")
