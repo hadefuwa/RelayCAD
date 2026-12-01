@@ -208,6 +208,94 @@ def referenzen_eplan_stil(core_modul):
         cls.aufgeloest = aufgeloest
 
 
+_DRAHT_TEXTE = {
+    "menu.elektro.drahtnummern": {"en": "Number wires", "de": "Drahtnummern vergeben",
+                                  "es": "Numerar cables", "fr": "Numéroter les fils"},
+    "tb.wz.drahtnummern": {"en": "Number wires (keeps existing numbers)",
+                           "de": "Drahtnummern vergeben (vorhandene bleiben)",
+                           "es": "Numerar cables (mantiene los existentes)",
+                           "fr": "Numéroter les fils (garde les numéros existants)"},
+    "msg.drahtnummern": {"en": "Wire numbers: {n} nets numbered.",
+                         "de": "Drahtnummern: {n} Netze nummeriert.",
+                         "es": "Números de cable: {n} redes numeradas.",
+                         "fr": "Numéros de fil : {n} réseaux numérotés."},
+    "msg.drahtnummern.layout": {"en": "Wire numbers work in the model view.",
+                                "de": "Drahtnummern gibt es in der Modell-Ansicht.",
+                                "es": "Los números de cable funcionan en la vista de modelo.",
+                                "fr": "Les numéros de fil fonctionnent dans la vue modèle."},
+}
+
+
+def drahtnummern_ui(app_modul):
+    """Electrical > Number wires and a button on the Electrical toolbar
+    (relaycad_skin.drahtnummern; re-running keeps the numbers already shown)."""
+    from katiecad.common.i18n import TEXTE, tr
+    from katiecad.ui import icons
+    from relaycad_skin import drahtnummern
+    for key, sprachen in _DRAHT_TEXTE.items():
+        for code, tabelle in TEXTE.items():
+            tabelle.setdefault(key, sprachen.get(code, sprachen["en"]))
+
+    orig_icon = icons._zeichne
+
+    def _zeichne(name, d, c, f):
+        if name != "drahtnummern":
+            return orig_icon(name, d, c, f)
+        icons._l(d, [(28, 6), (28, 94)], icons.STRICH, c, f)          # the wire
+        try:
+            from PIL import ImageFont
+            schrift = ImageFont.truetype("arialbd.ttf", max(8, int(40 * f)))
+        except Exception:
+            schrift = None
+        d.text((40 * f, 50 * f), "12", fill=c, font=schrift, anchor="lm")
+
+    icons._zeichne = _zeichne
+
+    cls = app_modul.CadApp
+
+    def drahtnummern_vergeben(self):
+        if self._ist_layout():
+            self.status.set(tr("msg.drahtnummern.layout"))
+            return
+        try:
+            erg = drahtnummern.nummerieren(self)
+        except ValueError as e:
+            self.status.set(str(e))
+            return
+        self.status.set(tr("msg.drahtnummern", n=len(erg)))
+
+    cls.drahtnummern_vergeben = drahtnummern_vergeben
+
+    orig_menu = cls._build_menu
+
+    def _build_menu(self, *a, **kw):
+        erg = orig_menu(self, *a, **kw)
+        bar = getattr(self, "_menubar", None)
+        if bar is not None:
+            for i in range((bar.index("end") or 0) + 1):
+                if bar.type(i) == "cascade" and bar.entrycget(i, "label") == tr("menu.elektro"):
+                    m = bar.nametowidget(bar.entrycget(i, "menu"))
+                    m.add_separator()
+                    m.add_command(label=tr("menu.elektro.drahtnummern"),
+                                  command=self.drahtnummern_vergeben)
+                    break
+        return erg
+
+    cls._build_menu = _build_menu
+
+    orig_tb = cls._build_toolbars
+
+    def _build_toolbars(self, *a, **kw):
+        erg = orig_tb(self, *a, **kw)
+        tb = getattr(self, "tbE", None)
+        if tb is not None:
+            self._befehl_knopf(tb, "drahtnummern", app_modul.ICON_ROT,
+                               self.drahtnummern_vergeben, textkey="tb.wz.drahtnummern")
+        return erg
+
+    cls._build_toolbars = _build_toolbars
+
+
 def anwenden(app_modul):
     from katiecad.electrical import logic
     from katiecad.model import core
@@ -217,3 +305,4 @@ def anwenden(app_modul):
     spule_ohne_kontaktspiegel(app_modul.CadApp)
     pinbeschriftung_lesbar(core)
     referenzen_eplan_stil(core)
+    drahtnummern_ui(app_modul)

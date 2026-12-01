@@ -1,0 +1,144 @@
+"""Wire numbers (EPLAN style) for the current sheet - used by the Electrical menu, the
+toolbar button and the MCP bridge (katiecad.automation.number_wires).
+
+A net = wire segments joined where their ends meet, at junctions and THROUGH terminals
+(the number continues across a terminal); devices separate nets. Each net gets one
+name, written on its wire segments (along vertical wires) on the WIRE_NO layer.
+
+Name priority: explicit `names` keyed by a pin ("-PLC1:Q0.0") > the number the net
+already shows (so re-running keeps your numbers) > a cross-reference arrow on the net
+(L2, L6, ...) > the next free number.
+"""
+import math
+from collections import Counter
+
+from katiecad.electrical.logic import verbindungspunkte
+from katiecad.model.core import (BlockReferenz, Klemme, Layer, Leitung, Querverweis, Text,
+                                 Verbindung)
+
+LAYER = "WIRE_NO"
+FARBE = "#4d4d4d"
+VERSATZ = 0.8               # label distance from the wire
+
+
+def _laenge(s):
+    return math.hypot(s.x2 - s.x1, s.y2 - s.y1)
+
+
+def _anker(s):
+    """Label position and angle of a segment."""
+    mx, my = (s.x1 + s.x2) / 2.0, (s.y1 + s.y2) / 2.0
+    if abs(s.x2 - s.x1) < abs(s.y2 - s.y1):               # vertical: along the wire
+        return mx + VERSATZ, my, 90.0, "oben_zentriert"
+    return mx, my + VERSATZ, 0.0, "unten_zentriert"
+
+
+def netze(elemente):
+    """-> list of {"segmente": [Leitung], "pins": ["-K1:A1", ...], "pfeile": [text]}"""
+    par = {}
+
+    def f(a):
+        par.setdefault(a, a)
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+
+    def u(a, b):
+        par[f(a)] = f(b)
+
+    R = lambda x, y: (round(x, 2), round(y, 2))
+    segmente = [e for e in elemente if isinstance(e, Leitung)]
+    for s in segmente:
+        u(R(s.x1, s.y1), R(s.x2, s.y2))
+    for e in elemente:
+        if isinstance(e, Klemme):
+            u(R(*e.anschluss_oben()), R(*e.anschluss_unten()))
+        elif isinstance(e, Verbindung):
+            arme = [R(ax, ay) for ax, ay, _d in e.anschluesse()]
+            for p in arme[1:]:
+                u(arme[0], p)
+    pins, pfeile = {}, {}
+    for e in elemente:
+        if isinstance(e, BlockReferenz):
+            ind = str(e.attribute.get("IND", "")).strip()
+            for vp in verbindungspunkte([e]):
+                pins.setdefault(f(R(vp.x, vp.y)), []).append(f"{ind}:{vp.wert}")
+        elif isinstance(e, Querverweis) and e.text.strip():
+            for p in (e.basis_punkt(), e.spitze_punkt()):
+                pfeile.setdefault(f(R(*p)), []).append(e.text.strip())
+    out = {}
+    for s in segmente:
+        out.setdefault(f(R(s.x1, s.y1)), {"segmente": [], "pins": [], "pfeile": []})["segmente"].append(s)
+    for wurzel, n in out.items():
+        n["pins"] = sorted(set(pins.get(wurzel, [])))
+        n["pfeile"] = sorted(set(pfeile.get(wurzel, [])))
+    return list(out.values())
+
+
+def _bisherige_namen(netzliste, alte_texte):
+    """Name a net already shows: majority of the old labels sitting on its segments."""
+    namen = {}
+    for i, n in enumerate(netzliste):
+        gefunden = Counter()
+        for s in n["segmente"]:
+            ax, ay, _w, _e = _anker(s)
+            for t in alte_texte:
+                if abs(t.x - ax) < 0.6 and abs(t.y - ay) < 0.6 and t.inhalt.strip():
+                    gefunden[t.inhalt.strip()] += 1
+        if gefunden:
+            namen[i] = gefunden.most_common(1)[0][0]
+    return namen
+
+
+def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True):
+    """Numbers the wires of the current sheet. Returns [{name, pins, arrows, labels}]."""
+    namen = {str(k).strip(): str(v) for k, v in (names or {}).items()}
+    elemente = app._ziel_liste()
+    netzliste = netze(elemente)
+    if not netzliste:
+        raise ValueError("no wires on this sheet")
+    bekannt = {p for n in netzliste for p in n["pins"]}
+    fehlt = sorted(k for k in namen if k not in bekannt)
+    if fehlt:
+        raise ValueError(f"pins not found on this sheet: {fehlt} (format '-IND:pin')")
+    alte = [e for e in elemente if isinstance(e, Text) and e.layer == LAYER]
+    bisher = _bisherige_namen(netzliste, alte) if behalten else {}
+
+    app._snapshot()
+    if LAYER not in app.layers:
+        app.layers[LAYER] = Layer(LAYER, FARBE, 0.25)
+        try:
+            app.layer_cb.config(values=list(app.layers.keys()))
+        except Exception:
+            pass
+    elemente[:] = [e for e in elemente if not (isinstance(e, Text) and e.layer == LAYER)]
+
+    # reading order: top to bottom, left to right
+    reihenfolge = sorted(range(len(netzliste)), key=lambda i: (
+        -max(max(s.y1, s.y2) for s in netzliste[i]["segmente"]),
+        min(min(s.x1, s.x2) for s in netzliste[i]["segmente"])))
+    vergeben = set(namen.values()) | set(bisher.values())
+    naechste = int(start)
+    ergebnis = []
+    for i in reihenfolge:
+        n = netzliste[i]
+        name = next((namen[p] for p in n["pins"] if p in namen), None) or bisher.get(i)
+        if name is None and n["pfeile"]:
+            name = n["pfeile"][0]
+        if name is None:
+            while str(naechste) in vergeben:
+                naechste += 1
+            name = str(naechste)
+            naechste += 1
+        vergeben.add(name)
+        segs = [s for s in n["segmente"] if _laenge(s) >= min_len] or \
+            [max(n["segmente"], key=_laenge)]
+        for s in segs:
+            x, y, winkel, anker = _anker(s)
+            elemente.append(Text(x, y, name, hoehe=hoehe, winkel=winkel, einfuegepunkt=anker,
+                                 layer=LAYER, farbe=app.layers[LAYER].farbe))
+        ergebnis.append({"name": name, "pins": n["pins"], "arrows": n["pfeile"],
+                         "labels": len(segs)})
+    app.redraw()
+    return ergebnis
