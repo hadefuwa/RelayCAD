@@ -103,8 +103,10 @@ class ZeichnenMixin:
 
     def draw_styled(self, r):
         """Several primitives in one undo step, each {"type": "line"|"rect"|"circle"|
-        "arc"|"polyline"|"text", geometry..., "color", "width", "linetype", "bold",
-        "font", "align", "height", "angle"}."""
+        "arc"|"polyline"|"text"|"fill", geometry..., "color", "width", "linetype", "bold",
+        "font", "align", "height", "angle"}. A "fill" takes `points`, `rect` or
+        `circle` and an optional `outline_color`; items are drawn in list order, so
+        later items lie on top (layered panel graphics in one call)."""
         els = []
         for it in r.get("items", []):
             t = it.get("type")
@@ -125,6 +127,22 @@ class ZeichnenMixin:
                 els.append(self._text_el(it["x"], it["y"], it["text"], it.get("height", 3.5),
                                          it, it.get("align", "bottom_left"),
                                          it.get("angle", 0.0), kw))
+            elif t == "fill":                   # solid fill, optional outline
+                if it.get("points"):
+                    pts = [tuple(p) for p in it["points"]]
+                elif it.get("rect"):
+                    x1, y1, x2, y2 = it["rect"]
+                    pts = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+                elif it.get("circle"):
+                    pts = _kreis_punkte(*it["circle"])
+                else:
+                    raise ValueError("fill needs points, rect or circle")
+                els.append(Schraffur(pts, "solid", **self._kw(it)))
+                if it.get("outline_color"):
+                    okw = self._stil({**it, "color": it["outline_color"]}, 0.35)
+                    els.append(Kreis(*it["circle"], **okw) if it.get("circle") and
+                               not it.get("points") and not it.get("rect")
+                               else Polylinie(pts, True, **okw))
             else:
                 raise ValueError(f"unknown item type {t!r}")
         return self._viele(els)

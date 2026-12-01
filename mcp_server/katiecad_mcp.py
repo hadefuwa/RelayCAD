@@ -372,7 +372,8 @@ def draw_styled(items: list[dict]) -> dict:
     y2) | "rect" (x1, y1, x2, y2) | "circle" (cx, cy, r) | "arc" (cx, cy, r, start,
     end) | "polyline" (points, closed) | "text" (x, y, text, height, angle, align
     e.g. "middle_center", bold, font), "color", "width" (mm), "linetype" ("solid",
-    "thick", "dashed", "dashdot")}."""
+    "thick", "dashed", "dashdot")} | "fill" (points, rect [x1, y1, x2, y2] or circle
+    [cx, cy, r], optional outline_color). Later items are drawn on top."""
     return _call("draw_styled", items=items)
 
 
