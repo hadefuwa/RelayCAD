@@ -10,7 +10,9 @@ import socket
 
 from mcp.server.fastmcp import FastMCP, Image
 
-PORT = int(os.environ.get("RELAYCAD_BRIDGE_PORT", "8765"))
+PORT = int(os.environ.get("RELAYCAD_BRIDGE_PORT")
+           or os.environ.get("KATIECAD_BRIDGE_PORT")      # name before the rename
+           or "8765")
 mcp = FastMCP("relaycad")
 
 
