@@ -33,6 +33,12 @@ palette colours are swapped; a colour a user picks is drawn as picked. Dialogs t
 raw colour values (e.g. the Layers dialog) still show upstream's hex codes. The skin needs the default Kivy interface
 (not `KATIECAD_UI=tk`).
 
+## Project files
+
+RelayCAD projects are saved as `<name>.relayprj` (same content as KatieCAD's
+`.katieprj`). Older `.katieprj` projects open normally and keep saving to their own
+file; renaming a project converts it. Sheets stay `.cadjson`.
+
 ## Taking upstream updates
 
 ```

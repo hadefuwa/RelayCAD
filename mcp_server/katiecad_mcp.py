@@ -216,7 +216,8 @@ def place_terminal(x: float, y: float, strip: str = "-X1", number: str = "1",
 
 @mcp.tool()
 def open_project(path: str) -> dict:
-    """Open a .katieprj project (in a new tab when the current drawing has content)."""
+    """Open a project (.relayprj, or an older .katieprj) - in a new tab when the current
+    drawing has content."""
     return _call("open_project", path=path)
 
 

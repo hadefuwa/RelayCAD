@@ -48,7 +48,8 @@ a built-in MCP server.
 
 Run the RelayCAD setup (`RelayCAD-<version>-Windows-Setup.exe`). It installs into its own
 program folder (alongside KatieCAD, if present) and can open `.cadjson` drawings and
-`.katieprj` projects on double-click. Tick **Allow AI drawing assistants** during setup to start RelayCAD with the
+`.relayprj` projects on double-click. Older KatieCAD projects (`.katieprj`) open too and
+keep their file; renaming a project converts it to `.relayprj`. Tick **Allow AI drawing assistants** during setup to start RelayCAD with the
 MCP bridge on.
 
 To build the installer yourself, see [Building the installer](#building-the-installer).

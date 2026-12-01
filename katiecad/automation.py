@@ -573,7 +573,7 @@ class _Bruecke:
     def create_project(self, r):
         from katiecad.model.project import Projekt
         a = self.app
-        if a.projekt is not None:
+        if a.projekt is not None and not a._tabs_da():
             raise ValueError("a project is already open")
         basis = os.path.abspath(r["folder"])
         daten = self._blattdaten(r)

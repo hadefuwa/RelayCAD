@@ -296,6 +296,89 @@ def drahtnummern_ui(app_modul):
     cls._build_toolbars = _build_toolbars
 
 
+PROJEKT_ENDUNG = ".relayprj"
+ALTE_ENDUNG = ".katieprj"
+
+
+def projekt_konvertieren(p):
+    """Rename an open project's .katieprj file to .relayprj (same content)."""
+    import os
+    if getattr(p, "_endung", PROJEKT_ENDUNG) == PROJEKT_ENDUNG:
+        return False
+    alt = p.projektdatei
+    p._endung = PROJEKT_ENDUNG
+    neu = p.projektdatei
+    if os.path.exists(neu):
+        p._endung = ALTE_ENDUNG
+        raise OSError(f"{neu} already exists")
+    if os.path.exists(alt):
+        os.replace(alt, neu)
+    return True
+
+
+def projektendung(app_modul):
+    """RelayCAD projects use .relayprj. Older .katieprj projects still open (double click,
+    open dialogs, MCP) and keep saving to their own file; renaming converts them."""
+    import os
+    from katiecad.model import project
+    project.PROJEKT_ENDUNG = PROJEKT_ENDUNG           # new projects, renaming
+    app_modul.PROJEKT_ENDUNG = PROJEKT_ENDUNG         # dialogs, "is this a project?"
+    P = project.Projekt
+
+    def projektdatei(self):
+        return os.path.join(self.ordner, self.name + getattr(self, "_endung", PROJEKT_ENDUNG))
+
+    P.projektdatei = property(projektdatei)
+
+    orig_laden = P.laden.__func__
+
+    def laden(cls, pfad):
+        p = orig_laden(cls, pfad)
+        endung = os.path.splitext(pfad)[1].lower()
+        p._endung = endung if endung in (PROJEKT_ENDUNG, ALTE_ENDUNG) else PROJEKT_ENDUNG
+        return p
+
+    P.laden = classmethod(laden)
+
+    orig_umbenennen = P.umbenennen
+
+    def umbenennen(self, neuer_name):
+        projekt_konvertieren(self)                     # a renamed project becomes .relayprj
+        return orig_umbenennen(self, neuer_name)
+
+    P.umbenennen = umbenennen
+
+    # double click / command line: an old .katieprj is a project too
+    cls = app_modul.CadApp
+    orig_aussen = cls.datei_von_aussen_oeffnen
+
+    def datei_von_aussen_oeffnen(self, pfad, blatt=None, nur_seiten=False):
+        if str(pfad).lower().endswith(ALTE_ENDUNG) and os.path.isfile(pfad):
+            pfad = os.path.abspath(str(pfad))
+            if self._tabs_da() and not self._tab_unberuehrt():
+                self.projekt_aus_datei_oeffnen(pfad, blatt, nur_seiten, neuer_tab=True)
+            elif self._projekt_aenderungen_klaeren("wechseln"):
+                self.projekt_aus_datei_oeffnen(pfad, blatt, nur_seiten)
+            return
+        return orig_aussen(self, pfad, blatt, nur_seiten)
+
+    cls.datei_von_aussen_oeffnen = datei_von_aussen_oeffnen
+
+    # open dialogs: list old projects next to new ones
+    fd = app_modul.filedialog
+    orig_ask = fd.askopenfilename
+
+    def askopenfilename(*a, **kw):
+        typen = kw.get("filetypes")
+        if typen:
+            kw["filetypes"] = [(t, m.replace("*" + PROJEKT_ENDUNG,
+                                             f"*{PROJEKT_ENDUNG} *{ALTE_ENDUNG}"))
+                               if isinstance(m, str) else (t, m) for t, m in typen]
+        return orig_ask(*a, **kw)
+
+    fd.askopenfilename = askopenfilename
+
+
 def anwenden(app_modul):
     from katiecad.electrical import logic
     from katiecad.model import core
@@ -306,3 +389,4 @@ def anwenden(app_modul):
     pinbeschriftung_lesbar(core)
     referenzen_eplan_stil(core)
     drahtnummern_ui(app_modul)
+    projektendung(app_modul)

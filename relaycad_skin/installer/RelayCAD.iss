@@ -45,10 +45,10 @@ spanish.WelcomeLabel2=Este asistente instalará [name/ver] en su equipo.%n%nRela
 french.WelcomeLabel2=Cet assistant installe [name/ver] sur votre ordinateur.%n%nRelayCAD est un logiciel de CAO électrique pour schémas, projets multi-feuilles et documentation automatique, avec dessin 2D et 3D simple. Basé sur KatieCAD, open source (licence BSD à 3 clauses).%n%nVeuillez fermer toutes les autres applications avant de continuer.
 
 [CustomMessages]
-english.AssocFiles=Open drawings and projects (.cadjson, .katieprj) with RelayCAD (double click)
-german.AssocFiles=Zeichnungen und Projekte (.cadjson, .katieprj) mit RelayCAD öffnen (Doppelklick)
-spanish.AssocFiles=Abrir dibujos y proyectos (.cadjson, .katieprj) con RelayCAD (doble clic)
-french.AssocFiles=Ouvrir dessins et projets (.cadjson, .katieprj) avec RelayCAD (double-clic)
+english.AssocFiles=Open drawings and projects (.cadjson, .relayprj) with RelayCAD (double click)
+german.AssocFiles=Zeichnungen und Projekte (.cadjson, .relayprj) mit RelayCAD öffnen (Doppelklick)
+spanish.AssocFiles=Abrir dibujos y proyectos (.cadjson, .relayprj) con RelayCAD (doble clic)
+french.AssocFiles=Ouvrir dessins et projets (.cadjson, .relayprj) avec RelayCAD (double-clic)
 english.Bridge=Allow AI drawing assistants (MCP bridge, this computer only)
 german.Bridge=KI-Zeichenassistenten erlauben (MCP-Brücke, nur dieser Computer)
 spanish.Bridge=Permitir asistentes de dibujo con IA (puente MCP, solo este equipo)
@@ -70,6 +70,8 @@ Name: "bridge"; Description: "{cm:Bridge}"; Flags: unchecked
 [Registry]
 ; per-user or per-machine, depending on the install mode; removed again on uninstall
 Root: HKA; Subkey: "Software\Classes\.cadjson"; ValueType: string; ValueName: ""; ValueData: "RelayCAD.Zeichnung"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\.relayprj"; ValueType: string; ValueName: ""; ValueData: "RelayCAD.Projekt"; Flags: uninsdeletevalue; Tasks: assoc
+; older projects from KatieCAD (.katieprj) open in RelayCAD too
 Root: HKA; Subkey: "Software\Classes\.katieprj"; ValueType: string; ValueName: ""; ValueData: "RelayCAD.Projekt"; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Zeichnung"; ValueType: string; ValueName: ""; ValueData: "{cm:FileCadjson}"; Flags: uninsdeletekey; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Zeichnung\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\RelayCAD.exe,0"; Tasks: assoc
