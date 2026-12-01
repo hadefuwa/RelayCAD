@@ -55,6 +55,8 @@ class _Bruecke(ZeichnenMixin):
             "draw_text": self.draw_text,
             "list_symbols": self.list_symbols,
             "place_symbol": self.place_symbol,
+            "pick_symbol": self.pick_symbol,
+            "click_canvas": self.click_canvas,
             "get_pins": self.get_pins,
             "draw_wire": self.draw_wire,
             "draw_cross_reference": self.draw_cross_reference,
@@ -212,6 +214,27 @@ class _Bruecke(ZeichnenMixin):
     def _pins(self, ref):
         return [{"name": a.name, "x": round(a.x, 3), "y": round(a.y, 3)}
                 for a in anschlusspunkte([ref])]
+
+    def pick_symbol(self, r):
+        """Starts inserting a library symbol exactly like a double-click in the symbol bar:
+        the next click on the drawing places it (see click_canvas)."""
+        self.app.block_aus_datei_einfuegen(self._symbol_pfad(r["name"]))
+        return {"waiting": bool(self.app._warte_auf_blockpunkt),
+                "block": self.app._block_einfuege_name}
+
+    def click_canvas(self, r):
+        """Left-click the drawing at model coordinates (x, y), like the mouse. Runs a moment
+        later so a dialog the click opens (symbol fields) does not block the bridge."""
+        a = self.app
+        px, py = a.mm_to_px(r["x"], r["y"])
+        px, py = int(round(px)), int(round(py))
+
+        def klick():
+            a.canvas.event_generate("<Motion>", x=px, y=py)
+            a.canvas.event_generate("<Button-1>", x=px, y=py)
+            a.canvas.event_generate("<ButtonRelease-1>", x=px, y=py)
+        a.root.after(30, klick)
+        return {"pixel": [px, py]}
 
     def place_symbol(self, r):
         a = self.app

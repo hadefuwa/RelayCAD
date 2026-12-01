@@ -33,6 +33,20 @@ palette colours are swapped; a colour a user picks is drawn as picked. Dialogs t
 raw colour values (e.g. the Layers dialog) still show upstream's hex codes. The skin needs the default Kivy interface
 (not `KATIECAD_UI=tk`).
 
+## Tutorial: first circuit
+
+**Help > Tutorial: first circuit** walks a new user through a motor starter (breaker Q1,
+contactor K1, motor M1) inside the program. A pulsing yellow ring marks where to click and a
+yellow card beside it says what to do. Nothing is simulated: the user does each step, and the
+tour watches the program's own state (symbol bar open, symbol picked, block placed, wires
+drawn) to move on. A symbol placed off its target is undone with an explanation, because its
+pins would not meet the next symbol's pins. The card can always be left with "Quit tour".
+
+It lives in `relaycad_skin/tutorial.py` and adds its Help entry by wrapping
+`CadApp._build_menu`. Texts are English and German (Spanish and French show English).
+For tests, the MCP bridge has `pick_symbol` and `click_canvas`, which do what a double-click
+in the symbol bar and a mouse click on the drawing do.
+
 ## Project files
 
 RelayCAD projects are saved as `<name>.relayprj` (same content as KatieCAD's

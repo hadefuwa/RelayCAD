@@ -119,6 +119,20 @@ def place_symbol(name: str, x: float, y: float, rotation: float = 0.0,
 
 
 @mcp.tool()
+def pick_symbol(name: str) -> dict:
+    """Start inserting a library symbol like a double-click in the symbol bar. The next
+    click_canvas places it (the program may then ask for the device fields)."""
+    return _call("pick_symbol", name=name)
+
+
+@mcp.tool()
+def click_canvas(x: float, y: float) -> dict:
+    """Left-click the drawing at model coordinates (x, y), as the mouse would. Use it after
+    pick_symbol to place the symbol the way a user does."""
+    return _call("click_canvas", x=x, y=y)
+
+
+@mcp.tool()
 def get_pins(index: int) -> dict:
     """Absolute pin positions of a placed symbol (index from list_elements)."""
     return _call("get_pins", index=index)

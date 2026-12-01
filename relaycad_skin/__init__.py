@@ -210,12 +210,13 @@ def _app_patchen(app_modul):
 
 def anwenden():
     """Call after katiecad.ui.kt.oberflaeche_waehlen() and before app.main()."""
-    from relaycad_skin import fixes
+    from relaycad_skin import fixes, tutorial
     tk = sys.modules.get("tkinter")
     if not getattr(tk, "KT_SCHICHT", False):
         print("[RelayCAD] skin needs the Kivy interface; running unskinned.")
         from katiecad.ui import app as app_modul
         fixes.anwenden(app_modul)              # behaviour fixes: any interface
+        tutorial.anwenden(app_modul)           # Help > Tutorial
         return False
     _farben_patchen()
     _texte_patchen()
@@ -226,4 +227,5 @@ def anwenden():
     _bilder_patchen(app_modul)
     _app_patchen(app_modul)
     fixes.anwenden(app_modul)
+    tutorial.anwenden(app_modul)
     return True

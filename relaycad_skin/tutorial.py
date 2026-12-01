@@ -1,0 +1,531 @@
+# -*- coding: utf-8 -*-
+"""
+relaycad_skin/tutorial.py - guided first-circuit tour for RelayCAD (BSD-3-Clause).
+
+Help > Tutorial: first circuit.  A pulsing yellow ring marks where to click and a dark callout with
+yellow buttons says what to do.  Nothing is simulated: the user does every step in the real program,
+and the tour watches the program's own state (symbol bar open, placement started, block placed,
+wires drawn) to know when to move on.
+
+The ring and the callout are borderless pop-up windows (like tooltips), so they sit above dialogs
+and never swallow clicks on the thing they point at (the ring is four thin bars, not a pane).
+Texts exist in English and German; Spanish and French show English.
+
+Part of the skin: nothing under katiecad/ is edited. anwenden() adds the Help entry by wrapping
+CadApp._build_menu (which also runs again after a language change).
+"""
+
+import tkinter as tk
+import tkinter.font as tkfont
+
+from katiecad.common.i18n import SPRACHE
+from katiecad.model.core import BlockReferenz, Leitung
+
+GELB = "#ffd400"
+GELB_DUNKEL = "#e0a800"
+TINTE = "#1f2330"              # text and buttons on the yellow cards, card outline
+TINTE_HELL = "#3a4157"
+GEDAEMPFT = "#5c4a00"
+WARNUNG = "#8a1c00"
+RING = 4                       # ring thickness in pixels
+TAKT = 250                     # polling interval (ms)
+KARTE_BREITE = 340
+
+# Where the first circuit goes (mm); pins of the 3-pole symbols are 15 mm apart
+SPALTE_X = 60.0
+GERAETE = (
+    # block name inside the file, file folder/name shown in the symbol bar, IND, TYP, y (mm)
+    {"block": "Leitungsschutz 3pol", "ordner": "03 Protection", "symbol": "Circuit breaker 3-pole",
+     "ind": "Q1", "typ": "C16", "y": 160.0},
+    {"block": "3 Schließer", "ordner": "02 Contacts and switches", "symbol": "NO contact 3-pole",
+     "ind": "K1", "typ": "", "y": 110.0},
+    {"block": "Motor 3pol", "ordner": "05 Motors and drives", "symbol": "Motor 3 phase",
+     "ind": "M1", "typ": "0.75 kW", "y": 60.0},
+)
+
+
+def _t(en, de):
+    return de if SPRACHE["aktuell"] == "de" else en
+
+
+class Tutorial:
+    def __init__(self, app):
+        self.app = app
+        self.root = app.root
+        self._schritte = []
+        self._angezeigt = []
+        self._nr = -1
+        self._after = None
+        self._balken = []
+        self._karte = None
+        self._karte_inhalt = None
+        self._puls = False
+        self._ring_an = False
+        self._hinweis = ""
+        self._zaehler = 0              # number of this device's blocks when the place step began
+        self._laeuft = False
+        try:
+            f = tkfont.nametofont("TkDefaultFont")
+            self._f = f
+            self._fb = f.copy()
+            self._fb.configure(weight="bold")
+        except Exception:
+            self._f = self._fb = None
+
+    # ------------------------------------------------------------ public
+    def starten(self):
+        if self._laeuft:
+            return
+        self._laeuft = True
+        self._schritte = self._schritte_bauen()
+        # Fixed for the whole tour so "Step n of N" does not shift when an optional step
+        # (blank drawing, symbol bar) stops applying
+        self._angezeigt = [st for st in self._schritte
+                           if st.get("nur_wenn") is None or st["nur_wenn"]()]
+        self._nr = -1
+        self._weiter()
+        self._takt()
+
+    def beenden(self):
+        self._laeuft = False
+        if self._after is not None:
+            try:
+                self.root.after_cancel(self._after)
+            except Exception:
+                pass
+            self._after = None
+        for w in self._balken + ([self._karte] if self._karte is not None else []):
+            try:
+                w.destroy()
+            except Exception:
+                pass
+        self._balken = []
+        self._karte = None
+        if getattr(self.app, "_tutorial", None) is self:
+            self.app._tutorial = None
+
+    # ------------------------------------------------------------ state helpers
+    def _liste(self):
+        return self.app._ziel_liste()
+
+    def _anzahl_bloecke(self, name):
+        return sum(1 for e in self._liste() if isinstance(e, BlockReferenz) and e.block_name == name)
+
+    def _anzahl_leitungen(self):
+        return sum(1 for e in self._liste() if isinstance(e, Leitung))
+
+    def _wartet_auf(self, name):
+        return bool(self.app._warte_auf_blockpunkt) and self.app._block_einfuege_name == name
+
+    def _fremde_fenster(self):
+        """Open dialogs (windows with a title bar) that are not ours."""
+        eigene = set(self._balken)
+        if self._karte is not None:
+            eigene.add(self._karte)
+        out = []
+        for w in self.root.winfo_children():
+            if not isinstance(w, tk.Toplevel) or w in eigene:
+                continue
+            try:
+                if w.winfo_viewable() and not w.wm_overrideredirect():
+                    out.append(w)
+            except Exception:
+                pass
+        return out
+
+    # ------------------------------------------------------------ geometry
+    @staticmethod
+    def _rect(w):
+        return (w.winfo_rootx(), w.winfo_rooty(), max(w.winfo_width(), 8), max(w.winfo_height(), 8))
+
+    def _rect_menue(self, index):
+        ml = getattr(self.app, "_menuleiste", None)
+        if ml is None:
+            return None
+        try:
+            return self._rect(ml._eintraege[index][0])
+        except Exception:
+            return None
+
+    def _rect_punkt(self, x_mm, y_mm, r=16):
+        c = self.app.canvas
+        px, py = self.app.mm_to_px(x_mm, y_mm)
+        return (int(c.winfo_rootx() + px - r), int(c.winfo_rooty() + py - r), 2 * r, 2 * r)
+
+    def _rect_mm(self, x1, y1, x2, y2, pad=10):
+        c = self.app.canvas
+        ax, ay = self.app.mm_to_px(x1, y1)
+        bx, by = self.app.mm_to_px(x2, y2)
+        x, y = c.winfo_rootx() + min(ax, bx) - pad, c.winfo_rooty() + min(ay, by) - pad
+        return (int(x), int(y), int(abs(bx - ax) + 2 * pad), int(abs(by - ay) + 2 * pad))
+
+    def _ansicht_einrichten(self):
+        """Shows x 25..105 mm, y 35..175 mm so every target of the tour is on screen."""
+        a = self.app
+        try:
+            a.canvas.update_idletasks()
+            cw = a.canvas.winfo_width() or 900
+            ch = a.canvas.winfo_height() or 600
+            zoom = min(ch * 0.86 / 140.0, cw * 0.8 / 80.0)
+            a.view["zoom"] = zoom
+            a.view["ox"] = cw / 2 - 65.0 * zoom
+            a.view["oy"] = ch * 0.07 + 175.0 * zoom
+            a.redraw()
+        except Exception as ex:
+            print(f"[KatieCAD] Tutorial: view: {ex}")
+
+    # ------------------------------------------------------------ steps
+    def _schritte_bauen(self):
+        a = self.app
+        s = []
+
+        s.append(dict(
+            titel=_t("Draw your first circuit", "Dein erster Stromlaufplan"),
+            text=_t("In about ten minutes you will draw a motor starter: a breaker, a contactor and a "
+                    "motor. Yellow rings show where to click. The tour waits for you, so take your time.",
+                    "In etwa zehn Minuten zeichnest du einen Motorstarter: Leitungsschutzschalter, "
+                    "Schütz und Motor. Gelbe Ringe zeigen, wo du klicken sollst. Die Tour wartet auf dich."),
+            knoepfe=[(_t("Let's go", "Los geht's"), "weiter"), (_t("Not now", "Nicht jetzt"), "ende")]))
+
+        s.append(dict(
+            titel=_t("Start with an empty drawing", "Mit leerer Zeichnung beginnen"),
+            text=_t("This drawing already has content. Open File > New for a blank one.",
+                    "Diese Zeichnung ist nicht leer. Öffne Datei > Neu für eine leere."),
+            ziel=lambda: self._rect_menue(0),
+            nur_wenn=lambda: len(self._liste()) > 0,
+            fertig=lambda: len(self._liste()) == 0))
+
+        s.append(dict(
+            titel=_t("Open the symbol bar", "Symbolleiste öffnen"),
+            text=_t("Symbols live in a bar beside the drawing. Click View, then Block browser bar, "
+                    "then Dock right.",
+                    "Die Symbole liegen in einer Leiste neben der Zeichnung. Klicke Ansicht, dann "
+                    "Blockleiste, dann Rechts andocken."),
+            ziel=lambda: self._rect_menue(4),
+            nur_wenn=lambda: not a._blockleiste_offen(),
+            fertig=lambda: a._blockleiste_offen()))
+
+        for i, g in enumerate(GERAETE):
+            s.append(self._schritt_waehlen(i, g))
+            s.append(self._schritt_setzen(i, g))
+            if i == 1:
+                s.append(self._schritt_draehte(60, 110, 145, 3))
+            if i == 2:
+                s.append(self._schritt_draehte(60, 60, 95, 6))
+
+        s.append(dict(
+            titel=_t("That's a motor starter", "Das ist ein Motorstarter"),
+            text=_t("Six wires, none drawn by hand.\n\n"
+                    "Next: press Ctrl+S to save. Then try a second sheet with a coil called K1: your "
+                    "contacts will show which sheet their coil is on. Help > Keyboard shortcuts (F1) "
+                    "lists every key.",
+                    "Sechs Leitungen, keine davon von Hand gezeichnet.\n\n"
+                    "Als Nächstes: Strg+S speichert. Probiere dann ein zweites Blatt mit einer Spule K1: "
+                    "Deine Kontakte zeigen, auf welchem Blatt ihre Spule liegt. Hilfe > Tastenkürzel (F1) "
+                    "zeigt alle Tasten."),
+            knoepfe=[(_t("Finish", "Fertig"), "ende")]))
+        return s
+
+    def _schritt_waehlen(self, i, g):
+        a = self.app
+        return dict(
+            titel=_t("Choose %s (%s)" % (g["symbol"], g["ind"]),
+                     "Symbol wählen: %s (%s)" % (g["symbol"], g["ind"])),
+            text=_t("In the symbol bar open the folder \"%s\" and double-click \"%s\"."
+                    % (g["ordner"], g["symbol"]),
+                    "Öffne in der Symbolleiste den Ordner \"%s\" und doppelklicke auf \"%s\"."
+                    % (g["ordner"], g["symbol"])),
+            ziel=lambda: self._rect(a._blockleiste) if a._blockleiste is not None else None,
+            vorher=(self._ansicht_einrichten if i == 0 else None),
+            fertig=lambda: self._wartet_auf(g["block"]),
+            hinweis=lambda: (_t("That is a different symbol. Press Esc and pick \"%s\"." % g["symbol"],
+                                "Das ist ein anderes Symbol. Esc drücken und \"%s\" wählen." % g["symbol"])
+                             if a._warte_auf_blockpunkt and a._block_einfuege_name != g["block"] else ""))
+
+    def _schritt_setzen(self, i, g):
+        a = self.app
+        zustand = {"n0": 0}
+
+        def vorher():
+            zustand["n0"] = self._anzahl_bloecke(g["block"])
+
+        def fertig():
+            return self._anzahl_bloecke(g["block"]) > zustand["n0"]
+
+        def pruefen():
+            """Called when the symbol is placed: it must sit exactly on the target or the pins
+            will not meet the next symbol's pins."""
+            blocks = [e for e in self._liste() if isinstance(e, BlockReferenz) and e.block_name == g["block"]]
+            b = blocks[-1]
+            if abs(b.x - SPALTE_X) > 0.5 or abs(b.y - g["y"]) > 0.5:
+                a.undo()
+                self._hinweis = _t("That landed off target, so wires would not connect. I undid it. "
+                                   "Pick the symbol again and click inside the yellow ring.",
+                                   "Das lag daneben, die Leitungen würden sich nicht verbinden. "
+                                   "Rückgängig gemacht. Wähle das Symbol erneut und klicke in den gelben Ring.")
+                return False
+            return True
+
+        return dict(
+            titel=_t("Place %s" % g["ind"], "%s platzieren" % g["ind"]),
+            text=_t("Click inside the yellow ring. The grid snaps you to the exact spot.",
+                    "Klicke in den gelben Ring. Das Raster rastet auf den genauen Punkt ein."),
+            dialog_text=_t("Type %s as IND (the device name)%s, then press OK."
+                           % (g["ind"], (" and %s as TYP (its type)" % g["typ"]) if g["typ"] else ""),
+                           "Trage %s als IND (Gerätename) ein%s und bestätige mit OK."
+                           % (g["ind"], (", %s als TYP (Typ)" % g["typ"]) if g["typ"] else "")),
+            ziel=lambda: self._rect_punkt(SPALTE_X, g["y"]),
+            vorher=vorher, fertig=fertig, pruefen=pruefen, zurueck=-1)
+
+    def _schritt_draehte(self, x, y_unten, y_oben, n):
+        a = self.app
+        return dict(
+            titel=_t("Wires appeared by themselves", "Die Leitungen erscheinen von selbst"),
+            text=_t("When two pins sit directly above each other and face each other, the red wire is "
+                    "drawn for you. Line symbols up and the wires follow.",
+                    "Liegen zwei Anschlüsse genau übereinander und zeigen zueinander, zeichnet das "
+                    "Programm die rote Leitung selbst. Richte Symbole aus, dann folgen die Leitungen."),
+            ziel=lambda: self._rect_mm(x, y_unten, x + 10, y_oben, pad=14),
+            fertig=lambda: self._anzahl_leitungen() >= n,
+            knoepfe=[(_t("Next", "Weiter"), "weiter")], warte_auf_knopf=True)
+
+    # ------------------------------------------------------------ engine
+    def _weiter(self, delta=1):
+        self._nr += delta
+        self._hinweis = ""
+        while 0 <= self._nr < len(self._schritte):
+            st = self._schritte[self._nr]
+            nw = st.get("nur_wenn")
+            if nw is not None and not nw():
+                self._nr += 1
+                continue
+            break
+        if not (0 <= self._nr < len(self._schritte)):
+            self.beenden()
+            return
+        st = self._schritte[self._nr]
+        if st.get("vorher"):
+            st["vorher"]()
+        self._karte_zeigen(st)
+
+    def _aktion(self, name):
+        if name == "ende":
+            self.beenden()
+        elif name == "weiter":
+            self._weiter()
+
+    def _takt(self):
+        self._after = None
+        if not self._laeuft:
+            return
+        try:
+            self._tick()
+        except tk.TclError:
+            self.beenden()
+            return
+        except Exception as ex:
+            print(f"[KatieCAD] Tutorial: {ex}")
+        if self._laeuft:
+            self._after = self.root.after(TAKT, self._takt)
+
+    def _tick(self):
+        if not (0 <= self._nr < len(self._schritte)):
+            return
+        st = self._schritte[self._nr]
+        fertig = st.get("fertig")
+        if fertig is not None and fertig():
+            if st.get("warte_auf_knopf"):
+                pass                       # shown as satisfied, the user presses Next
+            else:
+                prf = st.get("pruefen")
+                if prf is not None and not prf():
+                    meldung = self._hinweis          # set by pruefen(); survives the step change
+                    self._weiter(st.get("zurueck", -1))
+                    self._hinweis = meldung
+                    return
+                self._weiter()
+                return
+        dlg = self._fremde_fenster()
+        hint = self._hinweis
+        if st.get("hinweis"):
+            h = st["hinweis"]()
+            hint = h or hint
+        text = st["text"]
+        if dlg and st.get("dialog_text"):
+            text = st["dialog_text"]
+        self._karte_text_setzen(st, text, hint)
+        # ring
+        ziel = st.get("ziel")
+        rect = None
+        if ziel is not None and not (dlg and st.get("dialog_text")):
+            try:
+                rect = ziel()
+            except Exception:
+                rect = None
+        self._ring_setzen(rect)
+        self._karte_platzieren(rect, dlg)
+        self._nach_oben()
+
+    # ------------------------------------------------------------ drawing the overlay
+    def _ring_setzen(self, rect):
+        if not self._balken:
+            for _ in range(4):
+                w = tk.Toplevel(self.root)
+                w.wm_overrideredirect(True)
+                w.configure(bg=GELB)
+                w.withdraw()
+                self._balken.append(w)
+        self._puls = not self._puls
+        farbe = GELB if self._puls else GELB_DUNKEL
+        self._ring_an = rect is not None
+        if rect is None:
+            for w in self._balken:
+                w.withdraw()
+            return
+        x, y, w_, h = rect
+        t = RING
+        teile = ((x - t, y - t, w_ + 2 * t, t), (x - t, y + h, w_ + 2 * t, t),
+                 (x - t, y, t, h), (x + w_, y, t, h))
+        for w, (gx, gy, gw, gh) in zip(self._balken, teile):
+            w.configure(bg=farbe)
+            w.wm_geometry("%dx%d+%d+%d" % (gw, gh, gx, gy))
+            w.deiconify()
+
+    def _fortschritt(self):
+        """(number of this step, number of steps) counting only the steps that apply."""
+        st = self._schritte[self._nr]
+        liste = self._angezeigt
+        nr = liste.index(st) + 1 if st in liste else len(liste)
+        return nr, len(liste)
+
+    def _karte_zeigen(self, st):
+        if self._karte is not None:
+            try:
+                self._karte.destroy()
+            except Exception:
+                pass
+        k = tk.Toplevel(self.root)
+        k.wm_overrideredirect(True)
+        k.configure(bg=TINTE)
+        innen = tk.Frame(k, bg=GELB)
+        innen.pack(padx=2, pady=2)
+        nr, gesamt = self._fortschritt()
+        tk.Label(innen, text=_t("Step %d of %d" % (nr, gesamt), "Schritt %d von %d" % (nr, gesamt)),
+                 bg=GELB, fg=GEDAEMPFT, anchor="w", font=self._f).pack(fill="x", padx=14, pady=(10, 0))
+        titel = tk.Label(innen, text=st["titel"], bg=GELB, fg=TINTE, anchor="w", justify="left",
+                         wraplength=KARTE_BREITE, font=self._fb)
+        titel.pack(fill="x", padx=14, pady=(2, 4))
+        text = tk.Label(innen, text=st["text"], bg=GELB, fg=TINTE, anchor="w", justify="left",
+                        wraplength=KARTE_BREITE, font=self._f)
+        text.pack(fill="x", padx=14)
+        hint = tk.Label(innen, text="", bg=GELB, fg=WARNUNG, anchor="w", justify="left",
+                        wraplength=KARTE_BREITE, font=self._fb)
+        hint.pack(fill="x", padx=14, pady=(6, 0))
+        reihe = tk.Frame(innen, bg=GELB)
+        reihe.pack(fill="x", padx=14, pady=(10, 12))
+        for label, aktion in (st.get("knoepfe") or []):
+            tk.Button(reihe, text=label, bg=TINTE, fg=GELB, activebackground=TINTE_HELL,
+                      activeforeground=GELB, bd=0, padx=14, pady=5, font=self._fb,
+                      command=lambda a=aktion: self._aktion(a)).pack(side="left", padx=(0, 8))
+        # the tour can always be left
+        ende = tk.Label(reihe, text=_t("Quit tour", "Tour beenden"), bg=GELB, fg=GEDAEMPFT,
+                        cursor="hand2", font=self._f)
+        ende.pack(side="right")
+        ende.bind("<Button-1>", lambda e: self.beenden())
+        self._karte = k
+        self._karte_inhalt = (titel, text, hint)
+        self._karte_gesetzt = (st["text"], "")
+
+    def _karte_text_setzen(self, st, text, hint):
+        if self._karte_inhalt is None or self._karte_gesetzt == (text, hint):
+            return
+        _titel, t, h = self._karte_inhalt
+        t.configure(text=text)
+        h.configure(text=hint)
+        self._karte_gesetzt = (text, hint)
+
+    def _karte_platzieren(self, rect, dlg):
+        k = self._karte
+        if k is None:
+            return
+        k.update_idletasks()
+        kw, kh = k.winfo_reqwidth(), k.winfo_reqheight()
+        fx, fy = self.root.winfo_rootx(), self.root.winfo_rooty()
+        fw, fh = self.root.winfo_width(), self.root.winfo_height()
+
+        def passt(x, y):
+            return x >= fx + 6 and y >= fy + 6 and x + kw <= fx + fw - 6 and y + kh <= fy + fh - 6
+
+        def schneidet(x, y, r):
+            return not (x + kw <= r[0] or x >= r[0] + r[2] or y + kh <= r[1] or y >= r[1] + r[3])
+
+        sperr = []
+        if rect is not None:
+            sperr.append((rect[0] - RING, rect[1] - RING, rect[2] + 2 * RING, rect[3] + 2 * RING))
+        for d in dlg:
+            try:
+                sperr.append(self._rect(d))
+            except Exception:
+                pass
+        anker = sperr[0] if sperr else None
+        if anker is None:           # nothing to point at: right of centre, clear of the drawing
+            x = min(fx + int(fw * 0.62) - kw // 2, fx + fw - kw - 6)
+            y = fy + (fh - kh) // 2
+        else:
+            ax, ay, aw, ah = anker
+            kandidaten = [(ax + aw + 16, ay), (ax - kw - 16, ay), (ax, ay + ah + 16),
+                          (ax, ay - kh - 16), (ax + aw + 16, ay + ah - kh), (ax - kw - 16, ay + ah - kh)]
+            x, y = kandidaten[0]
+            for cx, cy in kandidaten:
+                if passt(cx, cy) and not any(schneidet(cx, cy, r) for r in sperr):
+                    x, y = cx, cy
+                    break
+            else:
+                x = min(max(x, fx + 6), fx + fw - kw - 6)
+                y = min(max(y, fy + 6), fy + fh - kh - 6)
+        k.wm_geometry("+%d+%d" % (x, y))
+
+    def _nach_oben(self):
+        # lifting re-attaches a window, so a hidden ring must not be lifted
+        for w in (self._balken if self._ring_an else []) + ([self._karte] if self._karte is not None else []):
+            try:
+                w.lift()
+            except Exception:
+                pass
+
+
+def tutorial_starten(app):
+    """Entry point of Help > Tutorial."""
+    t = getattr(app, "_tutorial", None)
+    if t is not None:
+        t.beenden()
+    app._tutorial = Tutorial(app)
+    app._tutorial.starten()
+
+
+MENUE_TEXT = {
+    "en": "Tutorial: first circuit",
+    "de": "Tutorial: erster Stromlaufplan",
+    "es": "Tutorial: first circuit",
+    "fr": "Tutorial: first circuit",
+}
+
+
+def anwenden(app_modul):
+    """Adds Help > Tutorial: first circuit (first entry of the Help menu)."""
+    cls = app_modul.CadApp
+    original = cls._build_menu
+
+    def _build_menu(self):
+        original(self)
+        try:
+            mb = self._menubar
+            letzter = mb.index("end")
+            hilfe = mb.nametowidget(mb.entrycget(letzter, "menu"))
+            label = MENUE_TEXT.get(SPRACHE["aktuell"], MENUE_TEXT["en"])
+            hilfe.insert_command(0, label=label, command=lambda: tutorial_starten(self))
+            hilfe.insert_separator(1)
+        except Exception as ex:
+            print(f"[RelayCAD] Tutorial-Menue: {ex}")
+
+    cls._build_menu = _build_menu
