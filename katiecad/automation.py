@@ -10,6 +10,7 @@ All model changes run on the Tk main thread (via root.after polling).
 import base64
 import io
 import json
+import math
 import os
 import queue
 import socketserver
@@ -73,6 +74,8 @@ class _Bruecke:
             "open_project": self.open_project,
             "place_cable": self.place_cable,
             "add_coordinate_frame": self.add_coordinate_frame,
+            "number_wires": self.number_wires,
+            "list_nets": self.list_nets,
             "zone_at": self.zone_at,
             "move_element": self.move_element,
             "rotate_element": self.rotate_element,
@@ -462,6 +465,119 @@ class _Bruecke:
                     continue
             out.append(self._beschreiben(el, i))
         return {"elements": out}
+
+    # ---- wire numbers -------------------------------------------------------
+    DRAHT_LAYER = "WIRE_NO"
+
+    def _netze(self):
+        """Nets of the current sheet: wire segments joined where their ends meet, at
+        junctions, and THROUGH terminals (a wire number continues across a terminal).
+        -> list of {"segmente": [Leitung], "pins": ["-K1:A1", ...], "pfeile": [text]}"""
+        from katiecad.electrical.logic import verbindungspunkte
+        from katiecad.model.core import Klemme, Verbindung
+        liste = self.app._ziel_liste()
+        par = {}
+
+        def f(a):
+            par.setdefault(a, a)
+            while par[a] != a:
+                par[a] = par[par[a]]
+                a = par[a]
+            return a
+
+        def u(a, b):
+            par[f(a)] = f(b)
+
+        R = lambda x, y: (round(x, 2), round(y, 2))
+        segmente = [e for e in liste if isinstance(e, Leitung)]
+        for s in segmente:
+            u(R(s.x1, s.y1), R(s.x2, s.y2))
+        for e in liste:
+            if isinstance(e, Klemme):
+                u(R(*e.anschluss_oben()), R(*e.anschluss_unten()))
+            elif isinstance(e, Verbindung):
+                arme = [R(ax, ay) for ax, ay, _d in e.anschluesse()]
+                for p in arme[1:]:
+                    u(arme[0], p)
+        pins, pfeile = {}, {}
+        for e in liste:
+            if isinstance(e, BlockReferenz):
+                ind = str(e.attribute.get("IND", "")).strip()
+                for vp in verbindungspunkte([e]):
+                    pins.setdefault(f(R(vp.x, vp.y)), []).append(f"{ind}:{vp.wert}")
+            elif isinstance(e, Querverweis) and e.text.strip():
+                for p in (e.basis_punkt(), e.spitze_punkt()):
+                    pfeile.setdefault(f(R(*p)), []).append(e.text.strip())
+        netze = {}
+        for s in segmente:
+            n = netze.setdefault(f(R(s.x1, s.y1)), {"segmente": [], "pins": [], "pfeile": []})
+            n["segmente"].append(s)
+        for wurzel, n in netze.items():
+            n["pins"] = sorted(set(pins.get(wurzel, [])))
+            n["pfeile"] = sorted(set(pfeile.get(wurzel, [])))
+        return list(netze.values())
+
+    def number_wires(self, r):
+        """EPLAN-style wire numbers: one name per net, shown on its wire segments.
+        Name priority: `names` keyed by a pin ("-PLC1:Q0.0") > cross-reference arrow text
+        on the net > automatic numbers from `start`. Replaces earlier wire numbers."""
+        from katiecad.model.core import Layer
+        a = self.app
+        namen = {str(k).strip(): str(v) for k, v in (r.get("names") or {}).items()}
+        start = int(r.get("start", 1))
+        min_len = float(r.get("min_length", 12.0))
+        h = float(r.get("height", 2.0))
+        netze = self._netze()
+        if not netze:
+            raise ValueError("no wires on this sheet")
+        bekannt = {p for n in netze for p in n["pins"]}
+        fehlt = sorted(k for k in namen if k not in bekannt)
+        if fehlt:
+            raise ValueError(f"pins not found on this sheet: {fehlt} (format '-IND:pin')")
+        a._snapshot()
+        if self.DRAHT_LAYER not in a.layers:
+            a.layers[self.DRAHT_LAYER] = Layer(self.DRAHT_LAYER, "#4d4d4d", 0.25)
+            try:
+                a.layer_cb.config(values=list(a.layers.keys()))
+            except Exception:
+                pass
+        liste = a._ziel_liste()
+        liste[:] = [e for e in liste if not (isinstance(e, Text) and e.layer == self.DRAHT_LAYER)]
+        vergeben = set(namen.values())
+        naechste = start
+        ergebnis = []
+        # stable order: top-left first, like reading the sheet
+        netze.sort(key=lambda n: (-max(max(s.y1, s.y2) for s in n["segmente"]),
+                                  min(min(s.x1, s.x2) for s in n["segmente"])))
+        for n in netze:
+            name = next((namen[p] for p in n["pins"] if p in namen), None)
+            if name is None and n["pfeile"]:
+                name = n["pfeile"][0]
+            if name is None:
+                while str(naechste) in vergeben:
+                    naechste += 1
+                name = str(naechste)
+                vergeben.add(name)
+                naechste += 1
+            segs = [s for s in n["segmente"]
+                    if math.hypot(s.x2 - s.x1, s.y2 - s.y1) >= min_len] or \
+                [max(n["segmente"], key=lambda s: math.hypot(s.x2 - s.x1, s.y2 - s.y1))]
+            for s in segs:
+                mx, my = (s.x1 + s.x2) / 2.0, (s.y1 + s.y2) / 2.0
+                senkrecht = abs(s.x2 - s.x1) < abs(s.y2 - s.y1)
+                t = Text(mx + (0.8 if senkrecht else 0.0), my + (0.0 if senkrecht else 0.8),
+                         name, hoehe=h, winkel=90.0 if senkrecht else 0.0,
+                         einfuegepunkt="oben_zentriert" if senkrecht else "unten_zentriert",
+                         layer=self.DRAHT_LAYER, farbe=a.layers[self.DRAHT_LAYER].farbe)
+                liste.append(t)
+            ergebnis.append({"name": name, "pins": n["pins"], "arrows": n["pfeile"],
+                             "labels": len(segs)})
+        a.redraw()
+        return {"nets": ergebnis}
+
+    def list_nets(self, r):
+        return {"nets": [{"pins": n["pins"], "arrows": n["pfeile"], "segments": len(n["segmente"])}
+                         for n in self._netze()]}
 
     # ---- coordinate frame -------------------------------------------------
     def add_coordinate_frame(self, r):

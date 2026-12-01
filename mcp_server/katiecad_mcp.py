@@ -241,6 +241,26 @@ def add_coordinate_frame(x: float, y: float, width: float, height: float,
 
 
 @mcp.tool()
+def number_wires(names: dict[str, str] | None = None, start: int = 1,
+                 min_length: float = 12.0, height: float = 2.0) -> dict:
+    """Wire numbers (EPLAN style) for the current sheet: one name per net, written on
+    each of its wire segments (along vertical wires). A net continues through
+    terminals; devices separate nets. Names: `names` keyed by a pin on the net,
+    e.g. {"-PLC1:Q0.0": "5"}, else the text of a cross-reference arrow on the net
+    (e.g. "L2"), else automatic numbers from `start`. Re-running replaces the old
+    numbers. Segments shorter than `min_length` mm get no label (unless the net has
+    no longer one)."""
+    return _call("number_wires", names=names or {}, start=start, min_length=min_length,
+                 height=height)
+
+
+@mcp.tool()
+def list_nets() -> dict:
+    """Nets of the current sheet: the pins ("-IND:pin") and arrow texts on each."""
+    return _call("list_nets")
+
+
+@mcp.tool()
 def zone_at(x: float, y: float) -> dict:
     """Zone of a point on the current sheet as "row-column" (e.g. "J-15"), or ""."""
     return _call("zone_at", x=x, y=y)
