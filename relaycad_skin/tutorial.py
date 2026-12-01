@@ -12,9 +12,11 @@ and never swallow clicks on the thing they point at (the ring is four thin bars,
 Texts exist in English and German; Spanish and French show English.
 
 Part of the skin: nothing under katiecad/ is edited. anwenden() adds the Help entry by wrapping
-CadApp._build_menu (which also runs again after a language change).
+CadApp._build_menu (which also runs again after a language change). The tour also offers itself
+once, the first time RelayCAD starts (see _erststart).
 """
 
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 
@@ -511,10 +513,46 @@ MENUE_TEXT = {
 }
 
 
+ERSTSTART_SCHLUESSEL = "relaycad_tour_gesehen"
+ERSTSTART_VERZOEGERUNG = 1500          # ms after start-up, so the window is up first
+
+
+def _erststart(app):
+    """Starts the tour once, the first time RelayCAD runs. The flag is set when the offer is
+    shown, so it never comes back by itself (Help > Tutorial always works). Skipped when the
+    program was started to open a file, or when something is already open."""
+    from katiecad.common.config import lade_konfiguration, speichere_konfiguration
+    try:
+        cfg = lade_konfiguration()
+        if cfg.get(ERSTSTART_SCHLUESSEL):
+            return
+        if any(a and not a.startswith("-") for a in sys.argv[1:]):
+            return
+        if app._ziel_liste() or getattr(app, "_tutorial", None) is not None:
+            return
+        cfg[ERSTSTART_SCHLUESSEL] = True
+        speichere_konfiguration(cfg)
+    except Exception as ex:
+        print(f"[RelayCAD] Tutorial-Erststart: {ex}")
+        return
+    tutorial_starten(app)
+
+
 def anwenden(app_modul):
-    """Adds Help > Tutorial: first circuit (first entry of the Help menu)."""
+    """Adds Help > Tutorial: first circuit (first entry of the Help menu) and the one-time
+    offer at the first start."""
     cls = app_modul.CadApp
     original = cls._build_menu
+    original_init = cls.__init__
+
+    def __init__(self, *a, **kw):
+        original_init(self, *a, **kw)
+        try:
+            self.root.after(ERSTSTART_VERZOEGERUNG, lambda: _erststart(self))
+        except Exception as ex:
+            print(f"[RelayCAD] Tutorial-Erststart: {ex}")
+
+    cls.__init__ = __init__
 
     def _build_menu(self):
         original(self)
