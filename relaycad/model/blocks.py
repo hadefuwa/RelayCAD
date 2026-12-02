@@ -81,6 +81,34 @@ def standard_ordner():
     return alt if (not os.path.isdir(neu) and os.path.isdir(alt)) else neu
 
 
+_ANZEIGE = {}
+
+
+def anzeigename(name):
+    """A block's name as shown in the interface. The symbol library's internal names are German
+    ("Wechsler", "Leitungsschutz 3pol"); unless the interface is German, the English file name of
+    that symbol is shown instead. The stored name never changes."""
+    from relaycad.common.i18n import SPRACHE
+    if SPRACHE["aktuell"] == "de" or not name:
+        return name
+    if not _ANZEIGE:
+        try:
+            for wurzel, _dirs, dateien in os.walk(symbol_ordner()):
+                for f in dateien:
+                    if not f.lower().endswith(BLOCK_ENDUNGEN):
+                        continue
+                    try:
+                        with open(os.path.join(wurzel, f), "r", encoding="utf-8") as fh:
+                            intern = json.load(fh)["block"]["name"]
+                    except (OSError, ValueError, KeyError, TypeError):
+                        continue
+                    _ANZEIGE.setdefault(intern, " ".join(os.path.splitext(f)[0].split()))
+        except OSError:
+            pass
+        _ANZEIGE.setdefault("", "")
+    return _ANZEIGE.get(name, name)
+
+
 def symbol_ordner():
     """Symbol library shipped with the program: <program folder>/symbols."""
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

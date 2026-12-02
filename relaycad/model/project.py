@@ -239,12 +239,13 @@ class Projekt:
         return False
 
     # ---- Sheets ------------------------------------------------
-    def neuer_blattname(self):
+    def neuer_blattname(self, basis="Blatt"):
+        """Next free sheet name; the interface passes the word for 'sheet' in its language."""
         i = len(self.blaetter) + 1
         namen = {b.name for b in self.blaetter}
-        while f"Blatt {i}" in namen:
+        while f"{basis} {i}" in namen:
             i += 1
-        return f"Blatt {i}"
+        return f"{basis} {i}"
 
     def blatt_hinzufuegen(self, name=None, nach_index=None):
         """Registers a new sheet (the caller writes the file)."""

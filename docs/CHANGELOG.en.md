@@ -1,5 +1,9 @@
 # Changes
 
+## 1.4.1 (RelayCAD)
+- Fix: **Print project / PDF printed blank pages for drawing sheets** that were drawn in the model but had nothing set up on paper (no frame or viewport). A sheet whose layout is empty now prints its drawing, fitted to the page; a layout you did set up is printed as before.
+- Fix: more English in the English interface: new sheets are called "Sheet 1, Sheet 2 ..." (Blatt, Hoja or Feuille in the other languages), library symbols show their English names in dialogs and messages (for example "Circuit breaker 3-pole" instead of "Leitungsschutz 3pol"), and the status bar shows the tool's name ("Tool: Line") instead of its internal key. The names stored in files do not change.
+
 ## 1.4.0 (RelayCAD)
 - New: **Tutorial 2: sheets, supply rails and parts list** (Help menu). A second guided tour, built like the first: you create a project, name and add sheets, bring the three-phase supply L1, L2, L3 across the top of the page, enter your own breaker and motor (manufacturer, type, description), fill the parts catalogue, and generate the cover sheet, table of contents and a parts list (bill of materials). Lesson 1 now ends with a button that starts it.
 - Change: the Help menu entries are now "Tutorial 1: first circuit" and "Tutorial 2: sheets, supply rails and parts list".

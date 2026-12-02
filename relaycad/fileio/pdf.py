@@ -307,6 +307,18 @@ def pdf_erzeugen(app, quelle, farbig, vp_rahmen, layout_index=None):
                               layout_index).to_bytes()
 
 
+def _layout_leer_modell_da(ctx):
+    """True for a drawing sheet whose layouts are all empty while its model has visible drawing:
+    printing the layout would give a blank page, so the model is printed instead."""
+    try:
+        if any(lay.elemente for lay in ctx.layouts):
+            return False
+        return any(not (ctx.layers.get(e.layer) and not ctx.layers[e.layer].sichtbar)
+                   for e in ctx.elemente)
+    except Exception:
+        return False
+
+
 def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
     """Several sheets into ONE PDF file (one page per sheet/layout).
 
@@ -319,6 +331,8 @@ def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
         try:
             # Report sheets (lists, cover sheet) live in the layout
             q = "layout" if getattr(ctx, "bericht", None) else quelle
+            if q == "layout" and not getattr(ctx, "bericht", None) and _layout_leer_modell_da(ctx):
+                q = "modell"                    # nothing was set up on paper: print the drawing itself
             seiten.append(pdf_seite_erzeugen(ctx, q, farbig, vp_rahmen))
         except Exception:
             uebersprungen.append(name)

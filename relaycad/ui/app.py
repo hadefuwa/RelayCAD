@@ -51,7 +51,7 @@ from relaycad.common import fenster as FENSTER
 from relaycad.model import titleblock as TB
 from relaycad.model.project import (Projekt, ProjektFehler, PROJEKT_ENDUNG,
                               BLOCK_ENDUNG, BLOCK_ENDUNG_ALT)
-from relaycad.model.blocks import (block_speichern, block_laden,
+from relaycad.model.blocks import (anzeigename, block_speichern, block_laden,
                               vorschlag_dateiname, BlockDateiFehler,
                               vorschau_geometrie, standard_ordner, symbol_ordner)
 from relaycad.ui.menuleiste import MenuLeiste
@@ -3115,8 +3115,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self._break_el = None
             self._break_p1 = None
         self._update_eingabe_hinweis()
+        _wz = self.aktives_werkzeug.get()
         self.status.set((tr("txt.0073"))
-                        + self.aktives_werkzeug.get())
+                        + (tr("tb.wz." + _wz) if ("tb.wz." + _wz) in TEXTE["de"] else _wz))
         wz = self.aktives_werkzeug.get()
         if wz in ELEKTRO_WERKZEUGE:
             if self._ist_layout():
@@ -10671,7 +10672,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         name, basis = dlg.result
         try:
             p = Projekt.erstellen(name, basis)
-            b = p.blatt_hinzufuegen("Blatt 1")
+            b = p.blatt_hinzufuegen(f"{tr('blatt.name')} 1")
             self._json_atomar_schreiben(
                 p.blatt_pfad(b),
                 self._leere_zeichnung_daten(einstellungen_uebernehmen=False))
@@ -10735,7 +10736,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             return False
         try:
             if not p.blaetter:
-                b = p.blatt_hinzufuegen("Blatt 1")
+                b = p.blatt_hinzufuegen(f"{tr('blatt.name')} 1")
                 self._json_atomar_schreiben(
                     p.blatt_pfad(b),
                     self._leere_zeichnung_daten(einstellungen_uebernehmen=False))
@@ -11159,7 +11160,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self.status.set(tr("msg.projekt.kein_projekt"))
             return
         name = _LayoutNameDialog(self.root, tr("msg.blatt.neu_titel"),
-                                 p.neuer_blattname(),
+                                 p.neuer_blattname(tr("blatt.name")),
                                  label=tr("dlg.blatt.name")).result
         if name is None:
             return
@@ -12850,9 +12851,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.redraw()
         self._update_eingabe_hinweis()
         if gespeichert:
-            self.status.set(tr("msg.bs.gespeichert", name=name, pfad=gespeichert))
+            self.status.set(tr("msg.bs.gespeichert", name=anzeigename(name), pfad=gespeichert))
         else:
-            self.status.set(tr("msg.block.erzeugt", name=name,
+            self.status.set(tr("msg.block.erzeugt", name=anzeigename(name),
                                n=len(definition.elemente)))
 
     def _variante_anlegen(self, relativ):
@@ -13084,7 +13085,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._clear_temp()
         self.redraw()
         self._update_eingabe_hinweis()
-        self.status.set(tr("msg.block.eingefuegt", name=name,
+        self.status.set(tr("msg.block.eingefuegt", name=anzeigename(name),
                            x=x / self._einh_faktor(),
                            y=y / self._einh_faktor()))
 

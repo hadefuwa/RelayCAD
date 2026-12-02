@@ -18,6 +18,7 @@ from tkinter import ttk, colorchooser, filedialog
 from relaycad.ui import meldung as messagebox
 
 from relaycad.common.i18n import tr, SPRACHE
+from relaycad.model.blocks import anzeigename
 from relaycad.electrical import suchen as SU
 from relaycad.model.core import (
     FARBEN, ZEICHNUNGSFORMATE, LINIENTYPEN, LINIENSTAERKEN, DECKE_VORGABE, TREPPE_ARTEN, TREPPE_BAUWEISEN, TREPPE_GELAENDER,
@@ -2156,7 +2157,7 @@ class BlockAttributeDialog(tk.Toplevel):
         self.result = None
         self.ausgeblendet = set()
         self._ausschluss = set(ausschliessen or ())
-        self.title(titel or tr("dlg.attedit.titel", name=ref.block_name))
+        self.title(titel or tr("dlg.attedit.titel", name=anzeigename(ref.block_name)))
         self.transient(parent)
         _modal(self)
         self.configure(bg=FARBEN["bg_mittel"])
