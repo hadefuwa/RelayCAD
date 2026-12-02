@@ -572,15 +572,21 @@ class Tutorial:
             y = fy + (fh - kh) // 2
         else:
             ax, ay, aw, ah = anker
-            kandidaten = [(ax + aw + 16, ay), (ax - kw - 16, ay), (ax, ay + ah + 16),
+            frei = []
+            kandidaten =[(ax + aw + 16, ay), (ax - kw - 16, ay), (ax, ay + ah + 16),
                           (ax, ay - kh - 16), (ax + aw + 16, ay + ah - kh), (ax - kw - 16, ay + ah - kh)]
-            if menues:                  # to the right of everything that must stay visible
-                rechts = max(r[0] + r[2] for r in sperr) + 16
-                kandidaten.insert(0, (rechts, ay))
-                kandidaten.insert(1, (rechts, ay + ah + 16))
+            if menues:                  # beside everything that must stay visible, if need be
+                rechts = max(r[0] + r[2] for r in sperr) + 16      # outside the app window
+                links = min(r[0] for r in sperr) - kw - 16
+                sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+                oben = max(fy, 0)
+                for cx, cy in ((rechts, ay), (rechts, oben), (links, ay), (links, oben)):
+                    if cx >= 0 and cx + kw <= sw and 0 <= cy and cy + kh <= sh:
+                        frei.append((cx, cy))
+                kandidaten.extend(frei)         # last resort: outside the app window
             x, y = kandidaten[0]
             for cx, cy in kandidaten:
-                if passt(cx, cy) and not any(schneidet(cx, cy, r) for r in sperr):
+                if (passt(cx, cy) or (cx, cy) in frei) and not any(schneidet(cx, cy, r) for r in sperr):
                     x, y = cx, cy
                     break
             else:
