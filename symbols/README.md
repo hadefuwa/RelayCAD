@@ -121,6 +121,57 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 PLC symbols carry the invisible attribute `SPS` (`CPU`, `DI`, `DO`, `AI`, `AO`); the pin name is the
 channel address (rename it in the reference, e.g. `I4.2`). This marks an object as a PLC for the PLC list. Further invisible attributes (edit with **Edit attributes**): `STATION` (controller), `PLATZ` (slot) and per channel `VPn_SYM` (symbol), `VPn_KOM` (comment).
 
+### 13 Drives and starters
+
+| Name | Deutsch | Pins |
+|---|---|---|
+| VFD power | Frequenzumrichter Leistungsteil | L1 L2 L3, U V W PE |
+| VFD control terminals | Frequenzumrichter Steuerklemmen | 24V DI1-3 DCOM, AI1 AGND AO1 RO1 RO2 |
+| Soft starter power | Sanftstarter Leistungsteil | L1 L2 L3, T1 T2 T3 |
+| Soft starter control terminals | Sanftstarter Steuerklemmen | A1 START STOP COM RESET, A2 13 14 95 96 |
+| Overload relay 3-pole | Überlastrelais 3-polig | 1-6 |
+| Overload relay contact NC / NO | Überlastrelais Öffner / Schließer | 95-96 / 97-98 |
+
+The power part of a drive is the *main device*; its control-terminal block is an *auxiliary device*:
+give both the same IND (e.g. `-T1`). The control-terminal pin names are generic, rename them to
+the terminals of your drive when you insert it. The overload relay contacts are auxiliary devices
+of the overload relay (same IND, e.g. `-F2`).
+
+### 14 Relays and monitoring
+
+| Name | Deutsch | Pins |
+|---|---|---|
+| Thermistor relay (PTC) | Thermistor-Motorschutzrelais | A1 T1, A2 T2 |
+| Thermistor relay contact | Thermistor-Motorschutzrelais Wechsler | 95 96 98 |
+| Safety relay 2-channel | Sicherheitsrelais 2-kanalig | A1 S11 S12 S21 S22 S33 S34, A2 |
+| Safety relay contact NO | Sicherheitsrelais Freigabekontakt | 13 14 (rename to 23 24 ...) |
+
+### 15 Sensors and field devices
+
+| Name | Deutsch | Pins |
+|---|---|---|
+| Proximity sensor PNP / NPN | Näherungsschalter PNP / NPN | BN BK BU |
+| Photoelectric sensor PNP | Optischer Sensor PNP | BN BK BU |
+| PTC thermistor | PTC-Kaltleiter | T1 T2 |
+| Limit switch NO / NC | Positionsschalter Schließer / Öffner | 13 14 / 11 12 |
+| Pressure switch NO / NC | Druckschalter Schließer / Öffner | 13 14 / 11 12 |
+| Selector switch 3-position | Wahlschalter Hand-0-Auto | 13 14, 23 24 |
+| Transmitter 2-wire 4-20 mA | Messumformer 2-Leiter | + - |
+| Transmitter 3-wire | Messumformer 3-Leiter | L+ OUT M |
+
+Sensors are *main devices* (each is a part of its own). The wire colours BN / BK / BU are brown,
+black and blue (the usual 3-wire sensor cable).
+
+### Panel layout / 01 DIN rail devices
+
+Front views for panel layout drawings, in **real millimetres** with the origin at the centre of each
+device, so devices line up on a DIN rail drawn at y = 0: DIN rail 500 mm, MCB 1-, 2-, 3-pole,
+motor protection switch, contactor 3-pole, interface relay, power supply 24 V, PLC module, terminal
+block, VFD. The sizes are **typical generic values**: scale or edit the block to match the part you
+use. They have no pins and no electrical mask (like the floor-plan symbols), so they are never counted
+in the device or parts list; type the designation into the attribute `DEV`. Wiring ducts come from
+**Insert > Cable duct**.
+
 ## Notes
 
 * The symbols are **simplified drawings in the spirit of IEC 60617 / DIN EN 60617**,
@@ -129,6 +180,8 @@ channel address (rename it in the reference, e.g. `I4.2`). This marks an object 
   corrections are welcome.
 * Actuator heads of push buttons and hand-operated switches, the thermal release of the motor
   protection switch and the overload relay are particularly simplified.
+* **PLC-controls pack:** categories 13 to 15 and *Panel layout* come from `tools/make_symbols_plc.py`,
+  which only adds its own files (it never deletes anything).
 * **Regenerate / extend:** the files are produced by `tools/make_symbols.py`. Add a symbol
   there (a few lines of drawing code) and run `python tools/make_symbols.py`. Hand-made blocks
   can simply be placed in any sub-folder of `symbols/` as `*.relayblock` files

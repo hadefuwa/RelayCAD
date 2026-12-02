@@ -1,5 +1,9 @@
 # Changes
 
+## 1.5.0 (RelayCAD)
+- New: **PLC-controls symbol pack** (33 symbols) for 24 V control panels. *13 Drives and starters:* VFD and soft starter (power part and control terminals), overload relay with its contacts. *14 Relays and monitoring:* thermistor (PTC) motor protection relay, safety relay with its contact. *15 Sensors and field devices:* 3-wire proximity and photoelectric sensors, PTC thermistor, limit and pressure switches, 3-position selector switch, 4-20 mA and 3-wire transmitters. *Panel layout:* DIN rail and front-view footprints (MCBs, contactor, relay, power supply, PLC module, terminal block, VFD) in real millimetres.
+- Change: the MCP drawing tools (`list_symbols`, `place_symbol`) now find symbols in nested folders too (the panel-layout and floor-plan symbols).
+
 ## 1.4.1 (RelayCAD)
 - Fix: **Print project / PDF printed blank pages for drawing sheets** that were drawn in the model but had nothing set up on paper (no frame or viewport). A sheet whose layout is empty now prints its drawing, fitted to the page; a layout you did set up is printed as before.
 - Fix: more English in the English interface: new sheets are called "Sheet 1, Sheet 2 ..." (Blatt, Hoja or Feuille in the other languages), library symbols show their English names in dialogs and messages (for example "Circuit breaker 3-pole" instead of "Leitungsschutz 3pol"), and the status bar shows the tool's name ("Tool: Line") instead of its internal key.

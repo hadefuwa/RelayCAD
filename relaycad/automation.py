@@ -185,15 +185,11 @@ class _Bruecke(ZeichnenMixin):
             if name.endswith(ext):
                 name = name[:-len(ext)]
         treffer = []
-        for kat in sorted(os.listdir(SYMBOL_DIR)):
-            kdir = os.path.join(SYMBOL_DIR, kat)
-            if not os.path.isdir(kdir):
-                continue
-            for f in sorted(os.listdir(kdir)):
-                if not f.endswith(BLOCK_ENDUNGEN):
-                    continue
+        for kat, kdir, dateien in self._symbolordner():
+            for f in dateien:
                 stem = os.path.splitext(f)[0]
-                if name in (einfach(stem), einfach(f"{kat}/{stem}")):
+                letzter = kat.rsplit("/", 1)[-1]          # also 'Last folder/Name' for nested folders
+                if name in (einfach(stem), einfach(f"{kat}/{stem}"), einfach(f"{letzter}/{stem}")):
                     treffer.append(os.path.join(kdir, f))
         if not treffer:
             raise ValueError(f"symbol {name!r} not found (see list_symbols)")
@@ -201,16 +197,26 @@ class _Bruecke(ZeichnenMixin):
             raise ValueError(f"symbol name {name!r} is ambiguous; use 'Category/Name'")
         return treffer[0]
 
+    @staticmethod
+    def _symbolordner():
+        """[(category, folder path, block files)] for every folder of the symbol library that holds
+        block files, nested folders included (category = path relative to symbols/, with '/')."""
+        out = []
+        for wurzel, dirs, dateien in os.walk(SYMBOL_DIR):
+            dirs.sort()
+            bl = sorted(f for f in dateien if f.endswith(BLOCK_ENDUNGEN))
+            if bl:
+                kat = os.path.relpath(wurzel, SYMBOL_DIR).replace(os.sep, "/")
+                out.append((kat, wurzel, bl))
+        return out
+
     def list_symbols(self, r):
         out = []
         flt = (r.get("category") or "").lower()
-        for kat in sorted(os.listdir(SYMBOL_DIR)):
-            kdir = os.path.join(SYMBOL_DIR, kat)
-            if not os.path.isdir(kdir) or (flt and flt not in kat.lower()):
+        for kat, _kdir, dateien in self._symbolordner():
+            if flt and flt not in kat.lower():
                 continue
-            names = [os.path.splitext(f)[0] for f in sorted(os.listdir(kdir))
-                     if f.endswith(BLOCK_ENDUNGEN)]
-            out.append({"category": kat, "symbols": names})
+            out.append({"category": kat, "symbols": [os.path.splitext(f)[0] for f in dateien]})
         return {"categories": out}
 
     def _pins(self, ref):

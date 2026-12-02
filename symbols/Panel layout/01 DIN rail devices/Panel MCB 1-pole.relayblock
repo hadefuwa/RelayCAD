@@ -1,0 +1,97 @@
+{
+  "format": "katiecad-block",
+  "version": 1,
+  "block": {
+    "name": "Schaltschrank LS 1-polig",
+    "basispunkt": [
+      0.0,
+      0.0
+    ],
+    "elemente": [
+      {
+        "typ": "rechteck",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "x1": -8.75,
+        "y1": -45.0,
+        "x2": 8.75,
+        "y2": 45.0
+      },
+      {
+        "typ": "text",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": null,
+        "x": 0.0,
+        "y": 0.0,
+        "inhalt": "1P",
+        "hoehe": 2.5,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_zentriert"
+      },
+      {
+        "typ": "attdef",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": null,
+        "x": 0.0,
+        "y": 38.0,
+        "inhalt": "<DEV>",
+        "hoehe": 3.5,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_zentriert",
+        "tag": "DEV",
+        "prompt": "Designation",
+        "wert": "-F",
+        "sichtbar": true
+      },
+      {
+        "typ": "attdef",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": null,
+        "x": 0.0,
+        "y": 0.0,
+        "inhalt": "<TYP>",
+        "hoehe": 2.0,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_zentriert",
+        "tag": "TYP",
+        "prompt": "Type",
+        "wert": "",
+        "sichtbar": false
+      },
+      {
+        "typ": "attdef",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": null,
+        "x": 0.0,
+        "y": 0.0,
+        "inhalt": "<MAN>",
+        "hoehe": 2.0,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_zentriert",
+        "tag": "MAN",
+        "prompt": "Manufacturer",
+        "wert": "",
+        "sichtbar": false
+      }
+    ]
+  }
+}

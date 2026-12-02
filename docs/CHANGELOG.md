@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.0 (RelayCAD)
+- Neu: **Symbolpaket für SPS-Steuerungen** (33 Symbole) für 24-V-Schaltschränke. *13 Antriebe und Starter:* Frequenzumrichter und Sanftstarter (Leistungsteil und Steuerklemmen), Überlastrelais mit Kontakten. *14 Relais und Überwachung:* Thermistor-Motorschutzrelais (PTC), Sicherheitsrelais mit Kontakt. *15 Sensoren und Feldgeräte:* 3-Draht-Näherungs- und optische Sensoren, PTC-Kaltleiter, Positions- und Druckschalter, Wahlschalter 3-stufig, Messumformer 4-20 mA und 3-Leiter. *Schaltschrank-Layout:* Hutschiene und Frontansichten (LS-Schalter, Schütz, Relais, Netzteil, SPS-Baugruppe, Reihenklemme, Frequenzumrichter) in echten Millimetern.
+- Änderung: Die MCP-Zeichenwerkzeuge (`list_symbols`, `place_symbol`) finden Symbole jetzt auch in verschachtelten Ordnern (Schaltschrank-Layout und Grundriss).
+
 ## 1.4.1 (RelayCAD)
 - Fix: **„Projekt drucken“ / PDF gab leere Seiten für Zeichnungsblätter aus**, die im Modell gezeichnet waren, aber auf dem Papier nichts eingerichtet hatten (kein Rahmen, kein Ansichtsbereich). Ein Blatt mit leerem Layout druckt jetzt seine Zeichnung, passend auf die Seite; ein eingerichtetes Layout wird wie bisher gedruckt.
 - Fix: mehr Deutsch bleibt Deutsch, mehr Englisch bleibt Englisch: Neue Blätter heißen „Blatt 1, Blatt 2 ...“ (Sheet, Hoja oder Feuille in den anderen Sprachen), Bibliothekssymbole zeigen in Dialogen und Meldungen den Namen in der Oberflächensprache, und die Statuszeile zeigt den Werkzeugnamen statt seines internen Schlüssels.

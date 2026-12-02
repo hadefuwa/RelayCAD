@@ -1,0 +1,56 @@
+{
+  "format": "katiecad-block",
+  "version": 1,
+  "block": {
+    "name": "Hutschiene 35 mm (500 mm)",
+    "basispunkt": [
+      0.0,
+      0.0
+    ],
+    "elemente": [
+      {
+        "typ": "rechteck",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "x1": -250.0,
+        "y1": -17.5,
+        "x2": 250.0,
+        "y2": 17.5
+      },
+      {
+        "typ": "linie",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Strichlinie (verdeckt)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "x1": -250.0,
+        "y1": 0.0,
+        "x2": 250.0,
+        "y2": 0.0
+      },
+      {
+        "typ": "attdef",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": null,
+        "x": 0.0,
+        "y": 22.0,
+        "inhalt": "<DEV>",
+        "hoehe": 2.5,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_zentriert",
+        "tag": "DEV",
+        "prompt": "Label",
+        "wert": "",
+        "sichtbar": true
+      }
+    ]
+  }
+}
