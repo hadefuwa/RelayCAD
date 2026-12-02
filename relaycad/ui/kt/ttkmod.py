@@ -813,6 +813,14 @@ class Combobox(Entry):
         self._kt_popup = None
         super().__init__(master, **kw)
 
+    def _kt_anzeige(self):
+        """Display name for a built-in layer / line type (not while the user edits the field)."""
+        t = super()._kt_anzeige()
+        if "focus" in self._kt_zustand and "readonly" not in self._kt_zustand:
+            return t
+        from relaycad.common.bezeichner import anzeige
+        return anzeige(t)
+
     def _kt_rechts(self):
         return T._int(self._kt_s("arrowsize", 15)) + 2
 
@@ -1539,7 +1547,8 @@ class Treeview(Widget):
             x = 1
             for c, w in zip(spalten, breiten):
                 if c == "#0":
-                    text = k["text"]
+                    from relaycad.common.bezeichner import anzeige_text
+                    text = anzeige_text(k["text"])
                     einzug = 4 + 18 * self._kt_tiefe.get(iid, 0)
                     if k["kinder"]:
                         _pfeil(gi, zfg, kx + x + einzug + 4, ky + H - y - rh / 2,
@@ -1561,6 +1570,8 @@ class Treeview(Widget):
                 else:
                     i = namen.index(c) if c in namen else -1
                     text = str(k["values"][i]) if 0 <= i < len(k["values"]) else ""
+                    from relaycad.common.bezeichner import anzeige_text
+                    text = anzeige_text(text)
                     a = self._kt_spalten[c].get("anchor", "w")
                     tx = x + 4
                 if text:

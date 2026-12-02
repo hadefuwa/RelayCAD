@@ -76,6 +76,11 @@ mouse click on the drawing do. `tests/test_tutorial.py` checks both lessons buil
 | Projects | `<name>.relayprj` | `.katieprj` (keeps its own file; renaming converts it) |
 | Block / device files | `*.relayblock` | `*.katieblock` |
 
+The built-in line types and layers ("Volllinie (schmal)", "Konstruktion" ...) are stored under their German
+names, as KatieCAD does, but shown in the interface language: `relaycad/common/bezeichner.py` has the
+table and the interface layer (`relaycad/ui/kt`) translates the text it draws, so nothing that is stored or
+looked up changes.
+
 The `"format"` marker inside these files keeps KatieCAD's spelling (`katiecad-block`,
 `katiecad-projekt`), so the contents stay interchangeable with KatieCAD; only the file
 extension differs.

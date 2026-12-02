@@ -2,7 +2,8 @@
 
 ## 1.4.1 (RelayCAD)
 - Fix: **„Projekt drucken“ / PDF gab leere Seiten für Zeichnungsblätter aus**, die im Modell gezeichnet waren, aber auf dem Papier nichts eingerichtet hatten (kein Rahmen, kein Ansichtsbereich). Ein Blatt mit leerem Layout druckt jetzt seine Zeichnung, passend auf die Seite; ein eingerichtetes Layout wird wie bisher gedruckt.
-- Fix: mehr Deutsch bleibt Deutsch, mehr Englisch bleibt Englisch: Neue Blätter heißen „Blatt 1, Blatt 2 ...“ (Sheet, Hoja oder Feuille in den anderen Sprachen), Bibliothekssymbole zeigen in Dialogen und Meldungen den Namen in der Oberflächensprache, und die Statuszeile zeigt den Werkzeugnamen statt seines internen Schlüssels. Die in Dateien gespeicherten Namen ändern sich nicht.
+- Fix: mehr Deutsch bleibt Deutsch, mehr Englisch bleibt Englisch: Neue Blätter heißen „Blatt 1, Blatt 2 ...“ (Sheet, Hoja oder Feuille in den anderen Sprachen), Bibliothekssymbole zeigen in Dialogen und Meldungen den Namen in der Oberflächensprache, und die Statuszeile zeigt den Werkzeugnamen statt seines internen Schlüssels.
+- Änderung: Die eingebauten **Linientypen und Ebenen** erscheinen in der Oberflächensprache (englisch z. B. „Continuous (thin)“ statt „Volllinie (schmal)“). In Deutsch bleibt alles wie bisher. Nur die Anzeige ändert sich: Zeichnungsdateien speichern weiter die deutschen Namen, Dateien bleiben also mit KatieCAD und älteren Zeichnungen kompatibel. Selbst vergebene Namen erscheinen unverändert.
 
 ## 1.4.0 (RelayCAD)
 - Neu: **Tutorial 2: Blätter, Netzschienen und Stückliste** (Menü Hilfe). Eine zweite geführte Tour, aufgebaut wie die erste: Du legst ein Projekt an, benennst Blätter und fügst welche hinzu, führst das Drehstromnetz L1, L2, L3 oben über die Seite, trägst deinen eigenen Schutzschalter und Motor ein (Hersteller, Typ, Beschreibung), füllst den Bauteilkatalog und erzeugst Deckblatt, Inhaltsverzeichnis und eine Stückliste. Lektion 1 endet jetzt mit einem Knopf, der sie startet.

@@ -2648,11 +2648,12 @@ class _TextBild:
     """Text and/or image content as Label and Button have it."""
 
     def _kt_anzeige_text(self):
+        from relaycad.common.bezeichner import anzeige_text     # built-in layer / line type names
         var = self._kt_o.get("textvariable")
         if isinstance(var, Variable):
-            return str(var._kt_roh())
+            return anzeige_text(str(var._kt_roh()))
         t = self._kt_o.get("text", "")
-        return "" if t is None else str(t)
+        return anzeige_text("" if t is None else str(t))
 
     def _kt_zeilen(self):
         text = self._kt_anzeige_text()

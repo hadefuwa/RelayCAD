@@ -224,8 +224,9 @@ def combobox_aufklappen(cb):
         lb.configure(yscrollcommand=sb.set)
         sb.pack(side=T.RIGHT, fill=T.Y, pady=1, padx=(0, 1))
     lb.pack(side=T.LEFT, fill=T.BOTH, expand=True, padx=1, pady=1)
+    from relaycad.common.bezeichner import anzeige
     for v in werte:
-        lb.insert(T.END, v)
+        lb.insert(T.END, anzeige(v))                 # shown translated; the value taken stays `v`
     try:
         i = werte.index(cb.get())
         lb.selection_set(i)
