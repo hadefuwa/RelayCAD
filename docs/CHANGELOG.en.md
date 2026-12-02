@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.2 (RelayCAD)
+- New: **Back button in the tutorials.** Every step card has a Back button that returns to the previous step (the step then waits for you to press Next instead of moving on by itself).
+- Fix: the tutorial card no longer covers an open menu. It now moves to the right of the dropdown so you can still click the menu items (for example Project > Project properties).
+
 ## 1.7.1 (RelayCAD)
 - Fix: **Title block text now fits its cell.** A long value (a long drawn-by name, title or sheet name) is made smaller automatically so it stays inside its field instead of running into the next one.
 

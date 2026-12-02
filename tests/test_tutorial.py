@@ -86,4 +86,19 @@ check(xs == [T1.SPALTE_X, T1.SPALTE_X + 5, T1.SPALTE_X + 10], "Ecken ueber den A
 check(T2.ECKE == {180, 270}, "Ecke: West und Sued")
 check(max(ys) + 5 <= T2.Y_MAX and min(ys) > T1.GERAETE[0]["y"], "Schienen liegen im Sichtbereich ueber Q1")
 
+# Back: goes to the previous applicable step and stops auto-advancing there
+t = fake_tutorial(1)
+shown = []
+t._schritte = [{"nur_wenn": None}, {"nur_wenn": lambda: False}, {"nur_wenn": None}, {"nur_wenn": None}]
+t._manuell, t._nr = set(), 2
+t._karte_zeigen = lambda st: shown.append(st)
+t.beenden = lambda: shown.append("ende")
+t._aktion("zurueck")
+check(t._nr == 0 and t._manuell == {0}, "Zurueck ueberspringt nicht zutreffende Schritte")
+t._aktion("zurueck")
+check(t._nr == 0 and "ende" not in shown, "Zurueck am ersten Schritt bleibt dort")
+t._nr = 3
+t._weiter(-1)                       # internal step back (failed placement) is not a manual step
+check(t._nr == 2 and 2 not in t._manuell, "interner Rueckschritt macht keinen manuellen Schritt")
+
 print("OK     test_tutorial - OK (%d Pruefungen)" % ok)

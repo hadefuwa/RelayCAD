@@ -66,7 +66,8 @@ class Tutorial:
         self._puls = False
         self._ring_an = False
         self._hinweis = ""
-        self._zaehler = 0              # number of this device's blocks when the place step began
+        self._manuell = set()          # steps reached with Back: no auto-advance, Next button
+        self._zaehler = 0             # number of this device's blocks when the place step began
         self._laeuft = False
         try:
             f = tkfont.nametofont("TkDefaultFont")
@@ -322,17 +323,27 @@ class Tutorial:
     def _weiter(self, delta=1):
         self._nr += delta
         self._hinweis = ""
+        richtung = -1 if delta < 0 else 1
         while 0 <= self._nr < len(self._schritte):
             st = self._schritte[self._nr]
             nw = st.get("nur_wenn")
             if nw is not None and not nw():
-                self._nr += 1
+                self._nr += richtung
                 continue
             break
         if not (0 <= self._nr < len(self._schritte)):
-            self.beenden()
-            return
+            if richtung < 0:                       # nothing earlier: stay on the first step
+                self._nr = 0
+                while self._nr < len(self._schritte) - 1 and self._schritte[self._nr].get("nur_wenn") \
+                        and not self._schritte[self._nr]["nur_wenn"]():
+                    self._nr += 1
+            else:
+                self.beenden()
+                return
         st = self._schritte[self._nr]
+        if richtung < 0 and delta == -1 and getattr(self, "_per_zurueck", False):
+            self._manuell.add(self._nr)
+        self._per_zurueck = False
         if st.get("vorher"):
             st["vorher"]()
         self._karte_zeigen(st)
@@ -342,6 +353,9 @@ class Tutorial:
             self.beenden()
         elif name == "weiter":
             self._weiter()
+        elif name == "zurueck":
+            self._per_zurueck = True
+            self._weiter(-1)
         elif callable(name):
             try:
                 name()
@@ -379,7 +393,7 @@ class Tutorial:
         st = self._schritte[self._nr]
         self._overlay_pruefen(st)
         fertig = st.get("fertig")
-        if fertig is not None and fertig():
+        if fertig is not None and self._nr not in self._manuell and fertig():
             if st.get("warte_auf_knopf"):
                 pass                       # shown as satisfied, the user presses Next
             else:
@@ -489,6 +503,16 @@ class Tutorial:
             tk.Button(reihe, text=label, bg=TINTE, fg=GELB, activebackground=TINTE_HELL,
                       activeforeground=GELB, bd=0, padx=14, pady=5, font=self._fb,
                       command=lambda a=aktion: self._aktion(a)).pack(side="left", padx=(0, 8))
+        # reached with Back: the step is not auto-completed, so offer Next
+        if self._nr in self._manuell and not any(a == "weiter" for _l, a in (st.get("knoepfe") or [])):
+            tk.Button(reihe, text=_t("Next", "Weiter"), bg=TINTE, fg=GELB, activebackground=TINTE_HELL,
+                      activeforeground=GELB, bd=0, padx=14, pady=5, font=self._fb,
+                      command=lambda: self._aktion("weiter")).pack(side="left", padx=(0, 8))
+        # Back: only when an earlier step exists
+        if self._angezeigt and st in self._angezeigt and self._angezeigt.index(st) > 0:
+            tk.Button(reihe, text=_t("Back", "Zurück"), bg=GELB, fg=TINTE, activebackground=GELB_DUNKEL,
+                      activeforeground=TINTE, bd=1, relief="solid", padx=12, pady=4, font=self._fb,
+                      command=lambda: self._aktion("zurueck")).pack(side="left", padx=(0, 8))
         # the tour can always be left
         ende = tk.Label(reihe, text=_t("Quit tour", "Tour beenden"), bg=GELB, fg=GEDAEMPFT,
                         cursor="hand2", font=self._f)
@@ -530,6 +554,19 @@ class Tutorial:
             except Exception:
                 pass
         anker = sperr[0] if sperr else None
+        # open menu dropdowns must stay clickable too
+        menues = []
+
+        def _menues_sammeln(w):
+            try:
+                for c in w.winfo_children():
+                    if c.winfo_class() == "Menu" and c.winfo_ismapped():
+                        menues.append((c.winfo_rootx(), c.winfo_rooty(), c.winfo_width(), c.winfo_height()))
+                    _menues_sammeln(c)
+            except Exception:
+                pass
+        _menues_sammeln(self.root)
+        sperr.extend(menues)
         if anker is None:           # nothing to point at: right of centre, clear of the drawing
             x = min(fx + int(fw * 0.62) - kw // 2, fx + fw - kw - 6)
             y = fy + (fh - kh) // 2
@@ -537,6 +574,10 @@ class Tutorial:
             ax, ay, aw, ah = anker
             kandidaten = [(ax + aw + 16, ay), (ax - kw - 16, ay), (ax, ay + ah + 16),
                           (ax, ay - kh - 16), (ax + aw + 16, ay + ah - kh), (ax - kw - 16, ay + ah - kh)]
+            if menues:                  # to the right of everything that must stay visible
+                rechts = max(r[0] + r[2] for r in sperr) + 16
+                kandidaten.insert(0, (rechts, ay))
+                kandidaten.insert(1, (rechts, ay + ah + 16))
             x, y = kandidaten[0]
             for cx, cy in kandidaten:
                 if passt(cx, cy) and not any(schneidet(cx, cy, r) for r in sperr):
