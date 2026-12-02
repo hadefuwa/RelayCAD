@@ -69,7 +69,8 @@ def l3(w):
                   "projekte haben vorn ein Übersichtsblatt."),
           ziel=lambda: t._rect_baum(),
           vorher=lambda: z.update(name0=blattname()),
-          fertig=lambda: blattname() != z.get("name0"))
+          fertig=lambda: (blattname() != z.get("name0")
+                          or blattname().strip().lower() in ("overview", "übersicht", "uebersicht")))
 
     felder = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma", "gezeichnet")
 
@@ -84,7 +85,7 @@ def l3(w):
                   "Pumpstation) und Kunde ein. Der Schriftkopf jedes Blatts zeigt sie."),
           ziel=lambda: t._rect_menue(1),
           vorher=lambda: z.update(d0=daten()),
-          fertig=lambda: daten() != z.get("d0") and any(daten()),
+          fertig=lambda: (daten() != z.get("d0") and any(daten())) or (len(daten()) > 1 and all(daten()[:2])),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
     w.info(("The title block", "Der Schriftkopf"),

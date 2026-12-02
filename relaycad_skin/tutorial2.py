@@ -236,7 +236,9 @@ def schritte(t):
         vorher=lambda: (z.update(name0=_projekt(t).blaetter[_projekt(t).aktiv].name),
                         t._ansicht_einrichten(Y_MIN, Y_MAX, X_MITTE)),
         fertig=lambda: (_projekt(t) is not None
-                        and _projekt(t).blaetter[_projekt(t).aktiv].name != z.get("name0"))))
+                        and (_projekt(t).blaetter[_projekt(t).aktiv].name != z.get("name0")
+                             or _projekt(t).blaetter[_projekt(t).aktiv].name.strip().lower()
+                             in ("motor circuit", "motorkreis")))))
 
     # ---- 5 a second sheet
     s.append(dict(

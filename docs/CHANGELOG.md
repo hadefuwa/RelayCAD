@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.3 (RelayCAD)
+- Korrektur: Die Tutorial-Schritte „Erstes Blatt benennen“ (Tutorial 2 und PLC-Serie) und „Anlagendaten eintragen“ gehen jetzt von selbst weiter, wenn das Blatt schon so heißt bzw. Anlage und Kunde schon eingetragen sind. Vorher wartete der Schritt auf eine Änderung, die nicht mehr möglich war.
+
 ## 1.7.2 (RelayCAD)
 - Neu: **Zurück-Knopf in den Tutorials.** Jede Schrittkarte hat einen Zurück-Knopf zum vorherigen Schritt (der Schritt wartet dann auf Weiter, statt von selbst weiterzugehen).
 - Korrektur: Die Tutorial-Karte verdeckt ein geöffnetes Menü nicht mehr. Sie rückt rechts neben das Menü, sodass die Einträge klickbar bleiben (z. B. Projekt > Projekteigenschaften).

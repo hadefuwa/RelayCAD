@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.3 (RelayCAD)
+- Fix: tutorial steps that ask you to name the first sheet (Tutorial 2 and the PLC series) and to fill in the plant data now complete by themselves when the sheet is already called that, or the plant and customer are already filled in. Before, the step waited for a change that could never happen.
+
 ## 1.7.2 (RelayCAD)
 - New: **Back button in the tutorials.** Every step card has a Back button that returns to the previous step (the step then waits for you to press Next instead of moving on by itself).
 - Fix: the tutorial card no longer covers an open menu. It now moves to the right of the dropdown so you can still click the menu items (for example Project > Project properties).
