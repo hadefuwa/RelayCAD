@@ -860,6 +860,8 @@ class _Bruecke(ZeichnenMixin):
         for w in list(self.app.root.winfo_children()):
             if isinstance(w, tk.Toplevel):
                 try:
+                    if w.wm_overrideredirect():       # tooltips and the tutorial's ring/card
+                        continue
                     w.destroy()
                     n += 1
                 except Exception:

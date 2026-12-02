@@ -1,5 +1,10 @@
 # Changes
 
+## 1.4.0 (RelayCAD)
+- New: **Tutorial 2: sheets, supply rails and parts list** (Help menu). A second guided tour, built like the first: you create a project, name and add sheets, bring the three-phase supply L1, L2, L3 across the top of the page, enter your own breaker and motor (manufacturer, type, description), fill the parts catalogue, and generate the cover sheet, table of contents and a parts list (bill of materials). Lesson 1 now ends with a button that starts it.
+- Change: the Help menu entries are now "Tutorial 1: first circuit" and "Tutorial 2: sheets, supply rails and parts list".
+- Fix: the MCP command that closes dialogs no longer closes tooltips or the tutorial's own windows.
+
 ## 1.3.0 (RelayCAD)
 - New: **Tutorial: first circuit** (Help menu): a guided tour inside the program. A pulsing yellow ring marks where to click and a yellow card says what to do; you build a motor starter (breaker, contactor, motor) and see the wires draw themselves. It waits for you, undoes a symbol placed off its target and can be left at any time. It also offers itself once, the first time the program starts.
 - New: **MCP drawing interface** (54 tools): draw, place library symbols and wires, edit and inspect elements, sheets and projects, terminals and cables, cross references, wire numbers and nets, PDF export, menus, buttons and views, screenshots.

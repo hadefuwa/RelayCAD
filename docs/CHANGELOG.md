@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.4.0 (RelayCAD)
+- Neu: **Tutorial 2: Blätter, Netzschienen und Stückliste** (Menü Hilfe). Eine zweite geführte Tour, aufgebaut wie die erste: Du legst ein Projekt an, benennst Blätter und fügst welche hinzu, führst das Drehstromnetz L1, L2, L3 oben über die Seite, trägst deinen eigenen Schutzschalter und Motor ein (Hersteller, Typ, Beschreibung), füllst den Bauteilkatalog und erzeugst Deckblatt, Inhaltsverzeichnis und eine Stückliste. Lektion 1 endet jetzt mit einem Knopf, der sie startet.
+- Änderung: Die Einträge im Hilfemenü heißen jetzt „Tutorial 1: erster Stromlaufplan“ und „Tutorial 2: Blätter, Netzschienen und Stückliste“.
+- Fix: Der MCP-Befehl zum Schließen von Dialogen schließt keine Tooltips und keine eigenen Fenster des Tutorials mehr.
+
 ## 1.3.0 (RelayCAD)
 - Neu: **Tutorial: Erster Stromlaufplan** (Menü Hilfe): eine geführte Tour im Programm. Ein pulsierender gelber Ring zeigt, wo du klicken sollst, eine gelbe Karte sagt, was zu tun ist; du baust einen Motorstarter (Leitungsschutzschalter, Schütz, Motor) und siehst, wie sich die Leitungen von selbst zeichnen. Die Tour wartet auf dich, macht ein falsch platziertes Symbol rückgängig und lässt sich jederzeit beenden. Sie bietet sich außerdem einmal beim ersten Programmstart an.
 - Neu: **MCP-Zeichenschnittstelle** (54 Werkzeuge): Zeichnen, Bibliothekssymbole und Leitungen setzen, Elemente bearbeiten und abfragen, Blätter und Projekte, Klemmen und Kabel, Querverweise, Leitungsnummern und Netze, PDF-Export, Menüs, Schaltflächen und Ansichten, Bildschirmfotos.

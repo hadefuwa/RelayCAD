@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-relaycad_skin/tutorial.py - guided first-circuit tour for RelayCAD (BSD-3-Clause).
+relaycad_skin/tutorial.py - guided tours for RelayCAD (BSD-3-Clause).
 
-Help > Tutorial: first circuit.  A pulsing yellow ring marks where to click and a dark callout with
+Help > Tutorial 1: first circuit, Help > Tutorial 2: sheets, supply rails and parts list (lesson 2
+lives in tutorial2.py).  A pulsing yellow ring marks where to click and a dark callout with
 yellow buttons says what to do.  Nothing is simulated: the user does every step in the real program,
 and the tour watches the program's own state (symbol bar open, placement started, block placed,
 wires drawn) to know when to move on.
@@ -51,8 +52,9 @@ def _t(en, de):
 
 
 class Tutorial:
-    def __init__(self, app):
+    def __init__(self, app, lektion=1):
         self.app = app
+        self.lektion = lektion
         self.root = app.root
         self._schritte = []
         self._angezeigt = []
@@ -149,6 +151,22 @@ class Tutorial:
         except Exception:
             return None
 
+    def _rect_werkzeug(self, key):
+        """Toolbar button of a drawing tool (None if the bar is hidden)."""
+        try:
+            b = self.app._wz_knoepfe[key]
+            return self._rect(b) if b.winfo_ismapped() else None
+        except Exception:
+            return None
+
+    def _rect_baum(self):
+        """The sheet list in the side bar."""
+        try:
+            sl = self.app.seitenleiste
+            return self._rect(sl.tree) if sl.ist_sichtbar() else None
+        except Exception:
+            return None
+
     def _rect_punkt(self, x_mm, y_mm, r=16):
         c = self.app.canvas
         px, py = self.app.mm_to_px(x_mm, y_mm)
@@ -161,23 +179,27 @@ class Tutorial:
         x, y = c.winfo_rootx() + min(ax, bx) - pad, c.winfo_rooty() + min(ay, by) - pad
         return (int(x), int(y), int(abs(bx - ax) + 2 * pad), int(abs(by - ay) + 2 * pad))
 
-    def _ansicht_einrichten(self):
-        """Shows x 25..105 mm, y 35..175 mm so every target of the tour is on screen."""
+    def _ansicht_einrichten(self, y_min=35.0, y_max=175.0, x_mitte=65.0):
+        """Shows y_min..y_max mm (lesson 1: 35..175) around x_mitte so every target of the tour is
+        on screen."""
         a = self.app
         try:
             a.canvas.update_idletasks()
             cw = a.canvas.winfo_width() or 900
             ch = a.canvas.winfo_height() or 600
-            zoom = min(ch * 0.86 / 140.0, cw * 0.8 / 80.0)
+            zoom = min(ch * 0.86 / (y_max - y_min), cw * 0.8 / 80.0)
             a.view["zoom"] = zoom
-            a.view["ox"] = cw / 2 - 65.0 * zoom
-            a.view["oy"] = ch * 0.07 + 175.0 * zoom
+            a.view["ox"] = cw / 2 - x_mitte * zoom
+            a.view["oy"] = ch * 0.07 + y_max * zoom
             a.redraw()
         except Exception as ex:
             print(f"[RelayCAD] Tutorial: view: {ex}")
 
     # ------------------------------------------------------------ steps
     def _schritte_bauen(self):
+        if self.lektion == 2:
+            from relaycad_skin import tutorial2
+            return tutorial2.schritte(self)
         a = self.app
         s = []
 
@@ -218,14 +240,16 @@ class Tutorial:
         s.append(dict(
             titel=_t("That's a motor starter", "Das ist ein Motorstarter"),
             text=_t("Six wires, none drawn by hand.\n\n"
-                    "Next: press Ctrl+S to save. Then try a second sheet with a coil called K1: your "
-                    "contacts will show which sheet their coil is on. Help > Keyboard shortcuts (F1) "
-                    "lists every key.",
+                    "Press Ctrl+S to save. Lesson 2 builds on this: a project with sheets, the supply "
+                    "L1, L2, L3 across the top, your own breaker and motor, a table of contents and a "
+                    "parts list. Help > Keyboard shortcuts (F1) lists every key.",
                     "Sechs Leitungen, keine davon von Hand gezeichnet.\n\n"
-                    "Als Nächstes: Strg+S speichert. Probiere dann ein zweites Blatt mit einer Spule K1: "
-                    "Deine Kontakte zeigen, auf welchem Blatt ihre Spule liegt. Hilfe > Tastenkürzel (F1) "
-                    "zeigt alle Tasten."),
-            knoepfe=[(_t("Finish", "Fertig"), "ende")]))
+                    "Strg+S speichert. Lektion 2 baut darauf auf: ein Projekt mit Blättern, das Netz "
+                    "L1, L2, L3 oben über die Seite, dein eigener Schutzschalter und Motor, ein "
+                    "Inhaltsverzeichnis und eine Stückliste. Hilfe > Tastenkürzel (F1) zeigt alle Tasten."),
+            knoepfe=[(_t("Lesson 2: sheets, supply, parts list", "Lektion 2: Blätter, Netz, Stückliste"),
+                      lambda: self.lektion_starten(2)),
+                     (_t("Finish", "Fertig"), "ende")]))
         return s
 
     def _schritt_waehlen(self, i, g):
@@ -315,6 +339,22 @@ class Tutorial:
             self.beenden()
         elif name == "weiter":
             self._weiter()
+        elif callable(name):
+            try:
+                name()
+            except Exception as ex:
+                print(f"[RelayCAD] Tutorial-Aktion: {ex}")
+
+    def lektion_starten(self, nr):
+        """Ends this tour and starts lesson nr (after the button was handled)."""
+        app = self.app
+        self.root.after(60, lambda: tutorial_starten(app, nr))
+
+    @staticmethod
+    def _text_von(st, key):
+        """A step text may be a function, so it can follow what the user has done."""
+        v = st.get(key)
+        return v() if callable(v) else v
 
     def _takt(self):
         self._after = None
@@ -334,6 +374,7 @@ class Tutorial:
         if not (0 <= self._nr < len(self._schritte)):
             return
         st = self._schritte[self._nr]
+        self._overlay_pruefen(st)
         fertig = st.get("fertig")
         if fertig is not None and fertig():
             if st.get("warte_auf_knopf"):
@@ -352,9 +393,9 @@ class Tutorial:
         if st.get("hinweis"):
             h = st["hinweis"]()
             hint = h or hint
-        text = st["text"]
+        text = self._text_von(st, "text")
         if dlg and st.get("dialog_text"):
-            text = st["dialog_text"]
+            text = self._text_von(st, "dialog_text")
         self._karte_text_setzen(st, text, hint)
         # ring
         ziel = st.get("ziel")
@@ -369,6 +410,22 @@ class Tutorial:
         self._nach_oben()
 
     # ------------------------------------------------------------ drawing the overlay
+    @staticmethod
+    def _lebt(w):
+        try:
+            return bool(w is not None and w.winfo_exists())
+        except Exception:
+            return False
+
+    def _overlay_pruefen(self, st):
+        """Rebuild ring and card if something closed them from outside (e.g. a command that
+        destroys every pop-up window)."""
+        if self._balken and not all(self._lebt(b) for b in self._balken):
+            self._balken = []                               # _ring_setzen creates them again
+        if not self._lebt(self._karte):
+            self._karte = None
+            self._karte_zeigen(st)
+
     def _ring_setzen(self, rect):
         if not self._balken:
             for _ in range(4):
@@ -417,8 +474,8 @@ class Tutorial:
         titel = tk.Label(innen, text=st["titel"], bg=GELB, fg=TINTE, anchor="w", justify="left",
                          wraplength=KARTE_BREITE, font=self._fb)
         titel.pack(fill="x", padx=14, pady=(2, 4))
-        text = tk.Label(innen, text=st["text"], bg=GELB, fg=TINTE, anchor="w", justify="left",
-                        wraplength=KARTE_BREITE, font=self._f)
+        text = tk.Label(innen, text=self._text_von(st, "text"), bg=GELB, fg=TINTE, anchor="w",
+                        justify="left", wraplength=KARTE_BREITE, font=self._f)
         text.pack(fill="x", padx=14)
         hint = tk.Label(innen, text="", bg=GELB, fg=WARNUNG, anchor="w", justify="left",
                         wraplength=KARTE_BREITE, font=self._fb)
@@ -436,7 +493,7 @@ class Tutorial:
         ende.bind("<Button-1>", lambda e: self.beenden())
         self._karte = k
         self._karte_inhalt = (titel, text, hint)
-        self._karte_gesetzt = (st["text"], "")
+        self._karte_gesetzt = (self._text_von(st, "text"), "")
 
     def _karte_text_setzen(self, st, text, hint):
         if self._karte_inhalt is None or self._karte_gesetzt == (text, hint):
@@ -496,21 +553,26 @@ class Tutorial:
                 pass
 
 
-def tutorial_starten(app):
-    """Entry point of Help > Tutorial."""
+def tutorial_starten(app, lektion=1):
+    """Entry point of Help > Tutorial 1 / 2."""
     t = getattr(app, "_tutorial", None)
     if t is not None:
         t.beenden()
-    app._tutorial = Tutorial(app)
+    app._tutorial = Tutorial(app, lektion)
     app._tutorial.starten()
 
 
 MENUE_TEXT = {
-    "en": "Tutorial: first circuit",
-    "de": "Tutorial: erster Stromlaufplan",
-    "es": "Tutorial: first circuit",
-    "fr": "Tutorial: first circuit",
+    1: {"en": "Tutorial 1: first circuit",
+        "de": "Tutorial 1: erster Stromlaufplan"},
+    2: {"en": "Tutorial 2: sheets, supply rails and parts list",
+        "de": "Tutorial 2: Blätter, Netzschienen und Stückliste"},
 }
+
+
+def _menue_text(nr):
+    d = MENUE_TEXT[nr]
+    return d.get(SPRACHE["aktuell"], d["en"])
 
 
 ERSTSTART_SCHLUESSEL = "relaycad_tour_gesehen"
@@ -539,8 +601,8 @@ def _erststart(app):
 
 
 def anwenden(app_modul):
-    """Adds Help > Tutorial: first circuit (first entry of the Help menu) and the one-time
-    offer at the first start."""
+    """Adds the two tutorials at the top of the Help menu and the one-time offer of lesson 1 at
+    the first start."""
     cls = app_modul.CadApp
     original = cls._build_menu
     original_init = cls.__init__
@@ -560,9 +622,9 @@ def anwenden(app_modul):
             mb = self._menubar
             letzter = mb.index("end")
             hilfe = mb.nametowidget(mb.entrycget(letzter, "menu"))
-            label = MENUE_TEXT.get(SPRACHE["aktuell"], MENUE_TEXT["en"])
-            hilfe.insert_command(0, label=label, command=lambda: tutorial_starten(self))
-            hilfe.insert_separator(1)
+            hilfe.insert_command(0, label=_menue_text(1), command=lambda: tutorial_starten(self, 1))
+            hilfe.insert_command(1, label=_menue_text(2), command=lambda: tutorial_starten(self, 2))
+            hilfe.insert_separator(2)
         except Exception as ex:
             print(f"[RelayCAD] Tutorial-Menue: {ex}")
 

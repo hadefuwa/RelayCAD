@@ -41,7 +41,7 @@ a built-in MCP server.
 - 3D views on the same printed sheet as 2D
 
 **Learning**
-- **Help > Tutorial: first circuit** - a guided tour with yellow rings and cards that builds a motor starter with you; it offers itself the first time RelayCAD starts
+- **Two guided tutorials** in the Help menu, with yellow rings and cards that wait for you: *Tutorial 1* builds a motor starter (it offers itself the first time RelayCAD starts); *Tutorial 2* sets up a project with sheets, brings the L1, L2, L3 supply across the top, takes your own breaker and motor, and generates the table of contents and a parts list
 
 **Look**
 - EPLAN-style workspace: charcoal interface, white drawing sheet, blue symbols and device tags, red wires
@@ -100,9 +100,9 @@ the mouse or takes the keyboard focus. See [mcp_server/README.md](../mcp_server/
    Result: `relaycad_skin\installer\dist\RelayCAD\RelayCAD.exe`
 2. Build the setup with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
    ```bat
-   iscc /DAppVersion=1.3.0 relaycad_skin\installer\RelayCAD.iss
+   iscc /DAppVersion=1.4.0 relaycad_skin\installer\RelayCAD.iss
    ```
-   Result: `relaycad_skin\installer\release\RelayCAD-1.3.0-Windows-Setup.exe`
+   Result: `relaycad_skin\installer\release\RelayCAD-1.4.0-Windows-Setup.exe`
 
 ## Relationship to KatieCAD
 

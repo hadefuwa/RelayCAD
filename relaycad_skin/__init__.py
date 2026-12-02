@@ -13,7 +13,7 @@ points at start-up (see main.py):
   * name      - window titles and UI texts say RelayCAD.
   * images    - logo, window icon, About banner from relaycad_skin/assets;
                 the mascot is not shown.
-  * tutorial  - Help > Tutorial: first circuit (tutorial.py).
+  * tutorial  - Help > Tutorial 1 and 2 (tutorial.py, tutorial2.py).
 
 Works with the default Kivy interface (not with RELAYCAD_UI=tk).
 """

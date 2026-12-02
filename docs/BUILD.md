@@ -36,7 +36,7 @@ Meldet das Skript „NOT INSTALLED“ oder „WITHOUT licence file“, vor dem R
    installieren mit `sudo apt install ./release/RelayCAD-1.1.0-Linux-amd64.deb`
    (legt das Programm nach `/opt/relaycad`, Startmenü-Eintrag und Befehl `relaycad`).
 3. Als **AppImage** (eine einzelne Datei, ohne Ordner und ohne Installation): `installer/build_appimage.sh 1.2.2`
-   → `release/RelayCAD-1.3.0-Linux-x86_64.AppImage` (lädt bei Bedarf `appimagetool` 1.9.0 (SHA-256-geprüft) mit curl, wget oder python3; braucht das Programm `file`, Debian/Ubuntu: `sudo apt install file`; läuft ohne FUSE).
+   → `release/RelayCAD-1.4.0-Linux-x86_64.AppImage` (lädt bei Bedarf `appimagetool` 1.9.0 (SHA-256-geprüft) mit curl, wget oder python3; braucht das Programm `file`, Debian/Ubuntu: `sudo apt install file`; läuft ohne FUSE).
    Starten: `chmod +x RelayCAD-*.AppImage && ./RelayCAD-*.AppImage`.
    Alternativ den Ordner `dist/RelayCAD` kopieren, er ist ohne Installation lauffähig.
 

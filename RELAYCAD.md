@@ -43,20 +43,30 @@ Drawing colours are swapped only on screen and in coloured PDF/print output, so 
 keep the original colours. Only exact palette colours are swapped; a colour a user picks is
 drawn as picked. The look needs the default Kivy interface (not `RELAYCAD_UI=tk`).
 
-## Tutorial: first circuit
+## Tutorials
 
-**Help > Tutorial: first circuit** walks a new user through a motor starter (breaker Q1,
+**Help > Tutorial 1: first circuit** walks a new user through a motor starter (breaker Q1,
 contactor K1, motor M1) inside the program. A pulsing yellow ring marks where to click and a
 yellow card beside it says what to do. Nothing is simulated: the user does each step, and the
 tour watches the program's own state (symbol bar open, symbol picked, block placed, wires
 drawn) to move on. A symbol placed off its target is undone with an explanation, because its
 pins would not meet the next symbol's pins. The card can always be left with "Quit tour".
-The tour also offers itself once, the first time RelayCAD starts.
+Tutorial 1 also offers itself once, the first time RelayCAD starts.
 
-It lives in `relaycad_skin/tutorial.py` and adds its Help entry by wrapping
-`CadApp._build_menu`. Texts are English and German (Spanish and French show English). For
-tests, the MCP bridge has `pick_symbol` and `click_canvas`, which do what a double-click in the
-symbol bar and a mouse click on the drawing do.
+**Help > Tutorial 2: sheets, supply rails and parts list** builds on it: create a project, name
+and add sheets, bring the three-phase supply L1, L2, L3 across the top (an incoming cross-reference
+arrow and a corner junction per phase; the wires draw themselves), enter the real breaker and motor
+(MAN / TYP / PER), fill the parts catalogue, and run Project > Create / update documentation with the
+parts list ticked to get the cover sheet, table of contents and bill of materials. Repetitive steps
+have a "do it for me" button (the starter, rails L2 and L3).
+
+The engine (ring, card, polling, lesson switching) is `relaycad_skin/tutorial.py`; lesson 2's steps
+are `relaycad_skin/tutorial2.py`. A step is a dict: `titel`, `text` (a string or a function, so it can
+follow what the user did), `ziel` (where the ring goes), `fertig` (when to move on), and optionally
+`vorher`, `pruefen`, `hinweis`, `dialog_text`, `knoepfe`. The Help entries are added by wrapping
+`CadApp._build_menu`. Texts are English and German (Spanish and French show English). For tests, the
+MCP bridge has `pick_symbol` and `click_canvas`, which do what a double-click in the symbol bar and a
+mouse click on the drawing do. `tests/test_tutorial.py` checks both lessons build in every language.
 
 ## Files and compatibility
 
