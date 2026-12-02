@@ -589,11 +589,13 @@ def _serie_menue(app, hilfe, index):
         except Exception:
             pass
     haupt = tk.Menu(hilfe, tearoff=0, **stil)
-    for titel, nrn in L.SPUREN:
+    for i, (titel, nrn) in enumerate(L.SPUREN):
         sub = tk.Menu(haupt, tearoff=0, **stil)
+        if i == 0:                      # tutorials 1 and 2 open the first track
+            nrn = (1, 2) + tuple(nrn)
         for nr in nrn:
-            sub.add_command(label=L.MENUE[nr][1 if de else 0],
-                            command=lambda n=nr: tutorial_starten(app, n))
+            text = _menue_text(nr) if nr in MENUE_TEXT else L.MENUE[nr][1 if de else 0]
+            sub.add_command(label=text, command=lambda n=nr: tutorial_starten(app, n))
         haupt.add_cascade(label=titel[1 if de else 0], menu=sub)
     hilfe.insert_cascade(index, label=("Tutorials: SPS-Steuerungen" if de else "Tutorials: PLC controls series"),
                          menu=haupt)
@@ -646,10 +648,8 @@ def anwenden(app_modul):
             mb = self._menubar
             letzter = mb.index("end")
             hilfe = mb.nametowidget(mb.entrycget(letzter, "menu"))
-            hilfe.insert_command(0, label=_menue_text(1), command=lambda: tutorial_starten(self, 1))
-            hilfe.insert_command(1, label=_menue_text(2), command=lambda: tutorial_starten(self, 2))
-            _serie_menue(self, hilfe, 2)
-            hilfe.insert_separator(3)
+            _serie_menue(self, hilfe, 0)
+            hilfe.insert_separator(1)
         except Exception as ex:
             print(f"[RelayCAD] Tutorial-Menue: {ex}")
 
