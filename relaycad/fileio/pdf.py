@@ -246,6 +246,47 @@ def _pdf_viewport(seite, vp, elemente, layers, farbig, rahmen,
                     0.25, "#000000", None, True)
 
 
+def blatt_modus_aktiv(ctx, layout_index=None):
+    """True when the drawing is in page view: the model IS the sheet (1:1, origin = lower left
+    corner of the page, size = format of the layout). Not for report sheets and not for layouts
+    that carry viewports (those are composed on paper as before)."""
+    if not getattr(ctx, "blatt_modus", False) or getattr(ctx, "bericht", None):
+        return False
+    try:
+        lay = ctx.layouts[ctx.aktives_layout if layout_index is None else layout_index]
+    except (AttributeError, IndexError, TypeError):
+        return False
+    return not any(isinstance(e, Viewport) for e in lay.elemente)
+
+
+def _blatt_seite(app, layout_index, farbig, einh, komma, seite_klasse):
+    """The page of the page view: the model content, cut at the page edge (anything outside is
+    not printed), then the frame / title block of the layout on top."""
+    lay = app.layouts[app.aktives_layout if layout_index is None else layout_index]
+    b, h = ZEICHNUNGSFORMATE[lay.format]
+    seite = seite_klasse(b, h)
+    ident = lambda x, y: (x, y)
+    seite.clip_start(0.0, 0.0, float(b), float(h))
+    for el in app.elemente:
+        l = app.layers.get(el.layer)
+        if l and not l.sichtbar:
+            continue
+        try:
+            bb = el.bbox()
+        except Exception:
+            bb = None
+        if bb and (bb[2] < 0 or bb[0] > b or bb[3] < 0 or bb[1] > h):
+            continue                                    # completely outside the page
+        _pdf_element(seite, el, ident, 1.0, farbig, app.layers, einh, komma)
+    seite.clip_ende()
+    for el in lay.elemente:
+        l = app.layers.get(el.layer)
+        if l and not l.sichtbar:
+            continue
+        _pdf_element(seite, el, ident, 1.0, farbig, app.layers, einh, komma)
+    return seite
+
+
 def pdf_seite_erzeugen(app, quelle, farbig, vp_rahmen, layout_index=None,
                        seite_klasse=PdfSeite):
     """Creates a PdfSeite for model or layout.
@@ -254,6 +295,9 @@ def pdf_seite_erzeugen(app, quelle, farbig, vp_rahmen, layout_index=None,
     einh = app._einh_faktor()
     komma = app.dezimalkomma.get()
     wand_verknuepfen(app.elemente)
+    if blatt_modus_aktiv(app, layout_index if quelle == "layout" else None):
+        return _blatt_seite(app, layout_index if quelle == "layout" else None,
+                            farbig, einh, komma, seite_klasse)
 
     if quelle == "layout":
         if layout_index is None:

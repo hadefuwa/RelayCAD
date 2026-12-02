@@ -252,6 +252,7 @@ MIN_FENSTER = (1010, 600)         # smallest window size in pixels (width, heigh
 # Culling of large drawings (only above KULL_AB elements): elements outside the visible area
 # (plus KULL_RAND_PX margin) and sub-pixel elements are not drawn.
 KULL_AB = 800
+BLATT_PAPIER = "#ffffff"              # colour of the page in the page view of the model
 KULL_RAND_PX = 150
 _KULL_TYPEN = (Linie, Kreis, Bogen, Polylinie, Schraffur, Text)
 _KULL_WINZIG = (Linie, Kreis, Bogen, Polylinie)
@@ -338,6 +339,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         # drawing backgrounds are a setting of the program, not part of the drawing file
         _cfg_bg = lade_konfiguration()
         self._bg_layout = self._farbe_gueltig(_cfg_bg.get("bg_layout"), Layout.STANDARD_BG)
+        # page view of the model: the sheet (format of the layout) is shown as a page, content
+        # outside it is faded and not printed. On for new drawings, off for old files.
+        self.blatt_modus = True
+        self._blatt_var = tk.BooleanVar(value=True)
+        self._blatt_farbe = self._farbe_gueltig(_cfg_bg.get("bg_blatt"), BLATT_PAPIER)
         self.ansicht = tk.StringVar(value="modell")
 
         self.aktives_werkzeug = tk.StringVar(value="auswahl")
@@ -481,6 +487,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.cursor_prozent = self._cursor_prozent_lesen()
         self.bak_var = tk.BooleanVar(
             value=lade_konfiguration().get("bak_anlegen") is not False)
+        self.root.after(500, lambda: self._blatt_modell() and not self.elemente
+                        and self._blatt_einpassen())          # the empty first page fits the window
         self.root.after(800, self._autosave_wiederherstellen)
         self.root.after(30000, self._autosave_tick)
         self._xref_dlg = None
@@ -609,6 +617,54 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
 
     def _ist_layout(self):
         return self.ansicht.get().startswith("layout")
+
+    def _blatt_modell(self):
+        """True while the model is shown as a page (page view on, not in a layout)."""
+        return bool(getattr(self, "blatt_modus", False)) and not self._ist_layout()
+
+    def _blatt_umgebung(self):
+        """Colour around the page: the model background, but never light (the page is light)."""
+        bg = self.bg_modell
+        return bg if ist_dunkel(bg) else "#4a4a4a"
+
+    def _blatt_groesse(self):
+        """(width, height) in mm of the page = format of the active layout."""
+        b, h = ZEICHNUNGSFORMATE.get(self.layout_format, ZEICHNUNGSFORMATE[Layout.STANDARD_FORMAT])
+        return float(b), float(h)
+
+    def _blatt_px(self):
+        """The page as canvas pixels (left, top, right, bottom)."""
+        b, h = self._blatt_groesse()
+        x1, y2 = self.mm_to_px(0, 0)
+        x2, y1 = self.mm_to_px(b, h)
+        return x1, y1, x2, y2
+
+    def _blatt_einpassen(self):
+        """Zooms so that the whole page is visible."""
+        b, h = self._blatt_groesse()
+        cw = self.canvas.winfo_width() or 1200
+        ch = self.canvas.winfo_height() or 700
+        z = min(cw * 0.92 / b, ch * 0.92 / h)
+        v = self.view
+        v["zoom"] = z
+        v["ox"] = (cw - b * z) / 2
+        v["oy"] = (ch + h * z) / 2
+        self.redraw()
+
+    def blatt_modus_umschalten(self):
+        """View > page view: the model as a page of the chosen sheet size, or the endless area."""
+        try:
+            self.blatt_modus = bool(self._blatt_var.get())
+        except (AttributeError, tk.TclError):
+            self.blatt_modus = not self.blatt_modus
+        self._mark_dirty()
+        if self._blatt_modell():
+            self._blatt_einpassen()
+            self.status.set(tr("msg.blattansicht.an", format=self.layout_format))
+        else:
+            self.redraw()
+            if not self._ist_layout():
+                self.status.set(tr("msg.blattansicht.aus"))
 
     def _layout_index(self):
         s = self.ansicht.get()
@@ -1475,6 +1531,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                               command=lambda: self.setze_ansicht("modell"))
         m_ansicht.add_command(label=tr("menu.ansicht.layout"),
                               command=self._ansicht_aktuelles_layout)
+        m_ansicht.add_checkbutton(label=tr("tb.blattansicht"), variable=self._blatt_var,
+                                  command=self.blatt_modus_umschalten)
         m_ansicht.add_separator()
         m_ansicht.add_command(label=tr("vp.leiste.viewport"),
                               command=self._menue_viewport_ansicht)
@@ -1873,6 +1931,17 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.layout_widgets = [self.lbl_fmt, self.cb_fmt, self.btn_rahmen,
                                self.btn_viewport, self.btn_blatt_clear]
 
+        # model view: page view on/off and the sheet size (same size as the layout's)
+        self.chk_blatt = ttk.Checkbutton(tb3, text="  " + tr("tb.blattansicht"),
+                                         variable=self._blatt_var,
+                                         command=self.blatt_modus_umschalten)
+        self.lbl_fmt2 = ttk.Label(tb3, text=tr("tb.blattformat"), style="Title.TLabel")
+        self.cb_fmt2 = ttk.Combobox(tb3, textvariable=self._fmt_var,
+                                    values=list(ZEICHNUNGSFORMATE.keys()),
+                                    width=14, state="readonly")
+        self.cb_fmt2.bind("<<ComboboxSelected>>", self._layout_format_gewaehlt)
+        self.basis_widgets += [self.chk_blatt, self.lbl_fmt2, self.cb_fmt2]
+
         self.lbl_bogen = ttk.Label(tb3, text="  " + tr("tb.bogen"), style="Title.TLabel")
         self.rb_b_mitte = ttk.Radiobutton(tb3, text=tr("tb.bogen.mitte"),
                                           value="mitte", variable=self.bogen_modus,
@@ -2028,7 +2097,10 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self._snapshot()
             self.layout.format = neues
             self._titelfelder_aktualisieren()
-            self.redraw()
+            if self._blatt_modell():
+                self._blatt_einpassen()          # redraws
+            else:
+                self.redraw()
             self._mark_dirty()
 
     def neues_layout(self):
@@ -2370,6 +2442,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         zeige(self.layout_widgets if self._ist_layout() else self.basis_widgets)
         if hasattr(self, "_fmt_var"):
             self._fmt_var.set(self.layout_format)
+        if hasattr(self, "_blatt_var"):
+            self._blatt_var.set(bool(self.blatt_modus))
         werkzeug = self.aktives_werkzeug.get()
         if werkzeug == "kreis":
             zeige(self.kreis_widgets)
@@ -2707,7 +2781,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
     def _raster_farben(self):
         """(dot, minor line, major line, dot outline) mixed from the chosen grid colour and the
         model background; the default colours are used while no colour is chosen."""
-        bg = self.bg_modell
+        bg = self._blatt_farbe if self._blatt_modell() else self.bg_modell
         f = self.raster_farbe
         return (farbe_mischen(bg, f, 0.70), farbe_mischen(bg, f, 0.22),
                 farbe_mischen(bg, f, 0.45), farbe_mischen(bg, f, 0.50))
@@ -2806,6 +2880,10 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         liste = self.elemente if not self._ist_layout() else self.layout_elemente
         cw = self.canvas.winfo_width() or 1200
         ch = self.canvas.winfo_height() or 700
+        if self._blatt_modell():            # page view: zoom to the page, as the layout does
+            self._blatt_einpassen()
+            self.status.set(tr("msg.blattansicht.an", format=self.layout_format))
+            return
         if not liste and not self._ist_layout():
             self.view["zoom"] = 1.5
             self.view["ox"] = cw / 2
@@ -3193,15 +3271,27 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             w3.zeichne_spaeter()
         c = self.canvas
         c.delete("raster")
+        c.delete("blatt_aussen")
         if self._ist_layout():
             self._zeichne_blatt()
             return
+        blatt = self._blatt_px() if self._blatt_modell() else None
+        if blatt is not None:
+            # page view: the surround is dark so that the paper-coloured page stands out
+            cw0, ch0 = c.winfo_width() or 1200, c.winfo_height() or 700
+            c.create_rectangle(-5, -5, cw0 + 5, ch0 + 5, fill=self._blatt_umgebung(), outline="",
+                               tags="raster")
+            c.create_rectangle(blatt[0], blatt[1], blatt[2], blatt[3], fill=self._blatt_farbe,
+                               outline=FARBEN["cyan"], width=2, tags="raster")
         if not self.raster_sichtbar.get():
+            self._blatt_schleier(blatt)
+            if blatt is not None:
+                c.tag_lower("raster")
             return
         w = c.winfo_width() or 1200
         h = c.winfo_height() or 700
         v = self.view
-        dunkel = ist_dunkel(self.bg_modell)
+        dunkel = ist_dunkel(self._blatt_farbe if blatt is not None else self.bg_modell)
         if self.raster_farbe:
             farbe_punkt, farbe_linie_klein, farbe_linie_gross, rand_farbe = self._raster_farben()
             farbe_achse = FARBEN["cyan"] if dunkel else FARBEN["cyan_dunkel"]
@@ -3230,30 +3320,59 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         oy = v["oy"]
         # Cell index counted from the origin (integers, no float drift): every 5th line is a
         # major line, so a major cell always consists of 5 x 5 small cells at any zoom.
-        i0, i1 = math.floor(-ox / step_px), math.ceil((w - ox) / step_px)
-        j0, j1 = math.floor(-oy / step_px), math.ceil((h - oy) / step_px)
-        if self.raster_punktiert.get():
-            for i in range(i0, i1 + 1):
-                x = round(ox + i * step_px)
+        # the grid covers the whole canvas, in the page view only the page itself
+        gx0, gy0, gx1, gy1 = (0, 0, w, h) if blatt is None else (
+            max(0, blatt[0]), max(0, blatt[1]), min(w, blatt[2]), min(h, blatt[3]))
+        if gx1 > gx0 and gy1 > gy0:
+            i0, i1 = math.floor((gx0 - ox) / step_px), math.ceil((gx1 - ox) / step_px)
+            j0, j1 = math.floor((gy0 - oy) / step_px), math.ceil((gy1 - oy) / step_px)
+            if self.raster_punktiert.get():
+                for i in range(i0, i1 + 1):
+                    x = round(ox + i * step_px)
+                    if not gx0 <= x <= gx1:
+                        continue
+                    for j in range(j0, j1 + 1):
+                        y = round(oy + j * step_px)
+                        if not gy0 <= y <= gy1:
+                            continue
+                        c.create_oval(x - 1.5, y - 1.5, x + 1.5, y + 1.5,
+                                      fill=farbe_punkt, outline=rand_farbe,
+                                      width=1, tags="raster")
+            else:
+                for i in range(i0, i1 + 1):
+                    ist_haupt = i % 5 == 0
+                    x = round(ox + i * step_px)
+                    if not gx0 <= x <= gx1:
+                        continue
+                    c.create_line(x, gy0, x, gy1, width=2 if ist_haupt else 1, tags="raster",
+                                  fill=farbe_linie_gross if ist_haupt else farbe_linie_klein)
                 for j in range(j0, j1 + 1):
+                    ist_haupt = j % 5 == 0
                     y = round(oy + j * step_px)
-                    c.create_oval(x - 1.5, y - 1.5, x + 1.5, y + 1.5,
-                                  fill=farbe_punkt, outline=rand_farbe,
-                                  width=1, tags="raster")
-        else:
-            for i in range(i0, i1 + 1):
-                ist_haupt = i % 5 == 0
-                x = round(ox + i * step_px)
-                c.create_line(x, 0, x, h, width=2 if ist_haupt else 1, tags="raster",
-                              fill=farbe_linie_gross if ist_haupt else farbe_linie_klein)
-            for j in range(j0, j1 + 1):
-                ist_haupt = j % 5 == 0
-                y = round(oy + j * step_px)
-                c.create_line(0, y, w, y, width=2 if ist_haupt else 1, tags="raster",
-                              fill=farbe_linie_gross if ist_haupt else farbe_linie_klein)
-        c.create_line(0, round(oy), w, round(oy), fill=farbe_achse, width=2, tags="raster")
-        c.create_line(round(ox), 0, round(ox), h, fill=farbe_achse, width=2, tags="raster")
+                    if not gy0 <= y <= gy1:
+                        continue
+                    c.create_line(gx0, y, gx1, y, width=2 if ist_haupt else 1, tags="raster",
+                                  fill=farbe_linie_gross if ist_haupt else farbe_linie_klein)
+        if blatt is None:
+            c.create_line(0, round(oy), w, round(oy), fill=farbe_achse, width=2, tags="raster")
+            c.create_line(round(ox), 0, round(ox), h, fill=farbe_achse, width=2, tags="raster")
         c.tag_lower("raster")
+        self._blatt_schleier(blatt)
+
+    def _blatt_schleier(self, blatt):
+        """Page view: fades everything outside the page (four stippled rectangles above the
+        drawing). Content out there is not printed."""
+        if blatt is None:
+            return
+        c = self.canvas
+        w = c.winfo_width() or 1200
+        h = c.winfo_height() or 700
+        x1, y1, x2, y2 = blatt
+        farbe = self._blatt_umgebung()
+        for r in ((-5, -5, w + 5, y1), (-5, y2, w + 5, h + 5), (-5, y1, x1, y2), (x2, y1, w + 5, y2)):
+            if r[2] > r[0] and r[3] > r[1]:
+                c.create_rectangle(*r, fill=farbe, outline="", stipple="gray50", tags="blatt_aussen")
+        c.tag_raise("blatt_aussen")
 
     def _zeichne_blatt(self):
         c = self.canvas
@@ -3261,7 +3380,12 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         b, h = ZEICHNUNGSFORMATE[self.layout_format]
         x1, y1 = self.mm_to_px(0, h)
         x2, y2 = self.mm_to_px(b, 0)
-        c.create_rectangle(x1, y1, x2, y2, fill=self.bg_layout,
+        if self.blatt_modus:          # dark surround, so that the paper-coloured sheet stands out
+            bg = self.bg_layout
+            c.create_rectangle(-5, -5, (c.winfo_width() or 1200) + 5, (c.winfo_height() or 700) + 5,
+                               fill=bg if ist_dunkel(bg) else "#4a4a4a", outline="", tags="blatt")
+        c.create_rectangle(x1, y1, x2, y2,
+                           fill=self._blatt_farbe if self.blatt_modus else self.bg_layout,
                            outline=FARBEN["cyan"],
                            width=2, tags="blatt")
         c.tag_lower("blatt")
@@ -6307,6 +6431,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             # release font objects, otherwise they grow with every zoom level.
             self._font_cache.clear()
         if not self._ist_layout():
+            if self._blatt_modell():
+                # frame and title block of the layout belong to the page: shown, not editable here
+                for el in self.layout_elemente:
+                    if not isinstance(el, Viewport):
+                        self._zeichne_layout_element(el)
             kull = self._kull_fenster() if len(self.elemente) > KULL_AB else None
             for el in self.elemente:
                 l = self.layers.get(el.layer)
@@ -6424,6 +6553,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         l = self.layers.get(el.layer)
         farbe = el.farbe if (el.eig_farbe or l is None) else l.farbe
         bg = self.bg_modell if not self._ist_layout() else self.bg_layout
+        if getattr(self, "blatt_modus", False):
+            bg = self._blatt_farbe             # the drawing is on the page, not on the dark surround
         if ist_dunkel(bg) and farbe.lower() in ("#000000", "#000", "black"):
             return "#ffffff"
         return farbe
@@ -7273,6 +7404,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.elemente = []
         self.layouts = [Layout("Layout1", Layout.STANDARD_FORMAT, "#1c132d")]
         self.aktives_layout = 0
+        self.blatt_modus = True
+        self._blatt_var.set(True)
         self.ansicht.set("modell")
         self.auswahl = []
         self._aktiver_viewport = None
@@ -7511,8 +7644,21 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             if name not in doc.layers:
                 doc.layers.add(name, color=self._hex_zu_aci(l.farbe))
         msp = doc.modelspace()
+        blatt = self.blatt_modus and not any(isinstance(e, Viewport) for e in self.layout_elemente)
+        if blatt:
+            b, h = self._blatt_groesse()
         for el in self.elemente:
+            if blatt:                       # page view: what lies completely off the page is not exported
+                try:
+                    bb = el.bbox()
+                except Exception:
+                    bb = None
+                if bb and (bb[2] < 0 or bb[0] > b or bb[3] < 0 or bb[1] > h):
+                    continue
             self._element_zu_dxf(msp, el)
+        if blatt:                           # frame / title block of the sheet
+            for el in self.layout_elemente:
+                self._element_zu_dxf(msp, el)
         return doc
 
     def _dxf_dokument_layout(self):
@@ -10254,6 +10400,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.aktives_layout = int(daten.get("aktives_layout", 0))
         if self.aktives_layout >= len(self.layouts):
             self.aktives_layout = len(self.layouts) - 1
+        self.blatt_modus = bool(daten.get("blatt_modus", False))     # old files stay as they were
+        self._blatt_var.set(self.blatt_modus)
         gespeicherte_ansicht = daten.get("ansicht", "modell")
         if gespeicherte_ansicht.startswith("layout"):
             idx = 0
@@ -10298,6 +10446,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self._layer_info_aktualisieren()
         except Exception:
             pass
+        if self._blatt_modell():                       # show the whole page after loading
+            try:
+                self.root.after_idle(self._blatt_einpassen)
+            except Exception:
+                pass
         self._schriften_der_zeichnung_laden()
 
     def _schriften_der_zeichnung_laden(self):
@@ -10417,6 +10570,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             "massstab": self.massstab.get(),
             "bg_modell": "#120a1f",            # background is a program setting (not saved)
             "layout_format": self.layout_format,
+            "blatt_modus": bool(self.blatt_modus),
             "bg_layout": Layout.STANDARD_BG,
             "raster_mm": self._zahl(self.raster_mm, 5.0),
             "fang_mm": self._zahl(self.fang_mm, 5.0),
@@ -10448,6 +10602,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             "massstab": self.massstab.get(),
             "bg_modell": "#120a1f",
             "layout_format": fmt,
+            "blatt_modus": True,                 # new sheets start as a page of the chosen size
             "bg_layout": bg_l,
             "raster_mm": self._zahl(self.raster_mm, 5.0),
             "fang_mm": self._zahl(self.fang_mm, 5.0),
@@ -12214,7 +12369,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 elemente=self.elemente, layers=self.layers,
                 layouts=self.layouts, aktives_layout=self.aktives_layout,
                 _einh_faktor=self._einh_faktor, dezimalkomma=self.dezimalkomma,
-                bericht=p.blaetter[index].bericht)
+                blatt_modus=getattr(self, "blatt_modus", False), bericht=p.blaetter[index].bericht)
         try:
             with open(p.blatt_pfad(index), "r", encoding="utf-8") as f:
                 daten = json.load(f)
@@ -12244,6 +12399,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 elemente=elemente, layers=layers, layouts=layouts,
                 aktives_layout=ak, _einh_faktor=lambda: faktor,
                 dezimalkomma=SimpleNamespace(get=lambda: komma),
+                blatt_modus=bool(daten.get("blatt_modus", False)),
                 bericht=p.blaetter[index].bericht)
         except Exception as ex:
             print(f"[RelayCAD] Blatt {index + 1} nicht lesbar: {ex}")

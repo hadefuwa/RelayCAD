@@ -26,7 +26,8 @@ class Cv:
 def lauf(zoom, ox, oy, raster=5.0, punkt=False, farbe=None):
     a = types.SimpleNamespace(canvas=Cv(), raster_sichtbar=V(True), raster_punktiert=V(punkt),
                               view={"zoom": zoom, "ox": ox, "oy": oy}, bg_modell="#ffffff",
-                              raster_mm=raster, _ist_layout=lambda: False, raster_farbe=farbe)
+                              raster_mm=raster, _ist_layout=lambda: False, raster_farbe=farbe,
+                              _blatt_modell=lambda: False, _blatt_schleier=lambda b: None)
     a._raster_farben = lambda: A.CadApp._raster_farben(a)
     a._zahl = lambda x, d: x
     A.CadApp._zeichne_raster(a)

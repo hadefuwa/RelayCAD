@@ -24,7 +24,7 @@ from relaycad.ui.kacheln import KachelnMixin
 DOK_ATTRIBUTE = ("elemente", "layers", "layouts", "aktives_layout", "view_modell", "auswahl",
                  "_undo_stack", "_redo_stack", "_undo_pro_blatt", "_dirty", "_datei_pfad",
                  "projekt", "_gesperrtes_blatt", "_aktiver_viewport", "_3d_state",
-                 "_qv_cache", "_ge_cache")
+                 "_qv_cache", "_ge_cache", "blatt_modus")
 # tk variables of the drawing (their values are taken along)
 DOK_VARIABLEN = ("ansicht", "einheit", "massstab", "raster_mm", "fang_mm", "aktiver_layer")
 

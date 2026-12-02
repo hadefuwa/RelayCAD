@@ -15,6 +15,7 @@ def check(c, m):
 
 def fake(layout, elemente, fmt="A4 (297x210)"):
     return NS(elemente=[], layout_elemente=elemente, _ist_layout=lambda: layout, layers={},
+              _blatt_modell=lambda: False,
               layout_format=fmt, view={"zoom": 1.5, "ox": 0.0, "oy": 0.0},
               canvas=NS(winfo_width=lambda: 1200, winfo_height=lambda: 700),
               redraw=lambda: None, _zeichne_raster=lambda: None, status=NS(set=lambda t: None))
