@@ -537,5 +537,6 @@ def schritte(t):
                 "zum Bestellen. Das Schütz K1 hat noch keinen Typ, seine Zeile ist deshalb leer: Trage ihn "
                 "genauso ein.\n\nNächste Idee: ein Steuerstromkreis auf dem zweiten Blatt mit einer "
                 "Spule K1. Ihre Kontakte zeigen, auf welchem Blatt die Spule liegt." % tr("menu.projekt.doku")),
-        knoepfe=[(_t("Finish", "Fertig"), "ende")]))
+        knoepfe=[(_t("Lesson 3: project template", "Lektion 3: Projektvorlage"), lambda: t.lektion_starten(3)),
+                 (_t("Finish", "Fertig"), "ende")]))
     return s

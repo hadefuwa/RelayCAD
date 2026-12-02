@@ -1,0 +1,861 @@
+# -*- coding: utf-8 -*-
+"""
+relaycad_skin/lektionen_plc.py - tutorials 3 to 20: the PLC-controls series (BSD-3-Clause).
+
+The plan is in docs/TUTORIAL_PLAN.md.  Each lesson is a short function that fills a Werkbank
+(relaycad_skin/lektionen.py) with steps.  Texts are given as (English, German) pairs.
+
+Layout convention: a lesson's devices stand in columns; inside a column every device is aligned to
+the one above it, so facing pins line up and the red wires draw themselves.  Wires that cannot
+(different columns, field devices) get a "draw it with the Wire tool" step that can be skipped.
+"""
+
+from relaycad.model.core import Kabel, Klemme, Koordinatenfeld
+from relaycad_skin.lektionen import Geraet as G, berichte, projekt, sub
+
+# symbol folders
+KONT = "02 Contacts and switches"
+SCHUTZ = "03 Protection"
+SPULE = "04 Coils and actuators"
+MOTOR = "05 Motors and drives"
+HALBL = "07 Semiconductors"
+QUELLE = "08 Sources and transformers"
+SPS = "10 PLC"
+ANTR = "13 Drives and starters"
+REL = "14 Relays and monitoring"
+SENS = "15 Sensors and field devices"
+SCHRANK = "Panel layout/01 DIN rail devices"
+
+KURZNAMEN = {}        # lesson -> button text of "next lesson"
+MENUE = {}            # lesson -> menu entry text
+LEKTIONEN = {}        # lesson -> function(Werkbank)
+
+
+def lektion(nr, kurz, menue):
+    def dekor(f):
+        LEKTIONEN[nr] = f
+        KURZNAMEN[nr] = (("Lesson %d: %s" % (nr, kurz[0])), ("Lektion %d: %s" % (nr, kurz[1])))
+        MENUE[nr] = (("Tutorial %d: %s" % (nr, menue[0])), ("Tutorial %d: %s" % (nr, menue[1])))
+        return f
+    return dekor
+
+
+def _skizze(g, t):
+    return t._rect_mm(*g.rahmen(), pad=4)
+
+
+# ================================================================== 3
+@lektion(3, ("project template", "Projektvorlage"), ("project template for controls",
+                                                       "Projektvorlage für Steuerungen"))
+def l3(w):
+    t = w.t
+    z = {}
+    w.intro(("Lesson 3: a project template for controls", "Lektion 3: Projektvorlage für Steuerungen"),
+            ("Before drawing circuits, set the project up once: title block, plant data, a coordinate "
+             "grid and a naming scheme for devices. About ten minutes. Every later lesson builds on it.",
+             "Bevor du Stromlaufpläne zeichnest, richtest du das Projekt einmal ein: Schriftkopf, "
+             "Anlagendaten, Koordinatenraster und ein Namensschema für Geräte. Etwa zehn Minuten. "
+             "Alle späteren Lektionen bauen darauf auf."))
+    w.projekt()
+
+    def blattname():
+        p = projekt(t)
+        return p.blaetter[p.aktiv].name if p is not None else ""
+
+    w.add(titel=("Name the first sheet" if _en() else "Erstes Blatt benennen"),
+          text=_x("Press F2 (sheet properties) and call this sheet \"Overview\". Controls projects keep "
+                  "an overview sheet in front.",
+                  "Drücke F2 (Blatteigenschaften) und nenne dieses Blatt \"Übersicht\". Steuerungs"
+                  "projekte haben vorn ein Übersichtsblatt."),
+          ziel=lambda: t._rect_baum(),
+          vorher=lambda: z.update(name0=blattname()),
+          fertig=lambda: blattname() != z.get("name0"))
+
+    felder = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma", "gezeichnet")
+
+    def daten():
+        p = projekt(t)
+        return tuple(str(p.daten.get(k, "")).strip() for k in felder) if p is not None else ()
+
+    w.add(titel=_x("Fill in the plant data", "Anlagendaten eintragen"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.eigenschaften} and fill in at least the plant (e.g. Conveyor and pump "
+                  "station) and the customer. The title block of every sheet shows these.",
+                  "Wähle {menu.projekt} > {menu.projekt.eigenschaften} und trage mindestens Anlage (z. B. Förder- und "
+                  "Pumpstation) und Kunde ein. Der Schriftkopf jedes Blatts zeigt sie."),
+          ziel=lambda: t._rect_menue(1),
+          vorher=lambda: z.update(d0=daten()),
+          fertig=lambda: daten() != z.get("d0") and any(daten()),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    w.info(("The title block", "Der Schriftkopf"),
+           ("{menu.projekt} > {menu.projekt.tbfelder} lets you add fields such as drawn by, checked by and revision. "
+            "Sheet types matter too: use one sheet per circuit, one for the panel layout and one overview "
+            "sheet. Name sheets by what they show (\"M1 conveyor VFD\", not \"Sheet 4\").",
+            "Mit {menu.projekt} > {menu.projekt.tbfelder} fügst du Felder wie gezeichnet, geprüft und Revision hinzu. "
+            "Auch die Blattarten zählen: ein Blatt je Stromkreis, eins für den Schrankaufbau und ein "
+            "Übersichtsblatt. Benenne Blätter nach ihrem Inhalt (\"M1 Förderer FU\", nicht \"Blatt 4\")."),
+           ziel=lambda: t._rect_menue(1))
+    w.zaehlen(("Add a coordinate grid", "Koordinatenraster hinzufügen"),
+              ("Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the status bar asks. Columns and rows "
+               "let cross references say where a contact is (for example 3.C4).",
+               "Wähle {menu.elektro} > {menu.elektro.koordinatenfeld} und setze es, wie die Statusleiste es verlangt. Spalten "
+               "und Zeilen sagen den Querverweisen, wo ein Kontakt liegt (zum Beispiel 3.C4)."),
+              Koordinatenfeld, 1, key="koordinatenfeld")
+    w.info(("A designation scheme", "Ein Betriebsmittelkennzeichen-Schema"),
+           ("Agree the letters once and keep them: Q = breakers and motor protection, K = contactors and "
+            "relays, F = fuses and overloads, M = motors, S = push buttons and switches, B = sensors, "
+            "H = lamps, X = terminals, A = PLC and drive modules, G = power supplies, Y = valves. "
+            "Number inside each letter (K1, K2 ...). {menu.projekt} > {menu.projekt.nummerieren} can do the "
+            "counting for you.",
+            "Einigt euch einmal auf die Buchstaben und bleibt dabei: Q = Schutzschalter und "
+            "Motorschutz, K = Schütze und Relais, F = Sicherungen und Überlastrelais, M = Motoren, "
+            "S = Taster und Schalter, B = Sensoren, H = Leuchten, X = Klemmen, A = SPS und Antriebs"
+            "module, G = Netzteile, Y = Ventile. Nummeriere in jedem Buchstaben (K1, K2 ...). "
+            "{menu.projekt} > {menu.projekt.nummerieren} übernimmt das Zählen."))
+    w.ende(("Your template is ready", "Deine Vorlage steht"),
+           ("Save the project (Ctrl+S). From now on start every control project from a copy of it. "
+            "Next: the 24 V DC supply that every control circuit hangs on.",
+            "Speichere das Projekt (Strg+S). Beginne künftig jedes Steuerungsprojekt mit einer Kopie. "
+            "Als Nächstes: die 24-V-DC-Versorgung, an der jeder Steuerstromkreis hängt."), 4)
+
+
+def _en():
+    from relaycad_skin.tutorial import SPRACHE
+    return SPRACHE["aktuell"] != "de"
+
+
+def _x(en, de):
+    return sub(en if _en() else de)
+
+
+# ================================================================== 4
+@lektion(4, ("24 V DC supply", "24-V-DC-Versorgung"), ("24 V DC supply", "24-V-DC-Versorgung"))
+def l4(w):
+    t = w.t
+    w.intro(("Lesson 4: the 24 V DC supply", "Lektion 4: die 24-V-DC-Versorgung"),
+            ("Almost every PLC panel hangs on a 24 V DC supply: a breaker, a power supply, a fuse per "
+             "branch. You draw it, then let RelayCAD list the potentials. About ten minutes.",
+             "Fast jeder SPS-Schrank hängt an einer 24-V-DC-Versorgung: Schutzschalter, Netzteil, eine "
+             "Sicherung je Abgang. Du zeichnest sie und lässt dir die Potentiale auflisten. Etwa zehn "
+             "Minuten."))
+    w.leer()
+    w.blockleiste()
+    liste = [G(SCHUTZ, "Circuit breaker 2-pole", "Q10", "C6"),
+             G(QUELLE, "Power supply AC-DC", "G1", "24 V 10 A"),
+             G(SCHUTZ, "Fuse 1-pole", "F10", "6 A"),
+             G(SPULE, "Indicator Lamp", "H1", "24 V")]
+    w.geraete(liste, (60.0,), 160.0)
+    q10, g1 = liste[0], liste[1]
+    w.drahtschritt(("Join the neutral", "Neutralleiter verbinden"),
+                   ("The power supply's N input is 6 mm to the right of the breaker's second pole, so no "
+                    "wire drew itself. Click the Wire tool, then pin 4 of Q10, then pin N of G1.",
+                    "Der N-Anschluss des Netzteils liegt 6 mm rechts vom zweiten Pol des Schalters, deshalb "
+                    "entstand keine Leitung. Klicke das Leitungs-Werkzeug, dann Anschluss 4 von Q10, dann "
+                    "Anschluss N von G1."),
+                   1, (q10.x, g1.y - 5, g1.x + 10, q10.y), "leitung")
+    w.auswahl()
+    w.info(("+24V and 0V", "+24V und 0V"),
+           ("The + output of G1 feeds the 24 V rail, the - output is 0 V. Protect every branch (PLC, "
+            "outputs, field devices) with its own fuse or breaker, like F10 here, so one fault does not "
+            "take the whole supply down. In larger drawings the rails are cross-reference arrows named "
+            "+24V and 0V, as you did with L1 L2 L3 in lesson 2.",
+            "Der +-Ausgang von G1 speist die 24-V-Schiene, der --Ausgang ist 0 V. Sichere jeden Abgang "
+            "(SPS, Ausgänge, Feldgeräte) einzeln ab, wie hier F10, damit ein Fehler nicht die ganze "
+            "Versorgung abschaltet. In größeren Plänen sind die Schienen Querverweis-Pfeile mit den "
+            "Namen +24V und 0V, wie du es in Lektion 2 mit L1 L2 L3 gemacht hast."),
+           ziel=lambda: t._rect_mm(*g1.rahmen(), pad=6))
+    w.bericht(["potenziale"], ("List the potentials", "Potentiale auflisten"))
+    w.ende(("The supply is documented", "Die Versorgung ist dokumentiert"),
+           ("The potential overview lists which devices sit on which potential. Next: a start/stop "
+            "circuit with a latching contactor.",
+            "Die Potenzialübersicht zeigt, welche Geräte an welchem Potential hängen. Als Nächstes: ein "
+            "Start/Stopp-Stromkreis mit selbsthaltendem Schütz."), 5)
+
+
+# ================================================================== 5
+@lektion(5, ("start/stop circuit", "Start/Stopp-Stromkreis"), ("start/stop latching circuit",
+                                                                "Start/Stopp mit Selbsthaltung"))
+def l5(w):
+    t = w.t
+    w.intro(("Lesson 5: start/stop with a latching contactor", "Lektion 5: Start/Stopp mit Selbsthaltung"),
+            ("The classic control circuit: an emergency stop, a stop button, the overload contact and a "
+             "start button with a seal-in contact that holds the coil. About fifteen minutes.",
+             "Der Klassiker: Not-Aus, Aus-Taster, Überlastkontakt und ein Start-Taster mit "
+             "Selbsthaltekontakt, der die Spule hält. Etwa fünfzehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    spalte = [G(KONT, "Emergency stop", "S0"),
+              G(KONT, "NC  push-button switch", "S2"),
+              G(KONT, "NO push-button switch", "S1"),
+              G(ANTR, "Overload relay contact NC", "F2"),
+              G(SPULE, "Coil", "K1")]
+    w.geraete(spalte, (50.0,), 170.0)
+    k1 = G(KONT, "NO contact", "K1", spalte=1, x=spalte[2].x + 25, y=spalte[2].y)
+    w.geraete([k1], (50.0, 75.0), 170.0, draehte=False)
+    s1 = spalte[2]
+    w.drahtschritt(("Close the seal-in loop", "Selbsthalteschleife schließen"),
+                   ("The seal-in contact K1 sits beside the start button S1. Click the Wire tool and join "
+                    "its two pins to the matching pins of S1: top to top, bottom to bottom. When S1 is "
+                    "released, K1's own contact keeps the coil on.",
+                    "Der Selbsthaltekontakt K1 steht neben dem Start-Taster S1. Klicke das Leitungs-"
+                    "Werkzeug und verbinde seine beiden Anschlüsse mit denen von S1: oben mit oben, unten "
+                    "mit unten. Lässt du S1 los, hält der eigene Kontakt K1 die Spule."),
+                   2, (s1.x, s1.y - 15, k1.x, s1.y), "leitung")
+    w.auswahl()
+    w.info(("Contacts know their coil", "Kontakte kennen ihre Spule"),
+           ("Both parts are called K1. RelayCAD links them: the contact shows where its coil is, and the "
+            "coil lists its contacts. Put the coil on one sheet and its contacts on others and you "
+            "still see the whole picture. The emergency stop S0 and the stop button S2 are normally "
+            "closed: wire-break safe, the circuit drops out if a wire fails.",
+            "Beide Teile heißen K1. RelayCAD verknüpft sie: Der Kontakt zeigt, wo seine Spule liegt, "
+            "und die Spule listet ihre Kontakte. Spule auf einem Blatt, Kontakte auf anderen, und du "
+            "behältst den Überblick. Not-Aus S0 und Aus-Taster S2 sind Öffner: drahtbruchsicher, der "
+            "Stromkreis fällt bei einem Leitungsfehler ab."),
+           ziel=lambda: t._rect_mm(*spalte[-1].rahmen(), pad=6))
+    w.ende(("A latching circuit", "Eine Selbsthalteschaltung"),
+           ("You have the building block of every motor starter. Next: relay logic with a selector "
+            "switch and timers.",
+            "Du hast den Baustein jedes Motorstarters. Als Nächstes: Relaislogik mit Wahlschalter und "
+            "Zeitgliedern."), 6)
+
+
+# ================================================================== 6
+@lektion(6, ("relay logic and timers", "Relaislogik und Zeitglieder"), ("relay logic and timers",
+                                                                         "Relaislogik und Zeitglieder"))
+def l6(w):
+    t = w.t
+    w.intro(("Lesson 6: relay logic and timers", "Lektion 6: Relaislogik und Zeitglieder"),
+            ("A hand-0-auto selector, an on-delay relay, an off-delay relay and an interlock contact: "
+             "the pieces PLC-less logic is made of. About ten minutes.",
+             "Ein Hand-0-Auto-Wahlschalter, ein anzugsverzögertes Relais, ein abfallverzögertes Relais "
+             "und ein Verriegelungskontakt: die Bausteine PLC-loser Logik. Etwa zehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    a = [G(SENS, "Selector switch 3-position", "S3"), G(SPULE, "Coil with pull-in delay", "K2", "5 s")]
+    b = [G(KONT, "NO push-button switch", "S4", spalte=1), G(SPULE, "Coil with drop-out delay", "K3", "10 s")]
+    c = [G(KONT, "NC contact", "K2", spalte=2), G(SPULE, "Indicator Lamp", "H2", "24 V")]
+    w.geraete(a + b + c, (50.0, 100.0, 150.0), 160.0)
+    w.info(("On-delay, off-delay", "Anzug- und Abfallverzögerung"),
+           ("K2 pulls in 5 seconds after its coil gets voltage (on-delay). K3 drops out 10 seconds after "
+            "the voltage goes (off-delay), handy for a fan that runs on. The NC contact K2 is an "
+            "interlock: while K2 is pulled in, lamp H2 stays off. The selector S3 has two contacts, "
+            "one per position (Hand and Auto).",
+            "K2 zieht 5 Sekunden nach Spannungszuschaltung an (Anzugsverzögerung). K3 fällt 10 Sekunden "
+            "nach dem Spannungsverlust ab (Abfallverzögerung), praktisch für einen nachlaufenden "
+            "Lüfter. Der Öffner K2 ist eine Verriegelung: Solange K2 angezogen ist, bleibt H2 aus. Der "
+            "Wahlschalter S3 hat zwei Kontakte, einen je Stellung (Hand und Auto)."),
+           ziel=lambda: t._rect_mm(*b[1].rahmen(), pad=6))
+    w.ende(("Logic with relays", "Logik mit Relais"),
+           ("Next: reversing a motor with two contactors that lock each other out.",
+            "Als Nächstes: Motorumkehr mit zwei Schützen, die sich gegenseitig sperren."), 7)
+
+
+# ================================================================== 7
+@lektion(7, ("forward / reverse", "Rechts-/Linkslauf"), ("forward / reverse starter",
+                                                          "Wendestarter Rechts-/Linkslauf"))
+def l7(w):
+    t = w.t
+    w.intro(("Lesson 7: forward and reverse", "Lektion 7: Rechts- und Linkslauf"),
+            ("Two contactors, one motor. K2 swaps two phases to turn it the other way, and an electrical "
+             "interlock makes sure K1 and K2 can never be on together. About fifteen minutes.",
+             "Zwei Schütze, ein Motor. K2 vertauscht zwei Phasen für die Gegenrichtung, und eine "
+             "elektrische Verriegelung verhindert, dass K1 und K2 zugleich anziehen. Etwa fünfzehn "
+             "Minuten."))
+    w.leer()
+    w.blockleiste()
+    p = [G(SCHUTZ, "Circuit breaker 3-pole", "Q1", "C16"), G(KONT, "NO contact 3-pole", "K1"),
+         G(MOTOR, "Motor 3 phase", "M1", "0.75 kW")]
+    w.geraete(p, (30.0,), 160.0)
+    k2 = G(KONT, "NO contact 3-pole", "K2", spalte=1, x=70.0, y=p[1].y)
+    w.geraete([k2], (30.0, 70.0), 160.0, draehte=False)
+    c1 = [G(KONT, "NC contact", "K2", spalte=2, x=130.0, y=140.0), G(SPULE, "Coil", "K1", spalte=2)]
+    c2 = [G(KONT, "NC contact", "K1", spalte=3, x=170.0, y=140.0), G(SPULE, "Coil", "K2", spalte=3)]
+    w.geraete(c1 + c2, (30.0, 70.0, 130.0, 170.0), 160.0)
+    m = p[2]
+    w.drahtschritt(("Swap two phases", "Zwei Phasen vertauschen"),
+                   ("Join K2's bottom pins to the motor, but swap two of them: pin 2 to motor W1 and pin 6 "
+                    "to motor U1, pin 4 to V1 as before. A swap of any two phases reverses the field.",
+                    "Verbinde die unteren Anschlüsse von K2 mit dem Motor, aber vertausche zwei: Anschluss 2 "
+                    "an Motor W1 und Anschluss 6 an Motor U1, Anschluss 4 wie bisher an V1. Das Vertauschen "
+                    "zweier Phasen kehrt das Drehfeld um."),
+                   3, (k2.x, m.y, m.x + 12, k2.y), "leitung")
+    w.auswahl()
+    w.info(("The interlock", "Die Verriegelung"),
+           ("The NC contact of K2 sits in the coil circuit of K1, and the NC of K1 in the circuit of K2. "
+            "Whichever pulls in first opens the path to the other. Never rely only on the push-button "
+            "interlock: the contactors themselves must lock each other out.",
+            "Der Öffner von K2 liegt im Spulenkreis von K1, der Öffner von K1 im Kreis von K2. Wer "
+            "zuerst anzieht, öffnet den Weg zum anderen. Verlasse dich nie nur auf die Taster-"
+            "Verriegelung: Die Schütze müssen sich selbst gegenseitig sperren."),
+           ziel=lambda: t._rect_mm(130, c1[1].y - 20, 185, c1[0].y + 10, pad=10))
+    w.ende(("Forward and reverse", "Rechts- und Linkslauf"),
+           ("Next: the star-delta starter for bigger motors.",
+            "Als Nächstes: der Stern-Dreieck-Anlauf für größere Motoren."), 8)
+
+
+# ================================================================== 8
+@lektion(8, ("star-delta starter", "Stern-Dreieck-Anlauf"), ("star-delta starter",
+                                                              "Stern-Dreieck-Anlauf"))
+def l8(w):
+    t = w.t
+    w.intro(("Lesson 8: the star-delta starter", "Lektion 8: Stern-Dreieck-Anlauf"),
+            ("A fan motor starts in star at a third of the torque and current, then switches to delta. "
+             "Three contactors and a timer do the job: K1 mains, K2 star, K3 delta, K4 timer. About "
+             "fifteen minutes.",
+             "Ein Lüftermotor läuft in Stern mit einem Drittel von Moment und Strom an und schaltet dann "
+             "auf Dreieck. Drei Schütze und ein Zeitrelais erledigen das: K1 Netz, K2 Stern, K3 Dreieck, "
+             "K4 Zeitrelais. Etwa fünfzehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    p = [G(SCHUTZ, "Circuit breaker 3-pole", "Q3", "C25"), G(KONT, "NO contact 3-pole", "K1"),
+         G(ANTR, "Overload relay 3-pole", "F3"), G(MOTOR, "Motor 3 phase", "M3", "5.5 kW")]
+    w.geraete(p, (30.0,), 170.0)
+    k3 = G(KONT, "NO contact 3-pole", "K3", spalte=1, x=70.0, y=p[1].y)
+    k2 = G(KONT, "NO contact 3-pole", "K2", spalte=2, x=110.0, y=p[1].y)
+    w.geraete([k3, k2], (30.0, 70.0, 110.0), 170.0, draehte=False)
+    st = [G(SPULE, "Coil with pull-in delay", "K4", "8 s", spalte=3, x=160.0, y=p[1].y)]
+    w.geraete(st, (30.0, 70.0, 110.0, 160.0), 170.0, draehte=False)
+    w.info(("Star first, then delta", "Erst Stern, dann Dreieck"),
+           ("Start: K1 and K2 (star) pull in, the timer K4 runs. After its delay K2 drops out and K3 "
+            "(delta) pulls in. K2 and K3 must never be on together, because that would short-circuit "
+            "the supply, so they interlock with NC contacts, just like forward/reverse. The motor needs "
+            "all six winding ends, so the 3-pole motor symbol stands in here: swap it for a motor with "
+            "six terminals from the library when you draw the real circuit.",
+            "Start: K1 und K2 (Stern) ziehen an, das Zeitrelais K4 läuft. Nach seiner Zeit fällt K2 ab "
+            "und K3 (Dreieck) zieht an. K2 und K3 dürfen nie zugleich ein sein, das wäre ein "
+            "Kurzschluss, daher verriegeln sie sich mit Öffnern wie beim Wendestarter. Der Motor braucht "
+            "alle sechs Wicklungsenden, das 3-polige Motorsymbol steht hier stellvertretend: Tausche es "
+            "im echten Plan gegen einen Motor mit sechs Anschlüssen."),
+           ziel=lambda: t._rect_mm(*st[0].rahmen(), pad=8))
+    w.ende(("Star-delta done", "Stern-Dreieck fertig"),
+           ("Next: a soft starter, which replaces all that switching with electronics.",
+            "Als Nächstes: ein Sanftstarter, der das ganze Schalten durch Elektronik ersetzt."), 9)
+
+
+# ================================================================== 9
+@lektion(9, ("soft starter", "Sanftstarter"), ("soft starter", "Sanftstarter"))
+def l9(w):
+    t = w.t
+    w.intro(("Lesson 9: a soft starter", "Lektion 9: Sanftstarter"),
+            ("A soft starter ramps the voltage up so the pump motor starts gently. You draw the power "
+             "part, its control terminals and the start and stop buttons. About ten minutes.",
+             "Ein Sanftstarter fährt die Spannung hoch, damit der Pumpenmotor sanft anläuft. Du zeichnest "
+             "Leistungsteil, Steuerklemmen sowie Start- und Stopp-Taster. Etwa zehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    p = [G(SCHUTZ, "Circuit breaker 3-pole", "Q2", "C20"), G(ANTR, "Soft starter power", "T1", "15 kW"),
+         G(MOTOR, "Motor 3 phase", "M2", "11 kW")]
+    w.geraete(p, (30.0,), 170.0)
+    st = G(ANTR, "Soft starter control terminals", "T1", spalte=1, x=100.0, y=165.0)
+    s1 = G(KONT, "NO push-button switch", "S1", spalte=2, x=140.0, y=170.0)
+    s2 = G(KONT, "NC  push-button switch", "S2", spalte=3, x=165.0, y=170.0)
+    k9 = G(KONT, "NO contact 3-pole", "K9", spalte=4, x=190.0, y=120.0)
+    w.geraete([st, s1, s2, k9], (30.0, 100.0, 140.0, 165.0, 190.0), 170.0, draehte=False)
+    w.info(("One device, two symbols", "Ein Gerät, zwei Symbole"),
+           ("The power part and the control terminals are both called T1. RelayCAD treats them as one "
+            "device: the power part is the main device and the terminals are an auxiliary device, so "
+            "the parts list shows one soft starter, not two. Start and stop go to START and STOP, 24 V "
+            "from the supply to A1, and 0 V to A2. Real soft starters bypass themselves after the ramp "
+            "with K9, a bypass contactor, to avoid heat in the thyristors.",
+            "Leistungsteil und Steuerklemmen heißen beide T1. RelayCAD behandelt sie als ein Gerät: Das "
+            "Leistungsteil ist das Hauptgerät, die Klemmen ein Hilfsgerät, die Stückliste zeigt also "
+            "einen Sanftstarter, nicht zwei. Start und Stopp gehen an START und STOP, 24 V von der "
+            "Versorgung an A1 und 0 V an A2. Echte Sanftstarter überbrücken sich nach der Rampe mit K9, "
+            "einem Bypass-Schütz, um Wärme in den Thyristoren zu vermeiden."),
+           ziel=lambda: t._rect_mm(*st.rahmen(), pad=6))
+    w.ende(("Soft starter done", "Sanftstarter fertig"),
+           ("Next: a variable frequency drive, which also controls speed.",
+            "Als Nächstes: ein Frequenzumrichter, der auch die Drehzahl regelt."), 10)
+
+
+# ================================================================== 10
+@lektion(10, ("VFD", "Frequenzumrichter"), ("variable frequency drive (VFD)",
+                                             "Frequenzumrichter (FU)"))
+def l10(w):
+    t = w.t
+    w.intro(("Lesson 10: a variable frequency drive", "Lektion 10: Frequenzumrichter"),
+            ("The conveyor M1 runs on a VFD. You draw the power side, the control terminals, and a "
+             "shielded motor cable. About fifteen minutes.",
+             "Der Förderer M1 läuft an einem Frequenzumrichter. Du zeichnest Leistungsseite, "
+             "Steuerklemmen und ein geschirmtes Motorkabel. Etwa fünfzehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    p = [G(SCHUTZ, "Circuit breaker 3-pole", "Q1", "C10"), G(ANTR, "VFD power", "U1", "2.2 kW"),
+         G(MOTOR, "Motor 3 phase with ground", "M1", "1.5 kW")]
+    w.geraete(p, (30.0,), 170.0)
+    ctl = G(ANTR, "VFD control terminals", "U1", spalte=1, x=100.0, y=165.0)
+    s1 = G(KONT, "NO push-button switch", "S1", spalte=2, x=140.0, y=170.0)
+    w.geraete([ctl, s1], (30.0, 100.0, 140.0), 170.0, draehte=False)
+    mid = (p[1].y + p[2].y) / 2
+    w.zaehlen(("Draw the motor cable", "Das Motorkabel zeichnen"),
+              ("Choose {menu.elektro} > {menu.elektro.kabel} and place it across the three wires between the drive and the "
+               "motor. Give it a CAB name such as W1 and a type such as the 4-core shielded cable.",
+               "Wähle {menu.elektro} > {menu.elektro.kabel} und setze es quer über die drei Leitungen zwischen Umrichter und "
+               "Motor. Gib ihm ein CAB-Kennzeichen wie W1 und einen Typ, zum Beispiel das 4-adrige "
+               "geschirmte Kabel."),
+              Kabel, 1, key="kabel",
+              ziel=lambda: t._rect_mm(p[1].x - 8, p[1].y - 24, p[1].x + 22, p[2].y + 4, pad=8),
+              dialog=("Enter a CAB name such as W1, then press OK.",
+                      "Trage ein CAB-Kennzeichen wie W1 ein und bestätige mit OK."))
+    w.info(("Why a shielded cable", "Warum ein geschirmtes Kabel"),
+           ("A drive switches fast, so its motor cable radiates noise. A shielded cable, with the shield "
+            "earthed at both ends through large-area clamps, keeps it from disturbing the PLC and the "
+            "sensors. Keep this cable away from signal wiring. Speed reference and start go to the "
+            "control terminals: DI1 for start, AI1 for 0-10 V speed (from the PLC, lesson 15).",
+            "Ein Umrichter schaltet schnell, sein Motorkabel strahlt deshalb Störungen ab. Ein "
+            "geschirmtes Kabel, dessen Schirm beidseitig großflächig aufgelegt ist, hält sie von SPS und "
+            "Sensoren fern. Führe es getrennt von Signalleitungen. Drehzahlsollwert und Start gehen an "
+            "die Steuerklemmen: DI1 für Start, AI1 für 0-10 V Drehzahl (von der SPS, Lektion 15)."))
+    w.ende(("A drive on the conveyor", "Ein Umrichter am Förderer"),
+           ("Next: protecting the motor itself with a thermistor relay.",
+            "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 11)
+
+
+# ================================================================== 11
+@lektion(11, ("motor protection", "Motorschutz"), ("motor protection with a thermistor relay",
+                                                    "Motorschutz mit Thermistor-Relais"))
+def l11(w):
+    t = w.t
+    w.intro(("Lesson 11: motor protection", "Lektion 11: Motorschutz"),
+            ("The hydraulic pump M4 has a motor protection breaker, a contactor and a PTC thermistor "
+             "in its windings, read by a thermistor relay. About ten minutes.",
+             "Die Hydraulikpumpe M4 hat einen Motorschutzschalter, ein Schütz und einen PTC-Kaltleiter "
+             "in den Wicklungen, ausgelesen von einem Thermistor-Relais. Etwa zehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    p = [G(SCHUTZ, "Motor protection switch 3-pole", "Q4", "6-10 A"), G(KONT, "NO contact 3-pole", "K4"),
+         G(MOTOR, "Motor 3 phase", "M4", "4 kW")]
+    w.geraete(p, (30.0,), 170.0)
+    rel = G(REL, "Thermistor relay (PTC)", "F5", spalte=1, x=100.0, y=165.0)
+    ptc = G(SENS, "PTC thermistor", "R1", spalte=2, x=140.0, y=165.0)
+    kont = G(REL, "Thermistor relay contact", "F5", spalte=3, x=170.0, y=170.0)
+    lamp = G(SPULE, "Indicator Lamp", "H3", "24 V", spalte=3)
+    w.geraete([rel, ptc, kont, lamp], (30.0, 100.0, 140.0, 170.0), 170.0)
+    w.drahtschritt(("Wire the sensor", "Den Fühler anschließen"),
+                   ("The PTC thermistor sits in the motor windings and goes to the relay's T1 and T2. "
+                    "Click the Wire tool and join T1 to T1 and T2 to T2.",
+                    "Der PTC-Kaltleiter sitzt in den Motorwicklungen und geht an T1 und T2 des Relais. "
+                    "Klicke das Leitungs-Werkzeug und verbinde T1 mit T1 und T2 mit T2."),
+                   2, (rel.x, rel.y - 10, ptc.x + 4, ptc.y + 10), "leitung")
+    w.auswahl()
+    w.info(("Two layers of protection", "Zwei Schutzebenen"),
+           ("The motor protection breaker reacts to current: overload and short circuit. The PTC reacts to "
+            "temperature: blocked cooling, high ambient heat or a long start. Its changeover contact "
+            "opens the contactor's control circuit and lights a fault lamp, or goes to a PLC input.",
+            "Der Motorschutzschalter reagiert auf Strom: Überlast und Kurzschluss. Der PTC reagiert auf "
+            "Temperatur: blockierte Kühlung, hohe Umgebungswärme oder ein langer Anlauf. Sein "
+            "Wechsler öffnet den Steuerkreis des Schützes und schaltet eine Störleuchte, oder geht an "
+            "einen SPS-Eingang."),
+           ziel=lambda: t._rect_mm(*rel.rahmen(), pad=8))
+    w.ende(("Motor protection done", "Motorschutz fertig"),
+           ("Next: the PLC itself, with its power and I/O modules.",
+            "Als Nächstes: die SPS selbst, mit Spannungsversorgung und Ein-/Ausgangsmodulen."), 12)
+
+
+# ================================================================== 12
+@lektion(12, ("PLC layout", "SPS-Aufbau"), ("PLC power and I/O layout", "SPS-Versorgung und E/A-Aufbau"))
+def l12(w):
+    t = w.t
+    w.intro(("Lesson 12: PLC power and I/O layout", "Lektion 12: SPS-Versorgung und E/A-Aufbau"),
+            ("A PLC is a CPU plus modules: digital inputs, digital outputs, analog. You place them, give "
+             "channels their addresses and let RelayCAD write the PLC list. About ten minutes.",
+             "Eine SPS ist eine CPU plus Module: digitale Eingänge, digitale Ausgänge, analog. Du setzt "
+             "sie, gibst den Kanälen Adressen und lässt die SPS-Liste schreiben. Etwa zehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    mods = [G(SPS, "PLC CPU", "A1", "CPU", spalte=0, x=40.0, y=150.0),
+            G(SPS, "PLC DI 8", "A2", "DI 8", spalte=1, x=95.0, y=150.0),
+            G(SPS, "PLC DO 8", "A3", "DO 8", spalte=2, x=160.0, y=150.0),
+            G(SPS, "PLC AI4", "A4", "AI 4", spalte=3, x=225.0, y=150.0)]
+    w.geraete(mods, (40.0, 95.0, 160.0, 225.0), 150.0, draehte=False)
+    w.info(("Power and signals", "Spannung und Signale"),
+           ("The CPU's L1 and M take 24 V and 0 V from the supply of lesson 4. Each module has its own "
+            "power connection M (0 V) and its channels: I0.0 to I0.7 are inputs, Q0.0 to Q0.7 are "
+            "outputs, AI0 to AI3 are analog inputs. Draw each module once, then wire its channels.",
+            "L1 und M der CPU nehmen 24 V und 0 V von der Versorgung aus Lektion 4. Jedes Modul hat "
+            "einen eigenen Anschluss M (0 V) und seine Kanäle: I0.0 bis I0.7 sind Eingänge, Q0.0 bis "
+            "Q0.7 Ausgänge, AI0 bis AI3 analoge Eingänge. Zeichne jedes Modul einmal und verdrahte dann "
+            "seine Kanäle."),
+           ziel=lambda: t._rect_mm(*mods[0].rahmen(), pad=6))
+    ch = [G(SPS, "PLC channel DI", "S1", spalte=0, x=60.0, y=80.0, felder={"SPS": "I0.0"}),
+          G(SPS, "PLC channel DO", "K1", spalte=1, x=130.0, y=80.0, felder={"SPS": "Q0.0"})]
+    w.geraete(ch, (60.0, 130.0), 80.0, draehte=False)
+    w.felder(ch[0], ["SPS"], ("Give the channel its address", "Dem Kanal seine Adresse geben"),
+             ("Double-click the input channel S1 and enter its address in the SPS field, for example "
+              "I0.0. The PLC list collects every channel and address.",
+              "Doppelklicke den Eingangskanal S1 und trage seine Adresse im Feld SPS ein, zum Beispiel "
+              "I0.0. Die SPS-Liste sammelt alle Kanäle und Adressen."))
+    w.bericht(["sps"], ("Write the PLC list", "Die SPS-Liste schreiben"))
+    w.ende(("The PLC is on the sheet", "Die SPS steht auf dem Blatt"),
+           ("Next: wiring digital inputs, the buttons and sensors.",
+            "Als Nächstes: digitale Eingänge verdrahten, Taster und Sensoren."), 13)
+
+
+# ================================================================== 13
+@lektion(13, ("digital inputs", "Digitale Eingänge"), ("digital inputs", "Digitale Eingänge"))
+def l13(w):
+    t = w.t
+    w.intro(("Lesson 13: digital inputs", "Lektion 13: Digitale Eingänge"),
+            ("Buttons, limit switches and 3-wire sensors report to the PLC. You place typical field "
+             "devices and the terminals they wire to. About fifteen minutes.",
+             "Taster, Endschalter und 3-Draht-Sensoren melden an die SPS. Du setzt typische Feldgeräte "
+             "und die Klemmen, an die sie angeschlossen werden. Etwa fünfzehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    dev = [G(KONT, "NO push-button switch", "S1", spalte=0, x=40.0, y=150.0),
+           G(SENS, "Limit switch NO", "S2", spalte=1, x=80.0, y=150.0),
+           G(SENS, "Proximity sensor PNP", "B1", spalte=2, x=125.0, y=150.0),
+           G(SENS, "Photoelectric sensor PNP", "B2", spalte=3, x=170.0, y=150.0),
+           G(SENS, "Selector switch 3-position", "S3", spalte=4, x=215.0, y=150.0)]
+    w.geraete(dev, (40.0, 80.0, 125.0, 170.0, 215.0), 150.0, draehte=False)
+    w.info(("Wiring a 3-wire sensor", "Einen 3-Draht-Sensor anschließen"),
+           ("A PNP sensor has three wires: BN (brown) to +24 V, BU (blue) to 0 V and BK (black) is the "
+            "signal that goes to a PLC input. A button or limit switch is just a contact between +24 V "
+            "and the input. Always use normally closed contacts for safety-relevant limits so a broken "
+            "wire is noticed.",
+            "Ein PNP-Sensor hat drei Adern: BN (braun) an +24 V, BU (blau) an 0 V und BK (schwarz) ist "
+            "das Signal, das an einen SPS-Eingang geht. Ein Taster oder Endschalter ist nur ein "
+            "Kontakt zwischen +24 V und dem Eingang. Nimm für sicherheitsrelevante Grenzen immer "
+            "Öffner, damit ein Drahtbruch auffällt."),
+           ziel=lambda: t._rect_mm(*dev[2].rahmen(), pad=8))
+    w.zaehlen(("Terminals for the field wiring", "Klemmen für die Feldverdrahtung"),
+              ("Field devices connect through terminals, not straight into the PLC. Choose "
+               "{menu.elektro} > {menu.elektro.klemme} and place three terminals under the sensors; give them the strip X2 and the "
+               "numbers 1, 2 and 3.",
+               "Feldgeräte gehen über Klemmen, nicht direkt in die SPS. Wähle {menu.elektro} > {menu.elektro.klemme} und setze "
+               "drei Klemmen unter die Sensoren; gib ihnen die Leiste X2 und die Nummern 1, 2 und 3."),
+              Klemme, 3, key="klemme",
+              dialog=("Enter the strip X2 and the number, then press OK.",
+                      "Trage die Leiste X2 und die Nummer ein und bestätige mit OK."))
+    w.ende(("Inputs wired", "Eingänge verdrahtet"),
+           ("Next: digital outputs, switching contactors and valves from the PLC.",
+            "Als Nächstes: digitale Ausgänge, Schütze und Ventile von der SPS schalten."), 14)
+
+
+# ================================================================== 14
+@lektion(14, ("digital outputs", "Digitale Ausgänge"), ("digital outputs", "Digitale Ausgänge"))
+def l14(w):
+    t = w.t
+    w.intro(("Lesson 14: digital outputs", "Lektion 14: Digitale Ausgänge"),
+            ("PLC outputs are small. They switch interface relays, valves and lamps, each with its own "
+             "fuse, and a diode across inductive loads. About ten minutes.",
+             "SPS-Ausgänge sind klein. Sie schalten Koppelrelais, Ventile und Leuchten, jeden mit eigener "
+             "Sicherung, und eine Diode parallel zu induktiven Lasten. Etwa zehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    a = [G(SCHUTZ, "Fuse 1-pole", "F11", "2 A"), G(SPULE, "Coil", "K11"), G(HALBL, "Diode", "V1")]
+    b = [G(SCHUTZ, "Fuse 1-pole", "F12", "2 A", spalte=1), G(SPULE, "Soelnoid valve coil", "Y1", "24 V")]
+    c = [G(SCHUTZ, "Fuse 1-pole", "F13", "1 A", spalte=2), G(SPULE, "Indicator Lamp", "H1", "24 V")]
+    w.geraete(a + b + c, (50.0, 100.0, 150.0), 160.0)
+    w.info(("Why a diode", "Warum eine Diode"),
+           ("When a coil is switched off, it fires a voltage spike that can damage a PLC output. A "
+            "diode across the coil (cathode to +24 V) absorbs it. K11 is an interface relay: the PLC "
+            "output only drives this small coil, and its contacts then switch the heavier load, such as "
+            "a 230 V contactor. Y1 and H1 are driven directly because they draw little.",
+            "Beim Abschalten erzeugt eine Spule eine Spannungsspitze, die einen SPS-Ausgang zerstören "
+            "kann. Eine Diode parallel zur Spule (Kathode an +24 V) nimmt sie auf. K11 ist ein "
+            "Koppelrelais: Der SPS-Ausgang treibt nur diese kleine Spule, ihre Kontakte schalten dann "
+            "die schwerere Last, etwa ein 230-V-Schütz. Y1 und H1 werden direkt getrieben, weil sie "
+            "wenig ziehen."),
+           ziel=lambda: t._rect_mm(*a[2].rahmen(), pad=8))
+    w.ende(("Outputs drawn", "Ausgänge gezeichnet"),
+           ("Next: analog signals, 4-20 mA and 0-10 V.",
+            "Als Nächstes: analoge Signale, 4-20 mA und 0-10 V."), 15)
+
+
+# ================================================================== 15
+@lektion(15, ("analog I/O", "Analoge E/A"), ("analog I/O", "Analoge E/A"))
+def l15(w):
+    t = w.t
+    w.intro(("Lesson 15: analog I/O", "Lektion 15: Analoge E/A"),
+            ("A pressure transmitter reports 4-20 mA, and the PLC sends the VFD a 0-10 V speed. You draw "
+             "both and a screened cable for each. About ten minutes.",
+             "Ein Drucktransmitter meldet 4-20 mA, und die SPS schickt dem Umrichter 0-10 V als Drehzahl. "
+             "Du zeichnest beides und je ein geschirmtes Kabel. Etwa zehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    dev = [G(SPS, "PLC AI4", "A4", "AI 4", spalte=0, x=50.0, y=150.0),
+           G(SPS, "PLC AO 4", "A5", "AO 4", spalte=1, x=120.0, y=150.0),
+           G(SENS, "Transmitter 2-wire 4-20 mA", "B3", "0-10 bar", spalte=2, x=80.0, y=70.0),
+           G(SENS, "Transmitter 3-wire", "B4", "0-10 V", spalte=3, x=150.0, y=70.0)]
+    w.geraete(dev, (50.0, 120.0, 80.0, 150.0), 150.0, draehte=False)
+    w.info(("4-20 mA and 0-10 V", "4-20 mA und 0-10 V"),
+           ("A 2-wire transmitter is a current loop: it draws 4 mA at zero and 20 mA at full scale, so "
+            "a broken wire (0 mA) is detected as a fault. It needs only + and -. A 3-wire transmitter "
+            "has supply and a voltage output of 0 to 10 V. Run analog signals in screened twisted-pair "
+            "cable and earth the screen at one end only, at the PLC.",
+            "Ein 2-Draht-Messumformer ist eine Stromschleife: Er zieht 4 mA bei Null und 20 mA bei "
+            "Endwert, ein Drahtbruch (0 mA) wird also als Fehler erkannt. Er braucht nur + und -. Ein "
+            "3-Draht-Messumformer hat Versorgung und einen Spannungsausgang von 0 bis 10 V. Führe "
+            "Analogsignale in geschirmtem, verdrilltem Kabel und lege den Schirm nur einseitig auf, an "
+            "der SPS."),
+           ziel=lambda: t._rect_mm(*dev[2].rahmen(), pad=8))
+    w.zaehlen(("A screened signal cable", "Ein geschirmtes Signalkabel"),
+              ("Choose {menu.elektro} > {menu.elektro.kabel} and place a cable between the transmitter and the analog input "
+               "module. Call it W5.",
+               "Wähle {menu.elektro} > {menu.elektro.kabel} und setze ein Kabel zwischen Messumformer und Analogeingang. Nenne "
+               "es W5."),
+              Kabel, 1, key="kabel",
+              dialog=("Enter a CAB name such as W5, then press OK.",
+                      "Trage ein CAB-Kennzeichen wie W5 ein und bestätige mit OK."))
+    w.ende(("Analog signals done", "Analogsignale fertig"),
+           ("Next: safety, an emergency stop with a two-channel safety relay.",
+            "Als Nächstes: Sicherheit, ein Not-Aus mit zweikanaligem Sicherheitsrelais."), 16)
+
+
+# ================================================================== 16
+@lektion(16, ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"),
+         ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"))
+def l16(w):
+    t = w.t
+    w.intro(("Lesson 16: E-stop and safety relay", "Lektion 16: Not-Aus und Sicherheitsrelais"),
+            ("A two-channel emergency stop feeds a safety relay, whose release contact enables the motor "
+             "contactor. The safety function stays out of the PLC. About fifteen minutes.",
+             "Ein zweikanaliger Not-Aus speist ein Sicherheitsrelais, dessen Freigabekontakt das "
+             "Motorschütz freigibt. Die Sicherheitsfunktion bleibt außerhalb der SPS. Etwa fünfzehn "
+             "Minuten."))
+    w.leer()
+    w.blockleiste()
+    s0 = G(KONT, "Emergency stop 2-channel", "S0", spalte=0, x=40.0, y=150.0)
+    k20 = G(REL, "Safety relay 2-channel", "K20", spalte=1, x=110.0, y=100.0)
+    ct = G(REL, "Safety relay contact NO", "K20", spalte=2, x=170.0, y=100.0)
+    k1 = G(SPULE, "Coil", "K1", spalte=3, x=210.0, y=100.0)
+    w.geraete([s0, k20, ct, k1], (40.0, 110.0, 170.0, 210.0), 150.0, draehte=False)
+    w.drahtschritt(("Two channels", "Zwei Kanäle"),
+                   ("Click the Wire tool and join the two contacts of S0 to the relay: the first contact "
+                    "(pins 11 and 12) to S11 and S12, the second (21 and 22) to S21 and S22. Two separate "
+                    "channels let the relay notice a wire short or a stuck contact.",
+                    "Klicke das Leitungs-Werkzeug und verbinde die beiden Kontakte von S0 mit dem Relais: "
+                    "den ersten (Anschlüsse 11 und 12) mit S11 und S12, den zweiten (21 und 22) mit S21 und "
+                    "S22. Zwei getrennte Kanäle lassen das Relais einen Querschluss oder ein "
+                    "klebendes Kontakt bemerken."),
+                   4, (s0.x - 4, s0.y - 20, k20.x + 24, s0.y + 8), "leitung")
+    w.auswahl()
+    w.info(("Safety is not PLC logic", "Sicherheit ist keine SPS-Logik"),
+           ("The release contact 13-14 of K20 closes only when both channels are healthy and the relay "
+            "was reset. It sits in the coil circuit of K1, so the motor can only run when the emergency "
+            "stop is released, regardless of what the PLC does. Use a safety PLC only if the risk "
+            "assessment asks for it. This lesson is a drawing exercise, not a safety design: the "
+            "performance level you need comes from a risk assessment (ISO 13849).",
+            "Der Freigabekontakt 13-14 von K20 schließt nur, wenn beide Kanäle in Ordnung sind und das "
+            "Relais zurückgesetzt wurde. Er liegt im Spulenkreis von K1, der Motor läuft also nur bei "
+            "gelöstem Not-Aus, unabhängig von der SPS. Eine Sicherheits-SPS brauchst du nur, wenn die "
+            "Risikobeurteilung es verlangt. Diese Lektion ist eine Zeichenübung, kein "
+            "Sicherheitsentwurf: Den nötigen Performance Level liefert eine Risikobeurteilung "
+            "(ISO 13849)."),
+           ziel=lambda: t._rect_mm(*ct.rahmen(), pad=8))
+    w.ende(("Safety circuit drawn", "Sicherheitskreis gezeichnet"),
+           ("Next: terminal management, strips and numbering.",
+            "Als Nächstes: Klemmenverwaltung, Leisten und Nummerierung."), 17)
+
+
+# ================================================================== 17
+@lektion(17, ("terminal management", "Klemmenverwaltung"), ("terminal management", "Klemmenverwaltung"))
+def l17(w):
+    t = w.t
+    w.intro(("Lesson 17: terminal management", "Lektion 17: Klemmenverwaltung"),
+            ("Everything that leaves the panel goes through terminals. You place strips for power, 24 V "
+             "and field signals and let RelayCAD draw the terminal diagram. About fifteen minutes.",
+             "Alles, was den Schrank verlässt, geht über Klemmen. Du setzt Leisten für Leistung, 24 V und "
+             "Feldsignale und lässt den Klemmenplan zeichnen. Etwa fünfzehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    dev = [G(MOTOR, "Motor 3 phase with ground", "M1", spalte=0, x=40.0, y=130.0),
+           G(SENS, "Proximity sensor PNP", "B1", spalte=1, x=110.0, y=130.0),
+           G(SENS, "Limit switch NO", "S2", spalte=2, x=160.0, y=130.0)]
+    w.geraete(dev, (40.0, 110.0, 160.0), 130.0, draehte=False)
+    w.zaehlen(("Terminals for the motor", "Klemmen für den Motor"),
+              ("Choose {menu.elektro} > {menu.elektro.klemme} and place four terminals under the motor: strip X1, numbers "
+               "1 to 3 for U, V, W and PE as the fourth. Strips are named by what they carry: X1 power, "
+               "X2 field signals, X3 24 V.",
+               "Wähle {menu.elektro} > {menu.elektro.klemme} und setze vier Klemmen unter den Motor: Leiste X1, Nummern 1 bis 3 "
+               "für U, V, W und PE als vierte. Leisten heißen nach dem, was sie tragen: X1 Leistung, X2 "
+               "Feldsignale, X3 24 V."),
+              Klemme, 4, key="klemme",
+              dialog=("Enter strip X1 and the number, then press OK.",
+                      "Trage die Leiste X1 und die Nummer ein und bestätige mit OK."))
+    w.zaehlen(("Terminals for the field", "Klemmen für das Feld"),
+              ("Now three terminals for the sensor and limit switch on strip X2, numbers 1 to 3.",
+               "Jetzt drei Klemmen für Sensor und Endschalter auf Leiste X2, Nummern 1 bis 3."),
+              Klemme, 3, key="klemme",
+              dialog=("Enter strip X2 and the number, then press OK.",
+                      "Trage die Leiste X2 und die Nummer ein und bestätige mit OK."))
+    w.info(("Jumpers and PE", "Brücken und PE"),
+           ("A bridge joins neighbouring terminals when many devices need the same potential, such as "
+            "24 V or 0 V. PE terminals (green-yellow) go on their own strip or at its end and are "
+            "bonded to the mounting plate. Leave spare terminals: about 10 to 20 percent for later "
+            "changes.",
+            "Eine Brücke verbindet benachbarte Klemmen, wenn viele Geräte dasselbe Potential brauchen, "
+            "etwa 24 V oder 0 V. PE-Klemmen (grün-gelb) kommen auf eine eigene Leiste oder ans Ende "
+            "und werden mit der Montageplatte verbunden. Lass Reserveklemmen frei: etwa 10 bis 20 "
+            "Prozent für spätere Änderungen."))
+    w.bericht(["klemmen"], ("Draw the terminal diagram", "Den Klemmenplan zeichnen"))
+    w.ende(("Terminals done", "Klemmen fertig"),
+           ("Next: cables and connection lists.",
+            "Als Nächstes: Kabel und Verbindungslisten."), 18)
+
+
+# ================================================================== 18
+@lektion(18, ("cables and lists", "Kabel und Listen"), ("cables and connection lists",
+                                                         "Kabel und Verbindungslisten"))
+def l18(w):
+    t = w.t
+    w.intro(("Lesson 18: cables and connection lists", "Lektion 18: Kabel und Verbindungslisten"),
+            ("Electricians build from lists, not drawings. You place cables and let RelayCAD write the "
+             "cable plan, the connection list and the label list. About fifteen minutes.",
+             "Elektriker bauen nach Listen, nicht nach Plänen. Du setzt Kabel und lässt Kabelplan, "
+             "Verbindungsliste und Etikettenliste schreiben. Etwa fünfzehn Minuten."))
+    w.leer()
+    w.blockleiste()
+    dev = [G(SCHUTZ, "Circuit breaker 3-pole", "Q1", "C16"), G(KONT, "NO contact 3-pole", "K1"),
+           G(MOTOR, "Motor 3 phase with ground", "M1", "0.75 kW")]
+    w.geraete(dev, (60.0,), 160.0)
+    w.zaehlen(("Place a motor cable", "Ein Motorkabel setzen"),
+              ("Choose {menu.elektro} > {menu.elektro.kabel} and place it across the wires between K1 and the motor. Name it "
+               "W1. The core marks (the little strokes) appear by themselves where wires cross it.",
+               "Wähle {menu.elektro} > {menu.elektro.kabel} und setze es quer über die Leitungen zwischen K1 und dem Motor. Nenne "
+               "es W1. Die Aderstriche entstehen von selbst, wo Leitungen es kreuzen."),
+              Kabel, 1, key="kabel",
+              ziel=lambda: t._rect_mm(dev[1].x - 6, dev[2].y, dev[1].x + 22, dev[1].y - 15, pad=10),
+              dialog=("Enter a CAB name such as W1, then press OK.",
+                      "Trage ein CAB-Kennzeichen wie W1 ein und bestätige mit OK."))
+    w.info(("Number the devices", "Geräte nummerieren"),
+           ("Names matter for the lists. {menu.projekt} > {menu.projekt.nummerieren} gives every device a "
+            "unique name in your scheme. Run it before generating lists.",
+            "Namen sind für die Listen wichtig. {menu.projekt} > {menu.projekt.nummerieren} gibt jedem "
+            "Gerät einen eindeutigen Namen nach deinem Schema. Starte es vor dem Erzeugen der Listen."),
+           ziel=lambda: t._rect_menue(1))
+    w.bericht(["kabel", "verbindungen", "etiketten"], ("Create the three lists", "Die drei Listen erzeugen"))
+    w.ende(("Build from lists", "Nach Listen bauen"),
+           ("The cable plan says what to pull, the connection list says what goes where, and the label "
+            "list gives the electrician every label to print. Next: the panel layout.",
+            "Der Kabelplan sagt, was zu ziehen ist, die Verbindungsliste, was wohin geht, und die "
+            "Etikettenliste liefert dem Elektriker alle Beschriftungen zum Drucken. Als Nächstes: der "
+            "Schrankaufbau."), 19)
+
+
+# ================================================================== 19
+@lektion(19, ("panel layout", "Schrankaufbau"), ("panel layout", "Schrankaufbau"))
+def l19(w):
+    t = w.t
+    w.intro(("Lesson 19: panel layout", "Lektion 19: Schrankaufbau"),
+            ("A circuit diagram says how things connect; a panel layout says where they sit. You place a "
+             "DIN rail and the real footprints of the devices on it, in millimetres. About ten minutes.",
+             "Ein Stromlaufplan sagt, wie verbunden wird; ein Schrankaufbau sagt, wo etwas sitzt. Du setzt "
+             "eine Hutschiene und die echten Grundrisse der Geräte darauf, in Millimetern. Etwa zehn "
+             "Minuten."))
+    w.leer()
+    w.blockleiste()
+    def fp(sym, ind, x, groesse=None):
+        return G(SCHRANK, sym, ind, x=x, y=100.0, spalte=0, ind_tag="DEV", groesse=groesse)
+
+    dev = [G(SCHRANK, "DIN rail 500 mm", "DIN", x=250.0, y=100.0),
+           fp("Panel MCB 3-pole", "-Q1", 45.0),
+           fp("Panel contactor 3-pole", "-K1", 100.0),
+           fp("Panel motor protection switch", "-Q4", 150.0),
+           fp("Panel power supply 24 V", "-G1", 210.0),
+           fp("Panel interface relay", "-K11", 260.0),
+           fp("Panel PLC module", "-A1", 320.0),
+           fp("Panel terminal block", "-X1", 370.0),
+           fp("Panel VFD", "-U1", 440.0)]
+    for g in dev:
+        g.ind_tag = "DEV"
+    dev[0].groesse = (500.0, 35.0)
+    dev[1].groesse = (52.5, 90.0)
+    dev[2].groesse = (45.0, 85.0)
+    dev[3].groesse = (45.0, 90.0)
+    dev[4].groesse = (60.0, 125.0)
+    dev[5].groesse = (15.5, 80.0)
+    dev[6].groesse = (45.0, 100.0)
+    dev[7].groesse = (6.2, 42.0)
+    dev[8].groesse = (90.0, 190.0)
+    w.geraete(dev, (250.0,), 100.0, draehte=False)
+    w.info(("Real sizes", "Echte Größen"),
+           ("Footprints are drawn in real millimetres: a 3-pole breaker is 52.5 mm wide (3 x 17.5). Add "
+            "up the widths along each rail, leave at least 40 mm of duct space above and below, and "
+            "leave 20 percent spare. A 500 mm rail holds the devices you placed; the 190 mm drive "
+            "needs its own space or a plate of its own.",
+            "Grundrisse sind in echten Millimetern gezeichnet: Ein 3-poliger Schutzschalter ist 52,5 mm "
+            "breit (3 x 17,5). Addiere die Breiten je Schiene, lass mindestens 40 mm Kanalraum oben "
+            "und unten und 20 Prozent Reserve. Eine 500-mm-Schiene fasst die gesetzten Geräte; der "
+            "190 mm hohe Umrichter braucht eigenen Platz oder eine eigene Platte."),
+           ziel=lambda: t._rect_mm(40, 40, 480, 160, pad=6))
+    w.info(("Cabinet in 3D and cable duct", "Schrank in 3D und Kabelkanal"),
+           ("The 3D menu builds a control cabinet to check that everything fits, and {menu.einfuegen} > {menu.einfuegen.kanal} "
+            "draws the ducts. Layouts and viewports let you place this 2D view on a printed sheet at a "
+            "scale such as 1:5.",
+            "Das 3D-Menü baut einen Schaltschrank, um zu prüfen, ob alles passt, und "
+            "{menu.einfuegen} > {menu.einfuegen.kanal} zeichnet die Kanäle. Mit Layouts und Ansichtsfenstern setzt du diese 2D-Ansicht "
+            "in einem Maßstab wie 1:5 auf ein Druckblatt."),
+           ziel=lambda: t._rect_menue(7))
+    w.ende(("The panel is laid out", "Der Schrank ist aufgebaut"),
+           ("Last lesson: check, document and export the whole project.",
+            "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 20)
+
+
+# ================================================================== 20
+@lektion(20, ("finish the project", "Projekt abschließen"), ("finish the project", "Projekt abschließen"))
+def l20(w):
+    t = w.t
+    w.intro(("Lesson 20: finish the project", "Lektion 20: das Projekt abschließen"),
+            ("A drawing set is done when it is checked, numbered, documented and exported. You run the "
+             "checks and produce every list in one go. About ten minutes.",
+             "Ein Plansatz ist fertig, wenn er geprüft, nummeriert, dokumentiert und exportiert ist. Du "
+             "startest die Prüfungen und erzeugst alle Listen auf einmal. Etwa zehn Minuten."))
+    w.projekt()
+    w.info(("Check the project", "Projekt prüfen"),
+           ("Choose {menu.projekt} > {menu.projekt.pruefen}. It looks for duplicate device names, unconnected pins, "
+            "missing cross references and similar slips. Fix what it finds, then run it again until it "
+            "is quiet.",
+            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Es sucht doppelte Gerätenamen, offene Anschlüsse, fehlende "
+            "Querverweise und ähnliche Fehler. Behebe die Funde und starte erneut, bis Ruhe ist."),
+           ziel=lambda: t._rect_menue(1))
+    w.info(("Number the devices", "Geräte nummerieren"),
+           ("{menu.projekt} > {menu.projekt.nummerieren} fills in any missing names in your scheme "
+            "(Q, K, F, M, S, B, H, X, A, G, Y). Do it before the lists, not after.",
+            "{menu.projekt} > {menu.projekt.nummerieren} ergänzt fehlende Namen nach deinem Schema (Q, K, "
+            "F, M, S, B, H, X, A, G, Y). Mache das vor den Listen, nicht danach."),
+           ziel=lambda: t._rect_menue(1))
+    w.bericht(["deckblatt", "inhalt", "geraete", "klemmen", "kabel", "verbindungen", "stueckliste",
+               "sps"], ("Create the full documentation", "Die gesamte Dokumentation erzeugen"),
+              zusatz=("cover sheet, contents, device list, terminals, cables, connections, parts list, "
+                      "PLC list", "Deckblatt, Inhalt, Geräteliste, Klemmen, Kabel, Verbindungen, "
+                      "Stückliste, SPS-Liste"))
+    w.info(("Revisions", "Revisionen"),
+           ("Every change after release needs a revision: letter, date, who and what. Fill in the "
+            "revision in the title block fields and tick the revision overview in the documentation to "
+            "list them all.",
+            "Jede Änderung nach der Freigabe braucht eine Revision: Buchstabe, Datum, wer und was. Trage "
+            "die Revision in den Schriftfeldern ein und hake die Revisionsübersicht in der "
+            "Dokumentation an, um alle aufzulisten."))
+    w.info(("Export", "Export"),
+           ("{menu.projekt} > {menu.projekt.drucken} exports every sheet to one PDF for the customer. {menu.projekt} > "
+            "{menu.projekt.doku_excel} gives the parts list for purchasing. File > Export as DXF hands a sheet to "
+            "colleagues with other CAD programs.",
+            "{menu.projekt} > {menu.projekt.drucken} exportiert alle Blätter in ein PDF für den Kunden. {menu.projekt} > "
+            "{menu.projekt.doku_excel} liefert die Stückliste für den Einkauf. Datei > Als DXF "
+            "exportieren übergibt ein Blatt an Kollegen mit anderen CAD-Programmen."),
+           ziel=lambda: t._rect_menue(1))
+    w.add(titel=_x("The checklist", "Die Checkliste"),
+          text=_x("Before you hand it over: (1) the project check is quiet, (2) every device has a "
+                  "unique name and a type, (3) every terminal and cable has a name, (4) the lists were "
+                  "generated after the last change, (5) the PDF was opened and looked at, (6) the "
+                  "revision is up to date. You have finished the series. Thank you for building with "
+                  "RelayCAD.",
+                  "Bevor du übergibst: (1) die Projektprüfung ist ruhig, (2) jedes Gerät hat einen "
+                  "eindeutigen Namen und einen Typ, (3) jede Klemme und jedes Kabel hat einen Namen, (4) "
+                  "die Listen wurden nach der letzten Änderung erzeugt, (5) das PDF wurde geöffnet und "
+                  "angesehen, (6) die Revision ist aktuell. Du hast die Serie abgeschlossen. Danke, dass "
+                  "du mit RelayCAD gebaut hast."),
+          knoepfe=w.fertig_knopf())
+
+
+# ================================================================== menu structure
+SPUREN = (
+    (("Foundations", "Grundlagen"), (3, 4)),
+    (("Motor circuits", "Motorstromkreise"), (5, 6, 7, 8, 9, 10, 11)),
+    (("PLC", "SPS"), (12, 13, 14, 15)),
+    (("Safety", "Sicherheit"), (16,)),
+    (("Terminals and cables", "Klemmen und Kabel"), (17, 18)),
+    (("Layout and finishing", "Aufbau und Abschluss"), (19, 20)),
+)

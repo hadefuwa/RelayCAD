@@ -60,8 +60,7 @@ arrow and a corner junction per phase; the wires draw themselves), enter the rea
 parts list ticked to get the cover sheet, table of contents and bill of materials. Repetitive steps
 have a "do it for me" button (the starter, rails L2 and L3).
 
-The plan for further tutorials aimed at PLC controls engineers (20 lessons around one running project)
-is in [docs/TUTORIAL_PLAN.md](docs/TUTORIAL_PLAN.md).
+**Help > Tutorials: PLC controls series** holds tutorials 3 to 20 for PLC controls engineers, in six tracks. The plan, with the status of each lesson, is in [docs/TUTORIAL_PLAN.md](docs/TUTORIAL_PLAN.md). They are built from pieces in `relaycad_skin/lektionen.py` (`Geraet` = one symbol: position, pick, detect, "place it for me"; `Werkbank` = collects the steps of a lesson) and defined in `relaycad_skin/lektionen_plc.py`, one short function per lesson. Devices are laid out in columns and shifted so facing pins line up, so the wires draw themselves (`anordnen`); texts quote interface words as `{menu.projekt.doku}` placeholders so they follow the language. `tests/test_lektionen.py` builds every lesson in all four languages and checks the layout.
 
 The engine (ring, card, polling, lesson switching) is `relaycad_skin/tutorial.py`; lesson 2's steps
 are `relaycad_skin/tutorial2.py`. A step is a dict: `titel`, `text` (a string or a function, so it can

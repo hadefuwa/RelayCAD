@@ -1,5 +1,9 @@
 # Changes
 
+## 1.6.0 (RelayCAD)
+- New: **Tutorials 3 to 20, the PLC-controls series** (Help > Tutorials: PLC controls series, grouped into six tracks). Every lesson is a guided tour inside the program with the yellow ring and card, and a "place it for me" button on every placing step. *Foundations:* 3 project template (title block, plant data, coordinate grid, designation scheme), 4 the 24 V DC supply. *Motor circuits:* 5 start/stop with a latching contactor, 6 relay logic and timers, 7 forward/reverse, 8 star-delta starter, 9 soft starter, 10 variable frequency drive, 11 motor protection with a thermistor relay. *PLC:* 12 power and I/O layout, 13 digital inputs, 14 digital outputs, 15 analog I/O. *Safety:* 16 E-stop and safety relay. *Terminals and cables:* 17 terminal management, 18 cables and connection lists. *Layout and finishing:* 19 panel layout, 20 finish the project (check, number, document, export). The lessons use the symbol pack of 1.5.0 and end with a button that starts the next lesson. The plan is in docs/TUTORIAL_PLAN.md.
+- Change: Tutorial 2 now ends with a button that starts Tutorial 3.
+
 ## 1.5.0 (RelayCAD)
 - New: **PLC-controls symbol pack** (33 symbols) for 24 V control panels. *13 Drives and starters:* VFD and soft starter (power part and control terminals), overload relay with its contacts. *14 Relays and monitoring:* thermistor (PTC) motor protection relay, safety relay with its contact. *15 Sensors and field devices:* 3-wire proximity and photoelectric sensors, PTC thermistor, limit and pressure switches, 3-position selector switch, 4-20 mA and 3-wire transmitters. *Panel layout:* DIN rail and front-view footprints (MCBs, contactor, relay, power supply, PLC module, terminal block, VFD) in real millimetres.
 - Change: the MCP drawing tools (`list_symbols`, `place_symbol`) now find symbols in nested folders too (the panel-layout and floor-plan symbols).

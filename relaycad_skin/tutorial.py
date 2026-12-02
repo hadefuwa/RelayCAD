@@ -200,6 +200,9 @@ class Tutorial:
         if self.lektion == 2:
             from relaycad_skin import tutorial2
             return tutorial2.schritte(self)
+        if self.lektion >= 3:
+            from relaycad_skin import lektionen
+            return lektionen.schritte_fuer(self, self.lektion)
         a = self.app
         s = []
 
@@ -575,6 +578,27 @@ def _menue_text(nr):
     return d.get(SPRACHE["aktuell"], d["en"])
 
 
+def _serie_menue(app, hilfe, index):
+    """Help > PLC controls series: one sub-menu per track with tutorials 3 to 20."""
+    from relaycad_skin import lektionen_plc as L
+    de = SPRACHE["aktuell"] == "de"
+    stil = {}
+    for k in ("bg", "fg", "activebackground", "activeforeground"):
+        try:
+            stil[k] = hilfe.cget(k)
+        except Exception:
+            pass
+    haupt = tk.Menu(hilfe, tearoff=0, **stil)
+    for titel, nrn in L.SPUREN:
+        sub = tk.Menu(haupt, tearoff=0, **stil)
+        for nr in nrn:
+            sub.add_command(label=L.MENUE[nr][1 if de else 0],
+                            command=lambda n=nr: tutorial_starten(app, n))
+        haupt.add_cascade(label=titel[1 if de else 0], menu=sub)
+    hilfe.insert_cascade(index, label=("Tutorials: SPS-Steuerungen" if de else "Tutorials: PLC controls series"),
+                         menu=haupt)
+
+
 ERSTSTART_SCHLUESSEL = "relaycad_tour_gesehen"
 ERSTSTART_VERZOEGERUNG = 1500          # ms after start-up, so the window is up first
 
@@ -624,7 +648,8 @@ def anwenden(app_modul):
             hilfe = mb.nametowidget(mb.entrycget(letzter, "menu"))
             hilfe.insert_command(0, label=_menue_text(1), command=lambda: tutorial_starten(self, 1))
             hilfe.insert_command(1, label=_menue_text(2), command=lambda: tutorial_starten(self, 2))
-            hilfe.insert_separator(2)
+            _serie_menue(self, hilfe, 2)
+            hilfe.insert_separator(3)
         except Exception as ex:
             print(f"[RelayCAD] Tutorial-Menue: {ex}")
 

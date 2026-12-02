@@ -4,9 +4,9 @@ Plan for 20 guided tutorials aimed at **PLC / controls engineers**: low voltage 
 mostly **24 V DC control circuits**, with soft starters, VFDs, star-delta, latching relay circuits,
 thermistor relays, PLC I/O, panel layout and terminal management. Not switchgear.
 
-Written 2 December 2026. Status at the time of writing: tutorials 1 and 2 are built and released
+Written 2 December 2026, updated the same day. Status of the plan when it was written: tutorials 1 and 2 are built and released
 (RelayCAD 1.4.0 and later); the symbol pack this series depends on is built (RelayCAD 1.5.0);
-tutorials 3 to 20 are planned and **not implemented**.
+tutorials 3 to 20 were built afterwards (RelayCAD 1.6.0, see below).
 
 ## The idea: one running project
 
@@ -25,6 +25,10 @@ each topic and finish with a complete, documented drawing set.
 Each tutorial is **both** an in-app guided lesson (Help menu, yellow ring and cards, like tutorials
 1 and 2) **and** a YouTube video. Open question: are tutorials 1 and 2 part of the 20 (this plan
 assumes yes, so 18 are new) or is it 20 new ones?
+
+## Status: built in RelayCAD 1.6.0
+
+Tutorials 3 to 20 are implemented (`relaycad_skin/lektionen.py`, `relaycad_skin/lektionen_plc.py`, Help > Tutorials: PLC controls series). They follow the tables below, with these differences: the lessons are separate drawings (each starts from an empty sheet) rather than one growing project, because a lesson that needs the previous one cannot be started on its own; only lessons 3 and 20 need a project. Tutorial 12 draws the PLC modules and channels but does not yet wire a full I/O list. Lesson 8 uses the 3-pole motor symbol as a stand-in for a six-terminal motor. The 24 V power supply symbol was reused (the plan's check of a dedicated symbol is still open). None of the lessons has been checked by a person clicking through; they were played through by a script in the running program (every "place it for me" button, wire counts, all texts).
 
 ## The 20 tutorials
 
