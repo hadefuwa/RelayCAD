@@ -1,6 +1,7 @@
 # Änderungen
 
 ## 1.7.3 (RelayCAD)
+- Neu: **Die Tutorial-Karte lässt sich verschieben.** Am Text ziehen, dann bleibt sie bis zum Ende der Tour dort. Bei geöffnetem Menü hält sie außerdem Abstand dazu.
 - Korrektur: Die Tutorial-Schritte „Erstes Blatt benennen“ (Tutorial 2 und PLC-Serie) und „Anlagendaten eintragen“ gehen jetzt von selbst weiter, wenn das Blatt schon so heißt bzw. Anlage und Kunde schon eingetragen sind. Vorher wartete der Schritt auf eine Änderung, die nicht mehr möglich war.
 
 ## 1.7.2 (RelayCAD)

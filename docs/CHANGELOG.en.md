@@ -1,6 +1,7 @@
 # Changes
 
 ## 1.7.3 (RelayCAD)
+- New: **The tutorial card can be moved.** Drag it by its text and it stays where you put it for the rest of the tour, so you can move it out of the way. When a menu is open the card also keeps clear of it.
 - Fix: tutorial steps that ask you to name the first sheet (Tutorial 2 and the PLC series) and to fill in the plant data now complete by themselves when the sheet is already called that, or the plant and customer are already filled in. Before, the step waited for a change that could never happen.
 
 ## 1.7.2 (RelayCAD)

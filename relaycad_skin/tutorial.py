@@ -66,7 +66,8 @@ class Tutorial:
         self._puls = False
         self._ring_an = False
         self._hinweis = ""
-        self._manuell = set()          # steps reached with Back: no auto-advance, Next button
+        self._karte_pos = None         # where the user dragged the card (None = automatic)
+        self._manuell = set()        # steps reached with Back: no auto-advance, Next button
         self._zaehler = 0             # number of this device's blocks when the place step began
         self._laeuft = False
         try:
@@ -486,7 +487,8 @@ class Tutorial:
         innen = tk.Frame(k, bg=GELB)
         innen.pack(padx=2, pady=2)
         nr, gesamt = self._fortschritt()
-        tk.Label(innen, text=_t("Step %d of %d" % (nr, gesamt), "Schritt %d von %d" % (nr, gesamt)),
+        tk.Label(innen, text=_t("Step %d of %d  (drag this card to move it)" % (nr, gesamt),
+                                "Schritt %d von %d  (Karte ziehen zum Verschieben)" % (nr, gesamt)),
                  bg=GELB, fg=GEDAEMPFT, anchor="w", font=self._f).pack(fill="x", padx=14, pady=(10, 0))
         titel = tk.Label(innen, text=st["titel"], bg=GELB, fg=TINTE, anchor="w", justify="left",
                          wraplength=KARTE_BREITE, font=self._fb)
@@ -518,6 +520,27 @@ class Tutorial:
                         cursor="hand2", font=self._f)
         ende.pack(side="right")
         ende.bind("<Button-1>", lambda e: self.beenden())
+        # drag the card anywhere (by its text, not the buttons); it then stays where it was put
+        zug = {}
+
+        def _druecken(e):
+            zug["dx"], zug["dy"] = e.x_root - k.winfo_x(), e.y_root - k.winfo_y()
+
+        def _ziehen(e):
+            if "dx" not in zug:
+                return
+            x, y = e.x_root - zug["dx"], e.y_root - zug["dy"]
+            self._karte_pos = (x, y)
+            k.wm_geometry("+%d+%d" % (x, y))
+
+        for w in (k, innen, reihe) + tuple(c for c in innen.winfo_children() if isinstance(c, tk.Label)):
+            try:
+                w.bind("<ButtonPress-1>", _druecken, add="+")
+                w.bind("<B1-Motion>", _ziehen, add="+")
+                if isinstance(w, tk.Label) and w is not ende:
+                    w.configure(cursor="fleur")
+            except Exception:
+                pass
         self._karte = k
         self._karte_inhalt = (titel, text, hint)
         self._karte_gesetzt = (self._text_von(st, "text"), "")
@@ -533,6 +556,9 @@ class Tutorial:
     def _karte_platzieren(self, rect, dlg):
         k = self._karte
         if k is None:
+            return
+        if getattr(self, "_karte_pos", None):          # the user moved it: leave it there
+            k.wm_geometry("+%d+%d" % self._karte_pos)
             return
         k.update_idletasks()
         kw, kh = k.winfo_reqwidth(), k.winfo_reqheight()
