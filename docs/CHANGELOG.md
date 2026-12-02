@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.1 (RelayCAD)
+- Korrektur: **Schriftfeld-Texte passen in ihr Feld.** Ein langer Wert (Name, Titel, Blattname) wird automatisch verkleinert und läuft nicht mehr ins Nachbarfeld.
+
 ## 1.7.0 (RelayCAD)
 - Neu: **Blattansicht.** Die Zeichenfläche zeigt jetzt das gewählte Blatt (A4, A3, A2, A1 oder A0) als weiße Seite in genau dieser Größe, mit Raster nur auf dem Blatt und dunkler Umgebung, statt eines endlosen Rasters. Die Größe wählst du neben "Blattansicht" in der Modell-Werkzeugleiste (Ansicht > Blattansicht schaltet sie ein und aus). Alles außerhalb des Blatts wird abgedunkelt gezeigt und **nicht gedruckt oder exportiert**: PDF, Drucken und Projekt drucken schneiden am Blattrand, DXF/DWG lassen aus, was ganz außerhalb liegt. Exporte behalten die gewählte Blattgröße (1:1, kein Einpassen mehr). Rahmen und Schriftkopf des Layouts erscheinen auf dem Blatt und werden mitgedruckt. Zoom Grenzen passt das Blatt ein. Neue Zeichnungen und neue Projektblätter starten in der Blattansicht; ältere Dateien öffnen wie bisher (unter Ansicht einschaltbar). Die Layout-Ansicht zeigt dasselbe weiße Blatt auf dunkler Umgebung.
 - Änderung: Layouts mit Viewports werden wie bisher auf dem Papier aufgebaut; die Blattansicht gilt für Blätter ohne Viewports.

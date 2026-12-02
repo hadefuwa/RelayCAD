@@ -3540,6 +3540,31 @@ class BlockReferenz(Element):
                 if el.richtung in ("horizontal", "vertikal"):
                     el.richtung = "ausgerichtet"
 
+    def _passend_machen(self, text, ad):
+        """Title block only: a value wider than its cell is made smaller so it fits
+        (cell = up to the next vertical line, or the outer frame, to the right of the field)."""
+        if not str(self.block_name).startswith("TITLEBLOCK:") or self.gespiegelt:
+            return
+        try:
+            rechts = None
+            for e in self.elemente:
+                if isinstance(e, Linie) and abs(e.x1 - e.x2) < 1e-6 and e.x1 > ad.x + 0.5 \
+                        and min(e.y1, e.y2) <= ad.y <= max(e.y1, e.y2):
+                    rechts = e.x1 if rechts is None else min(rechts, e.x1)
+                elif isinstance(e, Rechteck):
+                    bx = e.bbox()
+                    if bx[0] <= ad.x <= bx[2] and bx[1] <= ad.y <= bx[3] and bx[2] > ad.x + 0.5:
+                        rechts = bx[2] if rechts is None else min(rechts, bx[2])
+            if rechts is None:
+                return
+            # ad = the definition in local (unscaled) coordinates; text = its scaled copy
+            frei = rechts - ad.x - 1.5
+            w = pdf_textbreite(str(text.inhalt), ad.hoehe / CAD_VERSALHOEHE, False, None)
+            if frei > 1.0 and w > frei:
+                text.hoehe = max(1.5 * self.skalierung, text.hoehe * frei / w)
+        except Exception:
+            pass
+
     def aufgeloest(self):
         """Returns the transformed child elements as a flat list."""
         # Result is cached: snapping, drawing and hit tests
@@ -3601,6 +3626,7 @@ class BlockReferenz(Element):
                 k = k.als_text(self.attribute.get(k.tag, k.wert))
                 if k is None:
                     continue
+                self._passend_machen(k, el)
                 self._anker["A:" + tag] = (k.x, k.y)
                 if "A:" + tag in tv:
                     k.x += tv["A:" + tag][0]

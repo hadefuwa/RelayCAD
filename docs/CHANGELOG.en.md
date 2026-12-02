@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.1 (RelayCAD)
+- Fix: **Title block text now fits its cell.** A long value (a long drawn-by name, title or sheet name) is made smaller automatically so it stays inside its field instead of running into the next one.
+
 ## 1.7.0 (RelayCAD)
 - New: **Page view.** The drawing area now shows the sheet you chose (A4, A3, A2, A1 or A0) as a white page of exactly that size, with the grid on the page only and a dark surround, instead of an endless grid. Pick the size next to "Page view" in the Model toolbar (View > Page view turns it on or off). Anything you put outside the page is shown faded and is **not printed or exported**: PDF, Print and Print project cut the page at its edge, and DXF/DWG leave out what lies completely off the page. Exports keep the sheet size you selected (a 1:1 page, no more fitting to the drawing). The frame and title block of the layout are shown on the page and printed with it. Zoom Extents fits the page. New drawings and new project sheets start in page view; older files open as before (switch it on under View). The Layout view uses the same white sheet on a dark surround.
 - Change: layouts that have viewports are composed on paper exactly as before; page view applies to sheets without viewports.
