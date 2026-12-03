@@ -115,4 +115,29 @@ schleier = [i for i in items if i[0] == "rect" and i[2].get("stipple")]
 check(len(schleier) == 4, "Rand ausserhalb wird abgedunkelt (%d Flaechen)" % len(schleier))
 check(not [i for i in zeichne(False) if i[0] == "rect"], "ohne Blattansicht keine Flaeche")
 
+# a new sheet takes over the frame / title block and the coordinate grid of the current sheet
+from relaycad.model.core import Koordinatenfeld, Rechteck, Layout as _Lay
+rahmen = Rechteck(5, 5, 415, 292)
+vp2 = Viewport(10, 10, 100, 80, 0, 0, 1.0)
+lay = _Lay("Layout1", "A3 (420x297)", "#000000")
+lay.elemente = [rahmen, vp2]
+alt = types.SimpleNamespace(
+    einheit=V("mm"), massstab=V("1:1"), layout_format="A3 (420x297)", layers={}, raster_mm=5.0,
+    fang_mm=5.0, _zahl=lambda x, d: x, layout_elemente=lay.elemente,
+    _standard_layers=lambda vorlage=False: {},
+    elemente=[Linie(0, 0, 10, 10), Koordinatenfeld(0, 0)])
+neu = A.CadApp._leere_zeichnung_daten(alt, True, True)
+check(len(neu["layouts"][0]["elemente"]) == 1, "neues Blatt: Rahmen uebernommen, Viewport nicht")
+check([e["typ"] for e in neu["elemente"]] == ["koordinatenfeld"], "neues Blatt: Koordinatenraster uebernommen")
+check(A.CadApp._leere_zeichnung_daten(alt, True)["elemente"] == [], "ohne Wunsch bleibt das Blatt leer")
+check(A.CadApp._leere_zeichnung_daten(alt, False, True)["layouts"][0]["elemente"] == [],
+      "erstes Blatt uebernimmt nichts")
+
+# sheet list: type column shows the type, drawing sheets show the default, report sheets nothing
+from relaycad.ui.sidebar import Seitenleiste as _SB
+B = types.SimpleNamespace
+check(_SB._art(B(art="Panel layout", bericht=None)) == "Panel layout", "Blattart wird angezeigt")
+check(_SB._art(B(art="", bericht=None)) != "", "Zeichnungsblatt zeigt die Standardart")
+check(_SB._art(B(art="", bericht="stueckliste")) == "", "Berichtsblatt zeigt keine Art")
+
 print("OK     test_blattansicht - OK (%d Pruefungen)" % ok)

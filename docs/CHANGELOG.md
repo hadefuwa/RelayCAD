@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.7.5 (RelayCAD)
+- Änderung: **Ein Blatt ist eine Seite, wie in EPLAN.** Der Ansichtsknopf „Modell“ heißt jetzt **Seite**, und der Hinweis sagt, dass Layout eine fortgeschrittene, optionale Druckseite ist. Es wurde nichts entfernt.
+- Neu: **Ein neues Blatt beginnt mit Rahmen, Schriftkopf und Koordinatenraster des aktuellen Blatts** (nicht, wenn dieses ein Berichtsblatt ist).
+- Neu: **Rahmen + Schriftkopf** lässt sich jetzt auch in der Seitenansicht einfügen (Einfügen-Menü und Knopf in der Seiten-Werkzeugleiste), nicht nur im Layout.
+- Neu: Die Blattliste zeigt eine Kopfzeile, wo sich der **Einbauort** ändert, also eine Gruppierung nach Anlagenort. Die Blattreihenfolge bleibt unverändert.
+- Tutorial 3 verwendet die neuen Namen.
+
 ## 1.7.4 (RelayCAD)
 - Änderung: **Jedes Blatt ist eine Seite in der gewählten Größe.** Die Blattansicht ist jetzt für alle Blätter an, auch für ältere, die noch das endlose Raster zeigten; unter Ansicht lässt sie sich ausschalten (die Wahl wird je Blatt gemerkt). Liegen beim Öffnen eines älteren Blatts Objekte außerhalb der Seite, nennt die Statusleiste die Anzahl, denn diese werden nicht vollständig gedruckt.
 - Neu: Die Blattliste hat eine Spalte **Art** mit der in den Blatteigenschaften gewählten Blattart (nur eine Beschriftung).

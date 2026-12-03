@@ -59,15 +59,19 @@ def l3(w):
     w.projekt()
     w.info(("How RelayCAD is organised", "So ist RelayCAD aufgebaut"),
            ("A project is a set of sheets (the list on the left). Each sheet is one page, like one page "
-            "of a paper drawing set. You draw on a sheet in the Model view, which shows your page at its "
-            "real size: white paper, grid, everything outside it is not printed. The Layout1 button at the "
-            "bottom is an optional extra print page with viewports (windows at a chosen scale); it stays "
-            "blank until you add one, and a normal circuit diagram never needs it. Stay in Model.",
+            "of a paper drawing set. You draw on a sheet in the Page view (the \"Page\" button at the "
+            "bottom), which shows your page at its real size: white paper, grid, everything outside it is "
+            "not printed. The Layout1 button next to it is an advanced, optional print page with viewports "
+            "(windows at a chosen scale); it stays blank until you add one, and a normal circuit diagram "
+            "never needs it. Stay on Page. A new sheet starts with the frame, title block and coordinate "
+            "grid of the sheet you were on.",
             "Ein Projekt ist eine Menge von Blättern (die Liste links). Jedes Blatt ist eine Seite, wie "
-            "eine Seite eines Papier-Plansatzes. Gezeichnet wird im Modell, das dein Blatt in "
-            "Originalgröße zeigt: weißes Papier, Raster, alles außerhalb wird nicht gedruckt. Der Knopf "
-            "Layout1 unten ist eine optionale Druckseite mit Ansichtsfenstern (Maßstäbe); sie bleibt "
-            "leer, bis du eins einfügst, und ein normaler Stromlaufplan braucht sie nie. Bleibe im Modell."),
+            "eine Seite eines Papier-Plansatzes. Gezeichnet wird in der Seitenansicht (Knopf \"Seite\" unten), "
+            "die dein Blatt in Originalgröße zeigt: weißes Papier, Raster, alles außerhalb wird nicht "
+            "gedruckt. Der Knopf Layout1 daneben ist eine fortgeschrittene, optionale Druckseite mit "
+            "Ansichtsfenstern (Maßstäbe); sie bleibt leer, bis du eins einfügst, und ein normaler "
+            "Stromlaufplan braucht sie nie. Bleibe auf Seite. Ein neues Blatt beginnt mit Rahmen, "
+            "Schriftkopf und Koordinatenraster des Blatts, auf dem du warst."),
            ziel=lambda: t._rect(t.app.layout_switcher_frame))
 
     def blattname():
@@ -115,12 +119,12 @@ def l3(w):
     w.zaehlen(("Add a coordinate grid", "Koordinatenraster hinzufügen"),
               ("The coordinate grid is the column letters and row numbers around the sheet, like a map. "
                "It lets a cross reference say exactly where something is (\"3.C4\" = sheet 3, column C, "
-               "row 4). Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the status bar asks; "
-               "do this on each sheet that will hold a circuit.",
+               "row 4). Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the status bar asks. "
+               "New sheets you add later copy it from the sheet you are on.",
                "Das Koordinatenraster sind die Spaltenbuchstaben und Zeilennummern rund um das Blatt, wie "
                "bei einer Landkarte. Damit sagt ein Querverweis genau, wo etwas liegt (\"3.C4\" = Blatt 3, "
                "Spalte C, Zeile 4). Wähle {menu.elektro} > {menu.elektro.koordinatenfeld} und setze es, wie die "
-               "Statusleiste es verlangt; tu das auf jedem Blatt, das einen Stromkreis enthält."),
+               "Statusleiste es verlangt. Neue Blätter, die du später anlegst, übernehmen es vom aktuellen Blatt."),
               Koordinatenfeld, 1, key="koordinatenfeld")
     w.info(("A designation scheme", "Ein Betriebsmittelkennzeichen-Schema"),
            ("Agree the letters once and keep them: Q = breakers and motor protection, K = contactors and "

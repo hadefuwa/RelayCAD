@@ -161,8 +161,8 @@ class Seitenleiste(ttk.Frame):
         self.tree.column("nr", width=40, anchor=tk.CENTER, stretch=False)
         self.tree.heading("art", text=tr("sb.spalte_art"))
         self.tree.heading("ort", text=tr("sb.spalte_ort"))
-        self.tree.column("name", width=100, anchor=tk.W)
-        self.tree.column("art", width=76, anchor=tk.W)
+        self.tree.column("name", width=84, anchor=tk.W)
+        self.tree.column("art", width=104, anchor=tk.W)
         self.tree.column("ort", width=56, anchor=tk.CENTER)
         sb = ttk.Scrollbar(tf, orient=tk.VERTICAL, command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
@@ -237,12 +237,28 @@ class Seitenleiste(ttk.Frame):
                 self.f_blaetter.pack(fill=tk.BOTH, expand=True)
             self.lbl_projekt.config(text=p.name)
             vorhanden = self.tree.get_children()
-            if len(vorhanden) != len(p.blaetter):
+            # header rows (like EPLAN's location structure) wherever the location changes;
+            # the sheet order itself is never changed
+            sig = tuple(b.einbauort for b in p.blaetter)
+            mit_kopf = any(sig)
+            vorhanden_blaetter = [i for i in vorhanden if i.isdigit()]
+            if len(vorhanden_blaetter) != len(p.blaetter) or getattr(self, "_ort_sig", None) != sig:
                 for item in vorhanden:
                     self.tree.delete(item)
+                letzter, k = "", 0
                 for i, b in enumerate(p.blaetter):
+                    if mit_kopf and b.einbauort != letzter:
+                        self.tree.insert("", "end", iid="h%d" % k, tags=("kopf",),
+                                         values=("", "▾ " + (b.einbauort or "–"), "", ""))
+                        k += 1
+                    letzter = b.einbauort
                     self.tree.insert("", "end", iid=str(i),
                                      values=(p.nummer(i), b.name, self._art(b), b.einbauort))
+                try:
+                    self.tree.tag_configure("kopf", foreground=FARBEN["cyan"])
+                except Exception:
+                    pass
+                self._ort_sig = sig
             else:
                 for i, b in enumerate(p.blaetter):
                     self.tree.item(str(i), values=(p.nummer(i), b.name, self._art(b), b.einbauort))
@@ -261,7 +277,7 @@ class Seitenleiste(ttk.Frame):
     def _gewaehlt(self, event=None):
         if self._sync:
             return
-        sel = self.tree.selection()
+        sel = [i for i in self.tree.selection() if i.isdigit()]     # header rows are no sheets
         if len(sel) != 1:
             return                      # several sheets selected: no switching
         index = int(sel[0])
@@ -274,7 +290,7 @@ class Seitenleiste(ttk.Frame):
     def auswahl_indizes(self):
         """Sorted sheet indices of all selected rows."""
         try:
-            return sorted(int(i) for i in self.tree.selection())
+            return sorted(int(i) for i in self.tree.selection() if i.isdigit())
         except ValueError:
             return []
 
@@ -288,7 +304,7 @@ class Seitenleiste(ttk.Frame):
 
     def _zeile_unter(self, event):
         iid = self.tree.identify_row(event.y)
-        return int(iid) if iid else None
+        return int(iid) if iid and iid.isdigit() else None
 
     def _doppelklick(self, event):
         idx = self._zeile_unter(event)

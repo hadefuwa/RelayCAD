@@ -1956,7 +1956,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                                     values=list(ZEICHNUNGSFORMATE.keys()),
                                     width=14, state="readonly")
         self.cb_fmt2.bind("<<ComboboxSelected>>", self._layout_format_gewaehlt)
-        self.basis_widgets += [self.chk_blatt, self.lbl_fmt2, self.cb_fmt2]
+        self.btn_rahmen2 = ttk.Button(tb3, text=tr("tb.rahmen"), command=self.rahmen_einfuegen)
+        self.basis_widgets += [self.chk_blatt, self.lbl_fmt2, self.cb_fmt2, self.btn_rahmen2]
 
         self.lbl_bogen = ttk.Label(tb3, text="  " + tr("tb.bogen"), style="Title.TLabel")
         self.rb_b_mitte = ttk.Radiobutton(tb3, text=tr("tb.bogen.mitte"),
@@ -7074,7 +7075,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         """Sheet margin (left 20 mm, otherwise 5 mm) and title block from a
         template drawing (folder title_blocks). An existing title block
         is replaced."""
-        if not self._ist_layout():
+        if not (self._ist_layout() or self._blatt_modell()):
             self.status.set(tr("msg.tb.nur_layout"))
             return
         p = self.projekt
@@ -10617,16 +10618,26 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             ],
         }
 
-    def _leere_zeichnung_daten(self, einstellungen_uebernehmen=True):
+    def _leere_zeichnung_daten(self, einstellungen_uebernehmen=True, rahmen_uebernehmen=False):
         """Data for an empty sheet. Unit, format, background and layers are
         taken from the current sheet (new sheet in a project) or set to
-        defaults (first sheet)."""
+        defaults (first sheet). With rahmen_uebernehmen the frame / title block of the
+        current sheet and its coordinate grid come along (new sheet in a project)."""
         if einstellungen_uebernehmen:
             fmt, bg_l = self.layout_format, Layout.STANDARD_BG
             layers = [l.to_dict() for l in self.layers.values()]
         else:
             fmt, bg_l = Layout.STANDARD_FORMAT, Layout.STANDARD_BG
             layers = [l.to_dict() for l in self._standard_layers(vorlage=True).values()]
+        lay = Layout("Layout1", fmt, bg_l).to_dict()
+        modell = []
+        if rahmen_uebernehmen and einstellungen_uebernehmen:
+            try:
+                lay["elemente"] = [e.to_dict() for e in self.layout_elemente
+                                   if not isinstance(e, Viewport)]
+                modell = [e.to_dict() for e in self.elemente if isinstance(e, Koordinatenfeld)]
+            except Exception:
+                lay, modell = Layout("Layout1", fmt, bg_l).to_dict(), []
         return {
             "einheit": self.einheit.get(),
             "massstab": self.massstab.get(),
@@ -10637,8 +10648,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             "raster_mm": self._zahl(self.raster_mm, 5.0),
             "fang_mm": self._zahl(self.fang_mm, 5.0),
             "layers": layers,
-            "elemente": [],
-            "layouts": [Layout("Layout1", fmt, bg_l).to_dict()],
+            "elemente": modell,
+            "layouts": [lay],
             "aktives_layout": 0,
             "ansicht": "modell",
             "sprache": SPRACHE["aktuell"],
@@ -11351,7 +11362,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             return
         if not self._blatt_sichern():
             return
-        daten = self._leere_zeichnung_daten(einstellungen_uebernehmen=True)
+        # a new sheet gets the frame / title block and coordinate grid of the current one
+        # (not when the current sheet is a report sheet: its layout holds a table)
+        daten = self._leere_zeichnung_daten(
+            einstellungen_uebernehmen=True,
+            rahmen_uebernehmen=not p.blaetter[p.aktiv].bericht)
         b = p.blatt_hinzufuegen(name)
         try:
             self._json_atomar_schreiben(p.blatt_pfad(b), daten)

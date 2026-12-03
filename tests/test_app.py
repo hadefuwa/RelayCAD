@@ -27,7 +27,7 @@ def make_app():
     a._zustand_wiederherstellen = lambda snap: setattr(a, "elems", list(snap["elems"]))
     a._zeichnung_daten = lambda: {"elemente": list(a.elems)}
     a._zeichnung_anwenden = lambda d, layer_zuruecksetzen=False: setattr(a, "elems", list(d["elemente"]))
-    a._leere_zeichnung_daten = lambda einstellungen_uebernehmen=True: {"elemente": []}
+    a._leere_zeichnung_daten = lambda einstellungen_uebernehmen=True, **kw: {"elemente": []}
     a.zoom_grenzen = MagicMock()
     return a
 

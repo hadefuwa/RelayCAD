@@ -1,5 +1,12 @@
 # Changes
 
+## 1.7.5 (RelayCAD)
+- Change: **a sheet is a page, like in EPLAN.** The view button "Model" is now called **Page**, and the hint says that Layout is an advanced, optional print page. Nothing was removed.
+- New: **a new sheet starts with the frame, title block and coordinate grid of the sheet you were on** (not when that sheet is a report sheet).
+- New: **Frame + title block** can now be inserted in the Page view too (Insert menu and a button in the page toolbar), not only in a Layout.
+- New: the sheet list shows a header row wherever the **location** changes, so sheets are grouped by plant location. The sheet order is not changed.
+- Tutorial 3 uses the new names.
+
 ## 1.7.4 (RelayCAD)
 - Change: **Every sheet is a page of its chosen size.** Page view is now on for all sheets, including older ones that still showed the endless grid; turn it off under View if you want the old behaviour (the choice is remembered per sheet). When an older sheet is opened and some of its objects lie outside the page, the status bar says how many, because those are not printed in full.
 - New: the sheet list has a **Type** column that shows the sheet type chosen in the sheet properties (it is only a label).
