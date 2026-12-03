@@ -344,6 +344,10 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.blatt_modus = True
         self._blatt_var = tk.BooleanVar(value=True)
         self._blatt_farbe = self._farbe_gueltig(_cfg_bg.get("bg_blatt"), BLATT_PAPIER)
+        # interface style: "eplan" (pages, device navigator, page types) or "klassisch"
+        # (the original look). Only the interface changes, no feature is removed.
+        self.stil = "klassisch" if _cfg_bg.get("ui_stil") == "klassisch" else "eplan"
+        self._stil_var = tk.StringVar(value=self.stil)
         self.ansicht = tk.StringVar(value="modell")
 
         self.aktives_werkzeug = tk.StringVar(value="auswahl")
@@ -651,6 +655,46 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         v["oy"] = (ch + h * z) / 2
         self.redraw()
 
+    def geraete_liste(self):
+        """Devices of the open sheet for the device navigator: [(IND, type, element)], sorted
+        naturally (K1, K2, K10)."""
+        import re
+        out = []
+        for el in self.elemente:
+            if isinstance(el, BlockReferenz):
+                if el.geraet_maske() is None:
+                    continue
+                ind = str(el.attribute.get("IND", "")).strip()
+                typ = str(el.attribute.get("TYP", "") or el.block_name or "").strip()
+            elif isinstance(el, ElektroMaske):
+                ind = str(el.werte.get("IND", "")).strip()
+                typ = str(el.werte.get("TYP", "")).strip()
+            else:
+                continue
+            if typ.upper() in ("TYP", "IND"):          # the unfilled template placeholder
+                typ = str(getattr(el, "block_name", "") or "").strip()
+            if ind:
+                out.append((ind, typ, el))
+        out.sort(key=lambda t: [int(x) if x.isdigit() else x.lower()
+                                for x in re.split(r"(\d+)", t[0])])
+        return out
+
+    def geraet_anzeigen(self, el):
+        """Device navigator: selects the device and centres it in the drawing area."""
+        if el not in self.elemente:
+            return
+        if self._ist_layout():
+            self.setze_ansicht("modell")
+        self.auswahl = [el]
+        x1, y1, x2, y2 = el.bbox()
+        cx, cy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+        cw = self.canvas.winfo_width() or 1200
+        ch = self.canvas.winfo_height() or 700
+        v = self.view
+        v["ox"] = cw / 2.0 - cx * v["zoom"]
+        v["oy"] = ch / 2.0 + cy * v["zoom"]
+        self.redraw()
+
     def _blatt_ausserhalb_melden(self):
         """An older sheet opened as a page: say how much of it lies outside the page."""
         try:
@@ -826,6 +870,53 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                     except tk.TclError:
                         pass
 
+    def _eplan(self):
+        """True in the EPLAN-style interface (the default), False in the classic one."""
+        return getattr(self, "stil", "eplan") == "eplan"
+
+    def _modell_text(self, menue=False):
+        """Name of the drawing view: "Page" (EPLAN style) or "Model" (classic)."""
+        if self._eplan():
+            return tr("menu.ansicht.modell" if menue else "layout.switcher.modell")
+        return tr("menu.ansicht.modell.klassisch" if menue else "layout.switcher.modell.klassisch")
+
+    def _ansicht_beschriften(self):
+        """Labels of the view bar at the bottom for the current interface style."""
+        rb = getattr(self, "_rb_modell", None)
+        if rb is not None:
+            try:
+                rb.configure(text=self._modell_text())
+            except tk.TclError:
+                pass
+        hl = getattr(self, "_lbl_ansicht_hinweis", None)
+        if hl is not None:
+            try:
+                hl.configure(text=tr("layout.switcher.hinweis"))
+                if self._eplan():
+                    hl.pack(side=tk.RIGHT, padx=(8, 0))
+                else:
+                    hl.pack_forget()
+            except tk.TclError:
+                pass
+
+    def stil_wechseln(self, stil):
+        """Settings > Interface style: EPLAN-style (default) or classic. Saved; no restart."""
+        if stil not in ("eplan", "klassisch"):
+            return
+        self._stil_var.set(stil)
+        if stil == self.stil:
+            return
+        self.stil = stil
+        try:
+            cfg = lade_konfiguration()
+            cfg["ui_stil"] = stil
+            speichere_konfiguration(cfg)
+        except Exception:
+            pass
+        self._retranslate_ui()
+        self._ansicht_beschriften()
+        self.status.set(tr("msg.stil.eplan" if stil == "eplan" else "msg.stil.klassisch"))
+
     def sprache_wechseln(self, code):
         if code not in TEXTE or code == SPRACHE["aktuell"]:
             return
@@ -849,6 +940,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._update_kontext_widgets()
         self._update_eingabe_hinweis()
         self._layout_switcher_neu_aufbauen()
+        self._ansicht_beschriften()
         self._retranslate_viewport_leiste()
         self._viewport_modus_anzeige_aktualisieren()
         self.seitenleiste.neu_beschriften()
@@ -1543,7 +1635,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                             bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
                             activebackground=FARBEN["cyan"],
                             activeforeground=FARBEN["bg_dunkel"])
-        m_ansicht.add_command(label=tr("menu.ansicht.modell"),
+        m_ansicht.add_command(label=self._modell_text(menue=True),
                               command=lambda: self.setze_ansicht("modell"))
         m_ansicht.add_command(label=tr("menu.ansicht.layout"),
                               command=self._ansicht_aktuelles_layout)
@@ -1707,6 +1799,13 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                                       variable=self.sprache_var,
                                       command=lambda sp=_sp: self.sprache_wechseln(sp))
         m_einst.add_cascade(label=tr("menu.sprache"), menu=m_sprache)
+        m_stil = tk.Menu(m_einst, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                         activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
+        for _st in ("eplan", "klassisch"):
+            m_stil.add_radiobutton(label=tr("menu.stil." + _st), value=_st,
+                                   variable=self._stil_var,
+                                   command=lambda s=_st: self.stil_wechseln(s))
+        m_einst.add_cascade(label=tr("menu.stil"), menu=m_stil)
         m_farbe = tk.Menu(m_einst, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
                           activebackground=FARBEN["cyan"],
                           activeforeground=FARBEN["bg_dunkel"])
@@ -2074,19 +2173,22 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                   style="Title.TLabel").pack(side=tk.LEFT, padx=(0, 4))
 
         rb_modell = ttk.Radiobutton(self.layout_switcher_frame,
-                                    text=tr("layout.switcher.modell"), value="modell",
+                                    text=self._modell_text(), value="modell",
                                     variable=self.ansicht,
                                     command=self.ansicht_wechseln)
         rb_modell.pack(side=tk.LEFT)
+        self._rb_modell = rb_modell
         try:
             Tooltip(rb_modell, tr("layout.switcher.hinweis"))
         except Exception:
             pass
-        try:                           # one line that says what the two views are
-            ttk.Label(self.layout_switcher_frame, text=tr("layout.switcher.hinweis"),
-                      style="Hint.TLabel").pack(side=tk.RIGHT, padx=(8, 0))
+        try:                           # one line that says what the two views are (EPLAN style)
+            self._lbl_ansicht_hinweis = ttk.Label(self.layout_switcher_frame,
+                                                  text=tr("layout.switcher.hinweis"),
+                                                  style="Hint.TLabel")
         except tk.TclError:
-            pass
+            self._lbl_ansicht_hinweis = None
+        self._ansicht_beschriften()
 
         ttk.Separator(self.layout_switcher_frame, orient=tk.VERTICAL).pack(
             side=tk.LEFT, fill=tk.Y, padx=6)
@@ -10618,7 +10720,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             ],
         }
 
-    def _leere_zeichnung_daten(self, einstellungen_uebernehmen=True, rahmen_uebernehmen=False):
+    def _leere_zeichnung_daten(self, einstellungen_uebernehmen=True, rahmen_uebernehmen=False,
+                               koordinatenfeld_uebernehmen=True):
         """Data for an empty sheet. Unit, format, background and layers are
         taken from the current sheet (new sheet in a project) or set to
         defaults (first sheet). With rahmen_uebernehmen the frame / title block of the
@@ -10635,7 +10738,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             try:
                 lay["elemente"] = [e.to_dict() for e in self.layout_elemente
                                    if not isinstance(e, Viewport)]
-                modell = [e.to_dict() for e in self.elemente if isinstance(e, Koordinatenfeld)]
+                if koordinatenfeld_uebernehmen:       # only schematic sheets carry the grid
+                    modell = [e.to_dict() for e in self.elemente if isinstance(e, Koordinatenfeld)]
             except Exception:
                 lay, modell = Layout("Layout1", fmt, bg_l).to_dict(), []
         return {
@@ -11366,7 +11470,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         # (not when the current sheet is a report sheet: its layout holds a table)
         daten = self._leere_zeichnung_daten(
             einstellungen_uebernehmen=True,
-            rahmen_uebernehmen=not p.blaetter[p.aktiv].bericht)
+            rahmen_uebernehmen=self._eplan() and not p.blaetter[p.aktiv].bericht,
+            koordinatenfeld_uebernehmen=self._blatt_art_schema(p.blaetter[p.aktiv]))
         b = p.blatt_hinzufuegen(name)
         try:
             self._json_atomar_schreiben(p.blatt_pfad(b), daten)
@@ -11461,6 +11566,44 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         except OSError:
             pass
 
+    # ---- page types (EPLAN style): the sheet type gives the sheet its working defaults ----
+    ART_VORGABEN = {"schaltplan": (5.0, 5.0), "uebersicht": (5.0, 5.0), "gestell": (10.0, 10.0)}
+
+    @staticmethod
+    def _art_schluessel(art):
+        """Sheet type text (any language) -> "schaltplan" | "gestell" | "uebersicht" |
+        "layout" | "sonstige"."""
+        a = str(art or "").strip().lower()
+        if not a:
+            return "schaltplan"
+        for lang in TEXTE.values():
+            if a == str(lang.get("rep.art.zeichnung", "")).strip().lower():
+                return "schaltplan"
+            for key in ("gestell", "uebersicht", "layout"):
+                if a == str(lang.get("blatt.art." + key, "")).strip().lower():
+                    return key
+        return "sonstige"
+
+    def _blatt_art_schema(self, blatt):
+        """True when the sheet is a circuit diagram (which carries the coordinate grid)."""
+        return self._art_schluessel(getattr(blatt, "art", "")) == "schaltplan"
+
+    def _blatt_art_anwenden(self, art):
+        """Page type chosen for the ACTIVE sheet: raster and snap get the working defaults
+        of that type (panel layout 10 mm, circuit diagram / overview 5 mm)."""
+        vorgabe = self.ART_VORGABEN.get(self._art_schluessel(art))
+        if vorgabe is None:
+            return False
+        try:
+            self.raster_mm.set(vorgabe[0])
+            self.fang_mm.set(vorgabe[1])
+        except AttributeError:
+            return False
+        self.redraw()
+        self.status.set(tr("msg.blattart.vorgabe", art=art or tr("rep.art.zeichnung"),
+                           raster=("%g" % vorgabe[0])))
+        return True
+
     def blatt_umbenennen(self, index=None):
         """Renames a sheet (default: the active one); possible at any time."""
         if self._nur_seiten_hinweis():
@@ -11496,6 +11639,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 and beschr == b.beschreibung):
             return
         b.name = name
+        art_alt = b.art
         if not b.bericht:
             b.einbauort, b.art, b.beschreibung = ort, art, beschr
         try:
@@ -11509,6 +11653,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self.redraw()
         self.seitenleiste.aktualisieren()
         self._update_titel()
+        if (self._eplan() and not b.bericht and index == p.aktiv and b.art != art_alt
+                and self._art_schluessel(b.art) != self._art_schluessel(art_alt)):
+            self._blatt_art_anwenden(b.art)           # the page type gives its working defaults
 
     def blatt_verschieben(self, delta):
         """Moves the selected sheets (one or several) up (-1) or down (+1)."""

@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.7.6 (RelayCAD)
+- Neu: **Oberflächenstil** (Einstellungen > Oberflächenstil). Standard ist der **EPLAN-Stil**; **Klassisch** bringt jederzeit die ursprüngliche Oberfläche zurück, ohne Neustart. In keinem Stil wird etwas entfernt; der Stil bestimmt nur, was die Oberfläche zeigt.
+- Neu (EPLAN-Stil): **Geräte-Navigator** unter der Blattliste. Er listet die Geräte des geöffneten Blatts (Kennzeichen und Typ, sortiert K1, K2, K10 ...); Doppelklick wählt ein Gerät aus und zentriert es in der Zeichnung.
+- Neu (EPLAN-Stil): **Blattarten bewirken jetzt etwas.** „Gestellansicht“ in den Blatteigenschaften setzt Raster und Fang auf 10 mm; „Schaltplan“ und „Übersicht“ nutzen 5 mm. Ein neues Blatt übernimmt das Koordinatenraster nur von einem Schaltplanblatt (Rahmen und Schriftkopf immer).
+- Der klassische Stil blendet die Spalte Art, die Ortskopfzeilen, den Geräte-Navigator und den Hinweis neben den Ansichtsknöpfen aus und nennt die Ansicht wieder „Modell“; neue Blätter beginnen leer wie zuvor.
+- Makros: Ein eigenes Makro-Feature wurde nicht ergänzt. Die Blöcke von RelayCAD (Menü Blöcke: Block/Gerät als Datei speichern, wieder laden, Symbolordner) sind das, was EPLANs Fenstermakros am nächsten kommt.
+
 ## 1.7.5 (RelayCAD)
 - Änderung: **Ein Blatt ist eine Seite, wie in EPLAN.** Der Ansichtsknopf „Modell“ heißt jetzt **Seite**, und der Hinweis sagt, dass Layout eine fortgeschrittene, optionale Druckseite ist. Es wurde nichts entfernt.
 - Neu: **Ein neues Blatt beginnt mit Rahmen, Schriftkopf und Koordinatenraster des aktuellen Blatts** (nicht, wenn dieses ein Berichtsblatt ist).

@@ -1,5 +1,12 @@
 # Changes
 
+## 1.7.6 (RelayCAD)
+- New: **Interface style** (Settings > Interface style). **EPLAN style** is the default; **Classic** brings back the original interface at any time, without a restart. Nothing is removed in either style; the style only decides what the interface shows.
+- New (EPLAN style): **device navigator** at the bottom of the sheet list. It lists the devices of the open sheet (tag and type, sorted K1, K2, K10 ...); double-click selects a device and centres it in the drawing.
+- New (EPLAN style): **sheet types now do something.** Choosing "Panel layout" in the sheet properties sets grid and snap to 10 mm; "Circuit diagram" and "Overview" use 5 mm. A new sheet copies the coordinate grid only from a circuit diagram sheet (frame and title block always).
+- The Classic style hides the Type column, the location header rows, the device navigator, the hint line next to the view buttons, and calls the view "Model" again; new sheets start blank, as before.
+- Macros: no separate macro feature was added. RelayCAD's Blocks (Blocks menu: save a block/device to a file, load it again, symbol folders) are the closest existing thing to EPLAN's window macros.
+
 ## 1.7.5 (RelayCAD)
 - Change: **a sheet is a page, like in EPLAN.** The view button "Model" is now called **Page**, and the hint says that Layout is an advanced, optional print page. Nothing was removed.
 - New: **a new sheet starts with the frame, title block and coordinate grid of the sheet you were on** (not when that sheet is a report sheet).

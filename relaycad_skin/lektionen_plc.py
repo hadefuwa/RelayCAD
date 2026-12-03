@@ -60,7 +60,8 @@ def l3(w):
     w.info(("How RelayCAD is organised", "So ist RelayCAD aufgebaut"),
            ("A project is a set of sheets (the list on the left). Each sheet is one page, like one page "
             "of a paper drawing set. You draw on a sheet in the Page view (the \"Page\" button at the "
-            "bottom), which shows your page at its real size: white paper, grid, everything outside it is "
+            "bottom, called \"Model\" in the Classic interface style), which shows your page at its real "
+            "size: white paper, grid, everything outside it is "
             "not printed. The Layout1 button next to it is an advanced, optional print page with viewports "
             "(windows at a chosen scale); it stays blank until you add one, and a normal circuit diagram "
             "never needs it. Stay on Page. A new sheet starts with the frame, title block and coordinate "

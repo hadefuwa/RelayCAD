@@ -117,6 +117,13 @@ class Seitenleiste(ttk.Frame):
     # Construction
     # ---------------------------------------------------------
     def _bauen(self):
+        try:
+            if getattr(self, "_gt_after", None):
+                self.after_cancel(self._gt_after)      # the device list timer of the old build
+        except Exception:
+            pass
+        self._gt_after = None
+        self.geraete_tree = None
         for w in self.winfo_children():
             w.destroy()
         self._wrap_labels = []
@@ -164,6 +171,8 @@ class Seitenleiste(ttk.Frame):
         self.tree.column("name", width=84, anchor=tk.W)
         self.tree.column("art", width=104, anchor=tk.W)
         self.tree.column("ort", width=56, anchor=tk.CENTER)
+        if not app._eplan():            # classic style: the original three columns
+            self.tree.configure(displaycolumns=("nr", "name", "ort"))
         sb = ttk.Scrollbar(tf, orient=tk.VERTICAL, command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -192,6 +201,35 @@ class Seitenleiste(ttk.Frame):
         self._wrap_label(self.f_blaetter, text=tr("sb.hinweis"),
                          style="Hint.TLabel").pack(anchor=tk.W, pady=(6, 0))
 
+        # --- Device navigator (EPLAN style): the devices of the open sheet, click to find one ---
+        self._geraete_sig = None
+        if app._eplan():
+            gf = ttk.Frame(self.f_blaetter)
+            gf.pack(fill=tk.X, pady=(8, 0))
+            kopf = ttk.Frame(gf)
+            kopf.pack(fill=tk.X)
+            ttk.Label(kopf, text=tr("sb.geraete"), style="Title.TLabel").pack(side=tk.LEFT)
+            ttk.Button(kopf, text="↻", width=2, padding=(2, 0),
+                       command=self.geraete_aktualisieren).pack(side=tk.RIGHT)
+            gt = ttk.Frame(gf)
+            gt.pack(fill=tk.X, pady=(3, 0))
+            self.geraete_tree = ttk.Treeview(gt, columns=("ind", "typ"), show="headings",
+                                             height=6, selectmode="browse")
+            self.geraete_tree.heading("ind", text=tr("sb.geraete.ind"))
+            self.geraete_tree.heading("typ", text=tr("sb.geraete.typ"))
+            self.geraete_tree.column("ind", width=70, anchor=tk.W)
+            self.geraete_tree.column("typ", width=140, anchor=tk.W)
+            gs = ttk.Scrollbar(gt, orient=tk.VERTICAL, command=self.geraete_tree.yview)
+            self.geraete_tree.configure(yscrollcommand=gs.set)
+            self.geraete_tree.pack(side=tk.LEFT, fill=tk.X, expand=True)
+            gs.pack(side=tk.RIGHT, fill=tk.Y)
+            self._geraete_el = {}
+            self.geraete_tree.bind("<Double-Button-1>", self._geraet_gewaehlt)
+            self.geraete_tree.bind("<Return>", self._geraet_gewaehlt)
+            self._wrap_label(gf, text=tr("sb.geraete.hinweis"),
+                             style="Hint.TLabel").pack(anchor=tk.W, pady=(3, 0))
+            self._geraete_takt()
+
         self.aktualisieren()
         self.undo_redo_setzen(self._undo_ok, self._redo_ok)
 
@@ -206,6 +244,46 @@ class Seitenleiste(ttk.Frame):
         self._undo_ok, self._redo_ok = bool(undo_ok), bool(redo_ok)
         self.btn_undo.state(["!disabled"] if undo_ok else ["disabled"])
         self.btn_redo.state(["!disabled"] if redo_ok else ["disabled"])
+
+    # ---------------------------------------------------------
+    # Device navigator
+    # ---------------------------------------------------------
+    def _geraete_takt(self):
+        """Keeps the device list current (cheap: only redraws the list when it changed)."""
+        try:
+            if not self.winfo_exists() or getattr(self, "geraete_tree", None) is None:
+                return
+            self.geraete_aktualisieren()
+            self._gt_after = self.after(1500, self._geraete_takt)
+        except tk.TclError:
+            pass
+
+    def geraete_aktualisieren(self):
+        tree = getattr(self, "geraete_tree", None)
+        if tree is None:
+            return
+        try:
+            liste = self.app.geraete_liste()
+        except Exception:
+            liste = []
+        sig = tuple((i, t, id(e)) for i, t, e in liste)
+        if sig == self._geraete_sig:
+            return
+        self._geraete_sig = sig
+        self._geraete_el = {}
+        tree.delete(*tree.get_children())
+        for n, (ind, typ, el) in enumerate(liste):
+            iid = str(n)
+            self._geraete_el[iid] = el
+            tree.insert("", "end", iid=iid, values=(ind, typ))
+
+    def _geraet_gewaehlt(self, event=None):
+        tree = getattr(self, "geraete_tree", None)
+        if tree is None:
+            return
+        sel = tree.selection()
+        if sel and sel[0] in self._geraete_el:
+            self.app.geraet_anzeigen(self._geraete_el[sel[0]])
 
     @staticmethod
     def _art(b):
@@ -239,8 +317,9 @@ class Seitenleiste(ttk.Frame):
             vorhanden = self.tree.get_children()
             # header rows (like EPLAN's location structure) wherever the location changes;
             # the sheet order itself is never changed
-            sig = tuple(b.einbauort for b in p.blaetter)
-            mit_kopf = any(sig)
+            eplan = self.app._eplan()
+            sig = (eplan,) + tuple(b.einbauort for b in p.blaetter)
+            mit_kopf = eplan and any(sig[1:])
             vorhanden_blaetter = [i for i in vorhanden if i.isdigit()]
             if len(vorhanden_blaetter) != len(p.blaetter) or getattr(self, "_ort_sig", None) != sig:
                 for item in vorhanden:
