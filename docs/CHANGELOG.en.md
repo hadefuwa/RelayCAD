@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.8 (RelayCAD)
+- Change (EPLAN style): **the toolbar is lighter.** Sheet size, Page view, Frame + title block, Clear sheet and the background and grid colours moved into the sheet properties (F2, "Page setup" box), because you set them once per sheet. Without a project, F2 opens just the Page setup. The Classic style keeps them on the toolbar.
+- Tutorial 3 now also explains the bars at the bottom (coordinates, OSNAP, SNAP, ORTHO, GRID, DOTTED, LWT, grid and snap spacing, command line).
+
 ## 1.7.7 (RelayCAD)
 - Change: **Tutorial 3 reworked.** It now explains the screen (sheet list, Page vs. Layout1), names and types the first sheet, fills in the plant data, inserts the frame and title block, adds a second sheet that inherits them, places the coordinate grid on the circuit sheet and introduces the device navigator. Each step has a skip button.
 - Lesson 4's "empty sheet" check ignores a copied coordinate grid.

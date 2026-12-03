@@ -97,7 +97,7 @@ from relaycad.model.core import (
 from relaycad.ui.dialogs import (
     farbe_waehlen, VON_LAYER,
     LICENSE_TEXT, zeige_lizenz_fenster,
-    _LayoutNameDialog, BlattEigenschaftenDialog, PropertiesDialog, ViewportDialog,
+    _LayoutNameDialog, BlattEigenschaftenDialog, SeiteEinrichtenDialog, PropertiesDialog, ViewportDialog,
     LayerDialog, LayerEditDialog, TextDialog, ArrayDialog, SchraffurDialog, DruckDialog,
     _BlockNameDialog, _BlockAuswahlDialog, BlockBrowserDialog,
     BlockSpeichernDialog, ImportZielDialog, XrefDialog,
@@ -2115,6 +2115,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._befehl_knopf(tb3, "reset", FARBEN["cyan"],
                            self._reset_view, "tb.reset")
 
+        self._farb_rahmen = ttk.Frame(tb3)
+        self._farb_rahmen.pack(side=tk.LEFT)
+        tb3 = self._farb_rahmen          # background / grid colour: in EPLAN style only in the sheet properties
         ttk.Separator(tb3, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
         ttk.Label(tb3, text=tr("tb.hintergrund"), style="Title.TLabel").pack(side=tk.LEFT)
         bg_aktuell = self.bg_layout if self._ist_layout() else self.bg_modell
@@ -2568,7 +2571,18 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         def zeige(widgets):
             for w in widgets:
                 w.pack(side=tk.LEFT, padx=2, before=self._tb3_anker)
-        zeige(self.layout_widgets if self._ist_layout() else self.basis_widgets)
+        eplan = self._eplan()
+        setup = {self.lbl_fmt, self.cb_fmt, self.btn_rahmen, self.btn_blatt_clear,
+                 self.chk_blatt, self.lbl_fmt2, self.cb_fmt2, self.btn_rahmen2}
+        zeige([w for w in (self.layout_widgets if self._ist_layout() else self.basis_widgets)
+               if not (eplan and w in setup)])      # EPLAN style: set up once, in the sheet properties
+        try:
+            if eplan:
+                self._farb_rahmen.pack_forget()
+            elif not self._farb_rahmen.winfo_manager():
+                self._farb_rahmen.pack(side=tk.LEFT)
+        except (AttributeError, tk.TclError):
+            pass
         if hasattr(self, "_fmt_var"):
             self._fmt_var.set(self.layout_format)
         if hasattr(self, "_blatt_var"):
@@ -11610,6 +11624,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             return
         p = self.projekt
         if p is None:
+            if self._eplan():
+                SeiteEinrichtenDialog(self.root, self)       # no project: only the page setup
+                return
             self.status.set(tr("msg.projekt.kein_projekt"))
             return
         if index is None or not (0 <= index < len(p.blaetter)):
@@ -11623,7 +11640,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         res = BlattEigenschaftenDialog(
             self.root, tr("msg.blatt.umbenennen"), b.name, b.einbauort, orte,
             mit_ort=not b.bericht, art=b.art or standard_art,
-            beschreibung=b.beschreibung, art_vorschlaege=arten).result
+            beschreibung=b.beschreibung, art_vorschlaege=arten,
+            app=self if (self._eplan() and not b.bericht and index == p.aktiv) else None).result
         if res is None:
             return
         name, ort, art, beschr = res

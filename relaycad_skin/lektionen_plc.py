@@ -162,12 +162,15 @@ def l3(w):
         return any(TB.is_title_block(e) for e in a.layout_elemente)
 
     w.add(titel=_x("Add the frame and title block", "Rahmen und Schriftkopf einfügen"),
-          text=_x("Press \"Frame + title block\" in the toolbar above the drawing (or Insert > Frame + "
-                  "title block) and pick the built-in title block. The frame is the border of the sheet; "
+          text=_x("Press F2 and use \"Frame + title block\" in the Page setup box of the sheet properties "
+                  "(or Insert > Frame + title block), then pick the built-in title block. The same box "
+                  "holds the sheet size (A4, A3 ...) and the colours. The frame is the border of the sheet; "
                   "the title block is the table at its bottom right with project, title, date, drawn by, "
                   "sheet, scale and page. Most of it fills itself from the plant data.",
-                  "Klicke \"Rahmen + Schriftkopf\" in der Werkzeugleiste über der Zeichnung (oder Einfügen > "
-                  "Rahmen + Schriftkopf) und wähle den eingebauten Schriftkopf. Der Rahmen ist der Rand "
+                  "Drücke F2 und nutze \"Rahmen + Schriftkopf\" im Bereich Seite einrichten der "
+                  "Blatteigenschaften (oder Einfügen > Rahmen + Schriftkopf) und wähle dann den "
+                  "eingebauten Schriftkopf. Im selben Bereich stehen Blattgröße (A4, A3 ...) und "
+                  "Farben. Der Rahmen ist der Rand "
                   "des Blatts; der Schriftkopf ist die Tabelle unten rechts mit Projekt, Titel, Datum, "
                   "Gezeichnet, Blatt, Maßstab und Seite. Das meiste füllt sich aus den Anlagendaten."),
           ziel=lambda: knopf_rect("btn_rahmen2"),
@@ -218,6 +221,31 @@ def l3(w):
                "liegt (\"3.C4\" = Blatt 3, Spalte C, Zeile 4). Wähle {menu.elektro} > "
                "{menu.elektro.koordinatenfeld} und setze es, wie die Statusleiste es verlangt."),
               Koordinatenfeld, 1, key="koordinatenfeld")
+
+    # ---- the bars at the bottom
+    w.info(("The bars at the bottom: snap and grid", "Die Leisten unten: Fang und Raster"),
+           ("The line of numbers shows where the mouse is (X and Y in mm), the zoom, the layer and how many "
+            "objects are selected. The buttons under it are switches; blue means on. OSNAP (F3) snaps to "
+            "points on objects: End, Mid, Cen, Int, Quad, Perp. SNAP (F9) snaps to the grid, and Grid and "
+            "Snap set its spacing in mm. ORTHO (F8) locks lines to horizontal or vertical. GRID (F7) shows "
+            "the grid, DOTTED draws it as dots, LWT shows line weights. The button on the left hides the "
+            "sheet list.",
+            "Die Zahlenzeile zeigt, wo die Maus steht (X und Y in mm), den Zoom, den Layer und wie viele "
+            "Objekte gewählt sind. Die Knöpfe darunter sind Schalter; blau heißt an. OSNAP (F3) rastet an "
+            "Punkten von Objekten ein: End, Mid, Cen, Int, Quad, Perp. SNAP (F9) rastet am Raster ein, "
+            "Raster und Fang stellen den Abstand in mm ein. ORTHO (F8) zwingt Linien waagerecht oder "
+            "senkrecht. RASTER (F7) zeigt das Raster, PUNKTE zeichnet es als Punkte, LWT zeigt "
+            "Linienstärken. Der Knopf links blendet die Blattliste aus."),
+           ziel=lambda: t._rect(a._statusbar_frame))
+    w.info(("The command line", "Die Befehlszeile"),
+           ("Below the view buttons is the command line. You can type a command or exact coordinates there "
+            "(for example 100,50 and Enter) instead of clicking. The blue text next to it always says what "
+            "the tool you chose expects next, so read it when you are unsure what to click.",
+            "Unter den Ansichtsknöpfen steht die Befehlszeile. Dort kannst du statt zu klicken einen Befehl "
+            "oder genaue Koordinaten eintippen (zum Beispiel 100,50 und Eingabe). Der blaue Text daneben "
+            "sagt immer, was das gewählte Werkzeug als Nächstes erwartet; lies ihn, wenn du nicht weißt, "
+            "was du anklicken sollst."),
+           ziel=lambda: t._rect(a.frame_eingabe))
 
     # ---- 7 naming scheme and the device navigator
     w.info(("A designation scheme", "Ein Betriebsmittelkennzeichen-Schema"),

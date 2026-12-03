@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.8 (RelayCAD)
+- Änderung (EPLAN-Stil): **Die Werkzeugleiste ist aufgeräumter.** Blattgröße, Blattansicht, Rahmen + Schriftkopf, Blatt leeren sowie Hintergrund- und Rasterfarbe sind in die Blatteigenschaften (F2, Bereich „Seite einrichten“) gewandert, weil man sie nur einmal pro Blatt einstellt. Ohne Projekt öffnet F2 nur das Einrichten der Seite. Der klassische Stil behält sie in der Werkzeugleiste.
+- Tutorial 3 erklärt jetzt auch die Leisten unten (Koordinaten, OSNAP, SNAP, ORTHO, RASTER, PUNKTE, LWT, Raster- und Fangabstand, Befehlszeile).
+
 ## 1.7.7 (RelayCAD)
 - Änderung: **Tutorial 3 überarbeitet.** Es erklärt jetzt den Bildschirm (Blattliste, Seite und Layout1), benennt und typisiert das erste Blatt, füllt die Anlagendaten, fügt Rahmen und Schriftkopf ein, legt ein zweites Blatt an, das sie erbt, setzt das Koordinatenraster auf das Schaltplanblatt und stellt den Geräte-Navigator vor. Jeder Schritt hat einen Überspringen-Knopf.
 - Die Prüfung „leeres Blatt“ in Lektion 4 ignoriert ein kopiertes Koordinatenraster.

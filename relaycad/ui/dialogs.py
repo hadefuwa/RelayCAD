@@ -694,6 +694,54 @@ class OeffnungDialog(tk.Toplevel):
         self.destroy()
 
 
+def blatt_einrichten_bereich(parent, app):
+    """The page setup (sheet size, page view, frame + title block, clear, colours) as one
+    block of controls; EPLAN style keeps it here instead of on the toolbar."""
+    box = ttk.LabelFrame(parent, text=tr("dlg.blatt.einrichten"), padding=8)
+    zeile = ttk.Frame(box)
+    zeile.pack(fill=tk.X)
+    ttk.Label(zeile, text=tr("tb.blattformat")).pack(side=tk.LEFT)
+    cb = ttk.Combobox(zeile, textvariable=app._fmt_var,
+                      values=list(ZEICHNUNGSFORMATE.keys()), width=16, state="readonly")
+    cb.pack(side=tk.LEFT, padx=6)
+    cb.bind("<<ComboboxSelected>>", app._layout_format_gewaehlt)
+    if not app._ist_layout():
+        ttk.Checkbutton(box, text=tr("tb.blattansicht"), variable=app._blatt_var,
+                        command=app.blatt_modus_umschalten).pack(anchor=tk.W, pady=(6, 0))
+    zeile2 = ttk.Frame(box)
+    zeile2.pack(fill=tk.X, pady=(6, 0))
+    ttk.Button(zeile2, text=tr("tb.rahmen"), command=app.rahmen_einfuegen).pack(side=tk.LEFT)
+    ttk.Button(zeile2, text=tr("tb.blatt_leeren"),
+               command=app.blatt_leeren).pack(
+        side=tk.LEFT, padx=6)
+    zeile3 = ttk.Frame(box)
+    zeile3.pack(fill=tk.X, pady=(6, 0))
+    ttk.Button(zeile3, text=tr("tb.hintergrund") + "...",
+               command=lambda: app.bg_waehlen("layout" if app._ist_layout() else "modell")
+               ).pack(side=tk.LEFT)
+    ttk.Button(zeile3, text=tr("tb.rasterfarbe") + "...",
+               command=app.raster_farbe_waehlen).pack(side=tk.LEFT, padx=6)
+    return box
+
+
+class SeiteEinrichtenDialog(tk.Toplevel):
+    """Page setup on its own (no project open, so there is no sheet properties window)."""
+
+    def __init__(self, parent, app):
+        super().__init__(parent)
+        self.title(tr("dlg.blatt.einrichten"))
+        self.transient(parent)
+        _modal(self)
+        self.configure(bg=FARBEN["bg_mittel"])
+        f = ttk.Frame(self, padding=12)
+        f.pack(fill=tk.BOTH, expand=True)
+        blatt_einrichten_bereich(f, app).pack(fill=tk.X)
+        ttk.Button(f, text=tr("dlg.ok"), command=self.destroy).pack(pady=10)
+        self.bind("<Return>", lambda ev: self.destroy())
+        self.bind("<Escape>", lambda ev: self.destroy())
+        self.wait_window(self)
+
+
 # ============================================================
 # Sheet properties (name + installation location)
 # ============================================================
@@ -702,11 +750,11 @@ class BlattEigenschaftenDialog(tk.Toplevel):
     result = (name, einbauort, art, beschreibung) or None."""
 
     def __init__(self, parent, titel, name, einbauort="", vorschlaege=(),
-                 mit_ort=True, art="", beschreibung="", art_vorschlaege=()):
+                 mit_ort=True, art="", beschreibung="", art_vorschlaege=(), app=None):
         super().__init__(parent)
         self.result = None
         self.title(titel)
-        self.geometry("440x370")
+        self.geometry("440x370" if app is None else "460x560")
         self.transient(parent)
         _modal(self)
         self.configure(bg=FARBEN["bg_mittel"])
@@ -738,6 +786,8 @@ class BlattEigenschaftenDialog(tk.Toplevel):
         ttk.Entry(f, textvariable=self.beschr_var, width=40,
                   state="normal" if mit_ort else "disabled").pack(
             fill=tk.X, pady=(2, 2))
+        if app is not None:
+            blatt_einrichten_bereich(f, app).pack(fill=tk.X, pady=(10, 0))
         bf = ttk.Frame(f)
         bf.pack(pady=10)
         ttk.Button(bf, text=tr("dlg.ok"), command=self._ok).pack(side=tk.LEFT, padx=4)
