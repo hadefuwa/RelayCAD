@@ -1,5 +1,12 @@
 # Changes
 
+## 1.7.4 (RelayCAD)
+- Change: **Every sheet is a page of its chosen size.** Page view is now on for all sheets, including older ones that still showed the endless grid; turn it off under View if you want the old behaviour (the choice is remembered per sheet). When an older sheet is opened and some of its objects lie outside the page, the status bar says how many, because those are not printed in full.
+- New: the sheet list has a **Type** column that shows the sheet type chosen in the sheet properties (it is only a label).
+- New: a one-line hint next to the Model / Layout1 buttons says what each view is.
+- Change: Tutorial 3 now starts with "How RelayCAD is organised" (project, sheets, Model, optional Layout), explains the coordinate grid in plain words, and says what the sheet type is.
+- Fix: printing the whole project skips empty drawing sheets again (and reports them) also in page view.
+
 ## 1.7.3 (RelayCAD)
 - New: **The tutorial card can be moved.** Drag it by its text and it stays where you put it for the rest of the tour, so you can move it out of the way. When a menu is open the card also keeps clear of it.
 - Fix: tutorial steps that ask you to name the first sheet (Tutorial 2 and the PLC series) and to fill in the plant data now complete by themselves when the sheet is already called that, or the plant and customer are already filled in. Before, the step waited for a change that could never happen.

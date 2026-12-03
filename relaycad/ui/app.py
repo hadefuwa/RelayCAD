@@ -651,8 +651,24 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         v["oy"] = (ch + h * z) / 2
         self.redraw()
 
+    def _blatt_ausserhalb_melden(self):
+        """An older sheet opened as a page: say how much of it lies outside the page."""
+        try:
+            if not self._blatt_modell():
+                return
+            b, h = self._blatt_groesse()
+            n = 0
+            for e in self.elemente:
+                x1, y1, x2, y2 = e.bbox()
+                if x1 < -0.01 or y1 < -0.01 or x2 > b + 0.01 or y2 > h + 0.01:
+                    n += 1
+            if n:
+                self.status.set(tr("msg.blattansicht.ausserhalb", n=n, format=self.layout_format))
+        except Exception:
+            pass
+
     def blatt_modus_umschalten(self):
-        """View > page view: the model as a page of the chosen sheet size, or the endless area."""
+        """View > page view:the model as a page of the chosen sheet size, or the endless area."""
         try:
             self.blatt_modus = bool(self._blatt_var.get())
         except (AttributeError, tk.TclError):
@@ -2056,10 +2072,20 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         ttk.Label(self.layout_switcher_frame, text=tr("tb.ansicht"),
                   style="Title.TLabel").pack(side=tk.LEFT, padx=(0, 4))
 
-        ttk.Radiobutton(self.layout_switcher_frame,
-                        text=tr("layout.switcher.modell"), value="modell",
-                        variable=self.ansicht,
-                        command=self.ansicht_wechseln).pack(side=tk.LEFT)
+        rb_modell = ttk.Radiobutton(self.layout_switcher_frame,
+                                    text=tr("layout.switcher.modell"), value="modell",
+                                    variable=self.ansicht,
+                                    command=self.ansicht_wechseln)
+        rb_modell.pack(side=tk.LEFT)
+        try:
+            Tooltip(rb_modell, tr("layout.switcher.hinweis"))
+        except Exception:
+            pass
+        try:                           # one line that says what the two views are
+            ttk.Label(self.layout_switcher_frame, text=tr("layout.switcher.hinweis"),
+                      style="Hint.TLabel").pack(side=tk.RIGHT, padx=(8, 0))
+        except tk.TclError:
+            pass
 
         ttk.Separator(self.layout_switcher_frame, orient=tk.VERTICAL).pack(
             side=tk.LEFT, fill=tk.Y, padx=6)
@@ -10400,8 +10426,12 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.aktives_layout = int(daten.get("aktives_layout", 0))
         if self.aktives_layout >= len(self.layouts):
             self.aktives_layout = len(self.layouts) - 1
-        self.blatt_modus = bool(daten.get("blatt_modus", False))     # old files stay as they were
+        # every sheet is a page of its chosen size; the key is "blattansicht" (the earlier
+        # "blatt_modus" was False for all files that had not been opened with page view yet)
+        self.blatt_modus = bool(daten.get("blattansicht", True))
         self._blatt_var.set(self.blatt_modus)
+        if self.blatt_modus and "blattansicht" not in daten:
+            self.root.after(400, self._blatt_ausserhalb_melden)
         gespeicherte_ansicht = daten.get("ansicht", "modell")
         if gespeicherte_ansicht.startswith("layout"):
             idx = 0
@@ -10570,7 +10600,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             "massstab": self.massstab.get(),
             "bg_modell": "#120a1f",            # background is a program setting (not saved)
             "layout_format": self.layout_format,
-            "blatt_modus": bool(self.blatt_modus),
+            "blattansicht": bool(self.blatt_modus),
             "bg_layout": Layout.STANDARD_BG,
             "raster_mm": self._zahl(self.raster_mm, 5.0),
             "fang_mm": self._zahl(self.fang_mm, 5.0),
@@ -10602,7 +10632,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             "massstab": self.massstab.get(),
             "bg_modell": "#120a1f",
             "layout_format": fmt,
-            "blatt_modus": True,                 # new sheets start as a page of the chosen size
+            "blattansicht": True,                # new sheets start as a page of the chosen size
             "bg_layout": bg_l,
             "raster_mm": self._zahl(self.raster_mm, 5.0),
             "fang_mm": self._zahl(self.fang_mm, 5.0),
@@ -12399,7 +12429,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 elemente=elemente, layers=layers, layouts=layouts,
                 aktives_layout=ak, _einh_faktor=lambda: faktor,
                 dezimalkomma=SimpleNamespace(get=lambda: komma),
-                blatt_modus=bool(daten.get("blatt_modus", False)),
+                blatt_modus=bool(daten.get("blattansicht", True)),
                 bericht=p.blaetter[index].bericht)
         except Exception as ex:
             print(f"[RelayCAD] Blatt {index + 1} nicht lesbar: {ex}")

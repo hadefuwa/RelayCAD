@@ -154,14 +154,16 @@ class Seitenleiste(ttk.Frame):
 
         tf = ttk.Frame(self.f_blaetter)
         tf.pack(fill=tk.BOTH, expand=True)
-        self.tree = ttk.Treeview(tf, columns=("nr", "name", "ort"),
+        self.tree = ttk.Treeview(tf, columns=("nr", "name", "art", "ort"),
                                  show="headings", selectmode="extended")
         self.tree.heading("nr", text=tr("sb.spalte_nr"))
         self.tree.heading("name", text=tr("sb.spalte_name"))
-        self.tree.column("nr", width=46, anchor=tk.CENTER, stretch=False)
+        self.tree.column("nr", width=40, anchor=tk.CENTER, stretch=False)
+        self.tree.heading("art", text=tr("sb.spalte_art"))
         self.tree.heading("ort", text=tr("sb.spalte_ort"))
-        self.tree.column("name", width=110, anchor=tk.W)
-        self.tree.column("ort", width=80, anchor=tk.CENTER)
+        self.tree.column("name", width=100, anchor=tk.W)
+        self.tree.column("art", width=76, anchor=tk.W)
+        self.tree.column("ort", width=56, anchor=tk.CENTER)
         sb = ttk.Scrollbar(tf, orient=tk.VERTICAL, command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -205,6 +207,14 @@ class Seitenleiste(ttk.Frame):
         self.btn_undo.state(["!disabled"] if undo_ok else ["disabled"])
         self.btn_redo.state(["!disabled"] if redo_ok else ["disabled"])
 
+    @staticmethod
+    def _art(b):
+        """Sheet type shown in the list: the chosen type, or the default for drawing sheets
+        (report sheets - parts list, cable plan ... - show nothing)."""
+        if b.art:
+            return b.art
+        return "" if b.bericht else tr("rep.art.zeichnung")
+
     def aktualisieren(self):
         """Update the sheet list from app.projekt.
 
@@ -232,10 +242,10 @@ class Seitenleiste(ttk.Frame):
                     self.tree.delete(item)
                 for i, b in enumerate(p.blaetter):
                     self.tree.insert("", "end", iid=str(i),
-                                     values=(p.nummer(i), b.name, b.einbauort))
+                                     values=(p.nummer(i), b.name, self._art(b), b.einbauort))
             else:
                 for i, b in enumerate(p.blaetter):
-                    self.tree.item(str(i), values=(p.nummer(i), b.name, b.einbauort))
+                    self.tree.item(str(i), values=(p.nummer(i), b.name, self._art(b), b.einbauort))
             if p.blaetter and 0 <= p.aktiv < len(p.blaetter):
                 if len(self.tree.selection()) <= 1 and \
                         self.tree.selection() != (str(p.aktiv),):

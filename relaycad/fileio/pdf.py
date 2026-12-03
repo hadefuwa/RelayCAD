@@ -377,6 +377,9 @@ def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
             q = "layout" if getattr(ctx, "bericht", None) else quelle
             if q == "layout" and not getattr(ctx, "bericht", None) and _layout_leer_modell_da(ctx):
                 q = "modell"                    # nothing was set up on paper: print the drawing itself
+            if q == "modell" and not getattr(ctx, "bericht", None) and not ctx.elemente:
+                uebersprungen.append(name)      # an empty drawing sheet is skipped and reported
+                continue
             seiten.append(pdf_seite_erzeugen(ctx, q, farbig, vp_rahmen))
         except Exception:
             uebersprungen.append(name)

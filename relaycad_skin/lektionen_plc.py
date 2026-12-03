@@ -57,6 +57,18 @@ def l3(w):
              "Anlagendaten, Koordinatenraster und ein Namensschema für Geräte. Etwa zehn Minuten. "
              "Alle späteren Lektionen bauen darauf auf."))
     w.projekt()
+    w.info(("How RelayCAD is organised", "So ist RelayCAD aufgebaut"),
+           ("A project is a set of sheets (the list on the left). Each sheet is one page, like one page "
+            "of a paper drawing set. You draw on a sheet in the Model view, which shows your page at its "
+            "real size: white paper, grid, everything outside it is not printed. The Layout1 button at the "
+            "bottom is an optional extra print page with viewports (windows at a chosen scale); it stays "
+            "blank until you add one, and a normal circuit diagram never needs it. Stay in Model.",
+            "Ein Projekt ist eine Menge von Blättern (die Liste links). Jedes Blatt ist eine Seite, wie "
+            "eine Seite eines Papier-Plansatzes. Gezeichnet wird im Modell, das dein Blatt in "
+            "Originalgröße zeigt: weißes Papier, Raster, alles außerhalb wird nicht gedruckt. Der Knopf "
+            "Layout1 unten ist eine optionale Druckseite mit Ansichtsfenstern (Maßstäbe); sie bleibt "
+            "leer, bis du eins einfügst, und ein normaler Stromlaufplan braucht sie nie. Bleibe im Modell."),
+           ziel=lambda: t._rect(t.app.layout_switcher_frame))
 
     def blattname():
         p = projekt(t)
@@ -90,17 +102,25 @@ def l3(w):
 
     w.info(("The title block", "Der Schriftkopf"),
            ("{menu.projekt} > {menu.projekt.tbfelder} lets you add fields such as drawn by, checked by and revision. "
-            "Sheet types matter too: use one sheet per circuit, one for the panel layout and one overview "
-            "sheet. Name sheets by what they show (\"M1 conveyor VFD\", not \"Sheet 4\").",
+            "Use one sheet per circuit, one for the panel layout and one overview sheet, and name sheets by "
+            "what they show (\"M1 conveyor VFD\", not \"Sheet 4\"). The sheet type you can pick in the sheet "
+            "properties (F2) is only a label: it appears in the Type column of the sheet list so you can "
+            "tell sheets apart, it does not change the drawing.",
             "Mit {menu.projekt} > {menu.projekt.tbfelder} fügst du Felder wie gezeichnet, geprüft und Revision hinzu. "
-            "Auch die Blattarten zählen: ein Blatt je Stromkreis, eins für den Schrankaufbau und ein "
-            "Übersichtsblatt. Benenne Blätter nach ihrem Inhalt (\"M1 Förderer FU\", nicht \"Blatt 4\")."),
+            "Nimm ein Blatt je Stromkreis, eins für den Schrankaufbau und ein Übersichtsblatt und benenne "
+            "Blätter nach ihrem Inhalt (\"M1 Förderer FU\", nicht \"Blatt 4\"). Die Blattart in den "
+            "Blatteigenschaften (F2) ist nur eine Beschriftung: Sie steht in der Spalte Art der Blattliste, "
+            "damit du Blätter unterscheiden kannst, und ändert die Zeichnung nicht."),
            ziel=lambda: t._rect_menue(1))
     w.zaehlen(("Add a coordinate grid", "Koordinatenraster hinzufügen"),
-              ("Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the status bar asks. Columns and rows "
-               "let cross references say where a contact is (for example 3.C4).",
-               "Wähle {menu.elektro} > {menu.elektro.koordinatenfeld} und setze es, wie die Statusleiste es verlangt. Spalten "
-               "und Zeilen sagen den Querverweisen, wo ein Kontakt liegt (zum Beispiel 3.C4)."),
+              ("The coordinate grid is the column letters and row numbers around the sheet, like a map. "
+               "It lets a cross reference say exactly where something is (\"3.C4\" = sheet 3, column C, "
+               "row 4). Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the status bar asks; "
+               "do this on each sheet that will hold a circuit.",
+               "Das Koordinatenraster sind die Spaltenbuchstaben und Zeilennummern rund um das Blatt, wie "
+               "bei einer Landkarte. Damit sagt ein Querverweis genau, wo etwas liegt (\"3.C4\" = Blatt 3, "
+               "Spalte C, Zeile 4). Wähle {menu.elektro} > {menu.elektro.koordinatenfeld} und setze es, wie die "
+               "Statusleiste es verlangt; tu das auf jedem Blatt, das einen Stromkreis enthält."),
               Koordinatenfeld, 1, key="koordinatenfeld")
     w.info(("A designation scheme", "Ein Betriebsmittelkennzeichen-Schema"),
            ("Agree the letters once and keep them: Q = breakers and motor protection, K = contactors and "

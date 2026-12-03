@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.7.4 (RelayCAD)
+- Änderung: **Jedes Blatt ist eine Seite in der gewählten Größe.** Die Blattansicht ist jetzt für alle Blätter an, auch für ältere, die noch das endlose Raster zeigten; unter Ansicht lässt sie sich ausschalten (die Wahl wird je Blatt gemerkt). Liegen beim Öffnen eines älteren Blatts Objekte außerhalb der Seite, nennt die Statusleiste die Anzahl, denn diese werden nicht vollständig gedruckt.
+- Neu: Die Blattliste hat eine Spalte **Art** mit der in den Blatteigenschaften gewählten Blattart (nur eine Beschriftung).
+- Neu: Ein Hinweis neben den Knöpfen Modell / Layout1 sagt, was die beiden Ansichten sind.
+- Änderung: Tutorial 3 beginnt mit „So ist RelayCAD aufgebaut“ (Projekt, Blätter, Modell, optionales Layout), erklärt das Koordinatenraster einfach und sagt, was die Blattart ist.
+- Korrektur: „Projekt drucken“ überspringt leere Zeichnungsblätter wieder (und meldet sie), auch in der Blattansicht.
+
 ## 1.7.3 (RelayCAD)
 - Neu: **Die Tutorial-Karte lässt sich verschieben.** Am Text ziehen, dann bleibt sie bis zum Ende der Tour dort. Bei geöffnetem Menü hält sie außerdem Abstand dazu.
 - Korrektur: Die Tutorial-Schritte „Erstes Blatt benennen“ (Tutorial 2 und PLC-Serie) und „Anlagendaten eintragen“ gehen jetzt von selbst weiter, wenn das Blatt schon so heißt bzw. Anlage und Kunde schon eingetragen sind. Vorher wartete der Schritt auf eine Änderung, die nicht mehr möglich war.
