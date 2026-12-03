@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.7 (RelayCAD)
+- Änderung: **Tutorial 3 überarbeitet.** Es erklärt jetzt den Bildschirm (Blattliste, Seite und Layout1), benennt und typisiert das erste Blatt, füllt die Anlagendaten, fügt Rahmen und Schriftkopf ein, legt ein zweites Blatt an, das sie erbt, setzt das Koordinatenraster auf das Schaltplanblatt und stellt den Geräte-Navigator vor. Jeder Schritt hat einen Überspringen-Knopf.
+- Die Prüfung „leeres Blatt“ in Lektion 4 ignoriert ein kopiertes Koordinatenraster.
+
 ## 1.7.6 (RelayCAD)
 - Neu: **Oberflächenstil** (Einstellungen > Oberflächenstil). Standard ist der **EPLAN-Stil**; **Klassisch** bringt jederzeit die ursprüngliche Oberfläche zurück, ohne Neustart. In keinem Stil wird etwas entfernt; der Stil bestimmt nur, was die Oberfläche zeigt.
 - Neu (EPLAN-Stil): **Geräte-Navigator** unter der Blattliste. Er listet die Geräte des geöffneten Blatts (Kennzeichen und Typ, sortiert K1, K2, K10 ...); Doppelklick wählt ein Gerät aus und zentriert es in der Zeichnung.

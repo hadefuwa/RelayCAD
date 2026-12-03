@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.7 (RelayCAD)
+- Change: **Tutorial 3 reworked.** It now explains the screen (sheet list, Page vs. Layout1), names and types the first sheet, fills in the plant data, inserts the frame and title block, adds a second sheet that inherits them, places the coordinate grid on the circuit sheet and introduces the device navigator. Each step has a skip button.
+- Lesson 4's "empty sheet" check ignores a copied coordinate grid.
+
 ## 1.7.6 (RelayCAD)
 - New: **Interface style** (Settings > Interface style). **EPLAN style** is the default; **Classic** brings back the original interface at any time, without a restart. Nothing is removed in either style; the style only decides what the interface shows.
 - New (EPLAN style): **device navigator** at the bottom of the sheet list. It lists the devices of the open sheet (tag and type, sorted K1, K2, K10 ...); double-click selects a device and centres it in the drawing.

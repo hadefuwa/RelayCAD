@@ -59,6 +59,13 @@ def anzahl(t, klasse):
     return sum(1 for e in t._liste() if isinstance(e, klasse))
 
 
+def _inhalt(t):
+    """Number of drawn elements on the sheet, not counting the coordinate grid (a new sheet
+    copies the grid from the previous one, which still counts as an empty sheet)."""
+    from relaycad.model.core import Koordinatenfeld
+    return sum(1 for e in t._liste() if not isinstance(e, Koordinatenfeld))
+
+
 def wert(block, tag):
     """A device field the user really filled in (the empty form shows the tag itself)."""
     if block is None:
@@ -262,8 +269,8 @@ class Werkbank:
                          "Diese Zeichnung ist nicht leer. Öffne Datei > Neu für eine leere Zeichnung "
                          "oder Projekt > Neues Blatt, um ein Blatt zum Projekt hinzuzufügen."),
                  ziel=lambda: t._rect_menue(0),
-                 nur_wenn=lambda: len(t._liste()) > 0,
-                 fertig=lambda: len(t._liste()) == 0)
+                 nur_wenn=lambda: _inhalt(t) > 0,
+                 fertig=lambda: _inhalt(t) == 0)
 
     def blockleiste(self):
         t, a = self.t, self.a

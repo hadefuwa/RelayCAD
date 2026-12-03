@@ -48,47 +48,95 @@ def _skizze(g, t):
 @lektion(3, ("project template", "Projektvorlage"), ("project template for controls",
                                                        "Projektvorlage für Steuerungen"))
 def l3(w):
+    from relaycad.model import titleblock as TB
     t = w.t
+    a = t.app
     z = {}
-    w.intro(("Lesson 3: a project template for controls", "Lektion 3: Projektvorlage für Steuerungen"),
-            ("Before drawing circuits, set the project up once: title block, plant data, a coordinate "
-             "grid and a naming scheme for devices. About ten minutes. Every later lesson builds on it.",
-             "Bevor du Stromlaufpläne zeichnest, richtest du das Projekt einmal ein: Schriftkopf, "
-             "Anlagendaten, Koordinatenraster und ein Namensschema für Geräte. Etwa zehn Minuten. "
-             "Alle späteren Lektionen bauen darauf auf."))
+    w.intro(("Lesson 3: set up a controls project", "Lektion 3: ein Steuerungsprojekt einrichten"),
+            ("In about fifteen minutes you set up the frame every later lesson builds on: a project with "
+             "two sheets, the plant data, a title block and a coordinate grid. You will also learn what "
+             "the parts of the screen are for.",
+             "In etwa fünfzehn Minuten richtest du das Gerüst ein, auf dem alle späteren Lektionen "
+             "aufbauen: ein Projekt mit zwei Blättern, die Anlagendaten, ein Schriftkopf und ein "
+             "Koordinatenraster. Du lernst dabei auch, wofür die Bereiche des Bildschirms da sind."))
     w.projekt()
-    w.info(("How RelayCAD is organised", "So ist RelayCAD aufgebaut"),
-           ("A project is a set of sheets (the list on the left). Each sheet is one page, like one page "
-            "of a paper drawing set. You draw on a sheet in the Page view (the \"Page\" button at the "
-            "bottom, called \"Model\" in the Classic interface style), which shows your page at its real "
-            "size: white paper, grid, everything outside it is "
-            "not printed. The Layout1 button next to it is an advanced, optional print page with viewports "
-            "(windows at a chosen scale); it stays blank until you add one, and a normal circuit diagram "
-            "never needs it. Stay on Page. A new sheet starts with the frame, title block and coordinate "
-            "grid of the sheet you were on.",
-            "Ein Projekt ist eine Menge von Blättern (die Liste links). Jedes Blatt ist eine Seite, wie "
-            "eine Seite eines Papier-Plansatzes. Gezeichnet wird in der Seitenansicht (Knopf \"Seite\" unten), "
-            "die dein Blatt in Originalgröße zeigt: weißes Papier, Raster, alles außerhalb wird nicht "
-            "gedruckt. Der Knopf Layout1 daneben ist eine fortgeschrittene, optionale Druckseite mit "
-            "Ansichtsfenstern (Maßstäbe); sie bleibt leer, bis du eins einfügst, und ein normaler "
-            "Stromlaufplan braucht sie nie. Bleibe auf Seite. Ein neues Blatt beginnt mit Rahmen, "
-            "Schriftkopf und Koordinatenraster des Blatts, auf dem du warst."),
-           ziel=lambda: t._rect(t.app.layout_switcher_frame))
+
+    def eplan():
+        try:
+            return bool(a._eplan())
+        except Exception:
+            return False
+
+    def blatt():
+        p = projekt(t)
+        return p.blaetter[p.aktiv] if p is not None and p.blaetter else None
 
     def blattname():
-        p = projekt(t)
-        return p.blaetter[p.aktiv].name if p is not None else ""
+        b = blatt()
+        return b.name if b is not None else ""
 
-    w.add(titel=("Name the first sheet" if _en() else "Erstes Blatt benennen"),
+    def art():
+        b = blatt()
+        return a._art_schluessel(b.art) if b is not None else ""
+
+    def knopf_rect(name):
+        """Toolbar button of the app, if it is on screen."""
+        try:
+            wdg = getattr(a, name)
+            return t._rect(wdg) if wdg.winfo_ismapped() else None
+        except Exception:
+            return None
+
+    # ---- 1 the screen
+    w.info(("A project is a set of sheets", "Ein Projekt ist eine Menge von Blättern"),
+           ("The list on the left holds the sheets of your project. Each row is one sheet, like one page "
+            "of a paper drawing set: its number, its name, its type and, if you set one, its location in "
+            "the plant. Click a row to open that sheet.",
+            "Die Liste links enthält die Blätter deines Projekts. Jede Zeile ist ein Blatt, wie eine Seite "
+            "eines Papier-Plansatzes: Nummer, Name, Art und, falls gesetzt, der Ort in der Anlage. Ein "
+            "Klick auf eine Zeile öffnet das Blatt."),
+           ziel=lambda: t._rect_baum())
+    w.info(("You draw on the Page", "Gezeichnet wird auf der Seite"),
+           ("The big area is the sheet itself at its real size: white paper, a grid, and a grey surround. "
+            "Anything outside the white page is not printed. The Page button at the bottom is this view "
+            "(it is called Model in the Classic interface style). The Layout1 button next to it is an "
+            "advanced, optional print page with viewports at chosen scales. It stays blank until you add "
+            "a viewport, and a normal circuit diagram never needs it, so stay on Page.",
+            "Die große Fläche ist das Blatt selbst in Originalgröße: weißes Papier, ein Raster und ein "
+            "grauer Rand. Alles außerhalb der weißen Seite wird nicht gedruckt. Der Knopf Seite unten ist "
+            "diese Ansicht (im klassischen Oberflächenstil heißt er Modell). Der Knopf Layout1 daneben ist "
+            "eine fortgeschrittene, optionale Druckseite mit Ansichtsfenstern in gewählten Maßstäben. Sie "
+            "bleibt leer, bis du ein Fenster einfügst, und ein normaler Stromlaufplan braucht sie nie. "
+            "Bleibe also auf Seite."),
+           ziel=lambda: t._rect(a.layout_switcher_frame))
+
+    # ---- 2 name and type the first sheet
+    w.add(titel=_x("Name the first sheet", "Erstes Blatt benennen"),
           text=_x("Press F2 (sheet properties) and call this sheet \"Overview\". Controls projects keep "
-                  "an overview sheet in front.",
+                  "an overview sheet in front. Name sheets by what they show, never \"Sheet 4\".",
                   "Drücke F2 (Blatteigenschaften) und nenne dieses Blatt \"Übersicht\". Steuerungs"
-                  "projekte haben vorn ein Übersichtsblatt."),
+                  "projekte haben vorn ein Übersichtsblatt. Benenne Blätter nach ihrem Inhalt, nie "
+                  "\"Blatt 4\"."),
           ziel=lambda: t._rect_baum(),
           vorher=lambda: z.update(name0=blattname()),
           fertig=lambda: (blattname() != z.get("name0")
-                          or blattname().strip().lower() in ("overview", "übersicht", "uebersicht")))
+                          or blattname().strip().lower() in ("overview", "übersicht", "uebersicht")),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Give it a sheet type", "Dem Blatt eine Art geben"),
+          text=_x("Press F2 again and set Type to \"Overview\". Watch the Type column of the sheet list. "
+                  "The type says what the sheet is for, and it has an effect: a panel layout sheet sets "
+                  "grid and snap to 10 mm, circuit diagrams and overviews use 5 mm, and only a circuit "
+                  "diagram passes its coordinate grid on to new sheets.",
+                  "Drücke noch einmal F2 und setze die Art auf \"Übersicht\". Achte auf die Spalte Art der "
+                  "Blattliste. Die Art sagt, wofür das Blatt da ist, und sie wirkt: Ein Gestellansicht-"
+                  "Blatt setzt Raster und Fang auf 10 mm, Schaltpläne und Übersichten nutzen 5 mm, und "
+                  "nur ein Schaltplan gibt sein Koordinatenraster an neue Blätter weiter."),
+          ziel=lambda: t._rect_baum(),
+          nur_wenn=eplan,
+          fertig=lambda: art() == "uebersicht",
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
+    # ---- 3 plant data
     felder = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma", "gezeichnet")
 
     def daten():
@@ -96,37 +144,82 @@ def l3(w):
         return tuple(str(p.daten.get(k, "")).strip() for k in felder) if p is not None else ()
 
     w.add(titel=_x("Fill in the plant data", "Anlagendaten eintragen"),
-          text=_x("Choose {menu.projekt} > {menu.projekt.eigenschaften} and fill in at least the plant (e.g. Conveyor and pump "
-                  "station) and the customer. The title block of every sheet shows these.",
-                  "Wähle {menu.projekt} > {menu.projekt.eigenschaften} und trage mindestens Anlage (z. B. Förder- und "
-                  "Pumpstation) und Kunde ein. Der Schriftkopf jedes Blatts zeigt sie."),
+          text=_x("Open the Project menu and choose {menu.projekt.eigenschaften}. Fill in at least the "
+                  "plant (for example Conveyor and pump station) and the customer, and your name under "
+                  "{dlg.pe.f.gezeichnet} Every title block of the project shows these. If the yellow card "
+                  "covers the menu, drag it aside by its text.",
+                  "Öffne das Menü Projekt und wähle {menu.projekt.eigenschaften}. Trage mindestens die "
+                  "Anlage (zum Beispiel Förder- und Pumpstation) und den Kunden ein, und deinen Namen "
+                  "unter {dlg.pe.f.gezeichnet} Jeder Schriftkopf des Projekts zeigt sie. Verdeckt die "
+                  "gelbe Karte das Menü, ziehe sie an ihrem Text zur Seite."),
           ziel=lambda: t._rect_menue(1),
           vorher=lambda: z.update(d0=daten()),
           fertig=lambda: (daten() != z.get("d0") and any(daten())) or (len(daten()) > 1 and all(daten()[:2])),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
-    w.info(("The title block", "Der Schriftkopf"),
-           ("{menu.projekt} > {menu.projekt.tbfelder} lets you add fields such as drawn by, checked by and revision. "
-            "Use one sheet per circuit, one for the panel layout and one overview sheet, and name sheets by "
-            "what they show (\"M1 conveyor VFD\", not \"Sheet 4\"). The sheet type you can pick in the sheet "
-            "properties (F2) is only a label: it appears in the Type column of the sheet list so you can "
-            "tell sheets apart, it does not change the drawing.",
-            "Mit {menu.projekt} > {menu.projekt.tbfelder} fügst du Felder wie gezeichnet, geprüft und Revision hinzu. "
-            "Nimm ein Blatt je Stromkreis, eins für den Schrankaufbau und ein Übersichtsblatt und benenne "
-            "Blätter nach ihrem Inhalt (\"M1 Förderer FU\", nicht \"Blatt 4\"). Die Blattart in den "
-            "Blatteigenschaften (F2) ist nur eine Beschriftung: Sie steht in der Spalte Art der Blattliste, "
-            "damit du Blätter unterscheiden kannst, und ändert die Zeichnung nicht."),
+    # ---- 4 frame and title block
+    def hat_schriftkopf():
+        return any(TB.is_title_block(e) for e in a.layout_elemente)
+
+    w.add(titel=_x("Add the frame and title block", "Rahmen und Schriftkopf einfügen"),
+          text=_x("Press \"Frame + title block\" in the toolbar above the drawing (or Insert > Frame + "
+                  "title block) and pick the built-in title block. The frame is the border of the sheet; "
+                  "the title block is the table at its bottom right with project, title, date, drawn by, "
+                  "sheet, scale and page. Most of it fills itself from the plant data.",
+                  "Klicke \"Rahmen + Schriftkopf\" in der Werkzeugleiste über der Zeichnung (oder Einfügen > "
+                  "Rahmen + Schriftkopf) und wähle den eingebauten Schriftkopf. Der Rahmen ist der Rand "
+                  "des Blatts; der Schriftkopf ist die Tabelle unten rechts mit Projekt, Titel, Datum, "
+                  "Gezeichnet, Blatt, Maßstab und Seite. Das meiste füllt sich aus den Anlagendaten."),
+          ziel=lambda: knopf_rect("btn_rahmen2"),
+          fertig=hat_schriftkopf,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Title block fields", "Schriftkopf-Felder"),
+           ("Fields such as drawn by, checked by and revision come from the plant data, so you type them "
+            "once. {menu.projekt} > {menu.projekt.tbfelder} lists which fields are filled automatically and "
+            "which you type by hand. Long values shrink to fit their cell.",
+            "Felder wie Gezeichnet, Geprüft und Revision kommen aus den Anlagendaten, du tippst sie nur "
+            "einmal. {menu.projekt} > {menu.projekt.tbfelder} zeigt, welche Felder automatisch gefüllt "
+            "werden und welche du von Hand eintippst. Lange Werte werden passend verkleinert."),
            ziel=lambda: t._rect_menue(1))
-    w.zaehlen(("Add a coordinate grid", "Koordinatenraster hinzufügen"),
-              ("The coordinate grid is the column letters and row numbers around the sheet, like a map. "
-               "It lets a cross reference say exactly where something is (\"3.C4\" = sheet 3, column C, "
-               "row 4). Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the status bar asks. "
-               "New sheets you add later copy it from the sheet you are on.",
-               "Das Koordinatenraster sind die Spaltenbuchstaben und Zeilennummern rund um das Blatt, wie "
-               "bei einer Landkarte. Damit sagt ein Querverweis genau, wo etwas liegt (\"3.C4\" = Blatt 3, "
-               "Spalte C, Zeile 4). Wähle {menu.elektro} > {menu.elektro.koordinatenfeld} und setze es, wie die "
-               "Statusleiste es verlangt. Neue Blätter, die du später anlegst, übernehmen es vom aktuellen Blatt."),
+
+    # ---- 5 a second sheet
+    w.add(titel=_x("Add a second sheet", "Zweites Blatt hinzufügen"),
+          text=_x("Press the + button under the sheet list (or Project > New sheet) and name the sheet "
+                  "\"Motor circuit\". You will draw your circuits on sheets like this one.",
+                  "Klicke den Knopf + unter der Blattliste (oder Projekt > Neues Blatt) und nenne das "
+                  "Blatt \"Motorkreis\". Auf Blättern wie diesem zeichnest du deine Stromkreise."),
+          ziel=lambda: t._rect_baum(),
+          vorher=lambda: z.update(n0=len(projekt(t).blaetter) if projekt(t) is not None else 0),
+          fertig=lambda: projekt(t) is not None and len(projekt(t).blaetter) >= z.get("n0", 0) + 1,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("The new sheet is ready", "Das neue Blatt ist vorbereitet"),
+           lambda: (_x("Look at the drawing area: the new sheet already has the frame and title block of "
+                       "the first one, so every sheet looks the same. The coordinate grid was not copied "
+                       "because the first sheet is an Overview; only circuit diagram sheets carry it. "
+                       "You add the grid to this circuit sheet next.",
+                       "Sieh dir die Zeichenfläche an: Das neue Blatt hat schon Rahmen und Schriftkopf des "
+                       "ersten, so sehen alle Blätter gleich aus. Das Koordinatenraster wurde nicht "
+                       "übernommen, weil das erste Blatt eine Übersicht ist; nur Schaltplanblätter tragen "
+                       "es. Das Raster fügst du als Nächstes diesem Schaltplanblatt hinzu.")
+                    if eplan() else
+                    _x("A new sheet starts blank in the Classic interface style. Insert the frame and "
+                       "title block on it the same way as before.",
+                       "Im klassischen Oberflächenstil beginnt ein neues Blatt leer. Füge Rahmen und "
+                       "Schriftkopf genauso ein wie vorher.")))
+
+    # ---- 6 coordinate grid
+    w.zaehlen(("Add the coordinate grid", "Koordinatenraster hinzufügen"),
+              ("The coordinate grid is the column letters and row numbers around the circuit area, like a "
+               "map. It lets a cross reference say exactly where something is (\"3.C4\" = sheet 3, column "
+               "C, row 4). Choose {menu.elektro} > {menu.elektro.koordinatenfeld} and place it as the "
+               "status bar asks.",
+               "Das Koordinatenraster sind die Spaltenbuchstaben und Zeilennummern rund um den "
+               "Stromlaufbereich, wie bei einer Landkarte. Damit sagt ein Querverweis genau, wo etwas "
+               "liegt (\"3.C4\" = Blatt 3, Spalte C, Zeile 4). Wähle {menu.elektro} > "
+               "{menu.elektro.koordinatenfeld} und setze es, wie die Statusleiste es verlangt."),
               Koordinatenfeld, 1, key="koordinatenfeld")
+
+    # ---- 7 naming scheme and the device navigator
     w.info(("A designation scheme", "Ein Betriebsmittelkennzeichen-Schema"),
            ("Agree the letters once and keep them: Q = breakers and motor protection, K = contactors and "
             "relays, F = fuses and overloads, M = motors, S = push buttons and switches, B = sensors, "
@@ -138,11 +231,34 @@ def l3(w):
             "S = Taster und Schalter, B = Sensoren, H = Leuchten, X = Klemmen, A = SPS und Antriebs"
             "module, G = Netzteile, Y = Ventile. Nummeriere in jedem Buchstaben (K1, K2 ...). "
             "{menu.projekt} > {menu.projekt.nummerieren} übernimmt das Zählen."))
+
+    def navigator_rect():
+        try:
+            gt = a.seitenleiste.geraete_tree
+            return t._rect(gt.master) if gt is not None and gt.winfo_ismapped() else None
+        except Exception:
+            return None
+
+    w.add(titel=_x("The device navigator", "Der Geräte-Navigator"),
+          text=_x("This list under the sheets shows the devices on the open sheet, with their tag and "
+                  "type, sorted K1, K2, K10. It is empty now. From the next lesson on it fills as you "
+                  "place devices, and a double-click on a device selects it and brings it to the middle "
+                  "of the drawing.",
+                  "Diese Liste unter den Blättern zeigt die Geräte des geöffneten Blatts mit Kennzeichen "
+                  "und Typ, sortiert K1, K2, K10. Sie ist jetzt leer. Ab der nächsten Lektion füllt sie "
+                  "sich beim Platzieren, und ein Doppelklick auf ein Gerät wählt es aus und holt es in "
+                  "die Mitte der Zeichnung."),
+          ziel=navigator_rect, nur_wenn=lambda: eplan() and navigator_rect() is not None,
+          knoepfe=w.weiter())
+
     w.ende(("Your template is ready", "Deine Vorlage steht"),
-           ("Save the project (Ctrl+S). From now on start every control project from a copy of it. "
-            "Next: the 24 V DC supply that every control circuit hangs on.",
-            "Speichere das Projekt (Strg+S). Beginne künftig jedes Steuerungsprojekt mit einer Kopie. "
-            "Als Nächstes: die 24-V-DC-Versorgung, an der jeder Steuerstromkreis hängt."), 4)
+           ("You have a project with an Overview sheet and a circuit sheet, plant data, a title block and "
+            "a coordinate grid. Save the project (Ctrl+S) and start every later control project from a "
+            "copy of it. Next: the 24 V DC supply that every control circuit hangs on.",
+            "Du hast ein Projekt mit Übersichtsblatt und Schaltplanblatt, Anlagendaten, Schriftkopf und "
+            "Koordinatenraster. Speichere das Projekt (Strg+S) und beginne jedes spätere "
+            "Steuerungsprojekt mit einer Kopie. Als Nächstes: die 24-V-DC-Versorgung, an der jeder "
+            "Steuerstromkreis hängt."), 4)
 
 
 def _en():
