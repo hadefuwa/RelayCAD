@@ -404,6 +404,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
 
         self.auswahl = []
         self._auswahl_rechteck_start = None
+        self._move_drag = None          # click-and-drag move of selected objects
         self._auswahl_rechteck_id = None
         self._auswahl_richtung = None
         self._drag_modus = None
@@ -3110,6 +3111,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.root.bind("<F9>", lambda e: self.grid_snap.set(not self.grid_snap.get()))
         self.root.bind("<Escape>", self._escape)
         self.root.bind("<Delete>", lambda e: self.auswahl_loeschen())
+        for _taste, _dx, _dy in (("Left", -1, 0), ("Right", 1, 0), ("Up", 0, 1), ("Down", 0, -1)):
+            # arrow = one snap step, Shift = five steps, Ctrl = 1 mm (fine)
+            self.root.bind("<%s>" % _taste, lambda e, a=_dx, b=_dy: self.auswahl_pfeil(a, b, 1))
+            self.root.bind("<Shift-%s>" % _taste, lambda e, a=_dx, b=_dy: self.auswahl_pfeil(a, b, 5))
+            self.root.bind("<Control-%s>" % _taste, lambda e, a=_dx, b=_dy: self.auswahl_pfeil(a, b, 0))
         self.root.bind("<Control-a>", lambda e: self.alle_markieren())
         self.root.bind("<Control-A>", lambda e: self.alle_markieren())
         self.root.bind("<Control-z>", lambda e: self.undo())
@@ -4838,6 +4844,40 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             msg += "  " + tr("msg.elektro.bereinigt", n=n_v, l=n_l)
         self.status.set(msg)
 
+    _PFEIL_EINGABE = {"Entry", "TEntry", "TCombobox", "Text", "TSpinbox", "Spinbox", "Treeview",
+                      "Listbox", "TScale", "Scale", "TNotebook"}
+
+    def auswahl_pfeil(self, rx, ry, faktor):
+        """Arrow keys move the selected objects: one snap step (1 mm when the grid snap is off),
+        Shift = 5 steps, Ctrl = 1 mm. Not while typing in a field or running a command."""
+        try:
+            f = self.root.focus_get()
+            if f is not None and f.winfo_class() in self._PFEIL_EINGABE:
+                return
+        except Exception:
+            pass
+        if not self.auswahl or getattr(self, "_op", None) or self._ist_layout() is None:
+            return
+        if getattr(self, "aktives_werkzeug", None) is not None and self.aktives_werkzeug.get() not in ("auswahl", ""):
+            return
+        if faktor == 0:
+            schritt = 1.0
+        else:
+            basis = self._zahl(self.fang_mm, 5.0) if self.grid_snap.get() else 1.0
+            schritt = max(0.01, basis) * faktor
+        bewegbar = [el for el in self.auswahl if hasattr(el, "verschieben")]
+        if not bewegbar:
+            return
+        self._snapshot()
+        dx, dy = rx * schritt, ry * schritt
+        for el in bewegbar:
+            el.verschieben(dx, dy)
+        self._einrasten(bewegbar)
+        self._mark_dirty()
+        self.redraw()
+        self.status.set(tr("msg.auswahl.pfeil", n=len(bewegbar), dx=dx, dy=dy))
+        return "break"
+
     def alle_markieren(self):
         liste = self._aktuelle_elemente_liste()
         self.auswahl = [el for el in liste
@@ -5076,13 +5116,69 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             return
         if el:
             if el in self.auswahl:
-                self.auswahl.remove(el)
+                # on a selected object: dragging moves the selection; a plain click (no drag)
+                # still deselects it, on release
+                self._move_drag = {"objekte": list(self.auswahl), "start_px": (event.x, event.y),
+                                   "start_mm": (x_mm, y_mm), "dx": 0.0, "dy": 0.0,
+                                   "aktiv": False, "abwaehlen": el}
             else:
                 self.auswahl.append(el)
-            self.redraw()
-            self.status.set((tr("txt.0021", p0=len(self.auswahl))))
+                self.redraw()
+                self.status.set((tr("txt.0021", p0=len(self.auswahl))))
+                self._move_drag = {"objekte": [el], "start_px": (event.x, event.y),
+                                   "start_mm": (x_mm, y_mm), "dx": 0.0, "dy": 0.0,
+                                   "aktiv": False, "abwaehlen": None}
             return
         self.auswahl_rechteck_start(event)
+
+    def _move_ziehen(self, event):
+        """Mouse drag after pressing on an object: moves the object (the whole selection when
+        it was already selected). Follows the grid snap and Ortho."""
+        d = self._move_drag
+        if d is None:
+            return
+        if not d["aktiv"]:
+            if abs(event.x - d["start_px"][0]) < 5 and abs(event.y - d["start_px"][1]) < 5:
+                return                                  # still a click
+            bewegbar = [o for o in d["objekte"] if hasattr(o, "verschieben")]
+            if not bewegbar:
+                self._move_drag = None
+                return
+            d["objekte"], d["aktiv"], d["abwaehlen"] = bewegbar, True, None
+            self._snapshot()
+        x_mm, y_mm = self.px_to_mm(event.x, event.y)
+        dx, dy = x_mm - d["start_mm"][0], y_mm - d["start_mm"][1]
+        if self.grid_snap.get():
+            st = max(0.01, self._zahl(self.fang_mm, 5.0))
+            dx, dy = round(dx / st) * st, round(dy / st) * st
+        if self.ortho.get():
+            if abs(dx) >= abs(dy):
+                dy = 0.0
+            else:
+                dx = 0.0
+        ddx, ddy = dx - d["dx"], dy - d["dy"]
+        if abs(ddx) < 1e-9 and abs(ddy) < 1e-9:
+            return
+        for o in d["objekte"]:
+            o.verschieben(ddx, ddy)
+        d["dx"], d["dy"] = dx, dy
+        self.redraw()
+
+    def _move_loslassen(self):
+        """Mouse release: ends the drag move, or deselects when it was only a click."""
+        d, self._move_drag = self._move_drag, None
+        if d is None:
+            return
+        if d["aktiv"]:
+            self._einrasten(d["objekte"])
+            self._mark_dirty()
+            self.redraw()
+            self.status.set(tr("msg.auswahl.pfeil", n=len(d["objekte"]), dx=d["dx"], dy=d["dy"]))
+        elif d["abwaehlen"] is not None:
+            if d["abwaehlen"] in self.auswahl:
+                self.auswahl.remove(d["abwaehlen"])
+            self.redraw()
+            self.status.set((tr("txt.0021", p0=len(self.auswahl))))
 
     def _zeichnen_werkzeug_anwenden(self, x_mm, y_mm):
         werkzeug = self.aktives_werkzeug.get()
@@ -5749,6 +5845,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         if self._paste_aktiv:
             self._paste_vorschau_aktualisieren(event.x, event.y)
             return
+        if self._move_drag is not None:
+            self._move_ziehen(event)
+            return
         if self._drag_modus == "auswahl_rechteck":
             self._zeichne_auswahl_rechteck(event)
             return
@@ -5766,6 +5865,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self._snap_ausschluss = None
             self._snap_marker_loeschen()
             self.redraw()
+            return
+        if self._move_drag is not None:
+            self._move_loslassen()
             return
         if self._paste_aktiv:
             return

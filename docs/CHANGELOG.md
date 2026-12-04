@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.12 (RelayCAD)
+- Neu: **Objekte mit gedrückter Maustaste verschieben.** Auf ein Objekt drücken und ziehen: Ein nicht gewähltes Objekt bewegt sich allein, bei einem gewählten Objekt die ganze Auswahl. Es folgt dem Rasterfang und Ortho. Ein Klick ohne Ziehen wählt wie bisher aus oder ab; Ziehen aus dem leeren Bereich zieht weiter das Auswahlfenster auf, und Griffe bearbeiten weiter.
+- Neu: **Pfeiltasten verschieben die Auswahl**: ein Fangschritt pro Druck (1 mm bei ausgeschaltetem Rasterfang), Umschalt = fünf Schritte, Strg = 1 mm. Nicht beim Tippen in einem Feld oder mit aktivem Zeichenwerkzeug. Jeder Druck ist ein Rückgängig-Schritt.
+
 ## 1.7.11 (RelayCAD)
 - Neu: **Suchfeld im Blockbrowser** (angedockte Leiste und Dialog). „Sich“ eintippen listet alle Blöcke aus allen Ordnern, deren Name oder Ordner den Text enthält; ein Klick auf einen Ordner beendet die Suche.
 - Korrektur: **Das Werkzeug Leitung hatte keinen Knopf und keinen Menüeintrag**, die Tutorials konnten es deshalb nicht zeigen. Es ist jetzt das zweite Symbol der Elektro-Leiste und unter Elektro > Leitung ziehen; der Tutorial-Ring hebt es hervor.
