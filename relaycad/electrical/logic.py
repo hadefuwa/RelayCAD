@@ -545,6 +545,71 @@ def verbindungen_bereinigen(elemente, vorher, vorher_leitungen=()):
 
 
 # ============================================================
+# Wire tool: right-angle routing between two connection points
+# ============================================================
+def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
+    """Elements that join (x1, y1) and (x2, y2) at right angles: wires plus corner junctions
+    (2-arm junctions, so both wires have a counterpart and count as connected).
+    Mostly vertical: down - across - down, the horizontal run on a grid line between the pins;
+    mostly horizontal: across - down - across. Pins that are in line get one straight wire.
+    When the distance is too small for the corners (an arm is 2.5 mm), one L-shaped corner or,
+    failing that, a single straight wire is returned."""
+    A = Verbindung.ARM
+    dx, dy = x2 - x1, y2 - y1
+
+    def leit(a, b):
+        return Leitung(a[0], a[1], b[0], b[1], **stil)
+
+    def ecke(x, y, d1, d2):
+        return Verbindung(x, y, arme=[d1, d2], punkt=False, **stil)
+
+    def arm(v, d):
+        return next((ax, ay) for ax, ay, dd in v.anschluesse() if dd == d)
+
+    def dist(a, b):
+        return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+    p1, p2 = (x1, y1), (x2, y2)
+    if abs(dx) <= 1e-6 or abs(dy) <= 1e-6:
+        return [leit(p1, p2)]
+    raster = max(0.5, float(raster or 5.0))
+    vertikal = abs(dy) >= abs(dx)
+    # ---- Z route (two corners)
+    if vertikal:
+        lo, hi = min(y1, y2) + A, max(y1, y2) - A
+        if lo <= hi and abs(dx) > 2 * A + 1e-6:
+            ym = min(max(round(((y1 + y2) / 2) / raster) * raster, lo), hi)
+            c1 = ecke(x1, ym, 90 if y1 > ym else 270, 0 if dx > 0 else 180)
+            c2 = ecke(x2, ym, 180 if dx > 0 else 0, 90 if y2 > ym else 270)
+            a1, b1 = arm(c1, 0 if dx > 0 else 180), arm(c2, 180 if dx > 0 else 0)
+            out = [leit(p1, arm(c1, 90 if y1 > ym else 270)), c1]
+            if dist(a1, b1) > 1e-6:
+                out.append(leit(a1, b1))
+            return out + [c2, leit(arm(c2, 90 if y2 > ym else 270), p2)]
+    else:
+        lo, hi = min(x1, x2) + A, max(x1, x2) - A
+        if lo <= hi and abs(dy) > 2 * A + 1e-6:
+            xm = min(max(round(((x1 + x2) / 2) / raster) * raster, lo), hi)
+            c1 = ecke(xm, y1, 0 if x1 > xm else 180, 90 if dy > 0 else 270)
+            c2 = ecke(xm, y2, 270 if dy > 0 else 90, 0 if x2 > xm else 180)
+            a1, b1 = arm(c1, 90 if dy > 0 else 270), arm(c2, 270 if dy > 0 else 90)
+            out = [leit(p1, arm(c1, 0 if x1 > xm else 180)), c1]
+            if dist(a1, b1) > 1e-6:
+                out.append(leit(a1, b1))
+            return out + [c2, leit(arm(c2, 0 if x2 > xm else 180), p2)]
+    # ---- L route (one corner)
+    if abs(dx) >= A and abs(dy) >= A:
+        if vertikal:
+            c = ecke(x1, y2, 90 if y1 > y2 else 270, 0 if dx > 0 else 180)
+            return [leit(p1, arm(c, 90 if y1 > y2 else 270)), c,
+                    leit(arm(c, 0 if dx > 0 else 180), p2)]
+        c = ecke(x2, y1, 0 if x1 > x2 else 180, 90 if dy > 0 else 270)
+        return [leit(p1, arm(c, 0 if x1 > x2 else 180)), c,
+                leit(arm(c, 90 if dy > 0 else 270), p2)]
+    return [leit(p1, p2)]
+
+
+# ============================================================
 # Wires are automatically interrupted by devices placed on top of them
 # ============================================================
 def einrast_punkte(el):

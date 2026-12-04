@@ -1,0 +1,74 @@
+"""Wire tool: right-angle routing between two connection points."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stub  # noqa: F401
+from relaycad.model.core import Leitung, Verbindung, Verbindungspunkt
+from relaycad.electrical.logic import leitung_route, vollstaendige_leitungen
+
+ok = 0
+def check(c, m):
+    global ok
+    assert c, "FEHLER: " + m
+    ok += 1
+
+
+def pfad(els):
+    """All wire segments (wires + corner arms) as (x1, y1, x2, y2)."""
+    out = []
+    for e in els:
+        if isinstance(e, Leitung):
+            out.append((e.x1, e.y1, e.x2, e.y2))
+        else:
+            out.extend((l.x1, l.y1, l.x2, l.y2) for l in e.aufgeloest())
+    return out
+
+
+def rechtwinklig(segs):
+    return all(abs(a - c) < 1e-6 or abs(b - d) < 1e-6 for a, b, c, d in segs)
+
+
+def zusammenhaengend(segs, p1, p2):
+    """The segments form one chain from p1 to p2 (flood fill over shared end points)."""
+    pts = {(round(a, 4), round(b, 4)) for a, b, c, d in segs} | {(round(c, 4), round(d, 4)) for a, b, c, d in segs}
+    start = (round(p1[0], 4), round(p1[1], 4))
+    ziel = (round(p2[0], 4), round(p2[1], 4))
+    gesehen, offen = {start}, [start]
+    while offen:
+        p = offen.pop()
+        for a, b, c, d in segs:
+            u, v = (round(a, 4), round(b, 4)), (round(c, 4), round(d, 4))
+            for q, r in ((u, v), (v, u)):
+                if q == p and r not in gesehen:
+                    gesehen.add(r); offen.append(r)
+    return ziel in gesehen and start in pts
+
+
+def pruefe(x1, y1, x2, y2, name, ecken=None):
+    els = leitung_route(x1, y1, x2, y2, 5.0)
+    segs = pfad(els)
+    check(rechtwinklig(segs), name + ": nur waagerecht/senkrecht")
+    check(zusammenhaengend(segs, (x1, y1), (x2, y2)), name + ": durchgehende Verbindung von Pin zu Pin")
+    # both pins as connection points: every wire must count as "connected at both ends"
+    anker = [Verbindungspunkt(x1, y1), Verbindungspunkt(x2, y2)]
+    liste = anker + els
+    leit = [e for e in els if isinstance(e, Leitung)]
+    check(all(id(l) in vollstaendige_leitungen(liste) for l in leit), name + ": alle Leitungen haben an beiden Enden Gegenstellen")
+    if ecken is not None:
+        check(sum(isinstance(e, Verbindung) for e in els) == ecken, name + ": %d Ecken" % ecken)
+    return els
+
+
+# the lesson case: pin 4 (bottom of the breaker) to N of the supply, 6 mm to the right and 30 mm lower
+els = pruefe(100.0, 80.0, 106.0, 50.0, "Z senkrecht", ecken=2)
+ecken = [e for e in els if isinstance(e, Verbindung)]
+check(all(abs(e.y % 5.0) < 1e-6 or abs(e.y % 5.0 - 5.0) < 1e-6 for e in ecken), "waagerechter Lauf liegt auf einer Rasterlinie")
+pruefe(100.0, 80.0, 70.0, 88.0, "Z waagerecht", ecken=2)
+pruefe(100.0, 80.0, 70.0, 83.0, "L waagerecht (dy zu klein fuer Z)", ecken=1)
+pruefe(100.0, 80.0, 100.0, 50.0, "gerade senkrecht", ecken=0)
+pruefe(100.0, 80.0, 130.0, 80.0, "gerade waagerecht", ecken=0)
+pruefe(100.0, 80.0, 103.0, 50.0, "L (zu wenig Platz fuer Z)", ecken=1)
+e = leitung_route(100.0, 80.0, 101.0, 79.0, 5.0)
+check(len(e) == 1 and isinstance(e[0], Leitung), "zu nah: eine gerade Leitung")
+pruefe(100.0, 80.0, 94.0, 50.0, "Z nach links", ecken=2)
+print("OK     test_leitung_route - OK (%d Pruefungen)" % ok)

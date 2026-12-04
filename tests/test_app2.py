@@ -60,7 +60,7 @@ a._leitung_klick(100, 105)                       # Connection point INSIDE the b
 check(a._leitung_p1 is not None and "X1" in a._leitung_p1.name, "VP in Block wird gefunden")
 a._leitung_klick(10, 10)
 l = [e for e in a.elemente if isinstance(e, core.Leitung)]
-check(len(l) == 2 and (l[1].x1, l[1].y1) == (100, 105), "Leitung zu Block-VP")
+check(len(l) >= 2 and (l[1].x1, l[1].y1) == (100, 105) and (l[-1].x2, l[-1].y2) == (10, 10), "Leitung zu Block-VP (rechtwinklig geroutet: beginnt am Pin, endet am Pin)")
 a.layers["0"].sichtbar = False
 check(naechster := A.naechster_vp(a.elemente, 10, 10, 2, a._el_sichtbar) is None, "VP auf unsichtbarem Layer wird nicht gewaehlt")
 a.layers["0"].sichtbar = True

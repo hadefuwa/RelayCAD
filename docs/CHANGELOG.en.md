@@ -3,6 +3,7 @@
 ## 1.7.12 (RelayCAD)
 - New: **click and drag moves objects.** Press on an object and drag: an unselected object moves on its own, a selected object moves the whole selection. It follows the grid snap and Ortho. A click without dragging still selects or deselects as before; dragging from empty space still draws the selection window, and grips still edit.
 - New: **arrow keys move the selection**: one snap step per press (1 mm when the grid snap is off), Shift = five steps, Ctrl = 1 mm. Not while typing in a field or while a drawing tool is active. Every press is one undo step.
+- Change: **the Wire tool routes wires at right angles.** Click two pins and the wire is drawn horizontal and vertical (down, across on a grid line, down; or an L when there is little room; a straight wire when the pins are in line) with corner junctions, so every piece counts as connected. The preview shows the route. In the tutorials a routed wire counts as one wire.
 
 ## 1.7.11 (RelayCAD)
 - New: **search field in the block browser** (docked bar and dialog). Type "fuse" and every block whose name or folder contains it is listed, from all folders; clicking the folder list again ends the search.

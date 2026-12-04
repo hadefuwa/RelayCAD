@@ -114,7 +114,7 @@ from relaycad.electrical.logic import (leitungen_automatisch, kabel_kreuzungen, 
                               naechster_anschluss, anschlusspunkte,
                               naechste_bezeichnung, geraete,
                               geraete_aus_blattdaten, geraete_referenzen,
-                              naechster_leitungspunkt, leitung_teilen,
+                              naechster_leitungspunkt, leitung_teilen, leitung_route,
                               vollstaendige_verbindungen, vollstaendige_leitungen,
                               leitungen_einrasten,
                               verbindungen_bereinigen)
@@ -280,6 +280,14 @@ def _etage_aus(app, el):
     if isinstance(el, Treppe):              # the stair that arrives from below stays visible
         return el.etage != f and not (el.etage == f - 1 and el.durchbruch)
     return el.etage != f
+
+
+def _raster_von(app):
+    """Grid spacing in mm (5 if it cannot be read)."""
+    try:
+        return float(app.raster_mm.get()) or 5.0
+    except Exception:
+        return 5.0
 
 
 class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
@@ -12527,8 +12535,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         if dlg is not None:
             dlg.setze(p1.name, ap.name)
         self._snapshot()
-        self._ziel_liste().append(
-            Leitung(p1.x, p1.y, ap.x, ap.y, layer=self._elektro_layer(E_LINES)))
+        self._ziel_liste().extend(
+            leitung_route(p1.x, p1.y, ap.x, ap.y, _raster_von(self),
+                          layer=self._elektro_layer(E_LINES)))
         self._leitung_p1 = None
         self._clear_temp()
         self.redraw()
@@ -12558,8 +12567,16 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         if p1 is not None:
             a1 = self.mm_to_px(p1.x, p1.y)
             b1 = self.mm_to_px(ap.x, ap.y) if ap else (event.x, event.y)
-            c.create_line(*a1, *b1, fill=LEITUNG_FARBE, dash=(5, 3), width=2,
-                          tags="vorschau")
+            if ap is not None:                   # preview of the right-angle route
+                for el in leitung_route(p1.x, p1.y, ap.x, ap.y, _raster_von(self)):
+                    for ln in ([el] if isinstance(el, Leitung) else el.aufgeloest()):
+                        if hasattr(ln, "x1"):
+                            u, v = self.mm_to_px(ln.x1, ln.y1), self.mm_to_px(ln.x2, ln.y2)
+                            c.create_line(*u, *v, fill=LEITUNG_FARBE, dash=(5, 3), width=2,
+                                          tags="vorschau")
+            else:
+                c.create_line(*a1, *b1, fill=LEITUNG_FARBE, dash=(5, 3), width=2,
+                              tags="vorschau")
             c.create_oval(a1[0] - 7, a1[1] - 7, a1[0] + 7, a1[1] + 7,
                           outline=FARBEN["magenta"], width=2, tags="vorschau")
         if ap is not None:

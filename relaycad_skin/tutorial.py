@@ -22,7 +22,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 
 from relaycad.common.i18n import SPRACHE
-from relaycad.model.core import BlockReferenz, Leitung
+from relaycad.model.core import BlockReferenz, Leitung, Verbindung
 
 GELB = "#ffd400"
 GELB_DUNKEL = "#e0a800"
@@ -118,7 +118,11 @@ class Tutorial:
         return sum(1 for e in self._liste() if isinstance(e, BlockReferenz) and e.block_name == name)
 
     def _anzahl_leitungen(self):
-        return sum(1 for e in self._liste() if isinstance(e, Leitung))
+        # a wire routed by the Wire tool is wires + corner junctions: it counts once
+        liste = self._liste()
+        n = sum(1 for e in liste if isinstance(e, Leitung))
+        ecken = sum(1 for e in liste if isinstance(e, Verbindung) and not e.punkt and len(e.arme) == 2)
+        return max(0, n - ecken)
 
     def _wartet_auf(self, name):
         return bool(self.app._warte_auf_blockpunkt) and self.app._block_einfuege_name == name
