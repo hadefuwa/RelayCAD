@@ -112,6 +112,62 @@ def plan(blaetter, ziel_blaetter=None, start=1):
     return aenderungen, ohne
 
 
+def kopien_umnummerieren(neue, blaetter):
+    """Pasted / duplicated devices get the next free number when their designation (K1, -Q2 ...)
+    is already used by a main symbol in the project, so a copied circuit becomes K2, Q2 ...
+
+    neue:     the newly inserted elements
+    blaetter: [(blatt, elemente)] of the whole project; the new elements may be in it (they are
+              skipped, they are not "existing")
+    A designation is only changed when the copy contains a main symbol with it. Auxiliary parts
+    (contacts) with the same designation follow the main symbol. A lone contact copied next to
+    its coil keeps its designation (it belongs to that coil). Designations without a number
+    ('-K') are left for 'Number devices automatically'.
+    -> {old: new}"""
+    neu_ids = {id(e) for e in neue}
+    vorhanden = set()
+    hoechste = {}
+    for _blatt, elemente in blaetter:
+        for el in elemente:
+            if id(el) in neu_ids:
+                continue
+            f = geraete_felder(el)
+            if f is None:
+                continue
+            holder, key, rolle, _x, _y = f
+            wert = str(holder.get(key, "") or "").strip()
+            praefix, nr = zerlegen(wert)
+            if praefix is None or nr is None:
+                continue
+            hoechste[praefix] = max(hoechste.get(praefix, 0), nr)
+            if rolle == "haupt":
+                vorhanden.add(wert)
+    felder = [f for f in (geraete_felder(el) for el in neue) if f is not None]
+    haupt = sorted((f for f in felder if f[2] == "haupt"),
+                   key=lambda f: (-_zahl(f[4]), _zahl(f[3])))
+    abbild = {}
+    for holder, key, _rolle, _x, _y in haupt:
+        wert = str(holder.get(key, "") or "").strip()
+        praefix, nr = zerlegen(wert)
+        if praefix is None or nr is None or wert not in vorhanden or wert in abbild:
+            continue
+        n = hoechste.get(praefix, 0) + 1
+        hoechste[praefix] = n
+        abbild[wert] = f"{praefix}{n}"
+    for holder, key, _rolle, _x, _y in felder:
+        wert = str(holder.get(key, "") or "").strip()
+        if wert in abbild:
+            holder[key] = abbild[wert]
+    return abbild
+
+
+def _zahl(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def anwenden(aenderungen):
     for holder, key, _alt, neu, _blatt in aenderungen:
         holder[key] = neu

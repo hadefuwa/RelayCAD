@@ -1229,10 +1229,32 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             neue_el.append(klon)
         self._einrasten(neue_el)
         self.auswahl = neue_el
+        umbenannt = self._kopien_umnummerieren(neue_el, ziel_liste)
         self.redraw()
         self.status.set(f"{len(neue_el)} " +
-                        (tr("txt.0066", p0=PASTE_OFFSET_MM)))
+                        (tr("txt.0066", p0=PASTE_OFFSET_MM))
+                        + self._umnummeriert_text(umbenannt))
         return "break"
+
+    def _kopien_umnummerieren(self, neue, liste):
+        """Copies get the next free device number (K1 -> K2). Returns {old: new}."""
+        try:
+            if self._ist_layout():
+                return {}
+            p = self.projekt
+            blaetter = [(p.aktiv if p is not None else 0, liste)]
+            for i, _pfad, d in self._andere_blaetter_daten():
+                blaetter.append((i, d.get("elemente", []) or []))
+            return NUM.kopien_umnummerieren(neue, blaetter)
+        except Exception:
+            return {}
+
+    @staticmethod
+    def _umnummeriert_text(abbild):
+        if not abbild:
+            return ""
+        bsp = ", ".join(f"{a} → {b}" for a, b in list(abbild.items())[:4])
+        return "   " + tr("msg.paste.nummeriert", n=len(abbild), bsp=bsp)
 
     def _paste_abbrechen(self):
         self._paste_aktiv = False
@@ -1262,10 +1284,12 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._einrasten(neue_el)
         self.auswahl = neue_el
         n = len(neue_el)
+        umbenannt = self._kopien_umnummerieren(neue_el, ziel_liste)
         self._paste_abbrechen()
         self.redraw()
         self.status.set(f"{n} " +
-                        (tr("txt.0067", p0=ziel_mm[0], p1=ziel_mm[1])))
+                        (tr("txt.0067", p0=ziel_mm[0], p1=ziel_mm[1]))
+                        + self._umnummeriert_text(umbenannt))
 
     def _paste_vorschau_aktualisieren(self, maus_px_x, maus_px_y):
         if not self._paste_aktiv or not self._paste_vorlagen:

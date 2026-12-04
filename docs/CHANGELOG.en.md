@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.17 (RelayCAD)
+- New: **pasted and duplicated devices are numbered automatically.** Copy a circuit with Q1, K1 and M1 and the copy becomes Q2, K2 and M2 (the next free number in the whole project). Contacts follow their coil. A lone contact copied next to its coil keeps its designation, and designations without a number (-K) are still handled by Number devices automatically. The status bar shows what was renumbered.
+
 ## 1.7.16 (RelayCAD)
 - Fix: **the Free wire tool now creates the junction by itself** when a wire ends on another wire (for example a drop from a busbar): the busbar is split there and a dotted T-junction is placed. A point that is a little beside the wire is moved onto it.
 - Fix: **arrow keys did not move the selected component** when the command line at the bottom still had the keyboard focus (which happens after drawing or pasting). They now move it as long as nothing is typed in the command line.

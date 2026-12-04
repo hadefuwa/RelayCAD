@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.17 (RelayCAD)
+- Neu: **Eingefügte und duplizierte Geräte werden automatisch nummeriert.** Wird ein Stromkreis mit Q1, K1 und M1 kopiert, heißt die Kopie Q2, K2 und M2 (nächste freie Nummer im ganzen Projekt). Kontakte folgen ihrer Spule. Ein einzelner Kontakt neben seiner Spule behält sein Kennzeichen, Kennzeichen ohne Nummer (-K) übernimmt weiterhin „Geräte automatisch nummerieren“. Die Statuszeile zeigt, was umnummeriert wurde.
+
 ## 1.7.16 (RelayCAD)
 - Korrektur: **Das Werkzeug Freie Leitung setzt die Verbindung jetzt selbst**, wenn eine Leitung auf einer anderen Leitung endet (zum Beispiel ein Abgang von einer Sammelschiene): Die Sammelschiene wird dort geteilt und eine T-Verbindung mit Punkt gesetzt. Ein Punkt knapp neben der Leitung wird auf sie gelegt.
 - Korrektur: **Die Pfeiltasten bewegten das gewählte Bauteil nicht**, wenn die Befehlszeile unten noch den Tastaturfokus hatte (passiert nach Zeichnen oder Einfügen). Sie bewegen es jetzt, solange in der Befehlszeile nichts getippt ist.
