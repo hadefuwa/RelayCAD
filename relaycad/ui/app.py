@@ -122,7 +122,7 @@ from types import SimpleNamespace
 
 ICON_ROT = "#ff4d4d"            # icon colour of the electrical tools
 
-ELEKTRO_WERKZEUGE = ("vpunkt", "verbindung", "leitung", "querverweis",
+ELEKTRO_WERKZEUGE = ("vpunkt", "verbindung", "leitung", "leitung_frei", "querverweis",
                      "maske", "klemme", "koordinatenfeld", "kabel", "ftext")
 
 
@@ -1742,6 +1742,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                               command=lambda: self._werkzeug_setzen("vpunkt"))
         m_elektro.add_command(label=tr("menu.elektro.leitung"),
                               command=lambda: self._werkzeug_setzen("leitung"))
+        m_elektro.add_command(label=tr("menu.elektro.leitung_frei"),
+                              command=lambda: self._werkzeug_setzen("leitung_frei"))
         m_elektro.add_command(label=tr("menu.elektro.verbindung"),
                               command=lambda: self._werkzeug_setzen("verbindung"))
         m_elektro.add_command(label=tr("menu.elektro.querverweis"),
@@ -1950,7 +1952,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._leisten_griff(tb, "elektro")
         ttk.Label(tb, text=tr("menu.elektro") + ":",
                   style="Elektro.TLabel").pack(side=tk.LEFT, padx=(0, 4))
-        for key in ("vpunkt", "leitung", "verbindung", "querverweis",
+        for key in ("vpunkt", "leitung", "leitung_frei", "verbindung", "querverweis",
                     "klemme", "kabel", "koordinatenfeld", "ftext", "maske"):
             self._werkzeug_knopf(tb, key, ICON_ROT)
 
@@ -3240,6 +3242,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self._clear_temp()
             self.status.set(tr("msg.kabel.start"))
             return
+        if wz_e == "leitung_frei" and self.letzter_punkt is not None:
+            self.letzter_punkt = None
+            self._clear_temp()
+            self.status.set(tr("msg.leitung_frei.start"))
+            return
         if wz_e == "leitung" and self._leitung_p1 is not None:
             self._leitung_p1 = None
             self._clear_temp()
@@ -3377,6 +3384,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             elif wz == "kabel":
                 self._kabel_p1 = None
                 self.status.set(tr("msg.kabel.start"))
+            elif wz == "leitung_frei":
+                self.status.set(tr("msg.leitung_frei.start"))
 
     def _clear_temp(self):
         self.temp_ids = []
@@ -5260,6 +5269,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             self._qv_platzieren(x_mm, y_mm)
         elif werkzeug == "leitung":
             self._leitung_klick(x_mm, y_mm)
+        elif werkzeug == "leitung_frei":
+            self._leitung_frei_klick(x_mm, y_mm)
         elif werkzeug == "verbindung":
             self._verbindung_platzieren(x_mm, y_mm)
         elif werkzeug == "maske":
@@ -9364,7 +9375,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 label((lp[0] + pt[0]) / 2, (lp[1] + pt[1]) / 2,
                       f"{abs(pt[0] - lp[0]):.1f} x {abs(pt[1] - lp[1]):.1f} mm", 0)
             return
-        if w == "linie" and lp is not None:
+        if w in ("linie", "leitung_frei") and lp is not None:
             zeige(Linie(lp[0], lp[1], pt[0], pt[1]))
             L = math.hypot(pt[0] - lp[0], pt[1] - lp[1])
             ang = math.degrees(math.atan2(pt[1] - lp[1], pt[0] - lp[0]))
@@ -12544,6 +12555,27 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         if dlg is not None:
             dlg.setze(None, None)
         self.status.set(tr("msg.leitung.erstellt"))
+
+    def _leitung_frei_klick(self, x, y):
+        """Manual wire: click points on the grid; every click after the first draws a straight
+        wire from the previous point (a chain). No connection points are needed. ESC ends the
+        chain, the tool stays active."""
+        if self._ist_layout():
+            return
+        lp = self.letzter_punkt
+        if lp is None:
+            self.letzter_punkt = (x, y)
+            self.status.set(tr("msg.leitung_frei.weiter"))
+            return
+        if math.hypot(x - lp[0], y - lp[1]) < 1e-9:
+            return
+        self._snapshot()
+        self._ziel_liste().append(
+            Leitung(lp[0], lp[1], x, y, layer=self._elektro_layer(E_LINES)))
+        self.letzter_punkt = (x, y)
+        self._clear_temp()
+        self.redraw()
+        self.status.set(tr("msg.leitung_frei.weiter"))
 
     def _leitung_vorschau(self, event):
         x, y = self.px_to_mm(event.x, event.y)

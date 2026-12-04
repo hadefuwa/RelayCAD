@@ -1,9 +1,9 @@
 ; Inno Setup script - Windows installer for RelayCAD
 ; Build:  relaycad_skin\installer\build_windows.bat
-;         iscc /DAppVersion=1.7.14 relaycad_skin\installer\RelayCAD.iss
+;         iscc /DAppVersion=1.7.15 relaycad_skin\installer\RelayCAD.iss
 ; Own AppId, folder, shortcuts and file types.
 #ifndef AppVersion
-  #define AppVersion "1.7.14"
+  #define AppVersion "1.7.15"
 #endif
 
 [Setup]

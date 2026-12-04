@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.15 (RelayCAD)
+- New: **Free wire tool** (Electrical toolbar and menu). Draws wires by hand, point by point, snapping to the grid, without needing connection points. Each click adds a straight wire from the previous point; ESC ends the chain. Turn Ortho on for horizontal/vertical only.
+
 ## 1.7.14 (RelayCAD)
 - Fix: **wire corners were too big on small offsets.** When the pins are less than 5 mm out of line, the Wire tool now uses shorter corner arms, so the corners no longer stick out past the wires.
 

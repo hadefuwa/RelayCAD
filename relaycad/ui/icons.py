@@ -166,6 +166,10 @@ def _zeichne(name, d, c, f):
         L([(8, 50), (36, 50)]); L([(64, 50), (92, 50)])
     elif name == "leitung":
         L([(14, 76), (14, 26), (86, 26)]); P(14, 76, 9); P(86, 26, 9)
+    elif name == "leitung_frei":
+        L([(14, 78), (40, 40), (70, 60), (88, 24)])
+        for gx, gy in ((14, 24), (40, 24), (66, 24), (14, 50), (66, 78)):
+            P(gx, gy, 4)
     elif name == "verbindung":
         L([(10, 50), (90, 50)]); L([(50, 10), (50, 90)]); P(50, 50, 13)
     elif name == "querverweis":
@@ -316,7 +320,7 @@ def _zeichne(name, d, c, f):
 
 NAMEN = ("auswahl", "linie", "polylinie", "kreis", "bogen", "ellipse", "spline",
          "rechteck", "text", "bemassung", "stutzen", "brechen", "wand", "tuer", "fenster", "durchbruch", "wandverb", "raum", "decke", "dach", "treppe", "kanal", "kanalverb",
-         "vpunkt", "leitung", "verbindung", "querverweis", "maske", "klemme", "kabel",
+         "vpunkt", "leitung", "leitung_frei", "verbindung", "querverweis", "maske", "klemme", "kabel",
          "koordinatenfeld", "suchen", "zoom_plus", "zoom_minus",
          "zoom_grenzen", "reset", "ftext", "laenge", "manip",
          "ansicht3d", "wuerfel", "k_quader", "k_schrank", "k_zylinder", "k_kegel", "k_pyramide",
