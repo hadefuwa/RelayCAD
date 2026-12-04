@@ -27,4 +27,15 @@ for tag, frei in zellen.items():
     check(e.hoehe >= 1.5, "%s nicht kleiner als 1,5 mm" % tag)
 for tag in ("PROJECT", "SCALE", "PAGE"):
     check(texte[lang[tag]].hoehe == 4.0, "%s kurz: Schrift bleibt 4 mm" % tag)
+
+# template without a vertical line between two fields: the next field on the row ends the cell
+from relaycad.model import core as C
+ad1 = C.AttributDefinition(-119.0, 15.0, None, 2.5, 0.0, "Arial", "unten_links", tag="DRAWN_DATE", prompt="d", wert="")
+ad2 = C.AttributDefinition(-104.0, 15.0, None, 2.5, 0.0, "Arial", "unten_links", tag="TITLE1", prompt="t", wert="")
+b2 = T.make_block("t2", [C.Rechteck(-287, 0, 0, 25), ad1, ad2], 297, 210)
+b2.attribute.update({"DRAWN_DATE": "02/12/2026"})
+b2._cache = None
+d = [e for e in b2.aufgeloest() if e.typ == "text" and e.inhalt == "02/12/2026"][0]
+check(d.hoehe < 2.5, "Datum ohne Trennlinie wird bis zum naechsten Feld verkleinert")
+check(pdf_textbreite(d.inhalt, d.hoehe / CAD_VERSALHOEHE) <= 13.0, "Datum bleibt vor dem Titelfeld")
 print("OK     test_schriftfeld_passt - OK (%d Pruefungen)" % ok)

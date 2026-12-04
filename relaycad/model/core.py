@@ -3555,11 +3555,19 @@ class BlockReferenz(Element):
                     bx = e.bbox()
                     if bx[0] <= ad.x <= bx[2] and bx[1] <= ad.y <= bx[3] and bx[2] > ad.x + 0.5:
                         rechts = bx[2] if rechts is None else min(rechts, bx[2])
+                elif isinstance(e, AttributDefinition) and e is not ad and e.x > ad.x + 0.5 \
+                        and abs(e.y - ad.y) < 1.0:
+                    # the next value field on the same row also ends the cell
+                    # (templates without a vertical line between two fields)
+                    rechts = e.x if rechts is None else min(rechts, e.x)
             if rechts is None:
                 return
             # ad = the definition in local (unscaled) coordinates; text = its scaled copy
-            frei = rechts - ad.x - 1.5
-            w = pdf_textbreite(str(text.inhalt), ad.hoehe / CAD_VERSALHOEHE, False, None)
+            frei = rechts - ad.x - 2.0
+            fam = schrift_name(text.schriftart)       # measure with the font the text really uses
+            fett = schrift_fett(text.schriftart)
+            w = 1.05 * max(pdf_textbreite(z, ad.hoehe / CAD_VERSALHOEHE, fett, fam)
+                           for z in (str(text.inhalt).split("\n") or [""]))
             if frei > 1.0 and w > frei:
                 text.hoehe = max(1.5 * self.skalierung, text.hoehe * frei / w)
         except Exception:

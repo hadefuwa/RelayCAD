@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.9 (RelayCAD)
+- Korrektur: **Schriftkopf-Werte bleiben in ihrer Zelle.** Ein Wert wie das Datum wird jetzt auch in Vorlagen ohne senkrechte Linie zwischen zwei Feldern passend verkleinert (das nächste Feld in derselben Zeile beendet die Zelle), und die Breite wird mit der tatsächlich verwendeten Schrift gemessen.
+- Der Bereich „Seite einrichten“ in den Blatteigenschaften ist aufgeräumter: ausgerichtete Zeilen, gleich breite Knöpfe, kein hellgrauer Rahmen.
+
 ## 1.7.8 (RelayCAD)
 - Änderung (EPLAN-Stil): **Die Werkzeugleiste ist aufgeräumter.** Blattgröße, Blattansicht, Rahmen + Schriftkopf, Blatt leeren sowie Hintergrund- und Rasterfarbe sind in die Blatteigenschaften (F2, Bereich „Seite einrichten“) gewandert, weil man sie nur einmal pro Blatt einstellt. Ohne Projekt öffnet F2 nur das Einrichten der Seite. Der klassische Stil behält sie in der Werkzeugleiste.
 - Tutorial 3 erklärt jetzt auch die Leisten unten (Koordinaten, OSNAP, SNAP, ORTHO, RASTER, PUNKTE, LWT, Raster- und Fangabstand, Befehlszeile).

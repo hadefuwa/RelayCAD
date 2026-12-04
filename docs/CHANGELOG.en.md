@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.9 (RelayCAD)
+- Fix: **title block values stay inside their cell.** A value such as a date is now shrunk to fit even in templates that have no vertical line between two fields (the next field on the same row ends the cell), and the width is measured with the font the text really uses.
+- The Page setup box in the sheet properties is tidier: aligned rows and equal-width buttons, no light-grey frame.
+
 ## 1.7.8 (RelayCAD)
 - Change (EPLAN style): **the toolbar is lighter.** Sheet size, Page view, Frame + title block, Clear sheet and the background and grid colours moved into the sheet properties (F2, "Page setup" box), because you set them once per sheet. Without a project, F2 opens just the Page setup. The Classic style keeps them on the toolbar.
 - Tutorial 3 now also explains the bars at the bottom (coordinates, OSNAP, SNAP, ORTHO, GRID, DOTTED, LWT, grid and snap spacing, command line).

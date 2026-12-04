@@ -697,30 +697,36 @@ class OeffnungDialog(tk.Toplevel):
 def blatt_einrichten_bereich(parent, app):
     """The page setup (sheet size, page view, frame + title block, clear, colours) as one
     block of controls; EPLAN style keeps it here instead of on the toolbar."""
-    box = ttk.LabelFrame(parent, text=tr("dlg.blatt.einrichten"), padding=8)
-    zeile = ttk.Frame(box)
-    zeile.pack(fill=tk.X)
-    ttk.Label(zeile, text=tr("tb.blattformat")).pack(side=tk.LEFT)
-    cb = ttk.Combobox(zeile, textvariable=app._fmt_var,
+    box = ttk.Frame(parent)
+    ttk.Separator(box, orient=tk.HORIZONTAL).pack(fill=tk.X, pady=(0, 8))
+    ttk.Label(box, text=tr("dlg.blatt.einrichten"), style="Title.TLabel").pack(anchor=tk.W)
+    raster = ttk.Frame(box)
+    raster.pack(fill=tk.X, pady=(6, 0))
+    raster.columnconfigure(0, weight=1, uniform="knopf")
+    raster.columnconfigure(1, weight=1, uniform="knopf")
+    ttk.Label(raster, text=tr("tb.blattformat").rstrip(": ")).grid(
+        row=0, column=0, sticky=tk.W, pady=2)
+    cb = ttk.Combobox(raster, textvariable=app._fmt_var,
                       values=list(ZEICHNUNGSFORMATE.keys()), width=16, state="readonly")
-    cb.pack(side=tk.LEFT, padx=6)
+    cb.grid(row=0, column=1, sticky=tk.EW, pady=2)
     cb.bind("<<ComboboxSelected>>", app._layout_format_gewaehlt)
+    zeile = 1
     if not app._ist_layout():
-        ttk.Checkbutton(box, text=tr("tb.blattansicht"), variable=app._blatt_var,
-                        command=app.blatt_modus_umschalten).pack(anchor=tk.W, pady=(6, 0))
-    zeile2 = ttk.Frame(box)
-    zeile2.pack(fill=tk.X, pady=(6, 0))
-    ttk.Button(zeile2, text=tr("tb.rahmen"), command=app.rahmen_einfuegen).pack(side=tk.LEFT)
-    ttk.Button(zeile2, text=tr("tb.blatt_leeren"),
-               command=app.blatt_leeren).pack(
-        side=tk.LEFT, padx=6)
-    zeile3 = ttk.Frame(box)
-    zeile3.pack(fill=tk.X, pady=(6, 0))
-    ttk.Button(zeile3, text=tr("tb.hintergrund") + "...",
-               command=lambda: app.bg_waehlen("layout" if app._ist_layout() else "modell")
-               ).pack(side=tk.LEFT)
-    ttk.Button(zeile3, text=tr("tb.rasterfarbe") + "...",
-               command=app.raster_farbe_waehlen).pack(side=tk.LEFT, padx=6)
+        ttk.Checkbutton(raster, text=tr("tb.blattansicht"), variable=app._blatt_var,
+                        command=app.blatt_modus_umschalten).grid(
+            row=zeile, column=0, columnspan=2, sticky=tk.W, pady=(4, 2))
+        zeile += 1
+
+    def knopf(text, befehl, spalte, z):
+        ttk.Button(raster, text=text, command=befehl).grid(
+            row=z, column=spalte, sticky=tk.EW, padx=(0 if spalte == 0 else 3, 3 if spalte == 0 else 0),
+            pady=2)
+
+    knopf(tr("tb.rahmen"), app.rahmen_einfuegen, 0, zeile)
+    knopf(tr("tb.blatt_leeren"), app.blatt_leeren, 1, zeile)
+    knopf(tr("tb.hintergrund").rstrip(": ") + "...",
+          lambda: app.bg_waehlen("layout" if app._ist_layout() else "modell"), 0, zeile + 1)
+    knopf(tr("tb.rasterfarbe").rstrip(": ") + "...", app.raster_farbe_waehlen, 1, zeile + 1)
     return box
 
 
@@ -754,7 +760,7 @@ class BlattEigenschaftenDialog(tk.Toplevel):
         super().__init__(parent)
         self.result = None
         self.title(titel)
-        self.geometry("440x370" if app is None else "460x560")
+        self.geometry("440x370" if app is None else "460x520")
         self.transient(parent)
         _modal(self)
         self.configure(bg=FARBEN["bg_mittel"])
