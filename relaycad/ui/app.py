@@ -58,7 +58,7 @@ from relaycad.ui.menuleiste import MenuLeiste
 from relaycad.ui import icons as ICONS
 from relaycad.ui.ansicht3d import Ansicht3DMixin
 from relaycad.ui.aendern import AendernMixin
-from relaycad.ui.toolbar_dock import ToolbarDockMixin
+from relaycad.ui.toolbar_dock import ToolbarDockMixin, LEISTEN_ATTR
 from relaycad.ui.tabs import TabsMixin
 from relaycad.ui.blockleiste import BlockleisteMixin
 from relaycad.model import geom2d as G2
@@ -180,6 +180,15 @@ def _style_setup(root):
     st.map("Icon.Toolbutton",
            background=[("selected", FARBEN["cyan_dunkel"]),
                        ("active", FARBEN["bg_hover"])],
+           bordercolor=[("selected", FARBEN["cyan"])])
+
+    # Workspace tabs above the toolbars (EPLAN style)
+    st.configure("Arbeitsbereich.Toolbutton", background=FARBEN["bg_mittel"], foreground=FARBEN["text"],
+                 borderwidth=1, relief="flat", padding=(14, 4), focusthickness=0,
+                 font=(UI_SCHRIFT, 9, "bold"))
+    st.map("Arbeitsbereich.Toolbutton",
+           background=[("selected", FARBEN["cyan_dunkel"]), ("active", FARBEN["bg_hover"])],
+           foreground=[("selected", FARBEN["text_hell"]), ("active", FARBEN["cyan"])],
            bordercolor=[("selected", FARBEN["cyan"])])
 
     st.configure("TCheckbutton",
@@ -1968,6 +1977,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         tb = self.tbB
         self._leisten_griff(tb, "bau")
         ttk.Label(tb, text=tr("tb.bau"), style="Title.TLabel").pack(side=tk.LEFT, padx=(0, 4))
+        self._werkzeug_knopf(tb, "auswahl", FARBEN["cyan"], registrieren=False)
         for key in ("wand", "tuer", "fenster", "durchbruch", "wandverb", "raum", "decke", "dach", "treppe", "kanal", "kanalverb"):
             self._werkzeug_knopf(tb, key, FARBEN["cyan"])
 
@@ -1976,6 +1986,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._leisten_griff(tb, "elektro")
         ttk.Label(tb, text=tr("menu.elektro") + ":",
                   style="Elektro.TLabel").pack(side=tk.LEFT, padx=(0, 4))
+        self._werkzeug_knopf(tb, "auswahl", FARBEN["cyan"], registrieren=False)
         for key in ("vpunkt", "leitung", "leitung_frei", "verbindung", "querverweis",
                     "klemme", "kabel", "koordinatenfeld", "ftext", "maske"):
             self._werkzeug_knopf(tb, key, ICON_ROT)
@@ -1985,6 +1996,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._leisten_griff(tb, "3d")
         ttk.Label(tb, text=tr("menu.3d") + ":", style="Title.TLabel"
                   ).pack(side=tk.LEFT, padx=(0, 4))
+        self._werkzeug_knopf(tb, "auswahl", FARBEN["cyan"], registrieren=False)
         self._umschalt_knopf(tb, "ansicht3d", FARBEN["cyan"], self._3d_var,
                              lambda: self.ansicht3d_setzen(self._3d_var.get()))
         for key, cmd in (("k_quader", "neu:quader"), ("k_schrank", "neu:schrank"),
@@ -2441,7 +2453,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.aktives_werkzeug.set(key)
         self._werkzeug_toolbar()
 
-    def _werkzeug_knopf(self, parent, key, farbe):
+    def _werkzeug_knopf(self, parent, key, farbe, registrieren=True):
         """Tool button with icon and tooltip (text button without Pillow)."""
         text = tr(f"tb.wz.{key}")
         bild = None
@@ -2457,7 +2469,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                                 variable=self.aktives_werkzeug,
                                 command=self._werkzeug_toolbar)
             b.pack(side=tk.LEFT)
-            self._wz_knoepfe[key] = b
+            self._werkzeug_merken(parent, key, b, registrieren)
             return
         if not hasattr(self, "_toolbar_icons"):
             self._toolbar_icons = {}
@@ -2466,8 +2478,21 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                             variable=self.aktives_werkzeug,
                             command=self._werkzeug_toolbar)
         b.pack(side=tk.LEFT, padx=1)
-        self._wz_knoepfe[key] = b
+        self._werkzeug_merken(parent, key, b, registrieren)
         Tooltip(b, text)
+
+    def _werkzeug_merken(self, parent, key, knopf, registrieren=True):
+        """Remembers the button of a tool and the bar it sits on (for the workspace tabs and
+        the tutorials). Extra copies of a button (the select arrow on every bar) are not
+        registered."""
+        if not registrieren:
+            return
+        self._wz_knoepfe[key] = knopf
+        if not hasattr(self, "_wz_leiste"):
+            self._wz_leiste = {}
+        for name, attr in LEISTEN_ATTR.items():
+            if getattr(self, attr, None) is parent:
+                self._wz_leiste[key] = name
 
     def _umschalt_knopf(self, parent, key, farbe, var, befehl):
         """Icon toggle button (pressed while `var` is True)."""
@@ -3354,6 +3379,10 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.ansicht3d_werkzeug()           # in 3D: basic tools act on the work plane
 
     def _werkzeug_gewechselt_2d(self):
+        try:
+            self.arbeitsbereich_fuer_werkzeug(self.aktives_werkzeug.get())
+        except Exception:
+            pass
         self._kabel_p1 = None
         self._leitung_beenden()
         self.letzter_punkt = None

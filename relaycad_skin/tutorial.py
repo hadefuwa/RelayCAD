@@ -183,6 +183,8 @@ class Tutorial:
     def _rect_werkzeug(self, key):
         """Toolbar button of a drawing tool (None if the bar is hidden)."""
         try:
+            if self.app.arbeitsbereich_fuer_werkzeug(key):      # show the tab that holds the button
+                self.app.root.update_idletasks()
             b = self.app._wz_knoepfe[key]
             return self._rect(b) if b.winfo_ismapped() else None
         except Exception:

@@ -47,6 +47,10 @@ def spalten_zeilen(anzahl, hoehe_px):
 
 LEISTEN = ("werkzeug", "bau", "elektro", "3d")            # order inside a docking area
 LEISTEN_ATTR = {"werkzeug": "tb1", "bau": "tbB", "elektro": "tbE", "3d": "tbD"}
+# workspace tabs (EPLAN style): each tab shows one bar
+WS_REIHE = ("2d", "elektro", "bau", "3d")
+WS_LEISTE = {"2d": "werkzeug", "elektro": "elektro", "bau": "bau", "3d": "3d"}
+LEISTE_WS = {v: k for k, v in WS_LEISTE.items()}
 CONFIG_KEY = {"werkzeug": "toolbar_pos", "bau": "toolbar_pos_bau", "elektro": "toolbar_pos_elektro",
               "3d": "toolbar_pos_3d"}
 
@@ -118,7 +122,78 @@ class ToolbarDockMixin:
         return self._tb_aus
 
     def toolbar_sichtbar(self, name):
+        ws = self._ws_aktiv()
+        if ws is not None:                       # workspace tab: only its bar is shown
+            return WS_LEISTE[ws] == name
         return name not in self._tb_aus_liste()
+
+    # ---- workspace tabs -------------------------------------------------
+    def _ws_aktiv(self):
+        """The selected workspace ("2d", "elektro", "bau", "3d"), or None when every bar is
+        shown (tab "All" or the classic interface)."""
+        try:
+            if not self._eplan():
+                return None
+        except Exception:
+            return None
+        if getattr(self, "_ws", None) is None:
+            try:
+                ws = lade_konfiguration().get("arbeitsbereich")
+            except Exception:
+                ws = None
+            self._ws = ws if ws in WS_REIHE + ("alle",) else "elektro"
+        return None if self._ws == "alle" else self._ws
+
+    def arbeitsbereich_setzen(self, ws, speichern=True):
+        """Selects a workspace tab (or "alle" = every bar)."""
+        if ws not in WS_REIHE + ("alle",):
+            return
+        self._ws = ws
+        if speichern:
+            try:
+                cfg = lade_konfiguration()
+                cfg["arbeitsbereich"] = ws
+                speichere_konfiguration(cfg)
+            except Exception:
+                pass
+        self._toolbar_sicht_vars_pflegen()
+        self._toolbar_anordnen()
+
+    def arbeitsbereich_fuer_werkzeug(self, key):
+        """Switches to the tab whose bar holds the button of tool `key` (menu, command line,
+        tutorial). True if the tab changed."""
+        if key == "auswahl" or self._ws_aktiv() is None:
+            return False
+        bar = (getattr(self, "_wz_leiste", None) or {}).get(key)
+        if bar and not self.toolbar_sichtbar(bar):
+            self.arbeitsbereich_setzen(LEISTE_WS[bar])
+            return True
+        return False
+
+    def _ws_leiste_pflegen(self):
+        """The tab strip above the toolbars (EPLAN style only)."""
+        rahmen = getattr(self, "_ws_leiste", None)
+        if rahmen is None:
+            rahmen = self._ws_leiste = ttk.Frame(self.root, padding=(4, 2, 4, 0))
+            self._ws_var = tk.StringVar(value="elektro")
+            self._ws_texte = None
+        texte = tuple(tr("tb.ws." + w) for w in WS_REIHE + ("alle",))
+        if self._ws_texte != texte:
+            for ch in rahmen.winfo_children():
+                ch.destroy()
+            for w, t in zip(WS_REIHE + ("alle",), texte):
+                ttk.Radiobutton(rahmen, text=t, value=w, variable=self._ws_var,
+                                style="Arbeitsbereich.Toolbutton",
+                                command=lambda w=w: self.arbeitsbereich_setzen(w)).pack(side=tk.LEFT, padx=(0, 2))
+            self._ws_texte = texte
+        aktiv = self._ws_aktiv()
+        self._ws_var.set(aktiv or "alle")
+        rahmen.pack_forget()
+        try:
+            if self._eplan():
+                rahmen.pack(side=tk.TOP, fill=tk.X, before=self.tb2)
+        except Exception:
+            pass
 
     def _tb_aus_speichern(self):
         try:
@@ -132,6 +207,8 @@ class ToolbarDockMixin:
         """Shows / hides one bar (stored in the configuration)."""
         if name not in LEISTEN:
             return
+        if self._ws_aktiv() is not None:         # an explicit show / hide leaves the tab mode
+            self._ws = "alle"
         aus = self._tb_aus_liste()
         if sichtbar and name in aus:
             aus.remove(name)
@@ -142,6 +219,7 @@ class ToolbarDockMixin:
         self._toolbar_anordnen()
 
     def toolbar_alle_einblenden(self):
+        self._ws = "alle"
         self._tb_aus_liste().clear()
         self._tb_aus_speichern()
         self._toolbar_sicht_vars_pflegen()
@@ -149,6 +227,7 @@ class ToolbarDockMixin:
 
     def toolbar_standard(self):
         """Original layout: every bar visible, on top, in the original order."""
+        self._ws = "alle"
         self._tb_aus_liste().clear()
         self._tb_reihe = list(LEISTEN)
         self._tb_pos_werte = {n: "oben" for n in LEISTEN}
@@ -281,6 +360,7 @@ class ToolbarDockMixin:
         """(Re)places the three symbol toolbars according to their stored positions."""
         if self._tb_info is None:
             self._tb_info = {}
+        self._ws_leiste_pflegen()
         koord = getattr(self, "_koord_bar", None)
         belegt = {p: [] for p in POSITIONEN}
         nl_ = getattr(self, "_tb_notleiste", None)

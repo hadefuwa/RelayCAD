@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.18 (RelayCAD)
+- Neu: **Arbeitsbereich-Reiter** über den Werkzeugleisten (EPLAN-Stil): *2D-Zeichnung*, *Schaltplan*, *Gebäude*, *3D* und *Alle*. Jeder Reiter zeigt nur seine eigene Leiste, der Bildschirm ist nicht mehr voller Schaltflächen. Der Auswahlpfeil ist auf jeder Leiste. Der Reiter wird gemerkt, die Wahl eines Werkzeugs im Menü oder in einem Tutorial wechselt zum passenden Reiter, *Alle* zeigt das alte Layout mit allen Leisten. Die klassische Oberfläche bleibt unverändert.
+
 ## 1.7.17 (RelayCAD)
 - Neu: **Eingefügte und duplizierte Geräte werden automatisch nummeriert.** Wird ein Stromkreis mit Q1, K1 und M1 kopiert, heißt die Kopie Q2, K2 und M2 (nächste freie Nummer im ganzen Projekt). Kontakte folgen ihrer Spule. Ein einzelner Kontakt neben seiner Spule behält sein Kennzeichen, Kennzeichen ohne Nummer (-K) übernimmt weiterhin „Geräte automatisch nummerieren“. Die Statuszeile zeigt, was umnummeriert wurde.
 

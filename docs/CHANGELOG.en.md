@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.18 (RelayCAD)
+- New: **workspace tabs** above the toolbars (EPLAN style): *2D drawing*, *Electrical schematic*, *Building*, *3D* and *All*. Each tab shows only its own toolbar, so the screen is no longer full of buttons. The Select arrow is on every bar. The tab is remembered, choosing a tool from a menu or a tutorial switches to the tab that holds it, and *All* gives the old layout with every bar. The classic interface is unchanged.
+
 ## 1.7.17 (RelayCAD)
 - New: **pasted and duplicated devices are numbered automatically.** Copy a circuit with Q1, K1 and M1 and the copy becomes Q2, K2 and M2 (the next free number in the whole project). Contacts follow their coil. A lone contact copied next to its coil keeps its designation, and designations without a number (-K) are still handled by Number devices automatically. The status bar shows what was renumbered.
 
