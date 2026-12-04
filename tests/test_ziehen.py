@@ -68,6 +68,20 @@ a5 = neu(); l5 = linie(); a5.auswahl = [l5]; a5.aktives_werkzeug.set("linie")
 a5.auswahl_pfeil(1, 0, 1)
 check(l5.x1 == 0.0, "mit einem Zeichenwerkzeug bewegen die Pfeile nichts")
 
+# the command line has the focus after a click: empty -> the arrows still move, typed text -> they do not
+class Cmd:
+    def __init__(self, text): self.text = text
+    def get(self): return self.text
+    def winfo_class(self): return "Entry"
+a6 = neu(); l6 = linie(); a6.auswahl = [l6]
+a6.entry_eingabe = Cmd("")
+a6.root = types.SimpleNamespace(focus_get=lambda: a6.entry_eingabe)
+a6.auswahl_pfeil(1, 0, 1)
+check(abs(l6.x1 - 5.0) < 1e-9, "Fokus im leeren Befehlsfeld: Pfeile bewegen trotzdem")
+a6.entry_eingabe.text = "L"
+a6.auswahl_pfeil(1, 0, 1)
+check(abs(l6.x1 - 5.0) < 1e-9, "Fokus im Befehlsfeld mit Text: Pfeile bewegen nichts")
+
 # ---- click and drag
 def ev(x, y): return types.SimpleNamespace(x=x, y=y)
 

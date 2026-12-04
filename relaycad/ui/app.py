@@ -4869,7 +4869,12 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         Shift = 5 steps, Ctrl = 1 mm. Not while typing in a field or running a command."""
         try:
             f = self.root.focus_get()
-            if f is not None and f.winfo_class() in self._PFEIL_EINGABE:
+            cmd = getattr(self, "entry_eingabe", None)
+            if f is not None and cmd is not None and f is cmd:
+                # the command line keeps the focus after a click: only a typed command blocks the keys
+                if cmd.get().strip():
+                    return
+            elif f is not None and f.winfo_class() in self._PFEIL_EINGABE:
                 return
         except Exception:
             pass
@@ -12570,12 +12575,47 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         if math.hypot(x - lp[0], y - lp[1]) < 1e-9:
             return
         self._snapshot()
-        self._ziel_liste().append(
-            Leitung(lp[0], lp[1], x, y, layer=self._elektro_layer(E_LINES)))
-        self.letzter_punkt = (x, y)
+        liste = self._ziel_liste()
+        # an end that lands on another wire splits it there and gets a junction (T-piece)
+        x1, y1, host1 = self._frei_ende_auf_leitung(lp[0], lp[1])
+        x2, y2, host2 = self._frei_ende_auf_leitung(x, y)
+        layer = self._elektro_layer(E_LINES)
+        neu = Leitung(x1, y1, x2, y2, layer=layer)
+        liste.append(neu)
+        for (px, py, host, qx, qy) in ((x1, y1, host1, x2, y2), (x2, y2, host2, x1, y1)):
+            if host is not None:
+                v = self._frei_t_verbindung(px, py, host, qx, qy, layer)
+                if v is not None:
+                    liste.append(v)
+        self.letzter_punkt = (x2, y2)
         self._clear_temp()
         self.redraw()
         self.status.set(tr("msg.leitung_frei.weiter"))
+
+    def _frei_ende_auf_leitung(self, x, y):
+        """(x, y) lies on the interior of a wire -> the wire is split there. Returns
+        (px, py, host_direction_deg) or (x, y, None) when nothing is hit or a junction is
+        already there."""
+        liste = self._ziel_liste()
+        hit = naechster_leitungspunkt(liste, x, y, 6.0 / self.view["zoom"])
+        if hit is None:
+            return x, y, None
+        l, px, py = hit
+        if any(isinstance(v, Verbindung) and math.hypot(v.x - px, v.y - py) < 1e-6 for v in liste):
+            return px, py, None
+        richtung = math.degrees(math.atan2(l.y2 - l.y1, l.x2 - l.x1))
+        leitung_teilen(liste, px, py)
+        return px, py, richtung
+
+    def _frei_t_verbindung(self, px, py, host_richtung, qx, qy, layer):
+        """3-arm junction with a dot for a wire (towards q) that ends on a wire."""
+        def raster(a):
+            return int(round(a / 90.0)) * 90 % 360
+        arme = {raster(host_richtung), raster(host_richtung + 180),
+                raster(math.degrees(math.atan2(qy - py, qx - px)))}
+        if len(arme) != 3:
+            return None
+        return Verbindung(px, py, arme=sorted(arme), punkt=True, layer=layer)
 
     def _leitung_vorschau(self, event):
         x, y = self.px_to_mm(event.x, event.y)

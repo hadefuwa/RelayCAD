@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.16 (RelayCAD)
+- Korrektur: **Das Werkzeug Freie Leitung setzt die Verbindung jetzt selbst**, wenn eine Leitung auf einer anderen Leitung endet (zum Beispiel ein Abgang von einer Sammelschiene): Die Sammelschiene wird dort geteilt und eine T-Verbindung mit Punkt gesetzt. Ein Punkt knapp neben der Leitung wird auf sie gelegt.
+- Korrektur: **Die Pfeiltasten bewegten das gewählte Bauteil nicht**, wenn die Befehlszeile unten noch den Tastaturfokus hatte (passiert nach Zeichnen oder Einfügen). Sie bewegen es jetzt, solange in der Befehlszeile nichts getippt ist.
+
 ## 1.7.15 (RelayCAD)
 - Neu: **Werkzeug Freie Leitung** (Elektro-Leiste und Menü). Zeichnet Leitungen von Hand, Punkt für Punkt, am Raster, ohne dass Anschlusspunkte nötig sind. Jeder Klick fügt eine gerade Leitung vom vorigen Punkt an; ESC beendet den Linienzug. Mit Ortho nur waagerecht/senkrecht.
 

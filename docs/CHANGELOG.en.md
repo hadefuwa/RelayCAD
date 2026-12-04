@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.16 (RelayCAD)
+- Fix: **the Free wire tool now creates the junction by itself** when a wire ends on another wire (for example a drop from a busbar): the busbar is split there and a dotted T-junction is placed. A point that is a little beside the wire is moved onto it.
+- Fix: **arrow keys did not move the selected component** when the command line at the bottom still had the keyboard focus (which happens after drawing or pasting). They now move it as long as nothing is typed in the command line.
+
 ## 1.7.15 (RelayCAD)
 - New: **Free wire tool** (Electrical toolbar and menu). Draws wires by hand, point by point, snapping to the grid, without needing connection points. Each click adds a straight wire from the previous point; ESC ends the chain. Turn Ortho on for horizontal/vertical only.
 
