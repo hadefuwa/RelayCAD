@@ -1,5 +1,10 @@
 # Changes
 
+## 1.7.20 (RelayCAD)
+- New: the workspace tabs now run the whole window. **Menus follow the tab**: Electrical only on the Electrical tab, 3D only on the 3D tab, the building items of the Insert menu only on Building, Blocks on 2D and Electrical; File, Project, Edit, View, Format, Settings and Help are always there. The **3D tab opens the 3D view** and leaving it returns to the sheet (and switching the 3D view by hand selects the tab). The **block browser** is shown on 2D and Electrical and closed on Building and 3D; your chosen side is remembered.
+- Changed: the bottom status bar keeps OSNAP, SNAP, ORTHO and GRID. Dotted grid, line weights, grid spacing and snap spacing moved to the Format menu (EPLAN style; Classic keeps them).
+- Tutorial 3 text updated accordingly.
+
 ## 1.7.19 (RelayCAD)
 - New: **Format menu** (between Electrical and 3D) in the EPLAN-style interface. Layers, active layer, line type, line weight, colour, unit, scale and zoom moved there from the two toolbar rows, which are gone. Options of the current tool (circle, text, dimension...) still appear under the toolbars. The classic interface keeps its rows.
 

@@ -932,7 +932,12 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         except Exception:
             pass
         self._retranslate_ui()
+        self._statusbar_neu()
         self._ansicht_beschriften()
+        try:
+            self.blockleiste_arbeitsbereich_anwenden()
+        except Exception:
+            pass
         self.status.set(tr("msg.stil.eplan" if stil == "eplan" else "msg.stil.klassisch"))
 
     def sprache_wechseln(self, code):
@@ -1617,29 +1622,30 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                            command=lambda: self._werkzeug_aus_menue("spline"))
         m_einf.add_command(label=tr("menu.einfuegen.rechteck"),
                            command=lambda: self._werkzeug_aus_menue("rechteck"))
-        m_einf.add_separator()
-        m_einf.add_command(label=tr("menu.einfuegen.wand"),
-                           command=lambda: self._werkzeug_aus_menue("wand"))
-        m_einf.add_command(label=tr("menu.einfuegen.tuer"),
-                           command=lambda: self._werkzeug_aus_menue("tuer"))
-        m_einf.add_command(label=tr("menu.einfuegen.fenster"),
-                           command=lambda: self._werkzeug_aus_menue("fenster"))
-        m_einf.add_command(label=tr("menu.einfuegen.durchbruch"),
-                           command=lambda: self._werkzeug_aus_menue("durchbruch"))
-        m_einf.add_command(label=tr("menu.wand.verbinden"), command=self.wand_verbinden_befehl)
-        m_einf.add_command(label=tr("menu.wand.schraffur"), command=self.wand_schraffur_umschalten)
-        m_einf.add_command(label=tr("menu.einfuegen.raum"),
-                           command=lambda: self._werkzeug_aus_menue("raum"))
-        m_einf.add_command(label=tr("menu.einfuegen.decke"),
-                           command=lambda: self._werkzeug_aus_menue("decke"))
-        m_einf.add_command(label=tr("menu.einfuegen.dach"),
-                           command=lambda: self._werkzeug_aus_menue("dach"))
-        m_einf.add_command(label=tr("menu.einfuegen.treppe"),
-                           command=lambda: self._werkzeug_aus_menue("treppe"))
-        m_einf.add_command(label=tr("menu.einfuegen.kanal"),
-                           command=lambda: self._werkzeug_aus_menue("kanal"))
-        m_einf.add_command(label=tr("menu.einfuegen.kanalverb"),
-                           command=lambda: self._werkzeug_aus_menue("kanalverb"))
+        if self._ws_zeigt("bau"):
+            m_einf.add_separator()
+            m_einf.add_command(label=tr("menu.einfuegen.wand"),
+                               command=lambda: self._werkzeug_aus_menue("wand"))
+            m_einf.add_command(label=tr("menu.einfuegen.tuer"),
+                               command=lambda: self._werkzeug_aus_menue("tuer"))
+            m_einf.add_command(label=tr("menu.einfuegen.fenster"),
+                               command=lambda: self._werkzeug_aus_menue("fenster"))
+            m_einf.add_command(label=tr("menu.einfuegen.durchbruch"),
+                               command=lambda: self._werkzeug_aus_menue("durchbruch"))
+            m_einf.add_command(label=tr("menu.wand.verbinden"), command=self.wand_verbinden_befehl)
+            m_einf.add_command(label=tr("menu.wand.schraffur"), command=self.wand_schraffur_umschalten)
+            m_einf.add_command(label=tr("menu.einfuegen.raum"),
+                               command=lambda: self._werkzeug_aus_menue("raum"))
+            m_einf.add_command(label=tr("menu.einfuegen.decke"),
+                               command=lambda: self._werkzeug_aus_menue("decke"))
+            m_einf.add_command(label=tr("menu.einfuegen.dach"),
+                               command=lambda: self._werkzeug_aus_menue("dach"))
+            m_einf.add_command(label=tr("menu.einfuegen.treppe"),
+                               command=lambda: self._werkzeug_aus_menue("treppe"))
+            m_einf.add_command(label=tr("menu.einfuegen.kanal"),
+                               command=lambda: self._werkzeug_aus_menue("kanal"))
+            m_einf.add_command(label=tr("menu.einfuegen.kanalverb"),
+                               command=lambda: self._werkzeug_aus_menue("kanalverb"))
         m_einf.add_separator()
         m_einf.add_command(label=tr("menu.einfuegen.text"),
                            command=lambda: self._werkzeug_aus_menue("text"))
@@ -1764,7 +1770,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         m_bloecke.add_separator()
         m_bloecke.add_command(label=tr("menu.bloecke.xref"), command=self.xref_verwalten)
         m_bloecke.add_command(label=tr("menu.bloecke.xref_hinzu"), command=self.xref_hinzufuegen)
-        menubar.add_cascade(label=tr("menu.bloecke"), menu=m_bloecke)
+        if self._ws_zeigt("bloecke"):
+            menubar.add_cascade(label=tr("menu.bloecke"), menu=m_bloecke)
 
         # Electrical
         m_elektro = tk.Menu(menubar, tearoff=0,
@@ -1795,7 +1802,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         m_elektro.add_separator()
         m_elektro.add_command(label=tr("menu.elektro.geraet_erzeugen"),
                               command=self.geraet_erzeugen)
-        menubar.add_cascade(label=tr("menu.elektro"), menu=m_elektro)
+        if self._ws_zeigt("elektro"):
+            menubar.add_cascade(label=tr("menu.elektro"), menu=m_elektro)
 
         # Format (EPLAN style): layer, line type, weight, colour, unit, scale and zoom, which the
         # classic interface keeps in two toolbar rows
@@ -1839,7 +1847,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                          command=lambda: self.ansicht3d_befehl("aufloesen"))
         m_3d.add_command(label=tr("menu.3d.verschmelzen"),
                          command=lambda: self.ansicht3d_befehl("verschmelzen"))
-        menubar.add_cascade(label=tr("menu.3d"), menu=m_3d)
+        if self._ws_zeigt("3d"):
+            menubar.add_cascade(label=tr("menu.3d"), menu=m_3d)
 
         # Settings (language, colour scheme, fonts)
         m_einst = tk.Menu(menubar, tearoff=0,
@@ -1977,6 +1986,12 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         m.add_separator()
         sub(name("tb.einheit"), list(EINHEITEN.keys()), self.einheit, lambda: None)
         sub(name("tb.massstab"), list(MASSSTAEBE), self.massstab, lambda: None)
+        m.add_separator()
+        sub(tr("menu.format.raster"), list(RASTER_GROESSEN), self.raster_mm, self.redraw)
+        sub(tr("menu.format.fang"), list(RASTER_GROESSEN), self.fang_mm, lambda: None)
+        m.add_checkbutton(label=tr("menu.format.punktraster"), variable=self.raster_punktiert,
+                          command=self._zeichne_raster)
+        m.add_checkbutton(label=tr("menu.format.lst"), variable=self.lw_anzeigen, command=self.redraw)
         m.add_separator()
         m.add_command(label=tr("tb.zoom_plus"), command=lambda: self._zoom(1.25))
         m.add_command(label=tr("tb.zoom_minus"), command=lambda: self._zoom(0.8))
@@ -2399,10 +2414,29 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._layout_switcher_neu_aufbauen()
         self.status.set(tr("layout.umbenannt"))
 
+    def _statusbar_neu(self):
+        """Rebuilds the status bar (interface style changed)."""
+        self._build_statusbar()
+        self._retranslate_statusbar()
+
     def _build_statusbar(self):
-        bar = ttk.Frame(self.root, padding=(6, 4))
-        bar.pack(side=tk.BOTTOM, fill=tk.X)
-        self._statusbar_frame = bar
+        bar = getattr(self, "_statusbar_frame", None)
+        if bar is None:
+            bar = ttk.Frame(self.root, padding=(6, 4))
+            bar.pack(side=tk.BOTTOM, fill=tk.X)
+            self._statusbar_frame = bar
+        else:
+            for ch in bar.winfo_children():
+                ch.destroy()
+        old = getattr(self, "_status_extras", None)
+        if old is not None:
+            old.destroy()
+            self._status_extras = None
+        # EPLAN style: dotted grid, line weights, grid / snap spacing and the object snap list are
+        # in the Format menu. The widgets are still built, in a frame that is never shown.
+        extras = bar
+        if self._eplan():
+            extras = self._status_extras = ttk.Frame(self.root)
         self._status_buttons = {}
         self._status_stile = []            # update functions (colours of the toggle buttons)
         # fixed place bottom left: stays reachable when the sidebar is hidden
@@ -2411,26 +2445,29 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.btn_seitenleiste.pack(side=tk.LEFT, padx=(0, 8))
         Tooltip(self.btn_seitenleiste, tr("menu.ansicht.seitenleiste"))
 
-        def toggle_btn(key, text, var, command=None, key_hint=""):
+        def toggle_btn(key, text, var, command=None, key_hint="", parent=None):
             def cmd():
                 var.set(not var.get())
                 if command:
                     command()
-            b = FlatButton(bar, text=text + (f" [{key_hint}]" if key_hint else ""),
+            b = FlatButton(parent or bar, text=text + (f" [{key_hint}]" if key_hint else ""),
                            padx=10, pady=4, command=cmd,
                            font=(UI_SCHRIFT, 9, "bold"))
             b.pack(side=tk.LEFT, padx=2)
             def update_style(*_):
-                if var.get():
-                    b.config(bg=FARBEN["cyan"], fg=FARBEN["bg_dunkel"],
-                             activebackground=FARBEN["cyan"],
-                             activeforeground=FARBEN["bg_dunkel"],
-                             highlightbackground=FARBEN["cyan"])
-                else:
-                    b.config(bg=FARBEN["bg_hell"], fg=FARBEN["text_dim"],
-                             activebackground=FARBEN["bg_hover"],
-                             activeforeground=FARBEN["cyan"],
-                             highlightbackground=FARBEN["rand"])
+                try:
+                    if var.get():
+                        b.config(bg=FARBEN["cyan"], fg=FARBEN["bg_dunkel"],
+                                 activebackground=FARBEN["cyan"],
+                                 activeforeground=FARBEN["bg_dunkel"],
+                                 highlightbackground=FARBEN["cyan"])
+                    else:
+                        b.config(bg=FARBEN["bg_hell"], fg=FARBEN["text_dim"],
+                                 activebackground=FARBEN["bg_hover"],
+                                 activeforeground=FARBEN["cyan"],
+                                 highlightbackground=FARBEN["rand"])
+                except tk.TclError:             # the button of an earlier status bar
+                    pass
             var.trace_add("write", update_style)
             update_style()
             self._status_stile.append(update_style)
@@ -2456,31 +2493,32 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.raster_btn = toggle_btn("raster", tr("sb.raster"), self.raster_sichtbar,
                                      command=self._zeichne_raster, key_hint="F7")
         self.punkt_btn = toggle_btn("punkt", tr("sb.punktiert"), self.raster_punktiert,
-                                    command=self._zeichne_raster)
-        self.lst_btn = toggle_btn("lst", tr("sb.lst"), self.lw_anzeigen, command=self.redraw)
+                                    command=self._zeichne_raster, parent=extras)
+        self.lst_btn = toggle_btn("lst", tr("sb.lst"), self.lw_anzeigen, command=self.redraw,
+                                  parent=extras)
 
-        ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
-        self._lbl_raster = ttk.Label(bar, text=tr("sb.raster_mm"), style="Title.TLabel")
+        ttk.Separator(extras, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
+        self._lbl_raster = ttk.Label(extras, text=tr("sb.raster_mm"), style="Title.TLabel")
         self._lbl_raster.pack(side=tk.LEFT)
-        cb = ttk.Combobox(bar, textvariable=self.raster_mm,
+        cb = ttk.Combobox(extras, textvariable=self.raster_mm,
                           values=RASTER_GROESSEN, width=6)
         cb.pack(side=tk.LEFT, padx=2)
         cb.bind("<<ComboboxSelected>>", lambda e: self.redraw())
         cb.bind("<Return>", lambda e: self.redraw())
-        self._lbl_fang = ttk.Label(bar, text=tr("sb.fang_mm"), style="Title.TLabel")
+        self._lbl_fang = ttk.Label(extras, text=tr("sb.fang_mm"), style="Title.TLabel")
         self._lbl_fang.pack(side=tk.LEFT, padx=(4, 0))
-        cb2 = ttk.Combobox(bar, textvariable=self.fang_mm,
+        cb2 = ttk.Combobox(extras, textvariable=self.fang_mm,
                            values=RASTER_GROESSEN, width=6)
         cb2.pack(side=tk.LEFT, padx=2)
         cb2.bind("<Return>", lambda e: self.status.set(
             (tr("txt.0260", p0=self._zahl(self.fang_mm, 5)))))
-        ttk.Label(bar, text="mm").pack(side=tk.LEFT, padx=(0, 8))
+        ttk.Label(extras, text="mm").pack(side=tk.LEFT, padx=(0, 8))
 
-        ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
-        self._lbl_objektfang = ttk.Label(bar, text=tr("sb.objektfang"),
+        ttk.Separator(extras, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
+        self._lbl_objektfang = ttk.Label(extras, text=tr("sb.objektfang"),
                                          style="Title.TLabel")
         self._lbl_objektfang.pack(side=tk.LEFT, padx=(0, 4))
-        self.lbl_osnap_modi = ttk.Label(bar, text="", style="Hint.TLabel")
+        self.lbl_osnap_modi = ttk.Label(extras, text="", style="Hint.TLabel")
         self.lbl_osnap_modi.pack(side=tk.LEFT, padx=4)
         self._aktualisiere_osnap_anzeige()
         for key, var in self.osnap_modi.items():

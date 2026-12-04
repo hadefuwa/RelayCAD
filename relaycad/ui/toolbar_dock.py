@@ -51,6 +51,8 @@ LEISTEN_ATTR = {"werkzeug": "tb1", "bau": "tbB", "elektro": "tbE", "3d": "tbD"}
 WS_REIHE = ("2d", "elektro", "bau", "3d")
 WS_LEISTE = {"2d": "werkzeug", "elektro": "elektro", "bau": "bau", "3d": "3d"}
 LEISTE_WS = {v: k for k, v in WS_LEISTE.items()}
+# menus / menu groups that belong to a tab (the shared menus are always shown)
+WS_MENUES = {"2d": ("bloecke",), "elektro": ("bloecke", "elektro"), "bau": ("bau",), "3d": ("3d",)}
 CONFIG_KEY = {"werkzeug": "toolbar_pos", "bau": "toolbar_pos_bau", "elektro": "toolbar_pos_elektro",
               "3d": "toolbar_pos_3d"}
 
@@ -144,11 +146,15 @@ class ToolbarDockMixin:
             self._ws = ws if ws in WS_REIHE + ("alle",) else "elektro"
         return None if self._ws == "alle" else self._ws
 
-    def arbeitsbereich_setzen(self, ws, speichern=True):
-        """Selects a workspace tab (or "alle" = every bar)."""
+    def arbeitsbereich_setzen(self, ws, speichern=True, ansicht=True):
+        """Selects a workspace tab (or "alle" = every bar). The tab also decides what the rest of
+        the window shows: menus, the 3D view and the block browser."""
         if ws not in WS_REIHE + ("alle",):
             return
+        vorher = getattr(self, "_ws", None)
         self._ws = ws
+        if vorher not in (None, ws):
+            self._ws_vorher = vorher
         if speichern:
             try:
                 cfg = lade_konfiguration()
@@ -158,6 +164,73 @@ class ToolbarDockMixin:
                 pass
         self._toolbar_sicht_vars_pflegen()
         self._toolbar_anordnen()
+        if ansicht and not getattr(self, "_ws_sync", False):
+            self._ws_sync = True
+            try:
+                self._arbeitsbereich_ansicht(vorher, ws)
+            finally:
+                self._ws_sync = False
+        self._arbeitsbereich_menue_neu()
+        try:
+            self.blockleiste_arbeitsbereich_anwenden()
+        except Exception:
+            pass
+
+    def _arbeitsbereich_ansicht(self, vorher, ws):
+        """The 3D tab opens the 3D view; leaving it for another tab goes back to the sheet."""
+        try:
+            if not self._eplan() or self._ist_layout():
+                return
+            if ws == "3d" and not self.ansicht3d_aktiv():
+                self.ansicht3d_setzen(True)
+            elif vorher == "3d" and ws in WS_REIHE and self.ansicht3d_aktiv():
+                self.ansicht3d_setzen(False)
+        except Exception:
+            import traceback
+            traceback.print_exc()
+
+    def _ansicht3d_ws_sync(self, an):
+        """The 3D view was switched on / off by hand: the tab follows."""
+        if getattr(self, "_ws_sync", False):
+            return
+        try:
+            if not self._eplan():
+                return
+        except Exception:
+            return
+        ws = self._ws_aktiv()
+        self._ws_sync = True
+        try:
+            if an and ws != "3d" and getattr(self, "_ws", None) is not None:
+                self.arbeitsbereich_setzen("3d", ansicht=False)
+            elif not an and ws == "3d":
+                self.arbeitsbereich_setzen(getattr(self, "_ws_vorher", None) or "elektro", ansicht=False)
+        finally:
+            self._ws_sync = False
+
+    def _arbeitsbereich_menue_neu(self):
+        """The menu bar shows only the menus of the tab (rebuilt after the click has finished)."""
+        try:
+            if getattr(self, "_ws_menue_id", None) is not None:
+                self.root.after_cancel(self._ws_menue_id)
+            self._ws_menue_id = self.root.after(40, self._ws_menue_jetzt)
+        except Exception:
+            pass
+
+    def _ws_menue_jetzt(self):
+        self._ws_menue_id = None
+        try:
+            self._build_menu()
+        except Exception:
+            import traceback
+            traceback.print_exc()
+
+    def _ws_zeigt(self, gruppe):
+        """Is the menu / menu group `gruppe` shown on the current tab? (no tab = everything)"""
+        ws = self._ws_aktiv()
+        if ws is None:
+            return True
+        return gruppe in WS_MENUES.get(ws, ())
 
     def arbeitsbereich_fuer_werkzeug(self, key):
         """Switches to the tab whose bar holds the button of tool `key` (menu, command line,

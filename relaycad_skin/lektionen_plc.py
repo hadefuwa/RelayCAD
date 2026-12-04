@@ -228,16 +228,16 @@ def l3(w):
     w.info(("The bars at the bottom: snap and grid", "Die Leisten unten: Fang und Raster"),
            ("The line of numbers shows where the mouse is (X and Y in mm), the zoom, the layer and how many "
             "objects are selected. The buttons under it are switches; blue means on. OSNAP (F3) snaps to "
-            "points on objects: End, Mid, Cen, Int, Quad, Perp. SNAP (F9) snaps to the grid, and Grid and "
-            "Snap set its spacing in mm. ORTHO (F8) locks lines to horizontal or vertical. GRID (F7) shows "
-            "the grid, DOTTED draws it as dots, LWT shows line weights. The button on the left hides the "
+            "points on objects: End, Mid, Cen, Int, Quad, Perp. SNAP (F9) snaps to the grid. "
+            "ORTHO (F8) locks lines to horizontal or vertical. GRID (F7) shows the grid. Grid and snap "
+            "spacing, dotted grid and line weights are in the Format menu. The button on the left hides the "
             "sheet list.",
             "Die Zahlenzeile zeigt, wo die Maus steht (X und Y in mm), den Zoom, den Layer und wie viele "
             "Objekte gewählt sind. Die Knöpfe darunter sind Schalter; blau heißt an. OSNAP (F3) rastet an "
-            "Punkten von Objekten ein: End, Mid, Cen, Int, Quad, Perp. SNAP (F9) rastet am Raster ein, "
-            "Raster und Fang stellen den Abstand in mm ein. ORTHO (F8) zwingt Linien waagerecht oder "
-            "senkrecht. RASTER (F7) zeigt das Raster, PUNKTE zeichnet es als Punkte, LWT zeigt "
-            "Linienstärken. Der Knopf links blendet die Blattliste aus."),
+            "Punkten von Objekten ein: End, Mid, Cen, Int, Quad, Perp. SNAP (F9) rastet am Raster ein. "
+            "ORTHO (F8) zwingt Linien waagerecht oder senkrecht. RASTER (F7) zeigt das Raster. Rasterweite, "
+            "Fangweite, Punktraster und Linienstärken stehen im Menü Format. Der Knopf links blendet die "
+            "Blattliste aus."),
            ziel=lambda: t._rect(a._statusbar_frame))
     w.info(("The command line", "Die Befehlszeile"),
            ("Below the view buttons is the command line. You can type a command or exact coordinates there "
@@ -959,7 +959,7 @@ def l19(w):
             "Das 3D-Menü baut einen Schaltschrank, um zu prüfen, ob alles passt, und "
             "{menu.einfuegen} > {menu.einfuegen.kanal} zeichnet die Kanäle. Mit Layouts und Ansichtsfenstern setzt du diese 2D-Ansicht "
             "in einem Maßstab wie 1:5 auf ein Druckblatt."),
-           ziel=lambda: t._rect_menue(7))
+           ziel=lambda: t._rect_menue("menu.3d"))
     w.ende(("The panel is laid out", "Der Schrank ist aufgebaut"),
            ("Last lesson: check, document and export the whole project.",
             "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 20)

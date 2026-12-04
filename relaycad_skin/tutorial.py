@@ -176,6 +176,13 @@ class Tutorial:
         if ml is None:
             return None
         try:
+            if isinstance(index, str):          # a menu name: the menus differ per workspace tab
+                from relaycad.common.i18n import tr
+                mb = self.app._menubar
+                labels = [mb.entrycget(i, "label") for i in range(mb.index("end") + 1)]
+                if tr(index) not in labels:
+                    return None
+                index = labels.index(tr(index))
             return self._rect(ml._eintraege[index][0])
         except Exception:
             return None

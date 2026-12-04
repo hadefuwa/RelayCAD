@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.7.20 (RelayCAD)
+- Neu: die Arbeitsbereich-Reiter steuern jetzt das ganze Fenster. **Menüs folgen dem Reiter**: Elektro nur im Reiter Elektro, 3D nur im Reiter 3D, die Bau-Einträge des Menüs Einfügen nur im Reiter Bau, Blöcke in 2D und Elektro; Datei, Projekt, Bearbeiten, Ansicht, Format, Einstellungen und Hilfe sind immer da. Der **Reiter 3D öffnet die 3D-Ansicht**, beim Verlassen kehrt das Blatt zurück (und das Umschalten der 3D-Ansicht von Hand wählt den Reiter). Die **Blockleiste** erscheint in 2D und Elektro und ist in Bau und 3D geschlossen; die gewählte Seite bleibt gemerkt.
+- Geändert: die untere Statusleiste behält OSNAP, SNAP, ORTHO und RASTER. Punktraster, Linienstärken, Rasterweite und Fangweite sind ins Menü Format gewandert (EPLAN-Stil; Klassisch behält sie).
+- Tutorial 3 entsprechend angepasst.
+
 ## 1.7.19 (RelayCAD)
 - Neu: **Menü Format** (zwischen Elektro und 3D) in der Oberfläche im EPLAN-Stil. Ebenen, aktive Ebene, Linientyp, Linienstärke, Farbe, Einheit, Maßstab und Zoom sind aus den beiden Werkzeugzeilen dorthin gewandert, die Zeilen entfallen. Optionen des aktuellen Werkzeugs (Kreis, Text, Bemaßung ...) erscheinen weiter unter den Leisten. Die klassische Oberfläche behält ihre Zeilen.
 

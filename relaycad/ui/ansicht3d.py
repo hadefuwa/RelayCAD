@@ -2902,6 +2902,7 @@ class Ansicht3DMixin:
                 import traceback
                 traceback.print_exc()
         self._3d_var_holen().set(an)
+        self._ansicht3d_ws_sync(an)              # the workspace tab follows (3D tab)
         # the 2D-only tool buttons must come back even if closing the 3D view had a problem
         self.werkzeuge_fuer_3d()
         self.root.after_idle(self.werkzeuge_fuer_3d)

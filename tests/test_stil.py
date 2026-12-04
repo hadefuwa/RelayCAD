@@ -43,7 +43,8 @@ A.lade_konfiguration = lambda: dict(gespeichert)
 A.speichere_konfiguration = lambda d: (gespeichert.clear(), gespeichert.update(d))
 log = []
 b = types.SimpleNamespace(stil="eplan", _stil_var=V("eplan"), status=types.SimpleNamespace(set=log.append),
-                          _retranslate_ui=lambda: log.append("ui"), _ansicht_beschriften=lambda: log.append("bar"))
+                          _retranslate_ui=lambda: log.append("ui"), _ansicht_beschriften=lambda: log.append("bar"),
+                          _statusbar_neu=lambda: None, blockleiste_arbeitsbereich_anwenden=lambda: None)
 CadApp.stil_wechseln(b, "klassisch")
 check(b.stil == "klassisch" and gespeichert.get("ui_stil") == "klassisch", "Stil wird gespeichert")
 check("ui" in log and "bar" in log, "Oberflaeche wird neu aufgebaut")

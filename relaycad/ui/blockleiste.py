@@ -241,9 +241,28 @@ class BlockleisteMixin:
             v = self._blockleiste_seite_var = tk.StringVar(value="")
         return v
 
-    def blockleiste_setzen(self, seite):
-        """Docks the block browser left / right of the drawing area, "" closes it."""
+    def blockleiste_arbeitsbereich_anwenden(self):
+        """The block browser (electrical symbols, blocks) is shown on the tabs that use blocks;
+        on Building and 3D it is closed without forgetting where the user wants it."""
+        wunsch = getattr(self, "_blockleiste_wunsch", None)
+        if wunsch is None:
+            wunsch = self._blockleiste_konfig().get("blockleiste_seite") or ""
+        try:
+            erlaubt = (not self._eplan()) or self._ws_aktiv() in (None, "elektro", "2d")
+        except Exception:
+            erlaubt = True
+        if erlaubt:
+            if wunsch in SEITEN and not self._blockleiste_offen():
+                self.blockleiste_setzen(wunsch, merken=False)
+        elif self._blockleiste_offen():
+            self.blockleiste_setzen("", merken=False)
+
+    def blockleiste_setzen(self, seite, merken=True):
+        """Docks the block browser left / right of the drawing area, "" closes it. `merken`
+        False: only the display changes (workspace tabs), the saved choice stays."""
         seite = seite if seite in SEITEN else ""
+        if merken:
+            self._blockleiste_wunsch = seite
         bl = self._blockleiste
         if not seite:
             if bl is not None:
@@ -258,7 +277,8 @@ class BlockleisteMixin:
             tabs = getattr(self, "_tab_leiste", None)
             bl.andocken(seite, tabs if tabs is not None else self._zeichenflaeche())
         self._blockleiste_var().set(seite)
-        self._blockleiste_merken()
+        if merken:
+            self._blockleiste_merken()
 
     def blockleiste_seite_wechseln(self):
         bl = self._blockleiste
@@ -271,8 +291,9 @@ class BlockleisteMixin:
     def _blockleiste_wiederherstellen(self):
         """At start: the bar as it was when the program was closed."""
         seite = self._blockleiste_konfig().get("blockleiste_seite") or ""
+        self._blockleiste_wunsch = seite
         if seite in SEITEN:
-            self.blockleiste_setzen(seite)
+            self.blockleiste_arbeitsbereich_anwenden()
 
     def _blockleiste_wurzeln_pruefen(self):
         if self._blockleiste is not None:
