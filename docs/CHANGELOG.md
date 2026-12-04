@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.14 (RelayCAD)
+- Korrektur: **Leitungsecken waren bei kleinem Versatz zu groß.** Sind die Pins weniger als 5 mm versetzt, verwendet das Werkzeug Leitung jetzt kürzere Eckarme, sodass die Ecken nicht mehr über die Leitungen hinausragen.
+
 ## 1.7.13 (RelayCAD)
 - Korrektur: **Das Werkzeug Leitung zeichnete noch eine Diagonale, wenn die Pins nur wenige mm versetzt waren** (zum Beispiel Pin 4 und N, 2 bis 3 mm auseinander). Jeder Versatz über 0,5 mm wird jetzt rechtwinklig verlegt; bei Versatz unter 5 mm überlappen sich die beiden Eckarme etwas. Pins innerhalb von 0,5 mm bekommen eine gerade Leitung.
 

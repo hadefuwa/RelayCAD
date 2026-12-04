@@ -552,7 +552,7 @@ def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
     (2-arm junctions, so both wires have a counterpart and count as connected).
     Mostly vertical: down - across - down, the horizontal run on a grid line between the pins;
     mostly horizontal: across - down - across. Pins that are in line get one straight wire.
-    Offsets under 5 mm are routed too (the two corner arms then overlap a little). When there is
+    Offsets under 5 mm are routed too (the corner arms are shortened so nothing sticks out). When there is
     no room for the jog, one L-shaped corner or, failing that, a single straight wire is returned."""
     A = Verbindung.ARM
     dx, dy = x2 - x1, y2 - y1
@@ -560,8 +560,8 @@ def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
     def leit(a, b):
         return Leitung(a[0], a[1], b[0], b[1], **stil)
 
-    def ecke(x, y, d1, d2):
-        return Verbindung(x, y, arme=[d1, d2], punkt=False, **stil)
+    def ecke(x, y, d1, d2, a=A):
+        return Verbindung(x, y, arme=[d1, d2], punkt=False, arm=None if a >= A else a, **stil)
 
     def arm(v, d):
         return next((ax, ay) for ax, ay, dd in v.anschluesse() if dd == d)
@@ -576,22 +576,24 @@ def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
     vertikal = abs(dy) >= abs(dx)
     # ---- Z route (two corners)
     if vertikal:
-        lo, hi = min(y1, y2) + A, max(y1, y2) - A
+        a = min(A, abs(dx) / 2)              # tight offsets get shorter corner arms
+        lo, hi = min(y1, y2) + a, max(y1, y2) - a
         if lo <= hi:
             ym = min(max(round(((y1 + y2) / 2) / raster) * raster, lo), hi)
-            c1 = ecke(x1, ym, 90 if y1 > ym else 270, 0 if dx > 0 else 180)
-            c2 = ecke(x2, ym, 180 if dx > 0 else 0, 90 if y2 > ym else 270)
+            c1 = ecke(x1, ym, 90 if y1 > ym else 270, 0 if dx > 0 else 180, a)
+            c2 = ecke(x2, ym, 180 if dx > 0 else 0, 90 if y2 > ym else 270, a)
             a1, b1 = arm(c1, 0 if dx > 0 else 180), arm(c2, 180 if dx > 0 else 0)
             out = [leit(p1, arm(c1, 90 if y1 > ym else 270)), c1]
             if dist(a1, b1) > 1e-6:
                 out.append(leit(a1, b1))
             return out + [c2, leit(arm(c2, 90 if y2 > ym else 270), p2)]
     else:
-        lo, hi = min(x1, x2) + A, max(x1, x2) - A
+        a = min(A, abs(dy) / 2)
+        lo, hi = min(x1, x2) + a, max(x1, x2) - a
         if lo <= hi:
             xm = min(max(round(((x1 + x2) / 2) / raster) * raster, lo), hi)
-            c1 = ecke(xm, y1, 0 if x1 > xm else 180, 90 if dy > 0 else 270)
-            c2 = ecke(xm, y2, 270 if dy > 0 else 90, 0 if x2 > xm else 180)
+            c1 = ecke(xm, y1, 0 if x1 > xm else 180, 90 if dy > 0 else 270, a)
+            c2 = ecke(xm, y2, 270 if dy > 0 else 90, 0 if x2 > xm else 180, a)
             a1, b1 = arm(c1, 90 if dy > 0 else 270), arm(c2, 270 if dy > 0 else 90)
             out = [leit(p1, arm(c1, 0 if x1 > xm else 180)), c1]
             if dist(a1, b1) > 1e-6:

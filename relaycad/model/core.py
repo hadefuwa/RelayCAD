@@ -4691,7 +4691,7 @@ class Verbindung(Element):
     RICHTUNGEN = (0, 90, 180, 270)
 
     def __init__(self, x, y, art=None, ausrichtung=0, punkt=True,
-                 arme=None, **kw):
+                 arme=None, arm=None, **kw):
         kw.setdefault("farbe", LEITUNG_FARBE)
         kw.setdefault("eig_farbe", True)
         kw.setdefault("staerke", LEITUNG_STAERKE)
@@ -4709,9 +4709,17 @@ class Verbindung(Element):
             ausrichtung = a
         self.arme = self.arme_normieren(arme)
         self.punkt = bool(punkt)
+        # arm length in mm; None = the standard ARM (shorter for wire corners in tight spaces)
+        self.arm = float(arm) if arm else None
         # Only used by the 4-arm crossing WITHOUT dot: the kinked arm
         # points to  ausrichtung*90 + 180  (as before).
         self.ausrichtung = int(ausrichtung) % 4
+
+    def to_dict(self):
+        d = super().to_dict()
+        if not d.get("arm"):
+            d.pop("arm", None)
+        return d
 
     @classmethod
     def arme_normieren(cls, arme):
@@ -4728,7 +4736,7 @@ class Verbindung(Element):
         return (self.x + px, self.y + py)
 
     def arme_enden(self):
-        u = self.ARM
+        u = self.arm or self.ARM
         return [(u * math.cos(math.radians(d)), u * math.sin(math.radians(d)), d)
                 for d in self.arme]
 
@@ -4748,7 +4756,7 @@ class Verbindung(Element):
                   stem; of the two side arms one is straight and one runs
                   with a kink (45 degrees) onto the stem
           4 arms: crossing - through-line + straight arm + kinked arm"""
-        u = self.ARM
+        u = self.arm or self.ARM
         c = (self.x, self.y)
 
         def vec(d, f=1.0):

@@ -68,8 +68,8 @@ pruefe(100.0, 80.0, 70.0, 83.0, "Z waagerecht, kleiner Versatz", ecken=2)
 pruefe(100.0, 80.0, 100.0, 50.0, "gerade senkrecht", ecken=0)
 pruefe(100.0, 80.0, 130.0, 80.0, "gerade waagerecht", ecken=0)
 pruefe(100.0, 80.0, 102.0, 50.0, "Z mit 2 mm Versatz (Pins aus dem Beispiel)", ecken=2)
-pruefe(100.0, 80.0, 104.0, 76.0, "L (zu wenig senkrechter Platz fuer Z)", ecken=1)
-e = leitung_route(100.0, 80.0, 101.0, 79.0, 5.0)
+pruefe(100.0, 80.0, 104.0, 76.0, "Z mit kurzen Armen (4 x 4 mm)", ecken=2)
+e = leitung_route(100.0, 80.0, 100.4, 79.6, 5.0)
 check(len(e) == 1 and isinstance(e[0], Leitung), "zu nah: eine gerade Leitung")
 pruefe(100.0, 80.0, 94.0, 50.0, "Z nach links", ecken=2)
 
@@ -85,4 +85,14 @@ check(zaehle(leitung_route(100.0, 80.0, 105.0, 50.0, 5.0)) == 1, "Z mit 5 mm (Pf
 gesamt = (leitung_route(100.0, 80.0, 106.0, 50.0, 5.0) + leitung_route(0.0, 80.0, 0.0, 50.0, 5.0)
           + leitung_route(40.0, 80.0, 50.0, 40.0, 5.0))
 check(zaehle(gesamt) == 3, "drei Leitungen (Z, gerade, Z) zaehlen als drei")
+# tight offsets: nothing sticks out beyond the two pins
+for (a, b, c, d) in [(100.0, 80.0, 102.0, 50.0), (100.0, 80.0, 101.4, 50.0), (100.0, 80.0, 104.0, 50.0), (100.0, 80.0, 70.0, 82.0)]:
+    segs = pfad(leitung_route(a, b, c, d, 5.0))
+    xs = [v for s_ in segs for v in (s_[0], s_[2])]; ys = [v for s_ in segs for v in (s_[1], s_[3])]
+    check(min(xs) >= min(a, c) - 1e-6 and max(xs) <= max(a, c) + 1e-6 and min(ys) >= min(b, d) - 1e-6 and max(ys) <= max(b, d) + 1e-6,
+          "kein Ueberstand bei kleinem Versatz %s" % ((a, b, c, d),))
+check(all(abs(l.x1 - l.x2) + abs(l.y1 - l.y2) > 1e-6 for l in leitung_route(100.0, 80.0, 102.0, 50.0, 5.0) if isinstance(l, Leitung)), "keine Leitung mit Laenge 0")
+from relaycad.model.core import Verbindung as _V
+_v = _V(0, 0, arme=[0, 90], punkt=False, arm=1.0)
+check(abs(_v.anschluesse()[0][0] - 1.0) < 1e-9 and "arm" in _v.to_dict() and "arm" not in _V(0, 0, arme=[0, 90]).to_dict(), "arm-Laenge je Verbindung, nur gespeichert wenn gesetzt")
 print("OK     test_leitung_route - OK (%d Pruefungen)" % ok)

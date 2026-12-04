@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.14 (RelayCAD)
+- Fix: **wire corners were too big on small offsets.** When the pins are less than 5 mm out of line, the Wire tool now uses shorter corner arms, so the corners no longer stick out past the wires.
+
 ## 1.7.13 (RelayCAD)
 - Fix: **the Wire tool still drew a diagonal when the pins were only a few mm out of line** (for example pin 4 and N, 2 to 3 mm apart). Any offset over 0.5 mm is now routed at right angles; for offsets under 5 mm the two corner arms overlap a little. Pins within 0.5 mm of each other get a straight wire.
 
