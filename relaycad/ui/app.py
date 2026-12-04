@@ -1731,6 +1731,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                             activeforeground=FARBEN["bg_dunkel"])
         m_elektro.add_command(label=tr("menu.elektro.vpunkt"),
                               command=lambda: self._werkzeug_setzen("vpunkt"))
+        m_elektro.add_command(label=tr("menu.elektro.leitung"),
+                              command=lambda: self._werkzeug_setzen("leitung"))
         m_elektro.add_command(label=tr("menu.elektro.verbindung"),
                               command=lambda: self._werkzeug_setzen("verbindung"))
         m_elektro.add_command(label=tr("menu.elektro.querverweis"),
@@ -1939,7 +1941,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._leisten_griff(tb, "elektro")
         ttk.Label(tb, text=tr("menu.elektro") + ":",
                   style="Elektro.TLabel").pack(side=tk.LEFT, padx=(0, 4))
-        for key in ("vpunkt", "verbindung", "querverweis",
+        for key in ("vpunkt", "leitung", "verbindung", "querverweis",
                     "klemme", "kabel", "koordinatenfeld", "ftext", "maske"):
             self._werkzeug_knopf(tb, key, ICON_ROT)
 

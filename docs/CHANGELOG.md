@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.7.11 (RelayCAD)
+- Neu: **Suchfeld im Blockbrowser** (angedockte Leiste und Dialog). „Sich“ eintippen listet alle Blöcke aus allen Ordnern, deren Name oder Ordner den Text enthält; ein Klick auf einen Ordner beendet die Suche.
+- Korrektur: **Das Werkzeug Leitung hatte keinen Knopf und keinen Menüeintrag**, die Tutorials konnten es deshalb nicht zeigen. Es ist jetzt das zweite Symbol der Elektro-Leiste und unter Elektro > Leitung ziehen; der Tutorial-Ring hebt es hervor.
+- Korrektur: **Doppelt aufgelistete Blöcke** (derselbe Block als .relayblock und .katieblock nach einem Update). Jeder Block erscheint nur einmal, und der Installer ersetzt die Symbolbibliothek jetzt vollständig.
+- Die Dialoge für Geräte und Klemmen zeigen ausgeschriebene Feldnamen statt Abkürzungen (Gerätekennzeichen, Hersteller, Typ, Leistung ...).
+
 ## 1.7.10 (RelayCAD)
 - Änderung: Die Dialoge für Geräte und Klemmen zeigen ausgeschriebene Feldnamen statt Abkürzungen: Gerätekennzeichen, Hersteller, Typ, Leistung, Klemmennummer, Kabelkennung (auch auf Englisch, Spanisch und Französisch). Gespeicherte Daten und Berichte bleiben unverändert. Die Tutorial-Texte passen dazu.
 

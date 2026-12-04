@@ -1,5 +1,11 @@
 # Changes
 
+## 1.7.11 (RelayCAD)
+- New: **search field in the block browser** (docked bar and dialog). Type "fuse" and every block whose name or folder contains it is listed, from all folders; clicking the folder list again ends the search.
+- Fix: **the Wire tool had no button or menu entry**, so tutorials that say "click the Wire tool" could not point at it. It is now the second icon of the Electrical toolbar and in Electrical > Draw wire; the tutorial ring highlights it.
+- Fix: **blocks listed twice** (the same block as .relayblock and .katieblock after an update). Each block is listed once, and the installer now replaces the symbol library completely.
+- Device and terminal dialogs show full field names instead of abbreviations (Device tag, Manufacturer, Type, Rating ...).
+
 ## 1.7.10 (RelayCAD)
 - Change: the device and terminal dialogs show full field names instead of abbreviations: Device tag, Manufacturer, Type, Rating, Terminal number, Cable tag (in German, English, Spanish and French). The stored data and reports are unchanged. Tutorial wording follows.
 

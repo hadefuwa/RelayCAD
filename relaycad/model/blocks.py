@@ -129,12 +129,15 @@ def unterordner(pfad):
 def blockdateien(pfad):
     """Sorted block files of a folder: [(file_name, full_path)]."""
     try:
-        return sorted(((n, os.path.join(pfad, n)) for n in os.listdir(pfad)
-                       if n.lower().endswith(BLOCK_ENDUNGEN)
-                       and os.path.isfile(os.path.join(pfad, n))),
-                      key=lambda t: t[0].lower())
+        namen = [n for n in os.listdir(pfad)
+                 if n.lower().endswith(BLOCK_ENDUNGEN) and os.path.isfile(os.path.join(pfad, n))]
     except OSError:
         return []
+    # the same block saved with both extensions (old install next to the new one): list it once
+    neu = {os.path.splitext(n)[0].lower() for n in namen if n.lower().endswith(BLOCK_ENDUNG)}
+    namen = [n for n in namen
+             if n.lower().endswith(BLOCK_ENDUNG) or os.path.splitext(n)[0].lower() not in neu]
+    return sorted(((n, os.path.join(pfad, n)) for n in namen), key=lambda t: t[0].lower())
 
 
 # ------------------------------------------------------------

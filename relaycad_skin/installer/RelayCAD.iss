@@ -1,9 +1,9 @@
 ; Inno Setup script - Windows installer for RelayCAD
 ; Build:  relaycad_skin\installer\build_windows.bat
-;         iscc /DAppVersion=1.7.10 relaycad_skin\installer\RelayCAD.iss
+;         iscc /DAppVersion=1.7.11 relaycad_skin\installer\RelayCAD.iss
 ; Own AppId, folder, shortcuts and file types.
 #ifndef AppVersion
-  #define AppVersion "1.7.10"
+  #define AppVersion "1.7.11"
 #endif
 
 [Setup]
@@ -79,6 +79,10 @@ Root: HKA; Subkey: "Software\Classes\RelayCAD.Zeichnung\shell\open\command"; Val
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Projekt"; ValueType: string; ValueName: ""; ValueData: "{cm:FileProject}"; Flags: uninsdeletekey; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Projekt\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\RelayCAD.exe,0"; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\RelayCAD.Projekt\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\RelayCAD.exe"" ""%1"""; Tasks: assoc
+
+[InstallDelete]
+; the symbol library is replaced completely: no stale files of older versions (duplicates)
+Type: filesandordirs; Name: "{app}\_internal\symbols"
 
 [Files]
 Source: "dist\RelayCAD\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion

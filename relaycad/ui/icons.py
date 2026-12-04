@@ -164,6 +164,8 @@ def _zeichne(name, d, c, f):
     elif name == "vpunkt":
         d.ellipse([36 * f, 36 * f, 64 * f, 64 * f], outline=c, width=int(w * f))
         L([(8, 50), (36, 50)]); L([(64, 50), (92, 50)])
+    elif name == "leitung":
+        L([(14, 76), (14, 26), (86, 26)]); P(14, 76, 9); P(86, 26, 9)
     elif name == "verbindung":
         L([(10, 50), (90, 50)]); L([(50, 10), (50, 90)]); P(50, 50, 13)
     elif name == "querverweis":
@@ -314,7 +316,7 @@ def _zeichne(name, d, c, f):
 
 NAMEN = ("auswahl", "linie", "polylinie", "kreis", "bogen", "ellipse", "spline",
          "rechteck", "text", "bemassung", "stutzen", "brechen", "wand", "tuer", "fenster", "durchbruch", "wandverb", "raum", "decke", "dach", "treppe", "kanal", "kanalverb",
-         "vpunkt", "verbindung", "querverweis", "maske", "klemme", "kabel",
+         "vpunkt", "leitung", "verbindung", "querverweis", "maske", "klemme", "kabel",
          "koordinatenfeld", "suchen", "zoom_plus", "zoom_minus",
          "zoom_grenzen", "reset", "ftext", "laenge", "manip",
          "ansicht3d", "wuerfel", "k_quader", "k_schrank", "k_zylinder", "k_kegel", "k_pyramide",

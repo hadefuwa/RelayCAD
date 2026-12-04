@@ -3228,6 +3228,7 @@ class BlockBrowserBasis:
     # Folder tree
     def _baum_aufbauen(self, auswahl=None):
         from relaycad.model.blocks import unterordner
+        self._suche_idx = None
         for i in self.baum.get_children():
             self.baum.delete(i)
 
@@ -3257,6 +3258,93 @@ class BlockBrowserBasis:
         return sel[0] if sel else None
 
     def _ordner_gewaehlt(self):
+        """A folder was clicked: this ends a running search and lists the folder."""
+        v = getattr(self, "suche_var", None)
+        if v is not None and v.get():
+            v.set("")                      # the change of the search text lists the folder
+            return
+        self._liste_fuer_ordner()
+
+    # Search over all folders
+    def _suche_bauen(self, eltern):
+        """Search field ("fuse" lists every block whose name or folder contains it)."""
+        self.suche_var = tk.StringVar()
+        self._suche_idx = None
+        rahmen = ttk.Frame(eltern)
+        ttk.Label(rahmen, text=tr("dlg.bb.suche")).pack(side=tk.LEFT, padx=(0, 4))
+        e = ttk.Entry(rahmen, textvariable=self.suche_var)
+        e.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        ttk.Button(rahmen, text="\u2715", width=3,
+                   command=lambda: self.suche_var.set("")).pack(side=tk.LEFT, padx=(4, 0))
+
+        def esc(ev):
+            if self.suche_var.get():
+                self.suche_var.set("")
+                return "break"
+
+        e.bind("<Escape>", esc)
+        self.suche_var.trace_add("write", lambda *a: self._suche_geaendert())
+        self.suche_feld = e
+        return rahmen
+
+    def _suche_geaendert(self):
+        q = self.suche_var.get().strip()
+        if q:
+            self._suche_zeigen(q)
+        else:
+            self._liste_fuer_ordner()
+
+    def _suche_index_bauen(self):
+        from relaycad.model.blocks import unterordner, blockdateien
+        out, gesehen = [], set()
+
+        def lauf(pfad, anzeige, tiefe):
+            for n, pf in blockdateien(pfad):
+                if pf not in gesehen:
+                    gesehen.add(pf)
+                    out.append((os.path.splitext(n)[0], anzeige, pf))
+            if tiefe < 5:
+                for u in unterordner(pfad):
+                    lauf(os.path.join(pfad, u), u, tiefe + 1)
+
+        for name, pfad in self.wurzeln:
+            if os.path.isdir(pfad):
+                lauf(pfad, name, 0)
+        self._suche_idx = out
+
+    def _suche_zeigen(self, q):
+        if getattr(self, "_suche_idx", None) is None:
+            self._suche_index_bauen()
+        woerter = q.lower().split()
+        treffer = [t for t in self._suche_idx
+                   if all(w in (t[0] + " " + t[1]).lower() for w in woerter)]
+        treffer.sort(key=lambda t: (not t[0].lower().startswith(woerter[0]), t[0].lower()))
+        for i in self.liste.get_children():
+            self.liste.delete(i)
+        self._dateien = {}
+        zwei = len(self.liste["columns"]) >= 2
+        for n, ordner, pf in treffer:
+            self._dateien[pf] = pf
+            self.liste.insert("", "end", iid=pf,
+                              values=(n, ordner) if zwei else ("%s  (%s)" % (n, ordner),))
+        kids = self.liste.get_children()
+        if kids:
+            self.liste.selection_set(kids[0])
+        else:
+            zeichne_block_vorschau(self.vorschau, None)
+            self.info.config(text=tr("dlg.bb.suche_leer", q=q))
+        self._knoepfe()
+
+    def _liste_aktualisieren(self):
+        """Lists the search hits again, or the folder when nothing is searched."""
+        self._suche_idx = None
+        q = getattr(self, "suche_var", None)
+        if q is not None and q.get().strip():
+            self._suche_zeigen(q.get().strip())
+        else:
+            self._liste_fuer_ordner()
+
+    def _liste_fuer_ordner(self):
         from relaycad.model.blocks import blockdateien
         import time
         for i in self.liste.get_children():
@@ -3363,7 +3451,7 @@ class BlockBrowserBasis:
         except OSError as e:
             messagebox.showerror(tr("dlg.bb.titel"), str(e), parent=self)
             return
-        self._ordner_gewaehlt()
+        self._liste_aktualisieren()
 
 
 class BlockBrowserDialog(BlockBrowserBasis, tk.Toplevel):
@@ -3398,6 +3486,7 @@ class BlockBrowserDialog(BlockBrowserBasis, tk.Toplevel):
         ttk.Label(f, text=tr("dlg.bb.ordner"), style="Title.TLabel").grid(row=0, column=0, sticky=tk.W)
         ttk.Label(f, text=tr("dlg.bb.dateien"), style="Title.TLabel").grid(row=0, column=1, sticky=tk.W, padx=8)
         ttk.Label(f, text=tr("dlg.bb.vorschau"), style="Title.TLabel").grid(row=0, column=2, sticky=tk.W)
+        self._suche_bauen(f).grid(row=2, column=1, sticky=tk.EW, padx=8, pady=(6, 0))
 
         self.baum = ttk.Treeview(f, show="tree", selectmode="browse", height=18)
         self.baum.grid(row=1, column=0, sticky="ns")

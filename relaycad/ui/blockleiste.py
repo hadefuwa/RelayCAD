@@ -70,6 +70,7 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
         self.btn_seite = ttk.Button(kopf, text="⇄", width=3, command=self.app.blockleiste_seite_wechseln)
         self.btn_seite.pack(side=tk.RIGHT, padx=(0, 4))
 
+        self._suche_bauen(self).pack(fill=tk.X, pady=(8, 0))
         ttk.Label(self, text=tr("dlg.bb.ordner"), style="Hint.TLabel").pack(anchor=tk.W, pady=(8, 2))
         self._bf = bf = ttk.Frame(self, height=self.hoehe_baum)
         bf.pack(fill=tk.X)
