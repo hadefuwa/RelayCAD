@@ -192,8 +192,10 @@ def l3(w):
                   "Klicke den Knopf + unter der Blattliste (oder Projekt > Neues Blatt) und nenne das "
                   "Blatt \"Motorkreis\". Auf Blättern wie diesem zeichnest du deine Stromkreise."),
           ziel=lambda: t._rect_baum(),
-          vorher=lambda: z.update(n0=len(projekt(t).blaetter) if projekt(t) is not None else 0),
-          fertig=lambda: projekt(t) is not None and len(projekt(t).blaetter) >= z.get("n0", 0) + 1,
+          # two drawing sheets (report sheets such as the cover do not count); this also
+          # completes when the sheet was already added in an earlier step
+          fertig=lambda: projekt(t) is not None and sum(
+              1 for b in projekt(t).blaetter if not getattr(b, "bericht", False)) >= 2,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.info(("The new sheet is ready", "Das neue Blatt ist vorbereitet"),
            lambda: (_x("Look at the drawing area: the new sheet already has the frame and title block of "
