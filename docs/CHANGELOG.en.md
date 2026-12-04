@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.13 (RelayCAD)
+- Fix: **the Wire tool still drew a diagonal when the pins were only a few mm out of line** (for example pin 4 and N, 2 to 3 mm apart). Any offset over 0.5 mm is now routed at right angles; for offsets under 5 mm the two corner arms overlap a little. Pins within 0.5 mm of each other get a straight wire.
+
 ## 1.7.12 (RelayCAD)
 - New: **click and drag moves objects.** Press on an object and drag: an unselected object moves on its own, a selected object moves the whole selection. It follows the grid snap and Ortho. A click without dragging still selects or deselects as before; dragging from empty space still draws the selection window, and grips still edit.
 - New: **arrow keys move the selection**: one snap step per press (1 mm when the grid snap is off), Shift = five steps, Ctrl = 1 mm. Not while typing in a field or while a drawing tool is active. Every press is one undo step.

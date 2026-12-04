@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.13 (RelayCAD)
+- Korrektur: **Das Werkzeug Leitung zeichnete noch eine Diagonale, wenn die Pins nur wenige mm versetzt waren** (zum Beispiel Pin 4 und N, 2 bis 3 mm auseinander). Jeder Versatz über 0,5 mm wird jetzt rechtwinklig verlegt; bei Versatz unter 5 mm überlappen sich die beiden Eckarme etwas. Pins innerhalb von 0,5 mm bekommen eine gerade Leitung.
+
 ## 1.7.12 (RelayCAD)
 - Neu: **Objekte mit gedrückter Maustaste verschieben.** Auf ein Objekt drücken und ziehen: Ein nicht gewähltes Objekt bewegt sich allein, bei einem gewählten Objekt die ganze Auswahl. Es folgt dem Rasterfang und Ortho. Ein Klick ohne Ziehen wählt wie bisher aus oder ab; Ziehen aus dem leeren Bereich zieht weiter das Auswahlfenster auf, und Griffe bearbeiten weiter.
 - Neu: **Pfeiltasten verschieben die Auswahl**: ein Fangschritt pro Druck (1 mm bei ausgeschaltetem Rasterfang), Umschalt = fünf Schritte, Strg = 1 mm. Nicht beim Tippen in einem Feld oder mit aktivem Zeichenwerkzeug. Jeder Druck ist ein Rückgängig-Schritt.

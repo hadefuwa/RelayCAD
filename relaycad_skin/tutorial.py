@@ -118,11 +118,34 @@ class Tutorial:
         return sum(1 for e in self._liste() if isinstance(e, BlockReferenz) and e.block_name == name)
 
     def _anzahl_leitungen(self):
-        # a wire routed by the Wire tool is wires + corner junctions: it counts once
+        # a wire routed by the Wire tool is several wires joined by corner junctions: it counts once
         liste = self._liste()
-        n = sum(1 for e in liste if isinstance(e, Leitung))
-        ecken = sum(1 for e in liste if isinstance(e, Verbindung) and not e.punkt and len(e.arme) == 2)
-        return max(0, n - ecken)
+        leit = [e for e in liste if isinstance(e, Leitung)]
+        ecken = [e for e in liste if isinstance(e, Verbindung) and not e.punkt and len(e.arme) == 2]
+        if not ecken:
+            return len(leit)
+        n = len(leit)
+        eltern = list(range(n + len(ecken)))
+
+        def finde(i):
+            while eltern[i] != i:
+                eltern[i] = eltern[eltern[i]]
+                i = eltern[i]
+            return i
+
+        enden = {}
+        for i, l in enumerate(leit):
+            for p in ((l.x1, l.y1), (l.x2, l.y2)):
+                enden.setdefault((round(p[0], 3), round(p[1], 3)), []).append(i)
+        for j, v in enumerate(ecken):
+            for (ax, ay, _d) in v.anschluesse():
+                enden.setdefault((round(ax, 3), round(ay, 3)), []).append(n + j)
+        for knoten in enden.values():
+            ecke_idx = [k for k in knoten if k >= n]
+            if ecke_idx:                       # only corners join pieces (two wires meeting at a pin stay two)
+                for k in knoten:
+                    eltern[finde(k)] = finde(ecke_idx[0])
+        return len({finde(i) for i in range(n)})
 
     def _wartet_auf(self, name):
         return bool(self.app._warte_auf_blockpunkt) and self.app._block_einfuege_name == name

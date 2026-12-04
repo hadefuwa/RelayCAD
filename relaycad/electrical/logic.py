@@ -552,8 +552,8 @@ def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
     (2-arm junctions, so both wires have a counterpart and count as connected).
     Mostly vertical: down - across - down, the horizontal run on a grid line between the pins;
     mostly horizontal: across - down - across. Pins that are in line get one straight wire.
-    When the distance is too small for the corners (an arm is 2.5 mm), one L-shaped corner or,
-    failing that, a single straight wire is returned."""
+    Offsets under 5 mm are routed too (the two corner arms then overlap a little). When there is
+    no room for the jog, one L-shaped corner or, failing that, a single straight wire is returned."""
     A = Verbindung.ARM
     dx, dy = x2 - x1, y2 - y1
 
@@ -570,14 +570,14 @@ def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
         return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
 
     p1, p2 = (x1, y1), (x2, y2)
-    if abs(dx) <= 1e-6 or abs(dy) <= 1e-6:
+    if abs(dx) <= 0.5 or abs(dy) <= 0.5:         # in line (a fraction of a mm is invisible)
         return [leit(p1, p2)]
     raster = max(0.5, float(raster or 5.0))
     vertikal = abs(dy) >= abs(dx)
     # ---- Z route (two corners)
     if vertikal:
         lo, hi = min(y1, y2) + A, max(y1, y2) - A
-        if lo <= hi and abs(dx) > 2 * A + 1e-6:
+        if lo <= hi:
             ym = min(max(round(((y1 + y2) / 2) / raster) * raster, lo), hi)
             c1 = ecke(x1, ym, 90 if y1 > ym else 270, 0 if dx > 0 else 180)
             c2 = ecke(x2, ym, 180 if dx > 0 else 0, 90 if y2 > ym else 270)
@@ -588,7 +588,7 @@ def leitung_route(x1, y1, x2, y2, raster=5.0, **stil):
             return out + [c2, leit(arm(c2, 90 if y2 > ym else 270), p2)]
     else:
         lo, hi = min(x1, x2) + A, max(x1, x2) - A
-        if lo <= hi and abs(dy) > 2 * A + 1e-6:
+        if lo <= hi:
             xm = min(max(round(((x1 + x2) / 2) / raster) * raster, lo), hi)
             c1 = ecke(xm, y1, 0 if x1 > xm else 180, 90 if dy > 0 else 270)
             c2 = ecke(xm, y2, 270 if dy > 0 else 90, 0 if x2 > xm else 180)
