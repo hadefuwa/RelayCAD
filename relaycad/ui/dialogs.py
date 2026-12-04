@@ -3740,7 +3740,9 @@ class FestMaskeDialog(tk.Toplevel):
         f.pack(fill=tk.BOTH, expand=True)
         self._vars, self._entries, self._sicht = {}, [], {}
         for i, tag in enumerate(felder):
-            ttk.Label(f, text=tag + ":").grid(row=i, column=0, sticky=tk.W, pady=3, padx=(0, 10))
+            _nm = tr("dlg.feld." + tag)          # full name instead of the abbreviation
+            ttk.Label(f, text=(tag if _nm == "dlg.feld." + tag else _nm) + ":").grid(
+                row=i, column=0, sticky=tk.W, pady=3, padx=(0, 10))
             var = tk.StringVar(value=werte.get(tag, ""))
             e = ttk.Entry(f, textvariable=var, width=30)
             e.grid(row=i, column=1, sticky=tk.EW, pady=3)

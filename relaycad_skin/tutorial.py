@@ -301,10 +301,10 @@ class Tutorial:
             titel=_t("Place %s" % g["ind"], "%s platzieren" % g["ind"]),
             text=_t("Click inside the yellow ring. The grid snaps you to the exact spot.",
                     "Klicke in den gelben Ring. Das Raster rastet auf den genauen Punkt ein."),
-            dialog_text=_t("Type %s as IND (the device name)%s, then press OK."
-                           % (g["ind"], (" and %s as TYP (its type)" % g["typ"]) if g["typ"] else ""),
-                           "Trage %s als IND (Gerätename) ein%s und bestätige mit OK."
-                           % (g["ind"], (", %s als TYP (Typ)" % g["typ"]) if g["typ"] else "")),
+            dialog_text=_t("Type %s in the Device tag field%s, then press OK."
+                           % (g["ind"], (" and %s in the Type field" % g["typ"]) if g["typ"] else ""),
+                           "Trage %s im Feld Gerätekennzeichen ein%s und bestätige mit OK."
+                           % (g["ind"], (", %s im Feld Typ" % g["typ"]) if g["typ"] else "")),
             ziel=lambda: self._rect_punkt(SPALTE_X, g["y"]),
             vorher=vorher, fertig=fertig, pruefen=pruefen, zurueck=-1)
 

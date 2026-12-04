@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.10 (RelayCAD)
+- Änderung: Die Dialoge für Geräte und Klemmen zeigen ausgeschriebene Feldnamen statt Abkürzungen: Gerätekennzeichen, Hersteller, Typ, Leistung, Klemmennummer, Kabelkennung (auch auf Englisch, Spanisch und Französisch). Gespeicherte Daten und Berichte bleiben unverändert. Die Tutorial-Texte passen dazu.
+
 ## 1.7.9 (RelayCAD)
 - Korrektur: **Schriftkopf-Werte bleiben in ihrer Zelle.** Ein Wert wie das Datum wird jetzt auch in Vorlagen ohne senkrechte Linie zwischen zwei Feldern passend verkleinert (das nächste Feld in derselben Zeile beendet die Zelle), und die Breite wird mit der tatsächlich verwendeten Schrift gemessen.
 - Der Bereich „Seite einrichten“ in den Blatteigenschaften ist aufgeräumter: ausgerichtete Zeilen, gleich breite Knöpfe, kein hellgrauer Rahmen.

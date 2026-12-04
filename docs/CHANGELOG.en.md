@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.10 (RelayCAD)
+- Change: the device and terminal dialogs show full field names instead of abbreviations: Device tag, Manufacturer, Type, Rating, Terminal number, Cable tag (in German, English, Spanish and French). The stored data and reports are unchanged. Tutorial wording follows.
+
 ## 1.7.9 (RelayCAD)
 - Fix: **title block values stay inside their cell.** A value such as a date is now shrunk to fit even in templates that have no vertical line between two fields (the next field on the same row ends the cell), and the width is measured with the font the text really uses.
 - The Page setup box in the sheet properties is tidier: aligned rows and equal-width buttons, no light-grey frame.
