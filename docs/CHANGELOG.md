@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.19 (RelayCAD)
+- Neu: **Menü Format** (zwischen Elektro und 3D) in der Oberfläche im EPLAN-Stil. Ebenen, aktive Ebene, Linientyp, Linienstärke, Farbe, Einheit, Maßstab und Zoom sind aus den beiden Werkzeugzeilen dorthin gewandert, die Zeilen entfallen. Optionen des aktuellen Werkzeugs (Kreis, Text, Bemaßung ...) erscheinen weiter unter den Leisten. Die klassische Oberfläche behält ihre Zeilen.
+
 ## 1.7.18 (RelayCAD)
 - Neu: **Arbeitsbereich-Reiter** über den Werkzeugleisten (EPLAN-Stil): *2D-Zeichnung*, *Schaltplan*, *Gebäude*, *3D* und *Alle*. Jeder Reiter zeigt nur seine eigene Leiste, der Bildschirm ist nicht mehr voller Schaltflächen. Der Auswahlpfeil ist auf jeder Leiste. Der Reiter wird gemerkt, die Wahl eines Werkzeugs im Menü oder in einem Tutorial wechselt zum passenden Reiter, *Alle* zeigt das alte Layout mit allen Leisten. Die klassische Oberfläche bleibt unverändert.
 

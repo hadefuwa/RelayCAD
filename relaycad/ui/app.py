@@ -1797,6 +1797,16 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                               command=self.geraet_erzeugen)
         menubar.add_cascade(label=tr("menu.elektro"), menu=m_elektro)
 
+        # Format (EPLAN style): layer, line type, weight, colour, unit, scale and zoom, which the
+        # classic interface keeps in two toolbar rows
+        if self._eplan():
+            m_format = tk.Menu(menubar, tearoff=0,
+                               bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                               activebackground=FARBEN["cyan"],
+                               activeforeground=FARBEN["bg_dunkel"],
+                               postcommand=lambda: self._format_menue_fuellen(m_format))
+            menubar.add_cascade(label=tr("menu.format"), menu=m_format)
+
         # 3D
         m_3d = tk.Menu(menubar, tearoff=0,
                        bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
@@ -1940,6 +1950,39 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         except tk.TclError:
             return False
 
+    def _format_menue_fuellen(self, m):
+        """Fills the Format menu each time it opens (layers and the current values change)."""
+        m.delete(0, "end")
+
+        def sub(titel, werte, var, befehl):
+            sm = tk.Menu(m, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                         activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
+            for w in werte:
+                sm.add_radiobutton(label=str(w), value=str(w), variable=var, command=befehl)
+            m.add_cascade(label=titel, menu=sm)
+
+        def name(key):
+            return tr(key).rstrip(": .")
+
+        m.add_command(label=tr("tb.layer_btn"), command=self.layer_verwalten)
+        sub(tr("menu.format.ebene"), list(self.layers.keys()), self.layer_anzeige, self._layer_gewechselt)
+        m.add_separator()
+        sub(name("tb.linientyp"), list(LINIENTYPEN.keys()), self.linientyp, self._stil_auf_auswahl)
+        sub(name("tb.staerke") + " (mm)", [tr("tb.von_layer")] + [str(x) for x in LINIENSTAERKEN],
+            self.linienstaerke, self._stil_auf_auswahl)
+        m.add_command(label=name("tb.farbe") + "...", command=self.farbe_waehlen)
+        if getattr(self, "farbe_von_layer", None) is not None:
+            m.add_checkbutton(label=tr("tb.von_layer"), variable=self.farbe_von_layer,
+                              command=self._farbe_modus_geaendert)
+        m.add_separator()
+        sub(name("tb.einheit"), list(EINHEITEN.keys()), self.einheit, lambda: None)
+        sub(name("tb.massstab"), list(MASSSTAEBE), self.massstab, lambda: None)
+        m.add_separator()
+        m.add_command(label=tr("tb.zoom_plus"), command=lambda: self._zoom(1.25))
+        m.add_command(label=tr("tb.zoom_minus"), command=lambda: self._zoom(0.8))
+        m.add_command(label=tr("tb.zoom_grenzen"), command=self.zoom_grenzen)
+        m.add_command(label=tr("tb.reset"), command=self._reset_view)
+
     def _leisten_griff(self, tb, name):
         griff = ttk.Label(tb, text="\u22ee\u22ee", style="Title.TLabel", cursor="fleur")
         griff.pack(side=tk.LEFT, padx=(0, 4))
@@ -2014,6 +2057,17 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
 
         # --- Toolbar 2 ---
         tb2 = self.tb2
+        old = getattr(self, "_tb2_versteckt", None)
+        if old is not None:
+            old.destroy()
+            self._tb2_versteckt = None
+        if self._eplan():
+            # EPLAN style: the layer / style row lives in the Format menu. The widgets are still
+            # built (the code and the menu use them) but in a frame that is never shown.
+            tb2.configure(padding=0)
+            tb2 = self._tb2_versteckt = ttk.Frame(self.root)
+        else:
+            tb2.configure(padding=4)
         ttk.Label(tb2, text=tr("tb.layer"), style="Title.TLabel").pack(side=tk.LEFT)
         self.layer_cb = ttk.Combobox(tb2, textvariable=self.layer_anzeige,
                                      values=list(self.layers.keys()),
@@ -2154,6 +2208,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
 
         self._tb3_anker = ttk.Frame(tb3, width=1)
         self._tb3_anker.pack(side=tk.LEFT)
+        _n0 = len(tb3.winfo_children())
         ttk.Separator(tb3, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
         self._befehl_knopf(tb3, "zoom_plus", FARBEN["cyan"],
                            lambda: self._zoom(1.25), "tb.zoom_plus")
@@ -2163,6 +2218,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                            self.zoom_grenzen, "tb.zoom_grenzen")
         self._befehl_knopf(tb3, "reset", FARBEN["cyan"],
                            self._reset_view, "tb.reset")
+        if self._eplan():               # zoom lives in the Format menu (and the mouse wheel / G key)
+            for _w in tb3.winfo_children()[_n0:]:
+                _w.pack_forget()
 
         self._farb_rahmen = ttk.Frame(tb3)
         self._farb_rahmen.pack(side=tk.LEFT)
@@ -2636,8 +2694,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         eplan = self._eplan()
         setup = {self.lbl_fmt, self.cb_fmt, self.btn_rahmen, self.btn_blatt_clear,
                  self.chk_blatt, self.lbl_fmt2, self.cb_fmt2, self.btn_rahmen2}
+        einheit_massstab = {self.lbl_einheit, self.cb_einheit, self.lbl_massstab, self.cb_massstab}
         zeige([w for w in (self.layout_widgets if self._ist_layout() else self.basis_widgets)
-               if not (eplan and w in setup)])      # EPLAN style: set up once, in the sheet properties
+               if not (eplan and (w in setup or w in einheit_massstab))])  # EPLAN: sheet properties / Format menu
         try:
             if eplan:
                 self._farb_rahmen.pack_forget()

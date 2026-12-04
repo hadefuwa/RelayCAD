@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.19 (RelayCAD)
+- New: **Format menu** (between Electrical and 3D) in the EPLAN-style interface. Layers, active layer, line type, line weight, colour, unit, scale and zoom moved there from the two toolbar rows, which are gone. Options of the current tool (circle, text, dimension...) still appear under the toolbars. The classic interface keeps its rows.
+
 ## 1.7.18 (RelayCAD)
 - New: **workspace tabs** above the toolbars (EPLAN style): *2D drawing*, *Electrical schematic*, *Building*, *3D* and *All*. Each tab shows only its own toolbar, so the screen is no longer full of buttons. The Select arrow is on every bar. The tab is remembered, choosing a tool from a menu or a tutorial switches to the tab that holds it, and *All* gives the old layout with every bar. The classic interface is unchanged.
 
