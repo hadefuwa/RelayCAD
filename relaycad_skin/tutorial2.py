@@ -175,7 +175,7 @@ def _naechstes_schienenteil(t):
 
 # ------------------------------------------------------------------ the steps
 def schritte(t):
-    from relaycad_skin.tutorial import GERAETE, SPALTE_X
+    from relaycad_skin.tutorial import GERAETE, SPALTE_X, _reiter_name
     a = t.app
     s = []
     z = {}                                     # small memory shared by the steps
@@ -279,12 +279,19 @@ def schritte(t):
         vorher=starter_vorher,
         knoepfe=weiter()))
 
-    # ---- 8 arrow tool
+    # ---- 8 arrow tool (the Cross-ref and Junction tools sit on the Electrical schematic tab)
+    s.append(t.schritt_reiter(
+        "elektro",
+        text=_t("Click the %s tab: the Cross-ref and Junction tools are on its toolbar." % _reiter_name("elektro"),
+                "Klicke den Reiter %s: Die Werkzeuge Querverweis und Verbindung liegen in seiner "
+                "Werkzeugleiste." % _reiter_name("elektro"))))
+
     s.append(dict(
         titel=_t("Pick the Cross-ref tool", "Werkzeug Querverweis wählen"),
-        text=_t("Click the Cross-ref tool (the red arrow in the Electrical bar). %s" % _qv_dialogtext("L1"),
-                "Klicke das Werkzeug Querverweis (der rote Pfeil in der Elektro-Leiste). %s"
-                % _qv_dialogtext("L1")),
+        text=_t("Click the Cross-ref tool (the red arrow on the %s toolbar). %s"
+                % (_reiter_name("elektro"), _qv_dialogtext("L1")),
+                "Klicke das Werkzeug Querverweis (der rote Pfeil in der Werkzeugleiste %s). %s"
+                % (_reiter_name("elektro"), _qv_dialogtext("L1"))),
         dialog_text=lambda: _qv_dialogtext("L1"),
         ziel=lambda: t._rect_werkzeug("querverweis"),
         fertig=lambda: _qv_vorgabe_ok(t, "L1"),
@@ -429,7 +436,7 @@ def schritte(t):
         titel=_t("Back to the Select tool", "Zurück zum Auswahl-Werkzeug"),
         text=_t("You are still in a placing tool: a double-click on a device would place something "
                 "instead of opening it. Press Esc, or click the Select tool (the arrow at the far left of "
-                "the Tool bar).",
+                "the toolbar).",
                 "Du bist noch in einem Setz-Werkzeug: Ein Doppelklick auf ein Gerät würde etwas setzen, "
                 "statt es zu öffnen. Drücke Esc oder klicke das Auswahl-Werkzeug (der Pfeil ganz links in "
                 "der Werkzeugleiste)."),

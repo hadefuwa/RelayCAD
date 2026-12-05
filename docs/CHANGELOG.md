@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.21 (RelayCAD)
+- Geändert: **die Tutorials folgen den Arbeitsbereich-Reitern.** Tutorial 1 erklärt die Reiterleiste (Menüs, Werkzeugleisten und Seitenleisten folgen dem Reiter) und bittet um den Reiter Schaltplan; Tutorial 2 und die Lektionen 3 bis 19 tun dasselbe, bevor sie das Menü Elektro, die Elektro-Werkzeuge oder die Symbolleiste nutzen. Der gelbe Ring findet den Auswahl-Pfeil in jedem Reiter, die Symbolleiste nur dort, wo sie angezeigt wird, und das Menü Einfügen, wenn der Rahmen-Knopf in keiner Werkzeugleiste liegt. Lektion 19 sagt, welcher Reiter das Menü 3D und das Kanal-Werkzeug enthält.
+
 ## 1.7.20 (RelayCAD)
 - Neu: die Arbeitsbereich-Reiter steuern jetzt das ganze Fenster. **Menüs folgen dem Reiter**: Elektro nur im Reiter Elektro, 3D nur im Reiter 3D, die Bau-Einträge des Menüs Einfügen nur im Reiter Bau, Blöcke in 2D und Elektro; Datei, Projekt, Bearbeiten, Ansicht, Format, Einstellungen und Hilfe sind immer da. Der **Reiter 3D öffnet die 3D-Ansicht**, beim Verlassen kehrt das Blatt zurück (und das Umschalten der 3D-Ansicht von Hand wählt den Reiter). Die **Blockleiste** erscheint in 2D und Elektro und ist in Bau und 3D geschlossen; die gewählte Seite bleibt gemerkt.
 - Geändert: die untere Statusleiste behält OSNAP, SNAP, ORTHO und RASTER. Punktraster, Linienstärken, Rasterweite und Fangweite sind ins Menü Format gewandert (EPLAN-Stil; Klassisch behält sie).

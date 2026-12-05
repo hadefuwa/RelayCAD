@@ -272,8 +272,17 @@ class Werkbank:
                  nur_wenn=lambda: _inhalt(t) > 0,
                  fertig=lambda: _inhalt(t) == 0)
 
+    def reiter(self, ws="elektro", text=None):
+        """Click the workspace tab that holds the tools of the lesson (skipped when it is already
+        selected, on the All tab and in the Classic interface style)."""
+        self.add(**self.t.schritt_reiter(ws, text=_p(text) if text else None))
+
     def blockleiste(self):
         t, a = self.t, self.a
+        self.reiter("elektro", ("Click the {tb.ws.elektro} tab. Its toolbar, the {menu.elektro} menu and the "
+                                "symbol bar are what this lesson uses.",
+                                "Klicke den Reiter {tb.ws.elektro}. Seine Werkzeugleiste, das Menü "
+                                "{menu.elektro} und die Symbolleiste braucht diese Lektion."))
         self.add(titel=_t("Open the symbol bar", "Symbolleiste öffnen"),
                  text=_t("Symbols live in a bar beside the drawing. Click View, then Block browser bar, "
                          "then Dock right.",
@@ -303,7 +312,7 @@ class Werkbank:
     def auswahl(self):
         t, a = self.t, self.a
         self.add(titel=_t("Back to the Select tool", "Zurück zum Auswahl-Werkzeug"),
-                 text=_t("Press Esc, or click the Select tool (the arrow at the far left of the Tool bar).",
+                 text=_t("Press Esc, or click the Select tool (the arrow at the far left of the toolbar).",
                          "Drücke Esc oder klicke das Auswahl-Werkzeug (der Pfeil ganz links in der "
                          "Werkzeugleiste)."),
                  ziel=lambda: t._rect_werkzeug("auswahl"),
@@ -430,7 +439,7 @@ class Werkbank:
                     % (g.ordner, g.symbol),
                     "Öffne in der Symbolleiste den Ordner \"%s\" und doppelklicke auf \"%s\"."
                     % (g.ordner, g.symbol)),
-            ziel=lambda: t._rect(a._blockleiste) if a._blockleiste is not None else None,
+            ziel=t._rect_blockleiste,
             vorher=vorher,
             nur_wenn=lambda: not g.da(t),
             fertig=lambda: g.da(t) or t._wartet_auf(g.block),

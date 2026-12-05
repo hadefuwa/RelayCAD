@@ -173,7 +173,8 @@ def l3(w):
                   "Farben. Der Rahmen ist der Rand "
                   "des Blatts; der Schriftkopf ist die Tabelle unten rechts mit Projekt, Titel, Datum, "
                   "Gezeichnet, Blatt, Maßstab und Seite. Das meiste füllt sich aus den Anlagendaten."),
-          ziel=lambda: knopf_rect("btn_rahmen2"),
+          # the Frame button is not on the toolbar in the EPLAN style: point at the Insert menu then
+          ziel=lambda: knopf_rect("btn_rahmen2") or t._rect_menue("menu.einfuegen"),
           fertig=hat_schriftkopf,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.info(("Title block fields", "Schriftkopf-Felder"),
@@ -212,7 +213,13 @@ def l3(w):
                        "Im klassischen Oberflächenstil beginnt ein neues Blatt leer. Füge Rahmen und "
                        "Schriftkopf genauso ein wie vorher.")))
 
-    # ---- 6 coordinate grid
+    # ---- 6 coordinate grid (the Electrical menu and its tools are on the Electrical schematic tab)
+    w.reiter("elektro",
+             ("Menus and toolbars follow the tabs above the toolbars. The {menu.elektro} menu and the "
+              "electrical tools only exist on the {tb.ws.elektro} tab, so click it.",
+              "Menüs und Werkzeugleisten folgen den Reitern über den Werkzeugleisten. Das Menü "
+              "{menu.elektro} und die Elektro-Werkzeuge gibt es nur im Reiter {tb.ws.elektro}, also "
+              "klicke ihn an."))
     w.zaehlen(("Add the coordinate grid", "Koordinatenraster hinzufügen"),
               ("The coordinate grid is the column letters and row numbers around the circuit area, like a "
                "map. It lets a cross reference say exactly where something is (\"3.C4\" = sheet 3, column "
@@ -953,13 +960,23 @@ def l19(w):
             "190 mm hohe Umrichter braucht eigenen Platz oder eine eigene Platte."),
            ziel=lambda: t._rect_mm(40, 40, 480, 160, pad=6))
     w.info(("Cabinet in 3D and cable duct", "Schrank in 3D und Kabelkanal"),
-           ("The 3D menu builds a control cabinet to check that everything fits, and {menu.einfuegen} > {menu.einfuegen.kanal} "
-            "draws the ducts. Layouts and viewports let you place this 2D view on a printed sheet at a "
-            "scale such as 1:5.",
-            "Das 3D-Menü baut einen Schaltschrank, um zu prüfen, ob alles passt, und "
-            "{menu.einfuegen} > {menu.einfuegen.kanal} zeichnet die Kanäle. Mit Layouts und Ansichtsfenstern setzt du diese 2D-Ansicht "
-            "in einem Maßstab wie 1:5 auf ein Druckblatt."),
-           ziel=lambda: t._rect_menue("menu.3d"))
+           lambda: (_x("On the {tb.ws.3d} tab the {menu.3d} menu builds a control cabinet to check that "
+                       "everything fits, and on the {tb.ws.bau} tab {menu.einfuegen} > {menu.einfuegen.kanal} "
+                       "draws the ducts. Layouts and viewports let you place this 2D view on a printed sheet "
+                       "at a scale such as 1:5.",
+                       "Im Reiter {tb.ws.3d} baut das Menü {menu.3d} einen Schaltschrank, um zu prüfen, ob "
+                       "alles passt, und im Reiter {tb.ws.bau} zeichnet {menu.einfuegen} > "
+                       "{menu.einfuegen.kanal} die Kanäle. Mit Layouts und Ansichtsfenstern setzt du diese "
+                       "2D-Ansicht in einem Maßstab wie 1:5 auf ein Druckblatt.")
+                    if t._eplan() else
+                    _x("The {menu.3d} menu builds a control cabinet to check that everything fits, and "
+                       "{menu.einfuegen} > {menu.einfuegen.kanal} draws the ducts. Layouts and viewports let "
+                       "you place this 2D view on a printed sheet at a scale such as 1:5.",
+                       "Das Menü {menu.3d} baut einen Schaltschrank, um zu prüfen, ob alles passt, und "
+                       "{menu.einfuegen} > {menu.einfuegen.kanal} zeichnet die Kanäle. Mit Layouts und "
+                       "Ansichtsfenstern setzt du diese 2D-Ansicht in einem Maßstab wie 1:5 auf ein "
+                       "Druckblatt.")),
+           ziel=lambda: t._rect_menue("menu.3d") or t._rect_tab("3d"))
     w.ende(("The panel is laid out", "Der Schrank ist aufgebaut"),
            ("Last lesson: check, document and export the whole project.",
             "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 20)

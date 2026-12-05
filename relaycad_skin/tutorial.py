@@ -51,6 +51,12 @@ def _t(en, de):
     return de if SPRACHE["aktuell"] == "de" else en
 
 
+def _reiter_name(ws):
+    """The label of a workspace tab in the current language."""
+    from relaycad.common.i18n import tr
+    return tr("tb.ws." + ws)
+
+
 class Tutorial:
     def __init__(self, app, lektion=1):
         self.app = app
@@ -188,14 +194,85 @@ class Tutorial:
             return None
 
     def _rect_werkzeug(self, key):
-        """Toolbar button of a drawing tool (None if the bar is hidden)."""
+        """Toolbar button of a drawing tool (None if the bar is hidden). The tab that holds the
+        button is selected first."""
         try:
+            if key == "auswahl":
+                return self._rect_auswahl()
             if self.app.arbeitsbereich_fuer_werkzeug(key):      # show the tab that holds the button
                 self.app.root.update_idletasks()
             b = self.app._wz_knoepfe[key]
             return self._rect(b) if b.winfo_ismapped() else None
         except Exception:
             return None
+
+    def _rect_auswahl(self):
+        """The Select arrow. Every workspace bar has its own copy at the far left; only the one
+        on the 2D bar is registered, so look at the bar of the tab that is showing."""
+        a = self.app
+        try:
+            from relaycad.ui.toolbar_dock import LEISTEN_ATTR, WS_LEISTE
+            ws = a._ws_aktiv()
+            bar = getattr(a, LEISTEN_ATTR[WS_LEISTE[ws]]) if ws else a._wz_knoepfe["auswahl"].master
+            for c in bar.winfo_children():
+                if c.winfo_class() in ("TButton", "TCheckbutton", "TRadiobutton", "Button",
+                                       "Checkbutton", "Radiobutton") and c.winfo_ismapped():
+                    return self._rect(c)
+        except Exception:
+            pass
+        return None
+
+    def _eplan(self):
+        try:
+            return bool(self.app._eplan())
+        except Exception:
+            return False
+
+    def _rect_tab(self, ws):
+        """One of the workspace tabs ("2d", "elektro", "bau", "3d", "alle"); None when there is
+        no tab strip (Classic interface style)."""
+        try:
+            from relaycad.ui.toolbar_dock import WS_REIHE
+            rahmen = self.app._ws_leiste
+            if not (self._eplan() and rahmen.winfo_ismapped()):
+                return None
+            return self._rect(rahmen.winfo_children()[(WS_REIHE + ("alle",)).index(ws)])
+        except Exception:
+            return None
+
+    def _rect_tabs(self):
+        """The whole tab strip."""
+        try:
+            rahmen = self.app._ws_leiste
+            return self._rect(rahmen) if self._eplan() and rahmen.winfo_ismapped() else None
+        except Exception:
+            return None
+
+    def _rect_blockleiste(self):
+        """The block browser. It is closed on the Building and 3D tabs, so those are left for
+        the Electrical schematic tab first."""
+        a = self.app
+        try:
+            if self._eplan() and a._ws_aktiv() in ("bau", "3d"):
+                a.arbeitsbereich_setzen("elektro")
+                a.root.update_idletasks()
+            bl = a._blockleiste
+            return self._rect(bl) if bl is not None and bl.winfo_ismapped() else None
+        except Exception:
+            return None
+
+    def schritt_reiter(self, ws="elektro", titel=None, text=None):
+        """A step that waits until the tab ws is selected (the All tab counts: it shows every
+        bar). Skipped in the Classic interface style and when the tab is already selected."""
+        a = self.app
+        return dict(
+            titel=titel or _t("Click the %s tab" % _reiter_name(ws), "Reiter %s anklicken" % _reiter_name(ws)),
+            text=text or _t("Click the %s tab. Its toolbar holds the tools you need next." % _reiter_name(ws),
+                            "Klicke den Reiter %s. Seine Werkzeugleiste enthält die Werkzeuge, die du als "
+                            "Nächstes brauchst." % _reiter_name(ws)),
+            ziel=lambda: self._rect_tab(ws),
+            nur_wenn=lambda: self._eplan() and a._ws_aktiv() not in (None, ws),
+            fertig=lambda: a._ws_aktiv() in (None, ws))
 
     def _rect_baum(self):
         """The sheet list in the side bar."""
@@ -261,6 +338,22 @@ class Tutorial:
             fertig=lambda: len(self._liste()) == 0))
 
         s.append(dict(
+            titel=_t("The tabs above the toolbars", "Die Reiter über den Werkzeugleisten"),
+            text=_t("These tabs switch workspace: 2D drawing, Electrical schematic, Building, 3D. Each tab "
+                    "shows only its own toolbar, and the menus and side panels follow it: the Electrical "
+                    "menu and the symbol bar belong to Electrical schematic, the 3D menu to 3D. This tour "
+                    "works on the Electrical schematic tab.",
+                    "Diese Reiter wechseln den Arbeitsbereich: 2D-Zeichnung, Schaltplan, Gebäude, 3D. Jeder "
+                    "Reiter zeigt nur seine eigene Werkzeugleiste, und Menüs und Seitenleisten folgen ihm: "
+                    "das Menü Elektro und die Symbolleiste gehören zum Schaltplan, das Menü 3D zu 3D. "
+                    "Diese Tour arbeitet im Reiter Schaltplan."),
+            ziel=self._rect_tabs,
+            nur_wenn=self._eplan,
+            knoepfe=[(_t("Next", "Weiter"), "weiter")]))
+
+        s.append(self.schritt_reiter("elektro"))
+
+        s.append(dict(
             titel=_t("Open the symbol bar", "Symbolleiste öffnen"),
             text=_t("Symbols live in a bar beside the drawing. Click View, then Block browser bar, "
                     "then Dock right.",
@@ -302,7 +395,7 @@ class Tutorial:
                     % (g["ordner"], g["symbol"]),
                     "Öffne in der Symbolleiste den Ordner \"%s\" und doppelklicke auf \"%s\"."
                     % (g["ordner"], g["symbol"])),
-            ziel=lambda: self._rect(a._blockleiste) if a._blockleiste is not None else None,
+            ziel=self._rect_blockleiste,
             vorher=(self._ansicht_einrichten if i == 0 else None),
             fertig=lambda: self._wartet_auf(g["block"]),
             hinweis=lambda: (_t("That is a different symbol. Press Esc and pick \"%s\"." % g["symbol"],
