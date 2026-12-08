@@ -2284,7 +2284,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         # link to the project page, bottom right (packed before the hint so it is not clipped)
         link = ttk.Label(self.frame_eingabe, text="GitHub: hadefuwa/RelayCAD",
                          foreground=FARBEN["cyan"], cursor="hand2",
-                         font=("Segoe UI", 9, "underline"))
+                         font=(UI_SCHRIFT, 9, "underline"))
         link.pack(side=tk.RIGHT, padx=(8, 2))
         link.bind("<Button-1>",
                   lambda e: webbrowser.open("https://github.com/hadefuwa/RelayCAD"))
