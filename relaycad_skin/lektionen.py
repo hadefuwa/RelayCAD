@@ -218,6 +218,9 @@ class Werkbank:
         self.s = []
         self.alle = []                      # every device of the lesson
         self._ansicht = None                # (y_min, y_max, x_mitte) once devices are laid out
+        # the lessons are laid out for A4; on a taller sheet everything moves up by the difference
+        groesse = getattr(self.a, "_blatt_groesse", None)
+        self.dy = _r5(max(0.0, groesse()[1] - 210.0)) if groesse else 0.0
 
     # ---- small helpers
     def weiter(self, label=None):
@@ -341,6 +344,7 @@ class Werkbank:
         t, a = self.t, self.a
         z = {"n0": 0}
         x1, y1, x2, y2 = von_bis
+        y1, y2 = y1 + self.dy, y2 + self.dy
         self.add(titel=_p(titel), text=_p(text),
                  ziel=lambda: (t._rect_mm(x1, y1, x2, y2, pad=14) if a.aktives_werkzeug.get() == ziel_key
                                else t._rect_werkzeug(ziel_key)),
@@ -408,8 +412,9 @@ class Werkbank:
             self.add(**self._waehlen(g, bestand, vorher=(self.ansicht if (erste and i == 0) else None)))
             self.add(**self._setzen(g))
         if draehte and paare:
-            bbox = (min(g.rahmen()[0] for g in liste), min(g.rahmen()[1] for g in liste),
-                    max(g.rahmen()[2] for g in liste), max(g.rahmen()[3] for g in liste))
+            def bbox():                      # read late: the devices may still move up
+                return (min(g.rahmen()[0] for g in liste), min(g.rahmen()[1] for g in liste),
+                        max(g.rahmen()[2] for g in liste), max(g.rahmen()[3] for g in liste))
             basis = {"n": 0}
 
             def text():
@@ -422,7 +427,7 @@ class Werkbank:
                           "von selbst. Richte Symbole aus, dann folgen die Leitungen." % n)
 
             self.add(titel=_t("Wires appeared by themselves", "Die Leitungen erscheinen von selbst"),
-                     text=text, ziel=lambda: t._rect_mm(*bbox, pad=6),
+                     text=text, ziel=lambda: t._rect_mm(*bbox(), pad=6),
                      vorher=lambda: basis.update(n=t._anzahl_leitungen()),
                      knoepfe=self.weiter())
 
@@ -490,4 +495,6 @@ def schritte_fuer(t, nr):
     from relaycad_skin import lektionen_plc
     w = Werkbank(t)
     lektionen_plc.LEKTIONEN[nr](w)
+    for g in w.alle:
+        g.y += w.dy
     return w.s

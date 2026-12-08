@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.26 (RelayCAD)
+- Fix: tutorials 3 to 20 place their devices higher on sheets taller than A4.
+
 ## 1.7.25 (RelayCAD)
 - Fix: in the command line, `150,80` after the first point is a position (it was read as the length 150.80). Decimals use a dot.
 - Fix: tutorial 5 builds the circuit near the top of the sheet; the placing hints name the fields as the dialog does.

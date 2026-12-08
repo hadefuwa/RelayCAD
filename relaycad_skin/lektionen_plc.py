@@ -369,10 +369,9 @@ def l5(w):
               G(KONT, "NO push-button switch", "S1"),
               G(ANTR, "Overload relay contact NC", "F2"),
               G(SPULE, "Coil", "K1")]
-    oben = max(170.0, w.a._blatt_groesse()[1] - 40.0)     # near the top, also on A3
-    w.geraete(spalte, (50.0,), oben)
+    w.geraete(spalte, (50.0,), 170.0)
     k1 = G(KONT, "NO contact", "K1", spalte=1, x=spalte[2].x + 25, y=spalte[2].y)
-    w.geraete([k1], (50.0, 75.0), oben, draehte=False)
+    w.geraete([k1], (50.0, 75.0), 170.0, draehte=False)
     s1 = spalte[2]
     w.drahtschritt(("Close the seal-in loop", "Selbsthalteschleife schließen"),
                    ("The seal-in contact K1 sits beside the start button S1. Click the Wire tool and join "
@@ -960,7 +959,7 @@ def l19(w):
             "breit (3 x 17,5). Addiere die Breiten je Schiene, lass mindestens 40 mm Kanalraum oben "
             "und unten und 20 Prozent Reserve. Eine 500-mm-Schiene fasst die gesetzten Geräte; der "
             "190 mm hohe Umrichter braucht eigenen Platz oder eine eigene Platte."),
-           ziel=lambda: t._rect_mm(40, 40, 480, 160, pad=6))
+           ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6))
     w.info(("Cabinet in 3D and cable duct", "Schrank in 3D und Kabelkanal"),
            lambda: (_x("On the {tb.ws.3d} tab the {menu.3d} menu builds a control cabinet to check that "
                        "everything fits, and on the {tb.ws.bau} tab {menu.einfuegen} > {menu.einfuegen.kanal} "

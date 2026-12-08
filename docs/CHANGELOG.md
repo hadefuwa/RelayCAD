@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.26 (RelayCAD)
+- Fix: Die Tutorials 3 bis 20 setzen die Geräte auf Blättern über A4 weiter oben.
+
 ## 1.7.25 (RelayCAD)
 - Fix: In der Befehlszeile ist `150,80` nach dem ersten Punkt eine Position (wurde als Länge 150,80 gelesen). Dezimalstellen mit Punkt.
 - Fix: Tutorial 5 baut die Schaltung oben auf dem Blatt auf; die Hinweise beim Platzieren nennen die Felder wie der Dialog.
