@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.23 (RelayCAD)
+- New: a link to the GitHub project at the bottom right of the window.
+
 ## 1.7.22 (RelayCAD)
 - Fix: the attributes dialog of a device shows full field names (Device tag, Manufacturer, Type, Rating) instead of IND, MAN, TYP, PER.
 

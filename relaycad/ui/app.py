@@ -20,7 +20,7 @@ from tkinter import ttk, filedialog, colorchooser, simpledialog
 from relaycad.ui import meldung as messagebox        # message boxes in the program design
 import math, json, re, zlib
 from copy import deepcopy
-import os, sys, tempfile, subprocess, datetime, time
+import os, sys, tempfile, subprocess, datetime, time, webbrowser
 _PROJEKT_WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import tkinter.font as tkfont
 from relaycad.model import normschrift as NORMSCHRIFT
@@ -2279,6 +2279,13 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                                        width=52, font=("Consolas", 11))
         self.entry_eingabe.pack(side=tk.LEFT, padx=4)
         self.entry_eingabe.bind("<Return>", self._eingabe_enter)
+        # link to the project page, bottom right (packed before the hint so it is not clipped)
+        link = ttk.Label(self.frame_eingabe, text="GitHub: hadefuwa/RelayCAD",
+                         foreground=FARBEN["cyan"], cursor="hand2",
+                         font=("Segoe UI", 9, "underline"))
+        link.pack(side=tk.RIGHT, padx=(8, 2))
+        link.bind("<Button-1>",
+                  lambda e: webbrowser.open("https://github.com/hadefuwa/RelayCAD"))
         self.lbl_hinweis = ttk.Label(self.frame_eingabe, text="",
                                      style="Hint.TLabel")
         self.lbl_hinweis.pack(side=tk.LEFT, padx=8)

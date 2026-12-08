@@ -4,7 +4,7 @@ relaycad/manifest.py - Central list of all modules + version.
 Used for a start-up self-check: are all modules present?
 """
 
-VERSION = "1.7.22"
+VERSION = "1.7.23"
 
 MODULE = {
     "relaycad.ui.app":            "CadApp: UI, events, tools, state, main()",

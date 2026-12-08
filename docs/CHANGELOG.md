@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.23 (RelayCAD)
+- Neu: Link zum GitHub-Projekt unten rechts im Fenster.
+
 ## 1.7.22 (RelayCAD)
 - Fix: Der Attribut-Dialog eines Geräts zeigt volle Feldnamen (Gerätekennzeichen, Hersteller, Typ, Leistung) statt IND, MAN, TYP, PER.
 
