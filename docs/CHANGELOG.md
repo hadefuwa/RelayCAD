@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.22 (RelayCAD)
+- Fix: Der Attribut-Dialog eines Geräts zeigt volle Feldnamen (Gerätekennzeichen, Hersteller, Typ, Leistung) statt IND, MAN, TYP, PER.
+
 ## 1.7.21 (RelayCAD)
 - Geändert: **die Tutorials folgen den Arbeitsbereich-Reitern.** Tutorial 1 erklärt die Reiterleiste (Menüs, Werkzeugleisten und Seitenleisten folgen dem Reiter) und bittet um den Reiter Schaltplan; Tutorial 2 und die Lektionen 3 bis 19 tun dasselbe, bevor sie das Menü Elektro, die Elektro-Werkzeuge oder die Symbolleiste nutzen. Der gelbe Ring findet den Auswahl-Pfeil in jedem Reiter, die Symbolleiste nur dort, wo sie angezeigt wird, und das Menü Einfügen, wenn der Rahmen-Knopf in keiner Werkzeugleiste liegt. Lektion 19 sagt, welcher Reiter das Menü 3D und das Kanal-Werkzeug enthält.
 

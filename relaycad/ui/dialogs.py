@@ -2246,10 +2246,11 @@ class BlockAttributeDialog(tk.Toplevel):
             if ad.tag in gesehen or ad.tag in self._ausschluss:
                 continue
             gesehen.add(ad.tag)
-            text = ad.prompt if ad.prompt and ad.prompt != ad.tag \
-                else ad.tag
-            if ad.prompt and ad.prompt != ad.tag:
-                text = f"{ad.prompt}  [{ad.tag}]"
+            name = tr("dlg.feld." + ad.tag)          # full name instead of the abbreviation
+            if name == "dlg.feld." + ad.tag:         # no translation for this tag
+                name = f"{ad.prompt}  [{ad.tag}]" \
+                    if ad.prompt and ad.prompt != ad.tag else ad.tag
+            text = name
             ttk.Label(f, text=text).grid(row=zeile, column=0, sticky=tk.W,
                                          pady=3, padx=(0, 10))
             var = tk.StringVar(value=ref.attribute.get(ad.tag, ad.wert))

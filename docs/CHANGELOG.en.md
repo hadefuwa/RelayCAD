@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.22 (RelayCAD)
+- Fix: the attributes dialog of a device shows full field names (Device tag, Manufacturer, Type, Rating) instead of IND, MAN, TYP, PER.
+
 ## 1.7.21 (RelayCAD)
 - Changed: **the tutorials follow the workspace tabs.** Tutorial 1 explains the tab strip (menus, toolbars and side panels follow the tab) and asks for the Electrical schematic tab; tutorial 2 and lessons 3 to 19 do the same before they use the Electrical menu, the Electrical tools or the symbol bar. The yellow ring finds the Select arrow on every tab, the symbol bar only where it is shown, and the Insert menu when the Frame button is not on a toolbar. Lesson 19 says which tab holds the 3D menu and the duct tool.
 
