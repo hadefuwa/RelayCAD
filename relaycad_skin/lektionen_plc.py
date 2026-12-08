@@ -369,9 +369,10 @@ def l5(w):
               G(KONT, "NO push-button switch", "S1"),
               G(ANTR, "Overload relay contact NC", "F2"),
               G(SPULE, "Coil", "K1")]
-    w.geraete(spalte, (50.0,), 170.0)
+    oben = max(170.0, w.a._blatt_groesse()[1] - 40.0)     # near the top, also on A3
+    w.geraete(spalte, (50.0,), oben)
     k1 = G(KONT, "NO contact", "K1", spalte=1, x=spalte[2].x + 25, y=spalte[2].y)
-    w.geraete([k1], (50.0, 75.0), 170.0, draehte=False)
+    w.geraete([k1], (50.0, 75.0), oben, draehte=False)
     s1 = spalte[2]
     w.drahtschritt(("Close the seal-in loop", "Selbsthalteschleife schließen"),
                    ("The seal-in contact K1 sits beside the start button S1. Click the Wire tool and join "

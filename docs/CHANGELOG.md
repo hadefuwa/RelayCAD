@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.25 (RelayCAD)
+- Fix: In der Befehlszeile ist `150,80` nach dem ersten Punkt eine Position (wurde als Länge 150,80 gelesen). Dezimalstellen mit Punkt.
+- Fix: Tutorial 5 baut die Schaltung oben auf dem Blatt auf; die Hinweise beim Platzieren nennen die Felder wie der Dialog.
+
 ## 1.7.24 (RelayCAD)
 - Neu: **Hilfe > Befehlszeile verwenden** öffnet eine kurze Anleitung; die Karte zur Befehlszeile in Tutorial 3 verweist auf F1.
 

@@ -8676,6 +8676,10 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             winkel = float(teile[1].replace(",", ".").strip())
             rad = math.radians(winkel)
             return lx + L * math.cos(rad), ly + L * math.sin(rad)
+        teile = text.replace(";", ",").split(",")
+        if len(teile) == 2:                      # "x,y" is a position; decimals use a dot
+            return (self._parse_einzelwert(teile[0], einh),
+                    self._parse_einzelwert(teile[1], einh))
         try:
             L = self._parse_einzelwert(text, einh)
             mx, my = self._maus_px
@@ -8692,10 +8696,6 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             return lx + L * dx / dist, ly + L * dy / dist
         except ValueError:
             pass
-        teile = text.replace(";", ",").split(",")
-        if len(teile) == 2:
-            return (self._parse_einzelwert(teile[0], einh),
-                    self._parse_einzelwert(teile[1], einh))
         raise ValueError((tr("txt.0253")))
 
     def _eingabe_abbrechen(self):

@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.25 (RelayCAD)
+- Fix: in the command line, `150,80` after the first point is a position (it was read as the length 150.80). Decimals use a dot.
+- Fix: tutorial 5 builds the circuit near the top of the sheet; the placing hints name the fields as the dialog does.
+
 ## 1.7.24 (RelayCAD)
 - New: **Help > Using the command line** opens a short guide; the command line card in tutorial 3 points to F1 for all commands.
 

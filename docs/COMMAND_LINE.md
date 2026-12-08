@@ -60,9 +60,6 @@ decimals (`12.5`).
 | `@30,10` | 30 right and 10 up from the last point |
 | `50<90` | length 50 at 90 degrees (0 = right, 90 = up) |
 | `50` | length 50 towards the mouse pointer (with ORTHO on: straight) |
-| `150;80` | the exact position x = 150, y = 80 |
-
-For the **first** point type `x,y`. For an exact position **after** the first point
-use a semicolon (`150;80`): with a comma, `150,80` is read as the length 150.80.
+| `150,80` | the exact position x = 150, y = 80 |
 
 To close a polyline type `C`. **Esc** cancels.

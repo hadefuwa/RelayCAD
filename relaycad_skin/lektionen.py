@@ -469,14 +469,17 @@ class Werkbank:
                             "gemacht. Wähle das Symbol erneut und klicke in den gelben Ring.")
             return False
 
-        zusatz_en = (" and %s as TYP (its type)" % g.typ) if g.typ else ""
-        zusatz_de = (", %s als TYP (Typ)" % g.typ) if g.typ else ""
+        feld = tr("dlg.feld." + g.ind_tag)
+        if feld == "dlg.feld." + g.ind_tag:          # no translated name (footprints: DEV)
+            feld = g.ind_tag
+        zusatz_en = (" and %s as %s" % (g.typ, tr("dlg.feld.TYP"))) if g.typ else ""
+        zusatz_de = (", %s als %s" % (g.typ, tr("dlg.feld.TYP"))) if g.typ else ""
         return dict(
             titel=_t("Place %s" % g.ind, "%s platzieren" % g.ind),
             text=_t("Click inside the yellow ring. The grid snaps you to the exact spot.",
                     "Klicke in den gelben Ring. Das Raster rastet auf den genauen Punkt ein."),
-            dialog_text=_t("Type %s as %s (the device name)%s, then press OK." % (g.ind, g.ind_tag, zusatz_en),
-                           "Trage %s als %s (Gerätename) ein%s und bestätige mit OK." % (g.ind, g.ind_tag, zusatz_de)),
+            dialog_text=_t("Type %s as %s%s, then press OK." % (g.ind, feld, zusatz_en),
+                           "Trage %s als %s ein%s und bestätige mit OK." % (g.ind, feld, zusatz_de)),
             ziel=lambda: t._rect_punkt(g.x, g.y),
             nur_wenn=lambda: not g.da(t),
             vorher=vorher, fertig=fertig, pruefen=pruefen, zurueck=-1)
