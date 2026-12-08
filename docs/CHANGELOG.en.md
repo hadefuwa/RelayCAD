@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.24 (RelayCAD)
+- New: **Help > Using the command line** opens a short guide; the command line card in tutorial 3 points to F1 for all commands.
+
 ## 1.7.23 (RelayCAD)
 - New: a link to the GitHub project at the bottom right of the window.
 

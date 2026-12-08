@@ -1907,6 +1907,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                           activeforeground=FARBEN["bg_dunkel"])
         m_hilfe.add_command(label=tr("menu.hilfe.tasten"), command=self.tastenhilfe_zeigen,
                             accelerator="F1")
+        m_hilfe.add_command(label=tr("menu.hilfe.befehlszeile"), command=lambda: webbrowser.open(
+            "https://github.com/hadefuwa/RelayCAD/blob/main/docs/COMMAND_LINE.md"))
         m_hilfe.add_command(label=tr("menu.hilfe.felder"), command=self.schriftkopf_felder_pruefen)
         m_hilfe.add_command(label=tr("menu.hilfe.info"), command=self.zeige_info_fenster)
         if _MAC:        # app menu "About RelayCAD" -> our own info window

@@ -74,6 +74,7 @@ The hint in the status bar always tells you what the active tool expects next.
 (copy), `RO` (rotate), `AR` (array), `STR` (stretch), `TR` (trim), `BR` (break),
 `ZG` (zoom extents), `U` (undo), `B` (create block), `I` (insert block),
 `X` (explode block). The commands exist in German and in English.
+Press **F1** for the full list; see [Using the command line](COMMAND_LINE.md).
 
 ## 4. Drawing and editing
 

@@ -249,11 +249,12 @@ def l3(w):
     w.info(("The command line", "Die Befehlszeile"),
            ("Below the view buttons is the command line. You can type a command or exact coordinates there "
             "(for example 100,50 and Enter) instead of clicking. The blue text next to it always says what "
-            "the tool you chose expects next, so read it when you are unsure what to click.",
+            "the tool you chose expects next, so read it when you are unsure what to click. "
+            "Press F1 for the list of all commands.",
             "Unter den Ansichtsknöpfen steht die Befehlszeile. Dort kannst du statt zu klicken einen Befehl "
             "oder genaue Koordinaten eintippen (zum Beispiel 100,50 und Eingabe). Der blaue Text daneben "
             "sagt immer, was das gewählte Werkzeug als Nächstes erwartet; lies ihn, wenn du nicht weißt, "
-            "was du anklicken sollst."),
+            "was du anklicken sollst. F1 zeigt alle Befehle."),
            ziel=lambda: t._rect(a.frame_eingabe))
 
     # ---- 7 naming scheme and the device navigator

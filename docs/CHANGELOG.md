@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.24 (RelayCAD)
+- Neu: **Hilfe > Befehlszeile verwenden** öffnet eine kurze Anleitung; die Karte zur Befehlszeile in Tutorial 3 verweist auf F1.
+
 ## 1.7.23 (RelayCAD)
 - Neu: Link zum GitHub-Projekt unten rechts im Fenster.
 
