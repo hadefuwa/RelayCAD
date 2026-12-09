@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.31 (RelayCAD)
+- Neu: **Lektion 17, der Schaltschrank in 3D** (Schrank aus dem Aufbau bemessen, mit dem Schrankwerkzeug bauen, Platte, Tiefe und Sockel in 3D prüfen) und **Lektion 18, Kanäle und Layoutblatt** (Kabelkanäle zeichnen und verbinden, die Platte im Maßstab 1:5 auf ein Layoutblatt setzen).
+- Geändert: Die Reihe ist kürzer und straffer, 18 Lektionen (3 bis 20). Sanftstarter und Umrichter sind eine Lektion (9), digitale Ein- und Ausgänge eine (12), Klemmen und Kabel eine (15). Spätere Lektionen wurden neu nummeriert; die Stückliste ist jetzt Lektion 19 und der Projektabschluss Lektion 20.
+
 ## 1.7.30 (RelayCAD)
 - Neu: **Lektion 20, Bauteile und Stückliste**: zwei gleiche Motoren teilen einen Typ, der Bauteilkatalog hält Hersteller und Bestellnummer einmal, die Stückliste zählt sie (Menge 2). Excel- und CSV-Export für den Einkauf.
 - Geändert: Lektion 19 (Schrankaufbau) verknüpft die Grundrisse mit den Gerätenamen der Stromlaufpläne. Die Abschlusslektion ist jetzt Lektion 21.

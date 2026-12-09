@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.31 (RelayCAD)
+- New: **lesson 17, the control cabinet in 3D** (size the cabinet from the panel layout, build it with the cabinet tool, check plate, depth and plinth in 3D) and **lesson 18, ducts and a layout sheet** (draw and join cable ducts, put the plate on a layout sheet at 1:5).
+- Changed: the series is shorter and tighter, 18 lessons (3 to 20). Soft starter and VFD are one lesson (9), digital inputs and outputs are one (12), terminals and cables are one (15). Later lessons were renumbered; the parts list is now lesson 19 and finishing the project lesson 20.
+
 ## 1.7.30 (RelayCAD)
 - New: **lesson 20, parts and bill of materials**: two identical motors share one type, the parts catalogue holds manufacturer and order number once, and the parts list counts them (quantity 2). Excel and CSV export for purchasing.
 - Changed: lesson 19 (panel layout) ties the footprints to the device names of the circuit sheets. The closing lesson is now lesson 21.
