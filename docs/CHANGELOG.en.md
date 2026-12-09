@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.28 (RelayCAD)
+- Fix: the tutorial card can be dragged while a device dialog is open, and it keeps clear of the dialog.
+
 ## 1.7.27 (RelayCAD)
 - New: a small button at the bottom right collapses and expands the status and view bars (the setting is remembered).
 

@@ -536,6 +536,7 @@ class Tutorial:
                 self._weiter()
                 return
         dlg = self._fremde_fenster()
+        self._dialog_freigeben(dlg)
         hint = self._hinweis
         if st.get("hinweis"):
             h = st["hinweis"]()
@@ -555,6 +556,16 @@ class Tutorial:
         self._ring_setzen(rect)
         self._karte_platzieren(rect, dlg)
         self._nach_oben()
+
+    def _dialog_freigeben(self, dlg):
+        """A modal dialog grabs the mouse, so the card could not be dragged out of its way.
+        During a tour the dialog gives the grab up; the card stays clickable."""
+        try:
+            g = self.root.grab_current()
+            if g is not None and g.winfo_toplevel() in dlg:
+                g.grab_release()
+        except Exception:
+            pass
 
     # ------------------------------------------------------------ drawing the overlay
     @staticmethod
@@ -730,7 +741,7 @@ class Tutorial:
             frei = []
             kandidaten =[(ax + aw + 16, ay), (ax - kw - 16, ay), (ax, ay + ah + 16),
                           (ax, ay - kh - 16), (ax + aw + 16, ay + ah - kh), (ax - kw - 16, ay + ah - kh)]
-            if menues:                  # beside everything that must stay visible, if need be
+            if menues or dlg:           # beside everything that must stay visible, if need be
                 rechts = max(r[0] + r[2] for r in sperr) + 16      # outside the app window
                 links = min(r[0] for r in sperr) - kw - 16
                 sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()

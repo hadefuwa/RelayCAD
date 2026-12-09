@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.28 (RelayCAD)
+- Fix: Die Tutorial-Karte lässt sich bei geöffnetem Geräte-Dialog verschieben und hält Abstand zum Dialog.
+
 ## 1.7.27 (RelayCAD)
 - Neu: Ein kleiner Knopf unten rechts klappt Status- und Ansichtsleiste ein und aus (wird gemerkt).
 
