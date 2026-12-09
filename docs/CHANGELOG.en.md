@@ -1,5 +1,11 @@
 # Changes
 
+## 1.7.29 (RelayCAD)
+- Changed: **the tutorial series is one running project.** Lessons 4 to 19 no longer start from an empty drawing: each adds a sheet to the project from lesson 3 (an empty sheet is reused, otherwise you add one with +).
+- Changed: **lesson 6 is now "a second motor"**: copy the start/stop circuit onto a new sheet, watch the devices renumber themselves, fill in a type, and add an on-delay timer whose contact points back at a coil on another sheet.
+- Changed: **lesson 7** duplicates the contactor with Ctrl+D instead of fetching it again, explains the contact mirror under a coil (it is drawn by RelayCAD, nothing to place or delete), and adds wire numbering and the project check.
+- Changed: lesson 5 explains the contact mirror the first time it appears.
+
 ## 1.7.28 (RelayCAD)
 - Fix: the tutorial card can be dragged while a device dialog is open, and it keeps clear of the dialog.
 

@@ -275,6 +275,37 @@ class Werkbank:
                  nur_wenn=lambda: _inhalt(t) > 0,
                  fertig=lambda: _inhalt(t) == 0)
 
+    def blatt(self, name_en, name_de):
+        """The lesson draws on its own sheet of the running project. An empty drawing sheet (the one
+        lesson 3 left behind, or a new project's first sheet) is used as it is; otherwise the user
+        adds a sheet with the + button under the sheet list."""
+        t = self.t
+        z = {"n0": 0}
+
+        def n_blaetter():
+            p = projekt(t)
+            return sum(1 for b in p.blaetter if not getattr(b, "bericht", False)) if p is not None else 0
+
+        def aktiv_ok():
+            p = projekt(t)
+            if p is None or not p.blaetter or not (0 <= p.aktiv < len(p.blaetter)):
+                return False
+            return not getattr(p.blaetter[p.aktiv], "bericht", False) and _inhalt(t) == 0
+
+        name = _t(name_en, name_de)
+        self.add(titel=_t("A sheet for this lesson", "Ein Blatt für diese Lektion"),
+                 text=_t("Every lesson adds to the same project. Press the + button under the sheet list "
+                         "(or Project > New sheet) to add a sheet for this lesson, then press F2 and call it "
+                         "\"%s\"." % name,
+                         "Jede Lektion ergänzt dasselbe Projekt. Klicke den Knopf + unter der Blattliste "
+                         "(oder Projekt > Neues Blatt), um ein Blatt für diese Lektion anzulegen, drücke dann "
+                         "F2 und nenne es \"%s\"." % name),
+                 ziel=lambda: t._rect_baum(),
+                 nur_wenn=lambda: not aktiv_ok(),
+                 vorher=lambda: z.update(n0=n_blaetter()),
+                 fertig=lambda: aktiv_ok() and n_blaetter() > z["n0"],
+                 knoepfe=[(_t("Skip this step", "Schritt überspringen"), "weiter")])
+
     def reiter(self, ws="elektro", text=None):
         """Click the workspace tab that holds the tools of the lesson (skipped when it is already
         selected, on the All tab and in the Classic interface style)."""

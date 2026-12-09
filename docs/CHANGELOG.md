@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.7.29 (RelayCAD)
+- Geändert: **Die Tutorial-Reihe ist ein durchgehendes Projekt.** Die Lektionen 4 bis 19 beginnen nicht mehr mit einer leeren Zeichnung: Jede ergänzt das Projekt aus Lektion 3 um ein Blatt (ein leeres Blatt wird weiterverwendet, sonst legst du eines mit + an).
+- Geändert: **Lektion 6 heißt jetzt "Zweiter Motor"**: den Start/Stopp-Kreis auf ein neues Blatt kopieren, die Geräte nummerieren sich selbst um, einen Typ eintragen und ein Zeitrelais ergänzen, dessen Kontakt auf eine Spule auf einem anderen Blatt zeigt.
+- Geändert: **Lektion 7** dupliziert das Schütz mit Strg+D, erklärt den Kontaktspiegel unter einer Spule (RelayCAD zeichnet ihn, nichts zu setzen oder zu löschen) und ergänzt Leitungsnummern und Projektprüfung.
+- Geändert: Lektion 5 erklärt den Kontaktspiegel, sobald er zum ersten Mal erscheint.
+
 ## 1.7.28 (RelayCAD)
 - Fix: Die Tutorial-Karte lässt sich bei geöffnetem Geräte-Dialog verschieben und hält Abstand zum Dialog.
 
