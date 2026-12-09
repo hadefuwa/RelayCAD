@@ -1378,6 +1378,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self._build_eingabeleiste()
         self._build_layout_switcher()
         self._build_statusbar()
+        if lade_konfiguration().get("fusszeile_eingeklappt") is True:
+            self.fusszeile_umschalten(speichern=False)
 
         self.seitenleiste = Seitenleiste(
             self.root, self,
@@ -2281,6 +2283,11 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                                        width=52, font=("Consolas", 11))
         self.entry_eingabe.pack(side=tk.LEFT, padx=4)
         self.entry_eingabe.bind("<Return>", self._eingabe_enter)
+        # collapse / expand the status and view bars above (this row stays, it holds the button)
+        self.btn_fusszeile = ttk.Button(self.frame_eingabe, text="\u25BE", width=3,
+                                        command=self.fusszeile_umschalten)
+        self.btn_fusszeile.pack(side=tk.RIGHT, padx=(6, 0))
+        Tooltip(self.btn_fusszeile, tr("menu.ansicht.fusszeile"))
         # link to the project page, bottom right (packed before the hint so it is not clipped)
         link = ttk.Label(self.frame_eingabe, text="GitHub: hadefuwa/RelayCAD",
                          foreground=FARBEN["cyan"], cursor="hand2",
@@ -2291,6 +2298,30 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         self.lbl_hinweis = ttk.Label(self.frame_eingabe, text="",
                                      style="Hint.TLabel")
         self.lbl_hinweis.pack(side=tk.LEFT, padx=8)
+
+    def fusszeile_eingeklappt(self):
+        return not self._statusbar_frame.winfo_manager()
+
+    def fusszeile_umschalten(self, speichern=True):
+        """Hides / shows the status bar and the view bar; the command row stays."""
+        if self.fusszeile_eingeklappt():
+            self.layout_switcher_frame.pack(side=tk.BOTTOM, fill=tk.X, after=self.frame_eingabe)
+            self._statusbar_frame.pack(side=tk.BOTTOM, fill=tk.X, after=self.layout_switcher_frame)
+        else:
+            self._statusbar_frame.pack_forget()
+            self.layout_switcher_frame.pack_forget()
+        self.btn_fusszeile.config(text="\u25B4" if self.fusszeile_eingeklappt() else "\u25BE")
+        if speichern:
+            try:
+                cfg = lade_konfiguration()
+                cfg["fusszeile_eingeklappt"] = self.fusszeile_eingeklappt()
+                speichere_konfiguration(cfg)
+            except Exception as e:
+                print(f"[RelayCAD] Konfiguration: {e}")
+
+    def fusszeile_zeigen(self):
+        if self.fusszeile_eingeklappt():
+            self.fusszeile_umschalten()
 
     def _retranslate_eingabeleiste(self):
         if hasattr(self, "lbl_eingabe"):

@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.27 (RelayCAD)
+- Neu: Ein kleiner Knopf unten rechts klappt Status- und Ansichtsleiste ein und aus (wird gemerkt).
+
 ## 1.7.26 (RelayCAD)
 - Fix: Die Tutorials 3 bis 20 setzen die Geräte auf Blättern über A4 weiter oben.
 

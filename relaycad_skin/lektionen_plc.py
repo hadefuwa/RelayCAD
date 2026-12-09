@@ -108,7 +108,7 @@ def l3(w):
             "eine fortgeschrittene, optionale Druckseite mit Ansichtsfenstern in gewählten Maßstäben. Sie "
             "bleibt leer, bis du ein Fenster einfügst, und ein normaler Stromlaufplan braucht sie nie. "
             "Bleibe also auf Seite."),
-           ziel=lambda: t._rect(a.layout_switcher_frame))
+           ziel=lambda: (a.fusszeile_zeigen(), t._rect(a.layout_switcher_frame))[1])
 
     # ---- 2 name and type the first sheet
     w.add(titel=_x("Name the first sheet", "Erstes Blatt benennen"),
@@ -245,7 +245,7 @@ def l3(w):
             "ORTHO (F8) zwingt Linien waagerecht oder senkrecht. RASTER (F7) zeigt das Raster. Rasterweite, "
             "Fangweite, Punktraster und Linienstärken stehen im Menü Format. Der Knopf links blendet die "
             "Blattliste aus."),
-           ziel=lambda: t._rect(a._statusbar_frame))
+           ziel=lambda: (a.fusszeile_zeigen(), t._rect(a._statusbar_frame))[1])
     w.info(("The command line", "Die Befehlszeile"),
            ("Below the view buttons is the command line. You can type a command or exact coordinates there "
             "(for example 100,50 and Enter) instead of clicking. The blue text next to it always says what "

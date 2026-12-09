@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.27 (RelayCAD)
+- New: a small button at the bottom right collapses and expands the status and view bars (the setting is remembered).
+
 ## 1.7.26 (RelayCAD)
 - Fix: tutorials 3 to 20 place their devices higher on sheets taller than A4.
 
