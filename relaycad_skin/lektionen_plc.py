@@ -1138,6 +1138,15 @@ def l19(w):
     dev[7].groesse = (6.2, 42.0)
     dev[8].groesse = (90.0, 190.0)
     w.geraete(dev, (250.0,), 100.0, draehte=False)
+    w.info(("The same names as the circuit", "Dieselben Namen wie im Stromlaufplan"),
+           ("Each footprint carries the device name of the circuit sheets: -Q1 is the breaker of lesson "
+            "7, -K1 its contactor. That is how the panel and the diagrams stay one project. Mount every "
+            "device you drew; the layout is complete when no device is missing from the plate.",
+            "Jeder Grundriss trägt den Gerätenamen aus den Stromlaufplänen: -Q1 ist der Schutzschalter "
+            "aus Lektion 7, -K1 sein Schütz. So bleiben Aufbau und Pläne ein Projekt. Montiere jedes "
+            "Gerät, das du gezeichnet hast; der Aufbau ist vollständig, wenn kein Gerät auf der Platte "
+            "fehlt."),
+           ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6))
     w.info(("Real sizes", "Echte Größen"),
            ("Footprints are drawn in real millimetres: a 3-pole breaker is 52.5 mm wide (3 x 17.5). Add "
             "up the widths along each rail, leave at least 40 mm of duct space above and below, and "
@@ -1167,15 +1176,82 @@ def l19(w):
                        "Druckblatt.")),
            ziel=lambda: t._rect_menue("menu.3d") or t._rect_tab("3d"))
     w.ende(("The panel is laid out", "Der Schrank ist aufgebaut"),
-           ("Last lesson: check, document and export the whole project.",
-            "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 20)
+           ("Next: specify the parts and create the bill of materials.",
+            "Nächste Lektion: Bauteile festlegen und die Stückliste erzeugen."), 20)
 
 
 # ================================================================== 20
-@lektion(20, ("finish the project", "Projekt abschließen"), ("finish the project", "Projekt abschließen"))
+@lektion(20, ("parts and bill of materials", "Bauteile und Stückliste"),
+         ("specify parts and create the bill of materials", "Bauteile festlegen und Stückliste erzeugen"))
 def l20(w):
     t = w.t
-    w.intro(("Lesson 20: finish the project", "Lektion 20: das Projekt abschließen"),
+    a = t.app
+    w.intro(("Lesson 20: parts and bill of materials", "Lektion 20: Bauteile und Stückliste"),
+            ("A drawing says what is needed; the bill of materials says what to buy. You give two identical "
+             "motors the same type, record the manufacturer and order number once in the parts catalogue, "
+             "and let RelayCAD count them. About fifteen minutes.",
+             "Eine Zeichnung sagt, was gebraucht wird; die Stückliste sagt, was einzukaufen ist. Du gibst "
+             "zwei gleichen Motoren denselben Typ, hinterlegst Hersteller und Bestellnummer einmal im "
+             "Bauteilkatalog und lässt RelayCAD zählen. Etwa fünfzehn Minuten."))
+    w.projekt()
+    w.blatt("Parts", "Bauteile")
+    w.blockleiste()
+    m = [G(MOTOR, "Motor 3 phase", "M1", "0.75 kW"), G(MOTOR, "Motor 3 phase", "M2", "0.75 kW")]
+    w.geraete(m, (60.0, 120.0), 160.0, draehte=False)
+    w.info(("Same part, same type", "Gleiches Teil, gleicher Typ"),
+           ("M1 and M2 are two devices but one part: both carry the type 0.75 kW. The bill of materials "
+            "groups by type, so it will list the motor once with a quantity of 2. If you typed one type "
+            "differently (0,75 kW, 0.75kW) it would become a second line. Use the same spelling every "
+            "time, or pick it from the type list.",
+            "M1 und M2 sind zwei Geräte, aber ein Teil: Beide tragen den Typ 0.75 kW. Die Stückliste "
+            "gruppiert nach Typ und führt den Motor deshalb einmal mit Menge 2 auf. Hättest du einen Typ "
+            "anders geschrieben (0,75 kW, 0.75kW), gäbe es eine zweite Zeile. Schreibe immer gleich oder "
+            "wähle aus der Typliste."),
+           ziel=lambda: t._rect_mm(40, 40 + w.dy, 150, 190 + w.dy, pad=6))
+
+    def katalog():
+        p = projekt(t)
+        return list(p.daten.get("bauteile", [])) if p is not None else []
+
+    w.add(titel=_x("The parts catalogue", "Der Bauteilkatalog"),
+          text=_x("Choose {menu.projekt} > Parts catalogue. Every type in the project is listed. Add a "
+                  "manufacturer, an order number and a description for 0.75 kW, then press OK. Do it once "
+                  "per type: all devices of that type share it.",
+                  "Wähle {menu.projekt} > Bauteilkatalog. Jeder Typ des Projekts steht in der Liste. "
+                  "Trage für 0.75 kW Hersteller, Bestellnummer und Beschreibung ein und bestätige mit "
+                  "OK. Das gilt einmal je Typ: Alle Geräte dieses Typs teilen es."),
+          ziel=lambda: t._rect_menue(1),
+          fertig=lambda: any(str(e.get("bestellnr", "")).strip() for e in katalog()),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.bericht(["stueckliste"], ("Create the bill of materials", "Die Stückliste erzeugen"),
+              zusatz=("every device of the whole project, with quantities",
+                      "alle Geräte des ganzen Projekts mit Mengen"))
+    w.info(("Read the list", "Die Liste lesen"),
+           ("Open the new parts list sheet. Each line is one type with its quantity, manufacturer and "
+            "order number: the 0.75 kW motor appears once with 2, the contactor type from lesson 6 once "
+            "per copy. A line with no order number means that type is missing from the catalogue.",
+            "Öffne das neue Blatt Stückliste. Jede Zeile ist ein Typ mit Menge, Hersteller und "
+            "Bestellnummer: Der 0,75-kW-Motor erscheint einmal mit 2, der Schütztyp aus Lektion 6 je "
+            "Kopie einmal. Eine Zeile ohne Bestellnummer heißt: Der Typ fehlt im Katalog."),
+           ziel=lambda: t._rect_baum())
+    w.info(("Excel for purchasing", "Excel für den Einkauf"),
+           ("{menu.projekt} > {menu.projekt.doku_excel} writes the same lists to a spreadsheet, and "
+            "{menu.projekt.doku_csv} to CSV, for purchasing or a tender. Regenerate after every change: "
+            "a list is a snapshot, not a live link.",
+            "{menu.projekt} > {menu.projekt.doku_excel} schreibt dieselben Listen in eine Tabelle und "
+            "{menu.projekt.doku_csv} in CSV, für Einkauf oder Ausschreibung. Erzeuge nach jeder Änderung "
+            "neu: Eine Liste ist eine Momentaufnahme, keine lebendige Verknüpfung."),
+           ziel=lambda: t._rect_menue(1))
+    w.ende(("Parts specified", "Bauteile festgelegt"),
+           ("Last lesson: check, document and export the whole project.",
+            "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 21)
+
+
+# ================================================================== 21
+@lektion(21, ("finish the project", "Projekt abschließen"), ("finish the project", "Projekt abschließen"))
+def l21(w):
+    t = w.t
+    w.intro(("Lesson 21: finish the project", "Lektion 21: das Projekt abschließen"),
             ("A drawing set is done when it is checked, numbered, documented and exported. You run the "
              "checks and produce every list in one go. About ten minutes.",
              "Ein Plansatz ist fertig, wenn er geprüft, nummeriert, dokumentiert und exportiert ist. Du "
@@ -1235,5 +1311,5 @@ SPUREN = (
     (("PLC", "SPS"), (12, 13, 14, 15)),
     (("Safety", "Sicherheit"), (16,)),
     (("Terminals and cables", "Klemmen und Kabel"), (17, 18)),
-    (("Layout and finishing", "Aufbau und Abschluss"), (19, 20)),
+    (("Layout and finishing", "Aufbau und Abschluss"), (19, 20, 21)),
 )

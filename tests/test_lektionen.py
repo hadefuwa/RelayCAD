@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PLC-controls tutorial series (relaycad_skin/lektionen.py + lektionen_plc.py, lessons 3 to 20):
+"""PLC-controls tutorial series (relaycad_skin/lektionen.py + lektionen_plc.py, lessons 3 to 21):
 every lesson builds in all languages, every device sits on the grid and in a column of its own so wires
 only draw where pins really meet, every symbol the lessons use exists, and every interface word the
 texts quote ({menu.xxx}) exists in all four languages."""
@@ -54,8 +54,8 @@ def text_von(st, key):
     return v() if callable(v) else v
 
 
-NUMMERN = tuple(range(3, 21))
-check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 20 sind alle da")
+NUMMERN = tuple(range(3, 22))
+check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 21 sind alle da")
 check(sorted(P.KURZNAMEN) == list(NUMMERN) and sorted(P.MENUE) == list(NUMMERN), "Namen und Menuetexte")
 in_spuren = [n for _t, nrn in P.SPUREN for n in nrn]
 check(sorted(in_spuren) == list(NUMMERN), "jede Lektion steht in genau einer Spur")
@@ -105,7 +105,7 @@ I.SPRACHE["aktuell"] = "en"
 
 # devices: the symbol file exists, position is set and on the 5 mm grid, no two devices share a spot
 for nr, geraete in alle_geraete.items():
-    check(geraete or nr in (3, 20), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project
+    check(geraete or nr in (3, 21), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project
     orte = set()
     for g in geraete:
         check(os.path.isfile(g.pfad()), "Lektion %d: Symbol %s/%s existiert" % (nr, g.ordner, g.symbol))

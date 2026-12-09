@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.30 (RelayCAD)
+- New: **lesson 20, parts and bill of materials**: two identical motors share one type, the parts catalogue holds manufacturer and order number once, and the parts list counts them (quantity 2). Excel and CSV export for purchasing.
+- Changed: lesson 19 (panel layout) ties the footprints to the device names of the circuit sheets. The closing lesson is now lesson 21.
+
 ## 1.7.29 (RelayCAD)
 - Changed: **the tutorial series is one running project.** Lessons 4 to 19 no longer start from an empty drawing: each adds a sheet to the project from lesson 3 (an empty sheet is reused, otherwise you add one with +).
 - Changed: **lesson 6 is now "a second motor"**: copy the start/stop circuit onto a new sheet, watch the devices renumber themselves, fill in a type, and add an on-delay timer whose contact points back at a coil on another sheet.
