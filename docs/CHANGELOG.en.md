@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.32 (RelayCAD)
+- Changed: lesson 3 now has you use the command line: type a line with L and @50,0, a rectangle with REC, undo with U, then open the full command list with F1.
+
 ## 1.7.31 (RelayCAD)
 - New: **lesson 17, the control cabinet in 3D** (size the cabinet from the panel layout, build it with the cabinet tool, check plate, depth and plinth in 3D) and **lesson 18, ducts and a layout sheet** (draw and join cable ducts, put the plate on a layout sheet at 1:5).
 - Changed: the series is shorter and tighter, 18 lessons (3 to 20). Soft starter and VFD are one lesson (9), digital inputs and outputs are one (12), terminals and cables are one (15). Later lessons were renumbered; the parts list is now lesson 19 and finishing the project lesson 20.

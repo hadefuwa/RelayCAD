@@ -273,6 +273,52 @@ def l3(w):
             "was du anklicken sollst. F1 zeigt alle Befehle."),
            ziel=lambda: t._rect(a.frame_eingabe))
 
+    def formen():
+        from relaycad.model.core import Linie, Polylinie, Rechteck
+        return sum(1 for e in t._liste() if isinstance(e, (Linie, Rechteck, Polylinie)))
+
+    skip = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
+    w.add(titel=_x("Type a line", "Eine Linie eintippen"),
+          text=_x("Try it. Click in the command line, type L and press Enter. Then type 100,50 and Enter "
+                  "for the start point, and @50,0 and Enter for the end: 50 to the right of the start, 0 "
+                  "up. The @ means \"from the last point\". Press Esc when the line is there.",
+                  "Probiere es aus. Klicke in die Befehlszeile, tippe L und drücke Eingabe. Tippe dann "
+                  "100,50 und Eingabe für den Startpunkt und @50,0 und Eingabe für das Ende: 50 nach "
+                  "rechts vom Start, 0 nach oben. Das @ heißt \"vom letzten Punkt aus\". Drücke Esc, "
+                  "wenn die Linie da ist."),
+          ziel=lambda: t._rect(a.frame_eingabe),
+          vorher=lambda: z.update(f0=formen()),
+          fertig=lambda: formen() > z.get("f0", 0),
+          knoepfe=skip)
+    w.add(titel=_x("Type a rectangle", "Ein Rechteck eintippen"),
+          text=_x("Type REC and Enter, then 100,80 and Enter for the first corner, then 40,20 and Enter. "
+                  "The second pair is width and height, not a position. Other short forms follow the "
+                  "same idea: CIRCLE, PL, T for text, M to move, CO to copy.",
+                  "Tippe REC und Eingabe, dann 100,80 und Eingabe für die erste Ecke, dann 40,20 und "
+                  "Eingabe. Das zweite Paar ist Breite und Höhe, keine Position. Andere Kurzformen "
+                  "folgen derselben Idee: CIRCLE, PL, T für Text, M zum Verschieben, CO zum Kopieren."),
+          ziel=lambda: t._rect(a.frame_eingabe),
+          vorher=lambda: z.update(f1=formen()),
+          fertig=lambda: formen() > z.get("f1", 0),
+          knoepfe=skip)
+    w.add(titel=_x("Undo by typing", "Per Eingabe zurücknehmen"),
+          text=_x("Remove your two test shapes so the sheet stays empty for lesson 4: type U and Enter, "
+                  "and once more. U is the short form of UNDO, the same as Ctrl+Z.",
+                  "Entferne deine beiden Testformen, damit das Blatt für Lektion 4 leer bleibt: Tippe U "
+                  "und Eingabe, und noch einmal. U ist die Kurzform von UNDO, wie Strg+Z."),
+          ziel=lambda: t._rect(a.frame_eingabe),
+          nur_wenn=lambda: formen() > z.get("f0", 0),
+          fertig=lambda: formen() <= z.get("f0", 0),
+          knoepfe=skip)
+    w.info(("The full command list", "Die vollständige Befehlsliste"),
+           ("Press F1 now (or Help > Keyboard shortcuts and commands). The window lists every command with "
+            "its short forms and has a search box. The guide docs/COMMAND_LINE.md covers typing exact "
+            "sizes in more detail: relative points, length and angle (50<90) and exact positions.",
+            "Drücke jetzt F1 (oder Hilfe > Tastenkürzel und Befehle). Das Fenster listet jeden Befehl "
+            "mit seinen Kurzformen und hat ein Suchfeld. Die Anleitung docs/COMMAND_LINE.md beschreibt "
+            "die Eingabe genauer Maße ausführlicher: relative Punkte, Länge und Winkel (50<90) und "
+            "genaue Positionen."))
+
     # ---- 7 naming scheme and the device navigator
     w.info(("A designation scheme", "Ein Betriebsmittelkennzeichen-Schema"),
            ("Agree the letters once and keep them: Q = breakers and motor protection, K = contactors and "
