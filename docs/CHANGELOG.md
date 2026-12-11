@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.33 (RelayCAD)
+- Geändert: Die Lektionen 8 bis 11 nutzen mehr vom Programm. Stern-Dreieck kopiert das Schütz mit Präzise kopieren, benennt die Kopien um, ändert die Zeit mit Suchen und Ersetzen und startet die Projektprüfung. Sanftstarter und Umrichter ändern ein Gerät in der Eigenschaftenpalette, nutzen Querverweise und nummerieren die Leitungen. Der Motorschutz fügt den Abgang aus Lektion 7 ein. Die SPS-Lektion verschiebt einen Adressblock mit Suchen und Ersetzen und nutzt die Projektprüfung.
+
 ## 1.7.32 (RelayCAD)
 - Geändert: Lektion 3 lässt dich jetzt die Befehlszeile benutzen: eine Linie mit L und @50,0 tippen, ein Rechteck mit REC, mit U zurücknehmen und dann mit F1 die vollständige Befehlsliste öffnen.
 

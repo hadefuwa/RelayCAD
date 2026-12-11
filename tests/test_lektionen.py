@@ -118,7 +118,7 @@ for nr, geraete in alle_geraete.items():
 
 # columns: a chained device sits right under the one above it, so its top pins line up with the
 # bottom pins of the one above (what makes the wires draw themselves)
-for nr in (4, 5, 7, 10):
+for nr in (4, 5, 7):
     spalte0 = [g for g in alle_geraete[nr] if g.spalte == 0]
     ys = [g.y for g in spalte0]
     check(len(spalte0) >= 3 and ys == sorted(ys, reverse=True) and len(set(ys)) == len(ys),

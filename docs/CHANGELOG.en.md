@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.33 (RelayCAD)
+- Changed: lessons 8 to 11 use more of the program. Star-delta copies the contactor with Copy precisely, renames the copies, changes the delay with Find and Replace and runs the project check. Soft starter and drive edit a device in the Properties palette, use cross-references and number the wires. Motor protection pastes the feeder from lesson 7. The PLC lesson moves an address block with Find and Replace and uses the project check.
+
 ## 1.7.32 (RelayCAD)
 - Changed: lesson 3 now has you use the command line: type a line with L and @50,0, a rectangle with REC, undo with U, then open the full command list with F1.
 

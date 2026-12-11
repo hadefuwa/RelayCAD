@@ -49,6 +49,17 @@ def _bloecke(t):
     return [e for e in t._liste() if isinstance(e, BlockReferenz)]
 
 
+def _blatt_von(t, anfang):
+    """Index of the sheet whose name starts with anfang (lower case), or None."""
+    p = projekt(t)
+    if p is None:
+        return None
+    for i, b in enumerate(p.blaetter):
+        if not getattr(b, "bericht", False) and b.name.strip().lower().startswith(anfang):
+            return i
+    return None
+
+
 def _startblatt(t):
     """Index of the sheet lesson 5 drew ("Start/stop"), or None."""
     p = projekt(t)
@@ -702,11 +713,14 @@ def l8(w):
     t = w.t
     w.intro(("Lesson 8: the star-delta starter", "Lektion 8: Stern-Dreieck-Anlauf"),
             ("A fan motor starts in star at a third of the torque and current, then switches to delta. "
-             "Three contactors and a timer do the job: K1 mains, K2 star, K3 delta, K4 timer. About "
-             "fifteen minutes.",
+             "Three contactors and a timer do the job: K1 mains, K2 star, K3 delta, K4 timer. You copy "
+             "the contactor with exact placement, rename the copies, change the delay with Find and "
+             "Replace and run the project check. About twenty minutes.",
              "Ein Lüftermotor läuft in Stern mit einem Drittel von Moment und Strom an und schaltet dann "
              "auf Dreieck. Drei Schütze und ein Zeitrelais erledigen das: K1 Netz, K2 Stern, K3 Dreieck, "
-             "K4 Zeitrelais. Etwa fünfzehn Minuten."))
+             "K4 Zeitrelais. Du kopierst das Schütz mit exakter Platzierung, benennst die Kopien um, "
+             "änderst die Zeit mit Suchen und Ersetzen und startest die Projektprüfung. Etwa zwanzig "
+             "Minuten."))
     w.projekt()
     w.blatt("Star-delta", "Stern-Dreieck")
     w.blockleiste()
@@ -715,7 +729,46 @@ def l8(w):
     w.geraete(p, (30.0,), 170.0)
     k3 = G(KONT, "NO contact 3-pole", "K3", spalte=1, x=70.0, y=p[1].y)
     k2 = G(KONT, "NO contact 3-pole", "K2", spalte=2, x=110.0, y=p[1].y)
-    w.geraete([k3, k2], (30.0, 70.0, 110.0), 170.0, draehte=False)
+    k3.laden(w.a)
+    k2.laden(w.a)
+    w.alle.extend([k3, k2])
+
+    def schuetze():
+        return [e for e in _bloecke(t) if e.block_name == k3.block]
+
+    w.add(titel=_x("Copy precisely", "Präzise kopieren"),
+          text=_x("Star and delta need two more contactors that look exactly like K1. Do not fetch them: "
+                  "press Esc, click the K1 power contact and choose {menu.bearbeiten.kopieren_praezise} "
+                  "from the Edit menu. Click the contact's top pin as the base point, then click twice "
+                  "to the right, in the two yellow rings, and press Enter. The copies are placed exactly "
+                  "where you click, so they line up with K1.",
+                  "Stern und Dreieck brauchen zwei weitere Schütze, die genau wie K1 aussehen. Hole sie "
+                  "nicht aus der Leiste: Drücke Esc, klicke den Leistungskontakt K1 und wähle im Menü "
+                  "Bearbeiten {menu.bearbeiten.kopieren_praezise}. Klicke den oberen Anschluss des "
+                  "Kontakts als Basispunkt, klicke dann zweimal rechts daneben in die beiden gelben Ringe "
+                  "und drücke Eingabe. Die Kopien liegen genau dort, wo du klickst, und fluchten mit K1."),
+          ziel=lambda: t._rect_mm(k3.rahmen()[0], k3.rahmen()[1], k2.rahmen()[2], k2.rahmen()[3], pad=8),
+          nur_wenn=lambda: len(schuetze()) < 3,
+          fertig=lambda: len(schuetze()) >= 3,
+          knoepfe=[(_x("Place them for me", "Für mich platzieren"),
+                    lambda: (k3.setzen(t), k2.setzen(t))), (_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    def umbenannt():
+        namen = {wert(e, "IND") for e in schuetze()}
+        return {"K1", "K2", "K3"} <= namen
+
+    w.add(titel=_x("Name the copies", "Die Kopien benennen"),
+          text=_x("A lone copied contact keeps the name of its coil, so all three are still called K1. "
+                  "Double-click the middle one and call it K3 (delta), the right one K2 (star). Each "
+                  "name must match the coil you will draw for it.",
+                  "Ein einzeln kopierter Kontakt behält den Namen seiner Spule, alle drei heißen also noch "
+                  "K1. Doppelklicke den mittleren und nenne ihn K3 (Dreieck), den rechten K2 (Stern). Jeder "
+                  "Name muss zur Spule passen, die du dafür zeichnest."),
+          dialog_text=_x("Type the new device tag, then press OK.", "Neues Gerätekennzeichen eintippen, OK."),
+          ziel=lambda: t._rect_mm(k3.rahmen()[0], k3.rahmen()[1], k2.rahmen()[2], k2.rahmen()[3], pad=8),
+          nur_wenn=lambda: not umbenannt(),
+          fertig=umbenannt,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     st = [G(SPULE, "Coil with pull-in delay", "K4", "8 s", spalte=3, x=160.0, y=p[1].y)]
     w.geraete(st, (30.0, 70.0, 110.0, 160.0), 170.0, draehte=False)
     w.info(("Star first, then delta", "Erst Stern, dann Dreieck"),
@@ -730,6 +783,27 @@ def l8(w):
             "alle sechs Wicklungsenden, das 3-polige Motorsymbol steht hier stellvertretend: Tausche es "
             "im echten Plan gegen einen Motor mit sechs Anschlüssen."),
            ziel=lambda: t._rect_mm(*st[0].rahmen(), pad=8))
+    w.add(titel=_x("Change the delay with Find and Replace", "Die Zeit mit Suchen und Ersetzen ändern"),
+          text=_x("The fan is heavy and needs longer in star. Press Ctrl+F ({menu.bearbeiten.suchen}). Find "
+                  "8 s, replace it with 12 s and press Replace all. The same window finds a device name "
+                  "or a value in the whole project, which saves hunting through sheets.",
+                  "Der Lüfter ist schwer und braucht länger im Stern. Drücke Strg+F "
+                  "({menu.bearbeiten.suchen}). Suche 8 s, ersetze es durch 12 s und drücke Alle "
+                  "ersetzen. Dasselbe Fenster findet einen Gerätenamen oder einen Wert im ganzen "
+                  "Projekt und erspart dir das Suchen durch die Blätter."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          fertig=lambda: wert(st[0].finden(t), "TYP") == "12 s",
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Check what you built", "Prüfen, was du gebaut hast"),
+           ("Choose {menu.projekt} > {menu.projekt.pruefen}. A star-delta starter is the first circuit "
+            "where the copies and the coils must agree: the check reports a contact whose coil is missing "
+            "(K2 and K3 until you draw their coils) and any duplicate device names. Fix what it lists, "
+            "then run it again.",
+            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Beim Stern-Dreieck-Anlauf müssen Kopien und "
+            "Spulen zum ersten Mal zusammenpassen: Die Prüfung meldet einen Kontakt ohne Spule (K2 und "
+            "K3, bis du ihre Spulen zeichnest) und doppelte Gerätenamen. Behebe, was sie auflistet, und "
+            "starte sie erneut."),
+           ziel=lambda: t._rect_menue(1))
     w.ende(("Star-delta done", "Stern-Dreieck fertig"),
            ("Next: a soft starter, which replaces all that switching with electronics.",
             "Als Nächstes: ein Sanftstarter, der das ganze Schalten durch Elektronik ersetzt."), 9)
@@ -806,6 +880,34 @@ def l9(w):
             "geschirmtes Kabel, dessen Schirm beidseitig großflächig aufgelegt ist, hält sie von SPS und "
             "Sensoren fern. Führe es getrennt von Signalleitungen. Drehzahlsollwert und Start gehen an "
             "die Steuerklemmen: DI1 für Start, AI1 für 0-10 V Drehzahl (von der SPS, Lektion 13)."))
+    w.add(titel=_x("Edit with the Properties palette", "Mit der Eigenschaftenpalette ändern"),
+          text=_x("The drive turned out too small. Select the drive U1 and press Ctrl+1 "
+                  "({menu.bearbeiten.eigenschaften}). The palette shows every field of the device in one "
+                  "place. Change its type from 2.2 kW to 4 kW. Faster than a dialog when you change "
+                  "several devices in turn.",
+                  "Der Umrichter ist zu klein geraten. Wähle den Umrichter U1 und drücke Strg+1 "
+                  "({menu.bearbeiten.eigenschaften}). Die Palette zeigt jedes Feld des Geräts an einer "
+                  "Stelle. Ändere den Typ von 2.2 kW auf 4 kW. Schneller als ein Dialog, wenn du "
+                  "nacheinander mehrere Geräte änderst."),
+          ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6),
+          fertig=lambda: wert(p2[1].finden(t), "TYP") == "4 kW",
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Cross-reference the bypass", "Den Bypass querverweisen"),
+           ("The soft starter's bypass contactor K9 closes after the ramp. Choose {menu.elektro} > "
+            "{menu.elektro.querverweis} and click its contact, then the soft starter: RelayCAD writes the "
+            "sheet and column of each next to the other, so the electrician finds both halves of the "
+            "function in seconds. Use it wherever a device appears on two sheets.",
+            "Der Bypass-Schütz K9 des Sanftstarters schließt nach der Rampe. Wähle {menu.elektro} > "
+            "{menu.elektro.querverweis} und klicke seinen Kontakt, dann den Sanftstarter: RelayCAD "
+            "schreibt Blatt und Spalte des jeweils anderen daneben, der Elektriker findet beide Hälften "
+            "der Funktion in Sekunden. Nutze es überall, wo ein Gerät auf zwei Blättern steht."),
+           ziel=lambda: t._rect_menue("menu.elektro"))
+    w.info(("Number the wires", "Die Leitungen nummerieren"),
+           ("Choose {menu.elektro} > Number wires. With two motors on one sheet it matters: the numbers tell "
+            "you at a glance which wire belongs to which circuit.",
+            "Wähle {menu.elektro} > Drahtnummern vergeben. Bei zwei Motoren auf einem Blatt ist das "
+            "wichtig: Die Nummern zeigen auf einen Blick, welche Leitung zu welchem Stromkreis gehört."),
+           ziel=lambda: t._rect_menue("menu.elektro"))
     w.ende(("Soft starter and drive done", "Sanftstarter und Umrichter fertig"),
            ("Next: protecting the motor itself with a thermistor relay.",
             "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 10)
@@ -824,9 +926,59 @@ def l10(w):
     w.projekt()
     w.blatt("Motor protection", "Motorschutz")
     w.blockleiste()
-    p = [G(SCHUTZ, "Motor protection switch 3-pole", "Q4", "6-10 A"), G(KONT, "NO contact 3-pole", "K4"),
-         G(MOTOR, "Motor 3 phase", "M4", "4 kW")]
-    w.geraete(p, (30.0,), 170.0)
+    z = {"c0": None}
+    a = t.app
+
+    def hat_wendestarter():
+        return _blatt_von(t, "forward") is not None
+
+    w.add(titel=_x("Lesson 7 first", "Erst Lektion 7"),
+          text=_x("This lesson copies the motor feeder from the forward/reverse sheet, and there is none in "
+                  "the project yet. Do lesson 7 first, or skip this step and place a breaker, a contactor "
+                  "and a motor yourself.",
+                  "Diese Lektion kopiert den Motorabgang vom Blatt Rechts/Links, und im Projekt gibt es "
+                  "noch keines. Mache erst Lektion 7 oder überspringe den Schritt und setze Schalter, "
+                  "Schütz und Motor selbst."),
+          nur_wenn=lambda: not hat_wendestarter(),
+          knoepfe=[(_x("Lesson 7: forward/reverse", "Lektion 7: Rechts/Links"), lambda: t.lektion_starten(7)),
+                   (_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Copy the feeder from lesson 7", "Den Abgang aus Lektion 7 kopieren"),
+          text=_x("Click the sheet \"Forward/reverse\" in the sheet list. Drag a window from left to right "
+                  "around the breaker, the contactor K1 and the motor, and press Ctrl+C. Ctrl+Shift+C "
+                  "(copy with base point) lets you choose the point that will hang on the mouse when you "
+                  "paste; take the breaker's top pin.",
+                  "Klicke in der Blattliste auf das Blatt \"Rechts/Links\". Ziehe ein Fenster von links "
+                  "nach rechts um Schalter, Schütz K1 und Motor und drücke Strg+C. Mit Strg+Umschalt+C "
+                  "(Kopieren mit Basispunkt) wählst du den Punkt, an dem die Kopie beim Einfügen an der "
+                  "Maus hängt; nimm den oberen Anschluss des Schalters."),
+          ziel=lambda: t._rect_baum(),
+          nur_wenn=hat_wendestarter,
+          vorher=lambda: z.update(c0=getattr(a, "_clipboard", None)),
+          fertig=lambda: (getattr(a, "_clipboard", None) is not z["c0"]
+                          and len(getattr(a, "_clipboard", None) or []) >= 3),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.blatt("Motor protection", "Motorschutz")
+    w.add(titel=_x("Paste it here", "Hier einfügen"),
+          text=_x("Click the sheet you made for this lesson, press Ctrl+V and drop the feeder in the left "
+                  "part of the sheet. The contactor and the motor get new names by themselves, so nothing "
+                  "in the project is called K1 or M1 twice.",
+                  "Klicke das Blatt dieser Lektion an, drücke Strg+V und lege den Abgang im linken Teil "
+                  "des Blatts ab. Schütz und Motor bekommen von selbst neue Namen, nichts im Projekt "
+                  "heißt doppelt K1 oder M1."),
+          nur_wenn=hat_wendestarter,
+          fertig=lambda: len(_bloecke(t)) >= 3,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Make the breaker a motor protection switch", "Den Schalter zum Motorschutzschalter machen"),
+          text=_x("A pump needs a breaker that follows its motor current. Double-click the breaker and "
+                  "set its type to 6-10 A: the setting range of a motor protection switch, adjusted to "
+                  "the motor's rated current. The parts list in lesson 19 will pick the type up.",
+                  "Eine Pumpe braucht einen Schalter, der ihrem Motorstrom folgt. Doppelklicke den "
+                  "Schalter und setze den Typ auf 6-10 A: den Einstellbereich eines "
+                  "Motorschutzschalters, angepasst an den Nennstrom des Motors. Die Stückliste in "
+                  "Lektion 19 übernimmt den Typ."),
+          dialog_text=_x("Set Type to 6-10 A, then press OK.", "Typ auf 6-10 A setzen, dann OK."),
+          fertig=lambda: any(wert(e, "TYP") == "6-10 A" for e in _bloecke(t)),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     rel = G(REL, "Thermistor relay (PTC)", "F5", spalte=1, x=100.0, y=165.0)
     ptc = G(SENS, "PTC thermistor", "R1", spalte=2, x=140.0, y=165.0)
     kont = G(REL, "Thermistor relay contact", "F5", spalte=3, x=170.0, y=170.0)
@@ -888,6 +1040,24 @@ def l11(w):
               "Doppelklicke den Eingangskanal S1 und trage seine Adresse im Feld SPS ein, zum Beispiel "
               "I0.0. Die SPS-Liste sammelt alle Kanäle und Adressen."))
     w.bericht(["sps"], ("Write the PLC list", "Die SPS-Liste schreiben"))
+    w.add(titel=_x("Move an address block with Find and Replace", "Einen Adressblock mit Suchen und Ersetzen verschieben"),
+          text=_x("Your second input module will start at I1.0. Press Ctrl+F, find I0. and replace it with "
+                  "I1. on the channels of that module, then write the PLC list again: the addresses in "
+                  "the list follow the drawing.",
+                  "Dein zweites Eingangsmodul beginnt bei E1.0. Drücke Strg+F, suche I0. und ersetze es "
+                  "bei den Kanälen dieses Moduls durch I1., und schreibe die SPS-Liste dann neu: Die "
+                  "Adressen in der Liste folgen der Zeichnung."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          fertig=lambda: wert(ch[0].finden(t), "SPS").startswith("I1."),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Check the project", "Das Projekt prüfen"),
+           ("Choose {menu.projekt} > {menu.projekt.pruefen}. For a PLC the check is how you find an "
+            "address used twice: two channels with the same address would drive one input from two "
+            "devices.",
+            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Bei einer SPS findest du so eine doppelt "
+            "vergebene Adresse: Zwei Kanäle mit derselben Adresse würden einen Eingang aus zwei Geräten "
+            "treiben."),
+           ziel=lambda: t._rect_menue(1))
     w.ende(("The PLC is on the sheet", "Die SPS steht auf dem Blatt"),
            ("Next: wiring digital inputs, the buttons and sensors.",
             "Als Nächstes: digitale Eingänge verdrahten, Taster und Sensoren."), 12)
