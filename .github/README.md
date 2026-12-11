@@ -41,11 +41,129 @@ a built-in MCP server.
 - 3D views on the same printed sheet as 2D
 
 **Learning**
-- **Two guided tutorials** in the Help menu, with yellow rings and cards that wait for you: *Tutorial 1* builds a motor starter (it offers itself the first time RelayCAD starts); *Tutorial 2* sets up a project with sheets, brings the L1, L2, L3 supply across the top, takes your own breaker and motor, and generates the table of contents and a parts list. *Tutorials 3 to 20* are the PLC-controls series (project template, 24 V supply, latching, forward/reverse, star-delta, soft starter, VFD, motor protection, PLC I/O, safety relay, terminals, cables, panel layout and a final check), grouped in the Help menu under *Tutorials: PLC controls series*
+- **Two guided tutorials** in the Help menu, with yellow rings and cards that wait for you: *Tutorial 1* builds a motor starter (it offers itself the first time RelayCAD starts); *Tutorial 2* sets up a project with sheets, brings the L1, L2, L3 supply across the top, takes your own breaker and motor, and generates the table of contents and a parts list. *Tutorials 3 to 20* are the PLC-controls series, one running project (project template, 24 V supply, latching, second motor, forward/reverse, star-delta, soft starter and VFD, motor protection, PLC layout, digital I/O, analog I/O, safety relay, terminals and cables, panel layout, 3D cabinet, ducts and layout sheet, parts list, final check), grouped in the Help menu under *Tutorials: PLC controls series*
 
 **Look**
 - EPLAN-style workspace: charcoal interface, white drawing sheet, blue symbols and device tags, red wires
 - Drawings and PDFs use the same colours
+
+## Electrical CAD feature list
+
+Everything RelayCAD does for electrical engineering, grouped by task. The right-hand column is
+free: tick it (change `[ ]` to `[x]`) for the items you want improved or extended.
+
+**Legend:** ✅ available · 🟡 available but basic / manual · ⬜ not built
+
+### Projects and sheets
+
+| Feature | State | Improve |
+|---|---|---|
+| Multi-sheet projects (`.relayprj`) with a sheet list in the side bar | ✅ | [ ] |
+| New, rename, duplicate, delete sheets; sheet properties (F2) | ✅ | [ ] |
+| Title blocks with automatic fields, templates, frame; check of title block fields | ✅ | [ ] |
+| Coordinate grid (columns and rows) per sheet: A4, A3 or custom | ✅ | [ ] |
+| Installation location (sheet properties) | ✅ | [ ] |
+| Project data (plant, customer, order, drawing number, revision, date) | ✅ | [ ] |
+| Several drawings side by side; autosave and `.bak` backup | ✅ | [ ] |
+| Revision table in the title block | ✅ | [ ] |
+| Revision history (who changed what, when, per sheet) | ⬜ | [ ] |
+
+### Schematic drawing
+
+| Feature | State | Improve |
+|---|---|---|
+| Wires drawn automatically where pins meet; manual wire tool; free wire | ✅ | [ ] |
+| Junctions (corner, T, crossing, with dot) | ✅ | [ ] |
+| PE and PEN nets drawn dashed / dash-dot automatically | ✅ | [ ] |
+| Wire numbering (one number per potential, kept when you run it again) | ✅ | [ ] |
+| Cross-references between sheets (outgoing / incoming arrows) with automatic target sheet, column, row | ✅ | [ ] |
+| Devices with main and auxiliary parts linked by the same designation | ✅ | [ ] |
+| Contact mirror under coils (below, right, or as a reference list) | ✅ | [ ] |
+| Device mask fields: designation (IND), manufacturer (MAN), type (TYP), description (PER), reference (REF) | ✅ | [ ] |
+| Pins with labels; pin and device texts movable with grips | ✅ | [ ] |
+| Create your own device from a drawing (symbol + pins + mask) | ✅ | [ ] |
+| Single-pole representation and number of poles | ✅ | [ ] |
+| Function texts that describe the devices behind them | ✅ | [ ] |
+| Terminals (strips, automatic numbering, appearances, bridges) | ✅ | [ ] |
+| Cables with core markers where wires cross them | ✅ | [ ] |
+| Copy, paste and duplicate devices with automatic renumbering (K1 to K2) | ✅ | [ ] |
+| Mirror, rotate, scale, stretch, array, copy with base point | ✅ | [ ] |
+| Properties palette (Ctrl+1) | ✅ | [ ] |
+| Find and replace across the whole project | ✅ | [ ] |
+| Dynamic device selection from a manufacturer catalogue | ⬜ | [ ] |
+
+### Symbol library
+
+| Folder | Contents | State | Improve |
+|---|---|---|---|
+| Connections | earth, chassis | ✅ | [ ] |
+| Contacts and switches | NO, NC and changeover contacts (1, 3 and 4 pole), push buttons, rotary and latching switches, emergency stop (also 2-channel), main switches | ✅ | [ ] |
+| Protection | circuit breakers (1 to 3 pole), fuses (1 to 4 pole, NH), motor protection switch, RCD, overvoltage protection | ✅ | [ ] |
+| Coils and actuators | coils, coils with pull-in or drop-out delay, valve coil, indicator lamp, horn / buzzer | ✅ | [ ] |
+| Motors and drives | 1-phase, 3-phase, DC and slip-ring motors | ✅ | [ ] |
+| Passive components, semiconductors, sources and transformers, measuring | resistors, capacitors, inductor, diodes, LED, Zener, bridge rectifier, battery, AC-DC power supply, transformers, ammeter, voltmeter, universal instrument | ✅ | [ ] |
+| PLC | CPU, DI 8/16, DO 8/16, AI 4, AO 4, single channels | ✅ | [ ] |
+| Drives and starters | soft starter, VFD (power and control terminals), overload relay | ✅ | [ ] |
+| Relays and monitoring | safety relay, thermistor relay | ✅ | [ ] |
+| Sensors and field devices | proximity (NPN and PNP), photoelectric, limit and pressure switches, PTC thermistor, selector switch, 2-wire and 3-wire transmitters | ✅ | [ ] |
+| Installation | sockets (1 and 2 pole, CEE), luminaire | ✅ | [ ] |
+| Single-pole | overview and distribution-board symbols | ✅ | [ ] |
+| Panel layout | DIN rail and device footprints in real millimetres | ✅ | [ ] |
+| Floor plan | electrical installation and fire protection symbols | ✅ | [ ] |
+| Hydraulic and pneumatic symbols | | ⬜ | [ ] |
+| Standard-specific symbol sets (IEC / ANSI switchable) | | ⬜ | [ ] |
+
+### Checks and numbering
+
+| Feature | State | Improve |
+|---|---|---|
+| Project check (duplicate designations, open pins, contacts without a coil, missing cross-references) | ✅ | [ ] |
+| Automatic device numbering across the whole project (K1, K2, ...) | ✅ | [ ] |
+| Parts catalogue: manufacturer, order number and description per type | ✅ | [ ] |
+| Electrical rule check for short circuits and incompatible voltages | ⬜ | [ ] |
+| Current and cable cross-section calculation | ⬜ | [ ] |
+
+### Documentation and lists
+
+| Feature | State | Improve |
+|---|---|---|
+| Cover sheet and table of contents | ✅ | [ ] |
+| Device list | ✅ | [ ] |
+| Terminal diagram | ✅ | [ ] |
+| Cable plan | ✅ | [ ] |
+| Connection list (from / to with cable and core) | ✅ | [ ] |
+| Parts list (bill of materials) grouped by type with quantities | ✅ | [ ] |
+| PLC list (I/O addresses, modules, symbols, comments) | ✅ | [ ] |
+| Cross-reference list, potentials list, label list | ✅ | [ ] |
+| A4 or A3 report sheets, document font, own column templates | ✅ | [ ] |
+| Export lists to Excel (one sheet per list) and CSV | ✅ | [ ] |
+| PDF output of the whole project | ✅ | [ ] |
+
+### Panel design
+
+| Feature | State | Improve |
+|---|---|---|
+| Panel layout on a mounting plate with DIN rail and real device footprints | ✅ | [ ] |
+| Cable ducts in 2D and 3D, joined at corners | ✅ | [ ] |
+| Control cabinet in 3D (standard sizes, mounting plate, door, plinth, side panels) | ✅ | [ ] |
+| Layouts with viewports at a chosen scale (for example 1:5) | ✅ | [ ] |
+| Footprints generated from the circuit diagram devices automatically (today you place them by hand and give them the same names) | ⬜ | [ ] |
+| Heat load calculation and cabinet sizing | ⬜ | [ ] |
+| Automatic placement of devices on a plate | ⬜ | [ ] |
+| Wire length and harness list from the 3D layout | ⬜ | [ ] |
+
+### Exchange and automation
+
+| Feature | State | Improve |
+|---|---|---|
+| DXF import and export, DWG import and export, whole project as one DXF or DWG | ✅ | [ ] |
+| PDF import and image import | ✅ | [ ] |
+| MCP bridge so AI assistants can draw, place symbols, number wires and export | ✅ | [ ] |
+| Command line with aliases, relative and exact coordinates | ✅ | [ ] |
+| Interface languages: English, German, Spanish, French | ✅ | [ ] |
+| Built-in tutorials (1 and 2, then the 18-lesson PLC controls series) | ✅ | [ ] |
+| Import from or export to other ECAD formats | ⬜ | [ ] |
+| Multi-user editing of one project | ⬜ | [ ] |
 
 ## Install (Windows)
 
