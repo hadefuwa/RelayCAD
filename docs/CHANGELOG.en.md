@@ -1,5 +1,9 @@
 # Changes
 
+## 1.7.34 (RelayCAD)
+- New: a second tutorial series, the CAD tools series (lessons 21 to 29), for features that were in the program but in no lesson: drawing and editing tools, layers, blocks and attributes, your own symbol with pins and device mask, single-pole drawings, function texts, terminal bridges and PE, import and export with autosave and backup, title block templates, installation and floor plan, and the AI assistant bridge. Help > Tutorials: CAD tools series.
+- Docs: the feature plan describes a third series for the features still to build.
+
 ## 1.7.33 (RelayCAD)
 - Changed: lessons 8 to 11 use more of the program. Star-delta copies the contactor with Copy precisely, renames the copies, changes the delay with Find and Replace and runs the project check. Soft starter and drive edit a device in the Properties palette, use cross-references and number the wires. Motor protection pastes the feeder from lesson 7. The PLC lesson moves an address block with Find and Replace and uses the project check.
 

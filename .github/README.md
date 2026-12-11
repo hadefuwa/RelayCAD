@@ -161,7 +161,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | MCP bridge so AI assistants can draw, place symbols, number wires and export | ✅ | [ ] |
 | Command line with aliases, relative and exact coordinates | ✅ | [ ] |
 | Interface languages: English, German, Spanish, French | ✅ | [ ] |
-| Built-in tutorials (1 and 2, then the 18-lesson PLC controls series) | ✅ | [ ] |
+| Built-in tutorials (1 and 2, the 18-lesson PLC controls series, then the 9-lesson CAD tools series; a third series for new features is planned) | ✅ | [ ] |
 | Import from or export to other ECAD formats | ⬜ | [ ] |
 | Multi-user editing of one project | ⬜ | [ ] |
 
@@ -241,9 +241,9 @@ the mouse or takes the keyboard focus. See [mcp_server/README.md](../mcp_server/
    Result: `relaycad_skin\installer\dist\RelayCAD\RelayCAD.exe`
 2. Build the setup with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
    ```bat
-   iscc /DAppVersion=1.7.33 relaycad_skin\installer\RelayCAD.iss
+   iscc /DAppVersion=1.7.34 relaycad_skin\installer\RelayCAD.iss
    ```
-   Result: `relaycad_skin\installer\release\RelayCAD-1.7.33-Windows-Setup.exe`
+   Result: `relaycad_skin\installer\release\RelayCAD-1.7.34-Windows-Setup.exe`
 
 ## Relationship to KatieCAD
 

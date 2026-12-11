@@ -791,9 +791,12 @@ def _menue_text(nr):
     return d.get(SPRACHE["aktuell"], d["en"])
 
 
-def _serie_menue(app, hilfe, index):
-    """Help > PLC controls series: one sub-menu per track with tutorials 3 to 20."""
+def _serie_menue(app, hilfe, index, serie=1):
+    """Help > Tutorials: one sub-menu per track. Series 1 is the PLC controls series (tutorials 3
+    to 20, with tutorials 1 and 2 in front), series 2 the CAD tools series (tutorials 21 to 29)."""
     from relaycad_skin import lektionen_plc as L
+    from relaycad_skin import lektionen_cad as C
+    spuren = L.SPUREN if serie == 1 else C.SPUREN
     de = SPRACHE["aktuell"] == "de"
     stil = {}
     for k in ("bg", "fg", "activebackground", "activeforeground"):
@@ -802,16 +805,19 @@ def _serie_menue(app, hilfe, index):
         except Exception:
             pass
     haupt = tk.Menu(hilfe, tearoff=0, **stil)
-    for i, (titel, nrn) in enumerate(L.SPUREN):
+    for i, (titel, nrn) in enumerate(spuren):
         sub = tk.Menu(haupt, tearoff=0, **stil)
-        if i == 0:                      # tutorials 1 and 2 open the first track
+        if i == 0 and serie == 1:       # tutorials 1 and 2 open the first track
             nrn = (1, 2) + tuple(nrn)
         for nr in nrn:
             text = _menue_text(nr) if nr in MENUE_TEXT else L.MENUE[nr][1 if de else 0]
             sub.add_command(label=text, command=lambda n=nr: tutorial_starten(app, n))
         haupt.add_cascade(label=titel[1 if de else 0], menu=sub)
-    hilfe.insert_cascade(index, label=("Tutorials: SPS-Steuerungen" if de else "Tutorials: PLC controls series"),
-                         menu=haupt)
+    if serie == 1:
+        name = "Tutorials: SPS-Steuerungen" if de else "Tutorials: PLC controls series"
+    else:
+        name = "Tutorials: CAD-Werkzeuge" if de else "Tutorials: CAD tools series"
+    hilfe.insert_cascade(index, label=name, menu=haupt)
 
 
 ERSTSTART_SCHLUESSEL = "relaycad_tour_gesehen"
@@ -861,8 +867,9 @@ def anwenden(app_modul):
             mb = self._menubar
             letzter = mb.index("end")
             hilfe = mb.nametowidget(mb.entrycget(letzter, "menu"))
-            _serie_menue(self, hilfe, 0)
-            hilfe.insert_separator(1)
+            _serie_menue(self, hilfe, 0, 1)
+            _serie_menue(self, hilfe, 1, 2)
+            hilfe.insert_separator(2)
         except Exception as ex:
             print(f"[RelayCAD] Tutorial-Menue: {ex}")
 

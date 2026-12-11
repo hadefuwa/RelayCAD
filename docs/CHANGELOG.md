@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.34 (RelayCAD)
+- Neu: eine zweite Tutorial-Reihe, die CAD-Werkzeuge (Lektionen 21 bis 29), für Funktionen, die im Programm waren, aber in keiner Lektion: Zeichen- und Bearbeitungswerkzeuge, Ebenen, Blöcke und Attribute, eigenes Symbol mit Anschlüssen und Gerätemaske, einpolige Darstellung, Funktionstexte, Klemmenbrücken und PE, Import und Export mit automatischem Speichern und Sicherung, Schriftkopf-Vorlagen, Installation und Grundriss und die Brücke zu KI-Assistenten. Hilfe > Tutorials: CAD-Werkzeuge.
+- Doku: Der Funktionsplan beschreibt eine dritte Reihe für die noch zu bauenden Funktionen.
+
 ## 1.7.33 (RelayCAD)
 - Geändert: Die Lektionen 8 bis 11 nutzen mehr vom Programm. Stern-Dreieck kopiert das Schütz mit Präzise kopieren, benennt die Kopien um, ändert die Zeit mit Suchen und Ersetzen und startet die Projektprüfung. Sanftstarter und Umrichter ändern ein Gerät in der Eigenschaftenpalette, nutzen Querverweise und nummerieren die Leitungen. Der Motorschutz fügt den Abgang aus Lektion 7 ein. Die SPS-Lektion verschiebt einen Adressblock mit Suchen und Ersetzen und nutzt die Projektprüfung.
 

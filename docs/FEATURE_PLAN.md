@@ -215,60 +215,82 @@ symbols* command that keeps names and wiring.
 ## Tutorials for the features
 
 **Rule:** a feature is not finished until its lesson exists. Each item above ships with a
-hands-on lesson, written like lessons 3 to 20: it continues the running project (one sheet per
-lesson), has steps that check what you did, and runs in all four languages. The lesson
-numbers continue after the current series.
+hands-on lesson, written like lessons 3 to 29: it continues the running project (one sheet per
+lesson), has steps that check what you did, and runs in all four languages.
 
-### Catch-up: features that exist today but no lesson teaches
+There are three series. Each has its own Help menu entry with tracks:
 
-Checked by searching the lesson code for each feature. Lessons 1 to 20 teach: placing symbols,
-automatic wires, junctions and cross-reference arrows (lesson 2), sheets, the title block,
-coordinate grid and parts catalogue, copy / paste / duplicate with renumbering, Number devices,
-Find and Replace, the Properties palette, wire numbers, project check, terminals, cables, the
-reports and Excel export, panel layout, 3D cabinet, ducts, layout viewport, command line.
+| Series | Lessons | Teaches | State |
+|---|---|---|---|
+| 1. PLC controls | 1 to 20 | a motor and PLC project from the first wire to the bill of materials, including panel layout in 3D | built (1.7.33) |
+| 2. CAD tools | 21 to 29 | features that already exist: drawing and editing tools, layers and blocks, your own symbol, single-pole drawings, function texts and PE, import and export, title block templates, installation and floor plan, AI assistants | built (1.7.34) |
+| 3. New features | 30 onward | one lesson, sometimes two, for every feature on this plan, released together with the feature | planned below |
 
-These are in the app but are in no lesson (or only named in passing):
+### Series 2, the CAD tools series (built)
 
-| Missing lesson | Features it would teach | Size |
+| Lesson | Track | Teaches |
 |---|---|---|
-| Your own symbol | draw a symbol, pins, the device mask (IND, MAN, TYP, PER), main and auxiliary role, *Create device from selection*, save to the block folder | S |
-| Drawing and editing tools | line, polyline, circle, arc, rectangle, hatch, dimensions, trim, fillet, offset, array, stretch, scale, rotate, text, grips | M |
-| Layers, blocks and attributes | layers and line weights, blocks with attributes, block list, explode, external references (XREF) | S |
-| Single-pole drawings | single-pole representation, number of poles, the "12 Single-pole" library, the "evaluate single-pole" option | S |
-| Function texts and terminal bridges | function text on layer F-Text in the lists, terminal appearances and bridges, PE and PEN nets drawn dashed | S |
-| Import and export | DXF, DWG, PDF and image import, project as one DXF / DWG, PDF export, autosave and backup | S |
-| Title block templates | save a drawing as a title block template, check title block fields, document font | S |
-| Installation and floor plan | the installation symbols (sockets, luminaire), floor plan symbols, building tools | S |
-| AI assistants (MCP) | what the bridge is, turning it on, a first drawing request | S |
+| 21 Drawing and editing tools | Drawing and editing | rectangle, circle, hatch, dimensions, text; offset, trim, array, stretch, scale, rotate, mirror; grips, match properties, selection windows |
+| 22 Layers, blocks and attributes | Drawing and editing | layers and line weights, create block, attributes, insert and explode, external references |
+| 23 Your own symbol | Symbols and drawing types | pins, the device mask, main and auxiliary devices, Create device from selection, placing it so it reaches the lists |
+| 24 Single-pole drawings | Symbols and drawing types | the single-pole library, the single-pole tick, number of poles, counting once |
+| 25 Function texts, bridges and PE | Symbols and drawing types | function text on layer F-Text, terminal bridges, PE and PEN drawn dashed |
+| 26 Import and export | Files and templates | DXF, DWG, PDF and image import, project as one DXF / DWG, PDF layers, autosave and backup |
+| 27 Title block templates | Files and templates | frame and title block, project data once, own template, check title block fields |
+| 28 Installation and floor plan | Installation and AI | walls, doors, rooms, installation and floor plan symbols, floor plan as reference |
+| 29 AI assistants (MCP) | Installation and AI | what the bridge is, turning it on, what to ask for |
 
-### Lessons for the new features
+The steps of 21, 22, 23, 25, 26, 27 and 28 mostly ask you to press Done after you tried a tool,
+because the check "did this tool do something" is hard to automate for dialogs we do not own.
+Where a drawn object or a placed block can be counted (lessons 21, 22, 23, 25) the step advances
+by itself. Improvement for later: more automatic checks.
 
-Numbers are provisional; they follow the release order above.
+### Series 3, the new features series (planned)
 
-| Lesson | Teaches | Comes with |
-|---|---|---|
-| Macros: save and reuse a circuit | window macro, insert with renumbering, the macro browser | B1 (1.9.0) |
-| Macros: variants and sheets | page macros, variants, a macro project | B1 (1.16.0) |
-| The new symbols | time-delay contacts, relay coils, protection devices in a working circuit | A1 to A3 |
-| Motors, sensors and safety parts | servo, sensors, light curtain, safety door switch in a machine circuit | A4 to A7 |
-| Your own symbol with the wizard | the symbol wizard and importing symbols | A8 |
-| Ratings and revisions | ratings in the parts catalogue, revision list, snapshot, compare | C1, C2 |
-| Function definitions | what a symbol is, and how checks use it | C3 |
-| An I/O list becomes a PLC drawing | Excel import, regenerate after a change | B2 |
-| From single-line to multi-line | generate the power circuit from the overview | B3 |
-| Potentials and the rule check | supply points, the rules, fixing each finding | D1 |
-| Cable sizing and heat load | cross-section, voltage drop, cabinet sizing | D2, D3 |
-| Terminals, plugs and navigators | stacked terminals, strip templates, plug connectors, navigators | B6, B7 |
-| Plan first, then draw | pre-planning table and placing from it | B8 |
-| One project in two languages | translation of texts, intelligent PDF | B9, B10 |
-| The panel builds itself | generate footprints, auto placement, wire lengths and harness list | E1 to E3 |
-| Systems and configurations | design by systems, project options | B4 |
-| Scripting | run a script that renumbers and reports | B5 |
-| Catalogues, exchange and teamwork | manufacturer catalogue, other formats, locking | F1 to F3 |
+Numbers continue from 30 and follow the release order. A lesson is written and tested in the same
+release as its feature, and the release notes name it. A lesson that needs a feature that is not
+there yet is not started.
 
-Suggested order for the catch-up lessons: do the small ones (own symbol, layers and blocks,
-import and export) in the release with Phase A, since a user who draws a new symbol should
-find the lesson next to the wizard.
+| Lesson | Track | Teaches | Comes with |
+|---|---|---|---|
+| 30 The new symbols | Symbols | time-delay contacts, relay coils, protection devices in a working circuit | A1 to A3 |
+| 31 Motors, sensors and safety parts | Symbols | servo, sensors, light curtain, safety door switch in a machine circuit | A4 to A7 |
+| 32 Your own symbol with the wizard | Symbols | the symbol wizard and importing symbols | A8 |
+| 33 Macros: save and reuse a circuit | Reuse | window macro, insert with renumbering, the macro browser | B1 (1.9.0) |
+| 34 Macros: variants and sheets | Reuse | page macros, variants, a macro project | B1 (1.16.0) |
+| 35 An I/O list becomes a PLC drawing | Reuse | Excel import, regenerate after a change | B2 |
+| 36 From single-line to multi-line | Reuse | generate the power circuit from the overview | B3 |
+| 37 Plan first, then draw | Reuse | pre-planning table and placing from it | B8 |
+| 38 Systems and configurations | Reuse | design by systems, project options | B4 |
+| 39 Scripting | Reuse | run a script that renumbers and reports | B5 |
+| 40 Ratings and revisions | Data and checks | ratings in the parts catalogue, revision list, snapshot, compare | C1, C2 |
+| 41 Function definitions | Data and checks | what a symbol is, and how checks use it | C3 |
+| 42 Potentials and the rule check | Data and checks | supply points, the rules, fixing each finding | D1 |
+| 43 Cable sizing and heat load | Data and checks | cross-section, voltage drop, cabinet sizing | D2, D3 |
+| 44 Terminals, plugs and navigators | Panel and terminals | stacked terminals, strip templates, plug connectors, navigators | B6, B7 |
+| 45 The panel builds itself | Panel and terminals | generate footprints, auto placement, wire lengths and harness list | E1 to E3 |
+| 46 One project in two languages | Exchange | translation of texts, intelligent PDF | B9, B10 |
+| 47 Catalogues, exchange and teamwork | Exchange | manufacturer catalogue, other formats, locking | F1 to F3 |
+| 48 and on: pneumatic and hydraulic | Fluid power | a small pneumatic and a hydraulic circuit | G |
+
+How the series is kept honest:
+
+1. **Same style.** Running project, one sheet per lesson, intro card, steps with checks, a
+   closing card that names the next lesson, `{menu.*}` placeholders for menu names.
+2. **Test.** Each lesson is added to `tests/test_lektionen.py` (English and German, every
+   placeholder exists in all four languages) and run once in a real window with the step
+   smoke test.
+3. **Release.** The CHANGELOG entry of the feature names its lesson. A feature whose lesson is
+   missing stays in "not finished" on the README feature list.
+4. **Tracks.** The Help menu groups lessons by track; a new track appears when its first lesson
+   ships, so the menu never lists empty tracks.
+5. **Existing lessons.** When a feature changes how an earlier lesson works (for example macros
+   replacing the copy-and-renumber steps in lesson 6), that lesson gets a hint card pointing to
+   the new lesson; it is not rewritten.
+
+Suggested order: write the lesson for each feature in the same release as the feature. Lessons 30
+to 32 go with Phase A, and lesson 32 should be the first one a user meets after drawing their own
+symbol in lesson 23.
 
 ## Decisions I need from you
 

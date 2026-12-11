@@ -1651,3 +1651,7 @@ SPUREN = (
     (("Panel design", "Schrankbau"), (16, 17, 18)),
     (("Parts and finishing", "Bauteile und Abschluss"), (19, 20)),
 )
+
+
+# the CAD tools series (lessons 21 to 29) registers itself in the tables above
+from relaycad_skin import lektionen_cad  # noqa: E402,F401
