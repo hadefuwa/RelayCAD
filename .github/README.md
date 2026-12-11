@@ -165,6 +165,29 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Import from or export to other ECAD formats | ⬜ | [ ] |
 | Multi-user editing of one project | ⬜ | [ ] |
 
+### Gaps found by comparing with EPLAN, SOLIDWORKS Electrical and SkyCAD
+
+Features the three products list that RelayCAD does not have yet. The order and sizes are in
+[`docs/FEATURE_PLAN.md`](../docs/FEATURE_PLAN.md).
+
+| Feature | Seen in | State | Improve |
+|---|---|---|---|
+| Macros: save a selection or sheets, insert with renumbering, variants, macro library | EPLAN | ⬜ | [ ] |
+| Import an I/O list from Excel and generate the PLC drawings | SkyCAD, SOLIDWORKS | ⬜ | [ ] |
+| Single-line to multi-line schematic generation | SOLIDWORKS | ⬜ | [ ] |
+| Design by systems and configuration management (options, variants of a project) | SkyCAD | ⬜ | [ ] |
+| Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | ⬜ | [ ] |
+| Function definitions for symbols (coil, contact, terminal, sensor ...) | EPLAN | 🟡 | [ ] |
+| Potential and signal tracking with voltage per net | EPLAN | ⬜ | [ ] |
+| Stacked and multi-level terminals, terminal strip templates, pin-to-pin wiring list | SkyCAD | 🟡 | [ ] |
+| Plug connectors with numbered pins; device, terminal and cable navigators | EPLAN | ⬜ | [ ] |
+| Pre-planning: list devices and functions before drawing them | EPLAN | ⬜ | [ ] |
+| Translation of project texts into other languages | EPLAN | ⬜ | [ ] |
+| PDF with bookmarks and clickable cross-references | SkyCAD | ⬜ | [ ] |
+| Symbol wizard and import of other users' symbols | SOLIDWORKS | 🟡 | [ ] |
+| Scripting interface for batch jobs | EPLAN | 🟡 | [ ] |
+| Missing electrical symbols: time-delay contacts, disconnectors, RCBO, relay coils, servo and stepper motors, UPS, current transformers, energy meters, temperature / level / flow / encoder sensors, light curtains, safety door switches, fieldbus connectors, fan / heater / thermostat | all three | ⬜ | [ ] |
+
 ## Install (Windows)
 
 Run the RelayCAD setup (`RelayCAD-<version>-Windows-Setup.exe`). It installs into its own
