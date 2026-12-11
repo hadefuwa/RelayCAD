@@ -212,6 +212,64 @@ the symbols, S for the net type). The IEC / ANSI symbol set switch (L) sits here
 set of the common symbols in ANSI style, a *Project properties* standard setting and a *swap
 symbols* command that keeps names and wiring.
 
+## Tutorials for the features
+
+**Rule:** a feature is not finished until its lesson exists. Each item above ships with a
+hands-on lesson, written like lessons 3 to 20: it continues the running project (one sheet per
+lesson), has steps that check what you did, and runs in all four languages. The lesson
+numbers continue after the current series.
+
+### Catch-up: features that exist today but no lesson teaches
+
+Checked by searching the lesson code for each feature. Lessons 1 to 20 teach: placing symbols,
+automatic wires, junctions and cross-reference arrows (lesson 2), sheets, the title block,
+coordinate grid and parts catalogue, copy / paste / duplicate with renumbering, Number devices,
+Find and Replace, the Properties palette, wire numbers, project check, terminals, cables, the
+reports and Excel export, panel layout, 3D cabinet, ducts, layout viewport, command line.
+
+These are in the app but are in no lesson (or only named in passing):
+
+| Missing lesson | Features it would teach | Size |
+|---|---|---|
+| Your own symbol | draw a symbol, pins, the device mask (IND, MAN, TYP, PER), main and auxiliary role, *Create device from selection*, save to the block folder | S |
+| Drawing and editing tools | line, polyline, circle, arc, rectangle, hatch, dimensions, trim, fillet, offset, array, stretch, scale, rotate, text, grips | M |
+| Layers, blocks and attributes | layers and line weights, blocks with attributes, block list, explode, external references (XREF) | S |
+| Single-pole drawings | single-pole representation, number of poles, the "12 Single-pole" library, the "evaluate single-pole" option | S |
+| Function texts and terminal bridges | function text on layer F-Text in the lists, terminal appearances and bridges, PE and PEN nets drawn dashed | S |
+| Import and export | DXF, DWG, PDF and image import, project as one DXF / DWG, PDF export, autosave and backup | S |
+| Title block templates | save a drawing as a title block template, check title block fields, document font | S |
+| Installation and floor plan | the installation symbols (sockets, luminaire), floor plan symbols, building tools | S |
+| AI assistants (MCP) | what the bridge is, turning it on, a first drawing request | S |
+
+### Lessons for the new features
+
+Numbers are provisional; they follow the release order above.
+
+| Lesson | Teaches | Comes with |
+|---|---|---|
+| Macros: save and reuse a circuit | window macro, insert with renumbering, the macro browser | B1 (1.9.0) |
+| Macros: variants and sheets | page macros, variants, a macro project | B1 (1.16.0) |
+| The new symbols | time-delay contacts, relay coils, protection devices in a working circuit | A1 to A3 |
+| Motors, sensors and safety parts | servo, sensors, light curtain, safety door switch in a machine circuit | A4 to A7 |
+| Your own symbol with the wizard | the symbol wizard and importing symbols | A8 |
+| Ratings and revisions | ratings in the parts catalogue, revision list, snapshot, compare | C1, C2 |
+| Function definitions | what a symbol is, and how checks use it | C3 |
+| An I/O list becomes a PLC drawing | Excel import, regenerate after a change | B2 |
+| From single-line to multi-line | generate the power circuit from the overview | B3 |
+| Potentials and the rule check | supply points, the rules, fixing each finding | D1 |
+| Cable sizing and heat load | cross-section, voltage drop, cabinet sizing | D2, D3 |
+| Terminals, plugs and navigators | stacked terminals, strip templates, plug connectors, navigators | B6, B7 |
+| Plan first, then draw | pre-planning table and placing from it | B8 |
+| One project in two languages | translation of texts, intelligent PDF | B9, B10 |
+| The panel builds itself | generate footprints, auto placement, wire lengths and harness list | E1 to E3 |
+| Systems and configurations | design by systems, project options | B4 |
+| Scripting | run a script that renumbers and reports | B5 |
+| Catalogues, exchange and teamwork | manufacturer catalogue, other formats, locking | F1 to F3 |
+
+Suggested order for the catch-up lessons: do the small ones (own symbol, layers and blocks,
+import and export) in the release with Phase A, since a user who draws a new symbol should
+find the lesson next to the wizard.
+
 ## Decisions I need from you
 
 1. **Which manufacturers** for F1, and do you have the right to ship their data?
