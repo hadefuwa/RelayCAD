@@ -1,0 +1,73 @@
+{
+ "format": "katiecad-block",
+ "version": 1,
+ "block": {
+  "name": "Potentialausgleich",
+  "basispunkt": [
+   0.0,
+   0.0
+  ],
+  "elemente": [
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": 0.0,
+    "x2": 0.0,
+    "y2": -2.5
+   },
+   {
+    "typ": "polylinie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "punkte": [
+     [
+      -1.75,
+      -2.5
+     ],
+     [
+      1.75,
+      -2.5
+     ],
+     [
+      0.0,
+      -4.25
+     ]
+    ],
+    "geschlossen": true
+   },
+   {
+    "typ": "vpunkt",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.25,
+    "x": 0.0,
+    "y": 0.0,
+    "inhalt": "PA",
+    "hoehe": 2.0,
+    "winkel": 0.0,
+    "schriftart": "Arial",
+    "einfuegepunkt": "mitte_links",
+    "tag": "VP1",
+    "prompt": "Pin 1",
+    "wert": "PA",
+    "sichtbar": true,
+    "text_dx": 0.0,
+    "text_dy": 0.0,
+    "richtungen": [
+     90
+    ],
+    "radius": 0.5
+   }
+  ]
+ }
+}

@@ -194,7 +194,7 @@ class Converter:
                                    "oben_links", staerke=None, **STYLE))
             elif tag == "terminal":
                 p = self._pt(self._f(e, "x"), self._f(e, "y"))
-                pins.append((p, e.get("name") or "", ORIENT.get(e.get("orientation", "n"), 90)))
+                pins.append((p, e.get("name") or str(len(pins) + 1), ORIENT.get(e.get("orientation", "n"), 90)))
             elif tag == "dynamic_text":
                 continue                      # replaced by the device mask
             else:

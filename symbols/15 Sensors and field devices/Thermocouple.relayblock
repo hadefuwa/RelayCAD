@@ -1,0 +1,230 @@
+{
+ "format": "katiecad-block",
+ "version": 1,
+ "block": {
+  "name": "Thermoelement",
+  "basispunkt": [
+   0.0,
+   0.0
+  ],
+  "elemente": [
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": 7.5,
+    "x2": 0.0,
+    "y2": 2.5
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": 2.5,
+    "x2": 1.875,
+    "y2": 0.0
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": -2.5,
+    "x2": 1.875,
+    "y2": 0.0
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": -2.5,
+    "x2": 0.0,
+    "y2": -7.5
+   },
+   {
+    "typ": "schraffur",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": null,
+    "punkte": [
+     [
+      2.65625,
+      0.0
+     ],
+     [
+      2.609134859988991,
+      0.26720323697317827
+     ],
+     [
+      2.473472221186702,
+      0.502177820067609
+     ],
+     [
+      2.265625,
+      0.676582346706593
+     ],
+     [
+      2.0106626388022892,
+      0.7693810570407873
+     ],
+     [
+      1.7393373611977108,
+      0.7693810570407873
+     ],
+     [
+      1.484375,
+      0.676582346706593
+     ],
+     [
+      1.276527778813298,
+      0.502177820067609
+     ],
+     [
+      1.1408651400110088,
+      0.26720323697317916
+     ],
+     [
+      1.09375,
+      0.0
+     ],
+     [
+      1.1408651400110088,
+      -0.26720323697317827
+     ],
+     [
+      1.276527778813298,
+      -0.5021778200676081
+     ],
+     [
+      1.484375,
+      -0.6765823467065921
+     ],
+     [
+      1.7393373611977108,
+      -0.7693810570407873
+     ],
+     [
+      2.0106626388022892,
+      -0.7693810570407873
+     ],
+     [
+      2.265625,
+      -0.6765823467065921
+     ],
+     [
+      2.473472221186701,
+      -0.5021778200676081
+     ],
+     [
+      2.609134859988991,
+      -0.26720323697317827
+     ]
+    ],
+    "muster": "solid",
+    "winkel": 45.0,
+    "abstand": 5.0
+   },
+   {
+    "typ": "kreis",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Strichlinie (verdeckt)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "cx": 0.0,
+    "cy": 0.0,
+    "r": 3.75
+   },
+   {
+    "typ": "vpunkt",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.25,
+    "x": 0.0,
+    "y": 7.5,
+    "inhalt": "+",
+    "hoehe": 2.0,
+    "winkel": 0.0,
+    "schriftart": "Arial",
+    "einfuegepunkt": "mitte_links",
+    "tag": "VP1",
+    "prompt": "Pin 1",
+    "wert": "+",
+    "sichtbar": true,
+    "text_dx": 0.0,
+    "text_dy": 0.0,
+    "richtungen": [
+     90
+    ],
+    "radius": 0.5
+   },
+   {
+    "typ": "vpunkt",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.25,
+    "x": 0.0,
+    "y": -7.5,
+    "inhalt": "-",
+    "hoehe": 2.0,
+    "winkel": 0.0,
+    "schriftart": "Arial",
+    "einfuegepunkt": "mitte_links",
+    "tag": "VP2",
+    "prompt": "Pin 2",
+    "wert": "-",
+    "sichtbar": true,
+    "text_dx": 0.0,
+    "text_dy": 0.0,
+    "richtungen": [
+     270
+    ],
+    "radius": 0.5
+   },
+   {
+    "typ": "maske",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": null,
+    "x": -1.5,
+    "y": 0.0,
+    "versatz": {},
+    "werte": {
+     "IND": "-B",
+     "MAN": "MAN",
+     "TYP": "TYP",
+     "PER": "PER"
+    },
+    "ausgeblendet": [],
+    "platzhalter": true,
+    "rolle": "haupt",
+    "spiegel": "liste",
+    "sp_dx": 0.0,
+    "sp_dy": 0.0
+   }
+  ]
+ }
+}

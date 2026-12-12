@@ -4,6 +4,7 @@
     python tools/promote_symbols.py --staging <staging folder> --into "02 Contacts and switches"
         --take "01_contactos/Make contact, on-delay (delayed closing).relayblock=NO contact on-delay=-K"
         --take "06_mando/Push-button, NO + NC.relayblock=NO+NC push-button switch=-S"
+        (IND "none" leaves the mask out)
 
 Each --take is  <path in the staging folder>=<new file name without extension>[=<IND prefix>].
 The block is copied to symbols/<into>/<new name>.relayblock (an existing file is never overwritten),
@@ -106,7 +107,9 @@ def main(argv=None):
             return 1
         with open(src, encoding="utf-8") as f:
             data = json.load(f)
-        if ind:
+        if ind == "none":                      # earth, bonding ...: not a device, no mask (like 01 Connections)
+            data["block"]["elemente"] = [e for e in data["block"]["elemente"] if e.get("typ") != "maske"]
+        elif ind:
             for e in data["block"]["elemente"]:
                 if e.get("typ") == "maske" and e.get("werte", {}).get("IND") == "IND":
                     e["werte"]["IND"] = ind

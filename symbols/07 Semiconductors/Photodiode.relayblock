@@ -1,0 +1,219 @@
+{
+ "format": "katiecad-block",
+ "version": 1,
+ "block": {
+  "name": "Fotodiode",
+  "basispunkt": [
+   0.0,
+   0.0
+  ],
+  "elemente": [
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": 7.5,
+    "x2": 0.0,
+    "y2": 1.875
+   },
+   {
+    "typ": "polylinie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "punkte": [
+     [
+      -2.5,
+      1.875
+     ],
+     [
+      2.5,
+      1.875
+     ],
+     [
+      0.0,
+      -1.875
+     ]
+    ],
+    "geschlossen": true
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": -2.5,
+    "y1": -1.875,
+    "x2": 2.5,
+    "y2": -1.875
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 0.0,
+    "y1": -1.875,
+    "x2": 0.0,
+    "y2": -7.5
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 4.0625,
+    "y1": 3.125,
+    "x2": 1.875,
+    "y2": 1.25
+   },
+   {
+    "typ": "schraffur",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": null,
+    "punkte": [
+     [
+      1.875,
+      1.25
+     ],
+     [
+      2.8125,
+      1.875
+     ],
+     [
+      2.1875,
+      2.5
+     ]
+    ],
+    "muster": "solid",
+    "winkel": 45.0,
+    "abstand": 5.0
+   },
+   {
+    "typ": "linie",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.35,
+    "x1": 4.6875,
+    "y1": 1.25,
+    "x2": 2.5,
+    "y2": -0.625
+   },
+   {
+    "typ": "schraffur",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": null,
+    "punkte": [
+     [
+      2.5,
+      -0.625
+     ],
+     [
+      3.4375,
+      0.0
+     ],
+     [
+      2.8125,
+      0.625
+     ]
+    ],
+    "muster": "solid",
+    "winkel": 45.0,
+    "abstand": 5.0
+   },
+   {
+    "typ": "vpunkt",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.25,
+    "x": 0.0,
+    "y": 7.5,
+    "inhalt": "A",
+    "hoehe": 2.0,
+    "winkel": 0.0,
+    "schriftart": "Arial",
+    "einfuegepunkt": "mitte_links",
+    "tag": "VP1",
+    "prompt": "Pin 1",
+    "wert": "A",
+    "sichtbar": true,
+    "text_dx": 0.0,
+    "text_dy": 0.0,
+    "richtungen": [
+     90
+    ],
+    "radius": 0.5
+   },
+   {
+    "typ": "vpunkt",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": 0.25,
+    "x": 0.0,
+    "y": -7.5,
+    "inhalt": "K",
+    "hoehe": 2.0,
+    "winkel": 0.0,
+    "schriftart": "Arial",
+    "einfuegepunkt": "mitte_links",
+    "tag": "VP2",
+    "prompt": "Pin 2",
+    "wert": "K",
+    "sichtbar": true,
+    "text_dx": 0.0,
+    "text_dy": 0.0,
+    "richtungen": [
+     270
+    ],
+    "radius": 0.5
+   },
+   {
+    "typ": "maske",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": null,
+    "x": -4.0,
+    "y": 0.0,
+    "versatz": {},
+    "werte": {
+     "IND": "-V",
+     "MAN": "MAN",
+     "TYP": "TYP",
+     "PER": "PER"
+    },
+    "ausgeblendet": [],
+    "platzhalter": true,
+    "rolle": "haupt",
+    "spiegel": "liste",
+    "sp_dx": 0.0,
+    "sp_dy": 0.0
+   }
+  ]
+ }
+}
