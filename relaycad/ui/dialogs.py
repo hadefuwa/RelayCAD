@@ -4246,8 +4246,7 @@ class VerwendungenDialog(tk.Toplevel):
         self.tree.focus_set()
 
     def springen(self, event=None):
-        iid = self.tree.identify_row(event.y) if event is not None and hasattr(event, "y") \
-            and event.type == tk.EventType.ButtonPress else ""
+        iid = self.tree.identify_row(event.y) if event is not None else ""
         if not iid:
             sel = self.tree.selection()
             iid = sel[0] if sel else ""

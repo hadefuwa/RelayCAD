@@ -55,3 +55,21 @@ check(t._verwendungs_geraet() is None, "Menue: nur ein Geraet")
 t.auswahl = [core.ElektroMaske(0, 0, {"IND": ""})]
 check(t._verwendungs_geraet() is None, "Menue: ohne Kennzeichen kein Eintrag")
 print("app ok:", ok)
+
+# dialog jump: must not touch tk.EventType (missing in the Tk emulation), switches sheet, selects
+import relaycad.ui.dialogs as D
+sprung = []
+class FApp:
+    projekt = types.SimpleNamespace(aktiv=0)
+    elemente = ["e0", "e1", "e2"]
+    def blatt_wechseln(self, i):
+        self.projekt.aktiv = i; return True
+    def _ist_layout(self): return False
+    def zu_element_springen(self, el): sprung.append(el)
+fa = FApp()
+fake = types.SimpleNamespace(
+    app=fa, _eintraege=[{"blatt": 1, "index": 2}],
+    tree=types.SimpleNamespace(identify_row=lambda y: "", selection=lambda: ("0",)))
+D.VerwendungenDialog.springen(fake, types.SimpleNamespace(y=0, type="2"))
+check(sprung == ["e2"] and fa.projekt.aktiv == 1, f"Sprung: {sprung}")
+print("dialog ok:", ok)
