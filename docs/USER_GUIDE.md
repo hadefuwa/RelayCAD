@@ -20,6 +20,8 @@ used the program for a while, or if you see it for the first time.
 10. [Import and export](#10-import-and-export)
 11. [Keyboard shortcuts](#11-keyboard-shortcuts)
 12. [Tips and frequently asked questions](#12-tips-and-frequently-asked-questions)
+13. [Newer project tools](#13-newer-project-tools)
+14. [Help and guide in the program](#14-help-and-guide-in-the-program)
 
 ---
 
@@ -407,7 +409,7 @@ changes in them are lost; your drawing sheets stay untouched.
 
 - **File > Keep backup file (.bak)** (on by default): when saving, the previous version stays next to the file as `<filename>.bak` (one generation, like AutoCAD). To get it back, copy the `.bak` file and remove the `.bak` ending (or load it through Open › All files). **File > Autosave…** writes a backup to the configuration folder at an adjustable interval (default 10 minutes, 0 = off) when there are unsaved changes - the original file is never touched. After a crash, RelayCAD asks at the next start whether to restore the backup (as an unsaved drawing, please save it afterwards). It is deleted on a normal exit or save.
 - **File > Import…** reads foreign files: DWG, DXF, PDF and images. The program recognises the format by the file extension, you just pick the file. **File > Export…** writes the drawing as DXF or DWG; you choose the file type in the save dialog. (PDF and image output are under *Print*.)
-- **Open files by double click:** the Windows installer offers the task "Open RelayCAD files (.cadjson, .relayprj) with RelayCAD" (on by default); on Linux (.deb) and macOS the association is part of the installation. A double click opens the file in RelayCAD (`.katieprj` as a project, `.cadjson` as a single drawing). The command line works too: `relaycad drawing.cadjson`. Every double click starts its own program window.
+- **Open files by double click:** the Windows installer offers the task "Open RelayCAD files (.cadjson, .relayprj) with RelayCAD" (on by default); on Linux (.deb) and macOS the association is part of the installation. A double click opens the file in RelayCAD (`.relayprj` as a project, `.cadjson` as a single drawing). The command line works too: `relaycad drawing.cadjson`. Every double click starts its own program window.
   writes them. DXF works directly. DWG import works without extra software (built-in `ezdwg`). If a DWG file is not read cleanly,
   save it in the source program as DXF or as a newer DWG (R2013/R2018). RelayCAD never starts an external program by itself. **Export DWG** also works without extra software since 1.1.6 (built-in writer via `ezdwg`, MIT licensed, format R2018, R2000 if needed). The writer does not know every entity type: ellipses, splines and bulge polylines are written as lines/arcs, hatches only as outline, unsupported elements are left out - after the export RelayCAD shows what was affected. For important deliveries also export as DXF and check it in the target program. No external converter program is needed; only if you installed LibreDWG (`dwg2dxf`) yourself, RelayCAD uses it as a fallback when reading. **On import** RelayCAD asks whether the file should be opened as a *new drawing* or *inserted into the current drawing* (the question is skipped when the drawing is empty). Afterwards the view zooms to the drawing (Zoom Extents). To test with your own files: `python tools/dwg_test.py`.
 - **Which area is exported?** *Export…* takes the area you are in: in the **model** view the model area, in a **layout** view the active layout as a sheet in mm (like the project DXF: sheet frame, title block, viewport content; the sheet name is placed above it). The status bar names the exported area.
@@ -455,6 +457,45 @@ On the Mac, Cmd replaces Ctrl.
   Ctrl+S to save the project at any time.
 
 **Linux - menu bar:** on Linux RelayCAD draws its own menu bar (a click opens it; a click elsewhere, ESC or switching to another program closes it; F10 and the arrow keys work). To get the standard Tk menus start with `RELAYCAD_NATIVE_MENU=1 python3 main.py`.
+
+## 13. Newer project tools
+
+**While you draw**
+
+- **Recent symbols:** the block browser bar has a row of up to eight buttons above the search field with the symbols you placed most recently or use most. They are kept on this computer only.
+- **Wire crossings:** a small jump is drawn where wires cross without being connected (**Electrical > Wire jumps at crossings**).
+- **Wire numbers:** right-click a number to lock or unlock it. Renumbering keeps locked numbers and does not use them again.
+- **Macros:** **Edit > Save as macro ...** saves the selection to a file, **Edit > Insert macro ...** places it like a paste and renumbers the devices.
+- **Symbol wizard** (Blocks menu): enter the pin names for each side and it builds the device.
+
+**Planning and data (Project menu)**
+
+- **Pre-planning:** a table of planned devices with the status open or drawn.
+- **Import I/O list:** addresses, symbols and comments from CSV or Excel into the PLC modules.
+- **Terminal strip from template** and **Stack selected terminals** (multi-level terminals).
+- **Multi-line from single-line:** builds the power circuit on a new sheet.
+- **Navigator:** all devices, terminals, cables and connectors in one searchable list.
+- **Systems** and **Configurations:** reusable sheets with parameters, and options that leave sheets out of the output.
+- **Translate texts:** a column per language; only the project PDF uses the translation.
+
+**Panel, cables and checks (Project menu)**
+
+- **Generate panel layout** and **Arrange layout on mounting plate**.
+- **Wire list with lengths:** the lengths are estimates.
+- **Calculate cable cross-section** and **Check heat load and cabinet:** design aids, not certified calculations. Check the results against the standard.
+- **Catalogue part for selection:** puts the type and manufacturer of a catalogue part into the device mask.
+
+**Revisions, teamwork and exchange (Project menu)**
+
+- **Revision cloud around the selection** and **Snapshots** (save, compare and restore project states).
+- **Sheet locks** (advisory) and **Compare sheet with a copy**.
+- **Export netlist** (XML or KiCad) and **Compare with netlist**.
+
+## 14. Help and guide in the program
+
+- **Help > User guide:** this guide in its own window, with the chapters on the left and a search.
+- **F1:** all keyboard shortcuts, mouse actions and commands.
+- **Help > Tutorials:** step-by-step lessons.
 
 ## Project check / contact mirror
 **Project › Check project…** checks all drawing sheets: duplicate main devices and cables, auxiliary parts without a main device, duplicate terminals, cross references that occur more than twice / have no counterpart / use the same arrow type twice, and open terminal connections. Double-click a finding to jump to it. Mark cross references that intentionally have no counterpart (supply, handover) with **Handover / external** in the cross-reference dialog. Such references point nowhere and are never targeted by others: the same text (e.g. `L1`) may appear any number of times, no need for `L1.1`, `L2.1` ... The potential overview still lists them.

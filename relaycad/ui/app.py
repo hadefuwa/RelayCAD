@@ -1956,6 +1956,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                           bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
                           activebackground=FARBEN["cyan"],
                           activeforeground=FARBEN["bg_dunkel"])
+        m_hilfe.add_command(label=tr("menu.hilfe.anleitung"), command=self.anleitung_zeigen)
         m_hilfe.add_command(label=tr("menu.hilfe.tasten"), command=self.tastenhilfe_zeigen,
                             accelerator="F1")
         m_hilfe.add_command(label=tr("menu.hilfe.befehlszeile"), command=lambda: webbrowser.open(
@@ -7684,6 +7685,11 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
     # --------------------------------------------------------
     # Info window
     # --------------------------------------------------------
+    def anleitung_zeigen(self):
+        """Help > User guide: the quick guide (English) in its own window."""
+        from relaycad.ui import anleitung
+        anleitung.zeige(self)
+
     def tastenhilfe_zeigen(self, event=None):
         """F1: scrollable list of all keys, mouse actions and commands."""
         from relaycad.ui import tastenhilfe

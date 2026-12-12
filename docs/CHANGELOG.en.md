@@ -1,6 +1,7 @@
 # Changes
 
 ## 1.8.2 (in progress, not released)
+- New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.
 - Removed: the symbol Pilot lamp, a near duplicate of Indicator Lamp. Drawings that already contain it keep it.
 
 ## 1.8.1 (RelayCAD)

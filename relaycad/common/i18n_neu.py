@@ -3,6 +3,10 @@
 
 NEU = {
     "de": {
+        "menu.hilfe.anleitung": "Benutzerhandbuch (Englisch)",
+        "hilfe.anl.titel": "Benutzerhandbuch",
+        "hilfe.anl.hinweis": "Das Handbuch ist auf Englisch. Enter springt zum nächsten Treffer, Esc schließt.",
+        "hilfe.anl.fehlt": "Das Handbuch {datei} wurde nicht gefunden.",
         "menu.projekt.sperren": "Blattsperren ...",
         "menu.projekt.kopie_vergleich": "Blatt mit Kopie vergleichen ...",
         "dlg.sperr.titel": "Blattsperren",
@@ -277,6 +281,10 @@ NEU = {
         "msg.schnapp.zurueck": "Schnappschuss zurückgeholt; der vorherige Stand ist als Schnappschuss gesichert.",
     },
     "en": {
+        "menu.hilfe.anleitung": "User guide",
+        "hilfe.anl.titel": "User guide",
+        "hilfe.anl.hinweis": "Enter jumps to the next hit, Esc closes.",
+        "hilfe.anl.fehlt": "The guide {datei} was not found.",
         "menu.projekt.sperren": "Sheet locks ...",
         "menu.projekt.kopie_vergleich": "Compare sheet with a copy ...",
         "dlg.sperr.titel": "Sheet locks",
@@ -551,6 +559,10 @@ NEU = {
         "msg.schnapp.zurueck": "Snapshot restored; the previous state is saved as a snapshot.",
     },
     "es": {
+        "menu.hilfe.anleitung": "Guía del usuario (en inglés)",
+        "hilfe.anl.titel": "Guía del usuario",
+        "hilfe.anl.hinweis": "La guía está en inglés. Intro salta al siguiente resultado, Esc cierra.",
+        "hilfe.anl.fehlt": "No se ha encontrado la guía {datei}.",
         "menu.projekt.sperren": "Bloqueos de hojas ...",
         "menu.projekt.kopie_vergleich": "Comparar hoja con una copia ...",
         "dlg.sperr.titel": "Bloqueos de hojas",
@@ -825,6 +837,10 @@ NEU = {
         "msg.schnapp.zurueck": "Instantánea restaurada; el estado anterior está guardado como instantánea.",
     },
     "fr": {
+        "menu.hilfe.anleitung": "Guide de l'utilisateur (en anglais)",
+        "hilfe.anl.titel": "Guide de l'utilisateur",
+        "hilfe.anl.hinweis": "Le guide est en anglais. Entrée passe au résultat suivant, Échap ferme.",
+        "hilfe.anl.fehlt": "Le guide {datei} est introuvable.",
         "menu.projekt.sperren": "Verrous de feuilles ...",
         "menu.projekt.kopie_vergleich": "Comparer la feuille avec une copie ...",
         "dlg.sperr.titel": "Verrous de feuilles",
