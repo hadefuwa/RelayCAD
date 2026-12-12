@@ -796,7 +796,8 @@ def _serie_menue(app, hilfe, index, serie=1):
     to 20, with tutorials 1 and 2 in front), series 2 the CAD tools series (tutorials 21 to 29)."""
     from relaycad_skin import lektionen_plc as L
     from relaycad_skin import lektionen_cad as C
-    spuren = L.SPUREN if serie == 1 else C.SPUREN
+    from relaycad_skin import lektionen_neu as N
+    spuren = L.SPUREN if serie == 1 else (C.SPUREN if serie == 2 else N.SPUREN)
     de = SPRACHE["aktuell"] == "de"
     stil = {}
     for k in ("bg", "fg", "activebackground", "activeforeground"):
@@ -815,6 +816,8 @@ def _serie_menue(app, hilfe, index, serie=1):
         haupt.add_cascade(label=titel[1 if de else 0], menu=sub)
     if serie == 1:
         name = "Tutorials: SPS-Steuerungen" if de else "Tutorials: PLC controls series"
+    elif serie == 3:
+        name = "Tutorials: neue Funktionen" if de else "Tutorials: new features series"
     else:
         name = "Tutorials: CAD-Werkzeuge" if de else "Tutorials: CAD tools series"
     hilfe.insert_cascade(index, label=name, menu=haupt)
@@ -869,6 +872,7 @@ def anwenden(app_modul):
             hilfe = mb.nametowidget(mb.entrycget(letzter, "menu"))
             _serie_menue(self, hilfe, 0, 1)
             _serie_menue(self, hilfe, 1, 2)
+            _serie_menue(self, hilfe, 2, 3)
             hilfe.insert_separator(2)
         except Exception as ex:
             print(f"[RelayCAD] Tutorial-Menue: {ex}")

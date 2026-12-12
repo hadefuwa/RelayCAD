@@ -1673,3 +1673,5 @@ SPUREN = (
 
 # the CAD tools series (lessons 21 to 29) registers itself in the tables above
 from relaycad_skin import lektionen_cad  # noqa: E402,F401
+# series 3, the new features series (lessons 30 onward)
+from relaycad_skin import lektionen_neu  # noqa: E402,F401

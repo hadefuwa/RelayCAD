@@ -54,15 +54,17 @@ def text_von(st, key):
     return v() if callable(v) else v
 
 
-NUMMERN = tuple(range(3, 30))
+NUMMERN = tuple(range(3, 31))
 SPS_NUMMERN = tuple(range(3, 21))
-check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 29 sind alle da")
+check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 30 sind alle da")
 check(sorted(P.KURZNAMEN) == list(NUMMERN) and sorted(P.MENUE) == list(NUMMERN), "Namen und Menuetexte")
 from relaycad_skin import lektionen_cad as CAD
 in_spuren = [n for _t, nrn in P.SPUREN for n in nrn]
 check(sorted(in_spuren) == list(SPS_NUMMERN), "jede SPS-Lektion steht in genau einer Spur")
 in_spuren2 = [n for _t, nrn in CAD.SPUREN for n in nrn]
 check(sorted(in_spuren2) == list(range(21, 30)), "jede CAD-Lektion steht in genau einer Spur")
+from relaycad_skin import lektionen_neu as NEU
+check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == [30], "jede Lektion der Reihe 3 steht in genau einer Spur")
 
 # every interface word a text quotes exists in all four languages
 platzhalter = set()
