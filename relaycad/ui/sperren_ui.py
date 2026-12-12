@@ -19,6 +19,19 @@ def _benutzer():
 
 
 class SperrenMixin:
+    def _sperre_hinweis(self, pfad):
+        """Status line when the sheet just opened is locked by someone else (advice only, never blocks)."""
+        try:
+            p = self.projekt
+            if p is None or not pfad:
+                return
+            s = SP.fremde_sperre(p.ordner, pfad, _benutzer())
+            if s:
+                self.status.set(tr("msg.sperr.hinweis", von="%s@%s" % (s["benutzer"], s["rechner"]),
+                                   h="%.0f" % s["alter_h"]))
+        except Exception:               # a lock file must never keep a sheet from opening
+            pass
+
     def sperren_dialog(self):
         p = self.projekt
         if p is None:

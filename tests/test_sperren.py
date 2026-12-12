@@ -40,6 +40,15 @@ with tempfile.TemporaryDirectory() as t:
     a = {"elemente": [{"typ": "text", "x": 0, "y": 0, "inhalt": "A"}, {"typ": "linie", "x1": 0, "y1": 0, "x2": 5, "y2": 0}]}
     b = {"elemente": [{"typ": "text", "x": 0, "y": 0, "inhalt": "A"}, {"typ": "text", "x": 9, "y": 9, "inhalt": "B"}]}
     json.dump(a, open(os.path.join(t, "a.cadjson"), "w")); json.dump(b, open(os.path.join(t, "b.cadjson"), "w"))
+    ok("warn: no lock", SP.fremde_sperre(t, os.path.join(t, "b1.cadjson"), "anna", "pc1") is None)
+    SP.sperren(t, "b1.cadjson", "bob", "pc2")
+    f = SP.fremde_sperre(t, os.path.join(t, "b1.cadjson"), "anna", "pc1")
+    ok("warn: foreign fresh lock (full path works)", f is not None and f["benutzer"] == "bob")
+    ok("warn: my own lock is no warning", SP.fremde_sperre(t, "b1.cadjson", "bob", "pc2") is None)
+    json.dump({"benutzer": "bob", "rechner": "pc2", "seit": time.time() - 13 * 3600},
+              open(os.path.join(t, SP.ORDNER, "b1.cadjson.lock"), "w"))
+    ok("warn: stale lock is no warning", SP.fremde_sperre(t, "b1.cadjson", "anna", "pc1") is None)
+    SP.freigeben(t, "b1.cadjson", "bob", "pc2", erzwingen=True)
     d = SP.blatt_vergleichen(os.path.join(t, "a.cadjson"), os.path.join(t, "b.cadjson"))
     ok("merge view", d is not None and len(d["hinzu"]) == 1 and len(d["weg"]) == 1, str(d))
     ok("unreadable copy", SP.blatt_vergleichen(os.path.join(t, "a.cadjson"), os.path.join(t, "nix.cadjson")) is None)

@@ -40,6 +40,15 @@ def eigene(sperre, benutzer, rechner=None):
     return bool(sperre) and sperre["benutzer"] == benutzer and sperre["rechner"] == (rechner or socket.gethostname())
 
 
+def fremde_sperre(projektordner, datei, benutzer, rechner=None):
+    """The fresh lock of someone else on this sheet, or None (no lock, my own, or a stale one). Used to warn when a sheet
+    is opened."""
+    s = lesen(projektordner, datei)
+    if s and not s["veraltet"] and not eigene(s, benutzer, rechner):
+        return s
+    return None
+
+
 def sperren(projektordner, datei, benutzer, rechner=None, uebernehmen=False):
     """Locks the sheet for `benutzer`. Refuses (SperrFehler) when someone else holds a fresh lock, unless uebernehmen is
     True. Locking again as the same user on the same computer renews the time."""

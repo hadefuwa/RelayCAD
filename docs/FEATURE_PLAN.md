@@ -307,7 +307,7 @@ Lessons 30 to 44 exist (lesson numbers follow build order, not the table below).
 text steps that do not yet check what you did; there is no scripting lesson.
 
 Open or partial: table-of-contents lines in the PDF are not clickable; list exports follow the configuration but DXF
-and DWG do not; locks are not checked automatically when a sheet is opened; wire lengths are estimates; the cable
+and DWG do not; locks warn in the status line when a sheet is opened but are not shown in the sheet list; wire lengths are estimates; the cable
 tables are not verified against the standard; no separate "fluid" net type (the function class keeps fluid parts out
 of the electrical rules); no third-party ECAD format. The first real-window run of every new screen is still to do.
 

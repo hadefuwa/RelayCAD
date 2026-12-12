@@ -11370,6 +11370,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             pass
         self.seitenleiste.aktualisieren()
         self._update_titel()
+        self._sperre_hinweis(pfad)                  # advice when a colleague holds a lock on this sheet
 
     def projekt_erstellen(self):
         neuer_tab = self._tabs_da() and not self._tab_unberuehrt()
