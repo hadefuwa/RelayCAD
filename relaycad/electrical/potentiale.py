@@ -17,10 +17,11 @@ REGEL_KURZSCHLUSS = "kurzschluss"
 REGEL_AUSGANG = "ausgang"
 REGEL_SCHUTZ = "schutz"
 REGEL_SPANNUNG = "spannung"
-ALLE_REGELN = (REGEL_KURZSCHLUSS, REGEL_AUSGANG, REGEL_SCHUTZ, REGEL_SPANNUNG)
+REGEL_SPULE = "spule"           # coil and contact pairing (needs the whole project: see spulen_befunde)
+ALLE_REGELN = (REGEL_KURZSCHLUSS, REGEL_AUSGANG, REGEL_SCHUTZ, REGEL_SPANNUNG, REGEL_SPULE)
 # severity of a rule's finding ("fehler" unless listed): a missing protective device is a warning, because the
 # protection may sit on another sheet or in the supply
-STUFE = {REGEL_SCHUTZ: "warnung", REGEL_SPANNUNG: "warnung"}
+STUFE = {REGEL_SCHUTZ: "warnung", REGEL_SPANNUNG: "warnung", REGEL_SPULE: "warnung"}
 
 # potential names: mains phases, neutral, protective earth, DC rails
 _POTENTIAL = re.compile(r"^(L[123]|N|PE|PEN|[+-]?\d+(\.\d+)?V(DC|AC)?|0V|L\+|L-|[+-]\d+V\d*)$", re.IGNORECASE)
@@ -182,4 +183,44 @@ def schutz_befunde(elemente, tabelle=None):
         if not geschuetzt:
             ind = str(getattr(el, "attribute", {}).get("IND", "")).strip() if isinstance(el, BlockReferenz) else ""
             out.append((REGEL_SCHUTZ, {"ind": ind or getattr(el, "block_name", "?")}, (el.x, el.y)))
+    return out
+
+
+def spulen_befunde(blaetter, einbauorte=None, tabelle=None):
+    """Rule 5: coils and contacts that do not pair up. A relay contact needs a driving device with the same
+    identifier (coil, contactor, protective device, drive, PLC ... anything that is not itself a contact) in the same
+    installation location; a coil (relay coil, not a contactor) needs at least one contact with its identifier.
+    Elements without a numbered identifier are left to the open-pin and identifier checks. blaetter: [(index, name, elements)].
+    -> [(blatt_index, blatt_name, REGEL_SPULE, {"art", "ind"}, (x, y))] with art 'kontakt' or 'spule'."""
+    from relaycad.electrical import funktionsklasse as F
+    from relaycad.model.core import BlockReferenz, ist_einpolig
+    tabelle = F.bibliothek_klassen() if tabelle is None else tabelle
+    kontakte, treiber, spulen = {}, set(), {}
+    for idx, name, elemente in blaetter:
+        eo = str((einbauorte or {}).get(idx, "") or "").strip()
+        for el in elemente:
+            if not isinstance(el, BlockReferenz) or ist_einpolig(el):
+                continue
+            ind = str(el.attribute.get("IND", "")).strip()
+            if not any(ch.isdigit() for ch in ind):       # empty or the placeholder "-K": not yet numbered
+                continue
+            key = (eo, ind.upper())
+            c = F.klasse_von_referenz(el, tabelle)
+            if c == F.KONTAKT:
+                kontakte.setdefault(key, []).append((idx, name, el))
+            elif c in (F.KLEMME, F.SONSTIGE):
+                continue
+            else:
+                treiber.add(key)
+                if c == F.SPULE:
+                    spulen.setdefault(key, []).append((idx, name, el))
+    out = []
+    for key, liste in kontakte.items():
+        if key not in treiber:
+            for idx, name, el in liste:
+                out.append((idx, name, REGEL_SPULE, {"art": "kontakt", "ind": el.attribute.get("IND", "").strip()}, (el.x, el.y)))
+    for key, liste in spulen.items():
+        if key not in kontakte:
+            for idx, name, el in liste:
+                out.append((idx, name, REGEL_SPULE, {"art": "spule", "ind": el.attribute.get("IND", "").strip()}, (el.x, el.y)))
     return out
