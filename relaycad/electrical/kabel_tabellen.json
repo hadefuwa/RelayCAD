@@ -1,0 +1,20 @@
+{
+ "name": "IEC 60364-5-52 (copper conductors, PVC insulation, 3 loaded conductors, ambient 30 C)",
+ "pruefen": "VERIFY AGAINST THE CURRENT STANDARD BEFORE USE: entered from memory of the published tables, not copied from the standard text. Replace this file to change the standard.",
+ "querschnitte_mm2": [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120],
+ "belastbarkeit_A": {
+  "B1": [15.5, 21, 28, 36, 50, 68, 89, 110, 134, 171, 207, 239],
+  "C":  [17.5, 24, 32, 41, 57, 76, 96, 119, 144, 184, 223, 259],
+  "E":  [19.5, 27, 36, 46, 63, 85, 112, 138, 168, 213, 258, 299]
+ },
+ "verlegeart_text": {
+  "B1": "single-core cables in conduit on a wall",
+  "C": "cable on a wall (clipped direct)",
+  "E": "multi-core cable on a perforated tray in free air"
+ },
+ "umgebung_faktor": {"10": 1.22, "15": 1.17, "20": 1.12, "25": 1.06, "30": 1.0, "35": 0.94, "40": 0.87, "45": 0.79, "50": 0.71, "55": 0.61, "60": 0.5},
+ "gruppen_faktor": {"1": 1.0, "2": 0.8, "3": 0.7, "4": 0.65, "5": 0.6, "6": 0.57, "7": 0.54, "8": 0.52, "9": 0.5},
+ "spezifischer_widerstand_ohm_mm2_pro_m": {"Cu": 0.0225, "Al": 0.036},
+ "reaktanz_ohm_pro_m": 0.00008,
+ "spannungsfall_grenze_prozent": 5.0
+}

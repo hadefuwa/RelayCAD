@@ -121,7 +121,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Automatic device numbering across the whole project (K1, K2, ...) | ✅ | [ ] |
 | Parts catalogue: manufacturer, order number and description per type | ✅ | [ ] |
 | Electrical rule check for short circuits and incompatible voltages | 🟡 short circuit between potentials and outputs driving outputs; voltage mismatch and unprotected feeders are still to build | [ ] |
-| Current and cable cross-section calculation | ⬜ | [ ] |
+| Current and cable cross-section calculation | 🟡 manual input (current, length, method) in Project > Calculate cable cross-section; not yet taken from the connected device or the 3D layout; tables must be verified against the standard | [ ] |
 
 ### Documentation and lists
 
@@ -148,7 +148,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Control cabinet in 3D (standard sizes, mounting plate, door, plinth, side panels) | ✅ | [ ] |
 | Layouts with viewports at a chosen scale (for example 1:5) | ✅ | [ ] |
 | Footprints generated from the circuit diagram devices automatically (today you place them by hand and give them the same names) | ⬜ | [ ] |
-| Heat load calculation and cabinet sizing | ⬜ | [ ] |
+| Heat load calculation and cabinet sizing | 🟡 sums the catalogue power loss and names the smallest cabinet that needs no cooling (Project > Check heat load and cabinet) | [ ] |
 | Automatic placement of devices on a plate | ⬜ | [ ] |
 | Wire length and harness list from the 3D layout | ⬜ | [ ] |
 
