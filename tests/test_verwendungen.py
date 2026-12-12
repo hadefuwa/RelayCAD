@@ -161,3 +161,19 @@ check(sum(1 for e in na.els if isinstance(e, core.Text)) == 2, "keine doppelte B
 check(unten.to_dict()["fest"] is True and "fest" not in marke(100).to_dict(), "nur gesperrt gespeichert")
 check(DN.sperren(na, [unten], False) == 1 and not unten.fest, "entsperren")
 print("lock ok:", ok)
+
+# a wire number never sits on a crossing (jump): it moves along the wire and is still recognised
+waag = core.Leitung(0, 100, 40, 100)
+senk = core.Leitung(20, 80, 20, 120)          # crosses both in the middle
+na = NApp([waag, senk])
+DN.nummerieren(na)
+marken = [e for e in na.els if isinstance(e, core.Text)]
+for m in marken:
+    x1, y1, x2, y2 = m.bbox()
+    check(not (x1 - 1.25 < 20 < x2 + 1.25 and y1 - 1.25 < 100 < y2 + 1.25), f"Nummer auf Kreuzung: {m.x},{m.y}")
+check(len(marken) == 2, f"beide Leitungen nummeriert: {len(marken)}")
+vorher = sorted((m.inhalt, m.x, m.y) for m in marken)
+marken[0].inhalt = "55"
+DN.nummerieren(na)
+check("55" in [e.inhalt for e in na.els if isinstance(e, core.Text)], "verschobene Nummer wird wiedererkannt")
+print("crossing ok:", ok)

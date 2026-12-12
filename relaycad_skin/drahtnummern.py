@@ -32,10 +32,37 @@ def _anker(s):
     return mx, my, winkel, "mitte_zentriert"            # in the line, which is broken there
 
 
-def _plaetze(s):
-    """Where a label of this segment may sit: in the line, or beside it (older drawings)."""
+FREI = 2.0                  # mm a number keeps away from a crossing wire (the jump is 1.25)
+
+
+def _freier_platz(s, segmente, name, hoehe):
+    """Where the number of segment `s` goes: the middle, or else the nearest spot along the
+    wire that does not sit on a crossing or branching wire (and its jump). None if the whole
+    segment is taken."""
     mx, my, winkel, _e = _anker(s)
-    return [(mx, my), (mx + VERSATZ, my) if winkel else (mx, my + VERSATZ)]
+    x1, y1, x2, y2 = Text(0, 0, name, hoehe=hoehe, einfuegepunkt="mitte_zentriert").bbox()
+    halb = (x2 - x1) / 2.0
+    k = 1 if winkel else 0                                   # coordinate along the wire
+    a, b = (s.x1, s.y1), (s.x2, s.y2)
+    anfang, ende = sorted((a[k], b[k]))
+    quer = a[1 - k]
+    belegt = []
+    for o in segmente:
+        c, d = (o.x1, o.y1), (o.x2, o.y2)
+        if o is s or abs(c[k] - d[k]) > 0.05:                # only wires at right angles
+            continue
+        lo, hi = sorted((c[1 - k], d[1 - k]))
+        if lo - 0.05 <= quer <= hi + 0.05 and anfang + 0.05 < c[k] < ende - 0.05:
+            belegt.append(c[k])
+    mitte = (anfang + ende) / 2.0
+    for schritt in range(int((ende - anfang) / 1.0) + 1):
+        for wert in ((mitte,) if schritt == 0 else (mitte + schritt * 0.5, mitte - schritt * 0.5)):
+            if belegt and any(abs(wert - p) < halb + FREI for p in belegt):
+                continue
+            if schritt and not (anfang + halb + 0.5 <= wert <= ende - halb - 0.5):
+                continue
+            return (mx, wert) if k else (wert, my)
+    return None
 
 
 # symbols placed before the BRIDGE attribute existed: block name -> pins connected inside
@@ -121,10 +148,8 @@ def _bisherige_namen(netzliste, alte_texte):
     for i, n in enumerate(netzliste):
         gefunden = Counter()
         for s in n["segmente"]:
-            plaetze = _plaetze(s)
             for t in alte_texte:
-                if t.inhalt.strip() and any(abs(t.x - ax) < 0.6 and abs(t.y - ay) < 0.6
-                                            for ax, ay in plaetze):
+                if t.inhalt.strip() and _abstand(t, s) <= VERSATZ + 0.1:
                     gefunden[t.inhalt.strip()] += 1
         if gefunden:
             namen[i] = gefunden.most_common(1)[0][0]
@@ -237,13 +262,21 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
         segs = [s for s in n["segmente"] if _laenge(s) >= min_len] or \
             [max(n["segmente"], key=_laenge)]
         eigene = je_netz.get(i, [])
-        for s in segs:
-            if any(_abstand(t, s) <= SPERR_ABSTAND / 2 for t in eigene):
-                continue                        # the locked label of this segment stays
-            x, y, winkel, anker = _anker(s)
+        alle = [s for netz in netzliste for s in netz["segmente"]]
+        offen = [s for s in segs
+                 if not any(_abstand(t, s) <= SPERR_ABSTAND / 2 for t in eigene)]   # locked stays
+        plaetze = [(s, _freier_platz(s, alle, name, hoehe)) for s in offen]
+        frei = [(s, p) for s, p in plaetze if p]
+        if not frei and offen and not eigene:
+            # nothing clear on the preferred segments: any other one, else the middle after all
+            andere = sorted(n["segmente"], key=_laenge, reverse=True)
+            frei = next(([(s, p)] for s in andere for p in [_freier_platz(s, alle, name, hoehe)] if p),
+                        [(andere[0], _anker(andere[0])[:2])])
+        for s, (x, y) in frei:
+            _mx, _my, winkel, anker = _anker(s)
             elemente.append(Text(x, y, name, hoehe=hoehe, winkel=winkel, einfuegepunkt=anker,
                                  layer=LAYER, farbe=app.layers[LAYER].farbe, fest=i in fest))
         ergebnis.append({"name": name, "pins": n["pins"], "arrows": n["pfeile"],
-                         "labels": len(segs)})
+                         "labels": len(frei) + len(eigene)})
     app.redraw()
     return ergebnis
