@@ -125,7 +125,7 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
             except ImportError:            # the skin (net builder) is not installed: skip the net rules
                 break
             for regel, kw, (x, y) in gefunden:
-                res.append(Befund(FEHLER, tr("pr.netz." + regel, **kw), b[0], b[1], x, y))
+                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz." + regel, **kw), b[0], b[1], x, y))
     if vorplanung:
         from relaycad.electrical import vorplanung as VP
         erste = blaetter[0] if blaetter else (0, "", [])

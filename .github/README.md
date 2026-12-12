@@ -120,7 +120,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Project check (duplicate designations, open pins, contacts without a coil, missing cross-references) | ✅ | [ ] |
 | Automatic device numbering across the whole project (K1, K2, ...) | ✅ | [ ] |
 | Parts catalogue: manufacturer, order number and description per type | ✅ | [ ] |
-| Electrical rule check for short circuits and incompatible voltages | 🟡 short circuit between potentials and outputs driving outputs; voltage mismatch and unprotected feeders are still to build | [ ] |
+| Electrical rule check for short circuits and incompatible voltages | 🟡 short circuit between potentials and outputs driving outputs; feeder without a protective device (warning); voltage mismatch is still to build | [ ] |
 | Current and cable cross-section calculation | 🟡 manual input (current, length, method) in Project > Calculate cable cross-section; not yet taken from the connected device or the 3D layout; tables must be verified against the standard | [ ] |
 
 ### Documentation and lists

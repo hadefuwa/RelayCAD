@@ -3,6 +3,7 @@
 
 NEU = {
     "de": {
+        "pr.netz.schutz": "Ohne Schutzeinrichtung im Abgang: {ind}.",
         "menu.projekt.kvorl": "Klemmenleiste aus Vorlage ...",
         "dlg.kvorl.titel": "Klemmenleiste aus Vorlage",
         "dlg.kvorl.vorlage": "Vorlage:",
@@ -126,6 +127,7 @@ NEU = {
         "msg.schnapp.zurueck": "Schnappschuss zurückgeholt; der vorherige Stand ist als Schnappschuss gesichert.",
     },
     "en": {
+        "pr.netz.schutz": "No protective device in the feeder of {ind}.",
         "menu.projekt.kvorl": "Terminal strip from template ...",
         "dlg.kvorl.titel": "Terminal strip from template",
         "dlg.kvorl.vorlage": "Template:",
@@ -249,6 +251,7 @@ NEU = {
         "msg.schnapp.zurueck": "Snapshot restored; the previous state is saved as a snapshot.",
     },
     "es": {
+        "pr.netz.schutz": "Sin dispositivo de protección en la salida de {ind}.",
         "menu.projekt.kvorl": "Regleta desde plantilla ...",
         "dlg.kvorl.titel": "Regleta desde plantilla",
         "dlg.kvorl.vorlage": "Plantilla:",
@@ -372,6 +375,7 @@ NEU = {
         "msg.schnapp.zurueck": "Instantánea restaurada; el estado anterior está guardado como instantánea.",
     },
     "fr": {
+        "pr.netz.schutz": "Aucun dispositif de protection dans le départ de {ind}.",
         "menu.projekt.kvorl": "Bornier à partir d'un modèle ...",
         "dlg.kvorl.titel": "Bornier à partir d'un modèle",
         "dlg.kvorl.vorlage": "Modèle :",
