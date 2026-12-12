@@ -99,3 +99,29 @@ def reserve_belegt(zeilen):
         if str(z.get("typ", "")).strip().upper() == RESERVE and (z.get("oben") or z.get("unten")):
             out.append((z.get("leiste", ""), z.get("num", "")))
     return out
+
+
+def ebenen_setzen(klemmen, ebenen, abstand=10.0):
+    """Stack terminals into levels (multi-level terminals). `klemmen` are the terminals of one position in the
+    strip, bottom level first; they keep the strip and number of the first one, get levels 1..n (at most
+    ebenen, capped at Klemme.EBENEN_MAX) and sit on top of each other `abstand` mm apart from the first one's
+    position. Terminals beyond `ebenen` stay as they are. -> number of terminals changed."""
+    n = 0
+    erste = klemmen[0] if klemmen else None
+    if erste is None:
+        return 0
+    num = erste.werte.get("NUM", "")
+    ind = erste.werte.get("IND", "")
+    for i, k in enumerate(klemmen[:max(1, min(int(ebenen), Klemme.EBENEN_MAX))]):
+        k.ebene = i + 1
+        k.x, k.y = erste.x, erste.y + i * abstand
+        if i:
+            k.werte["NUM"], k.werte["IND"] = num, ind
+        n += 1
+    return n
+
+
+def ebene_text(num, ebene):
+    """Text of a terminal number for the lists: '3' on level 1, '3 (E2)' on level 2 ..."""
+    num = str(num or "")
+    return num if ebene <= 1 else ("%s (E%d)" % (num, ebene)).strip()

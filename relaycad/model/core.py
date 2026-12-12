@@ -5321,14 +5321,24 @@ class Klemme(_FestMaske):
     KASTEN_H = 8.0
     KASTEN_NUM = 2.5
 
-    def __init__(self, x, y, werte=None, darstellung="kreis", **kw):
+    EBENEN_MAX = 6
+
+    def __init__(self, x, y, werte=None, darstellung="kreis", ebene=1, **kw):
         super().__init__("klemme", x, y, werte, **kw)
         self.darstellung = darstellung if darstellung in self.DARSTELLUNGEN else "kreis"
+        # level of a stacked (multi-level) terminal: 1 = the only or lowest level; same strip and number on
+        # several levels are different connection points, not a duplicate
+        try:
+            self.ebene = max(1, min(self.EBENEN_MAX, int(ebene)))
+        except (TypeError, ValueError):
+            self.ebene = 1
 
     def to_dict(self):
         d = super().to_dict()
         if self.darstellung == "kreis":
             d.pop("darstellung", None)          # old files / circle: nothing to save
+        if self.ebene == 1:
+            d.pop("ebene", None)                # old files / single level: nothing to save
         return d
 
     def _hoehe(self):
@@ -5397,7 +5407,12 @@ class Klemme(_FestMaske):
 
     def _zusatz(self, ph, st):
         if self.darstellung == "kasten":
-            return [Polylinie(self.kasten_ecken(), True, staerke=0.25, **st)]
+            out = [Polylinie(self.kasten_ecken(), True, staerke=0.25, **st)]
+            if self.ebene > 1:                  # small level mark in the upper right corner of the box
+                b2, h2 = self.KASTEN_B / 2.0, self.KASTEN_H / 2.0
+                out.append(Text(self.x + b2 - 0.4, self.y + h2 - 0.4, "E%d" % self.ebene, 1.2, 0.0, "Arial",
+                                einfuegepunkt="oben_rechts", **st))
+            return out
         if self.darstellung == "schraeg":
             r = self.SCHRAEG_D / 2.0
             d = r * 0.8

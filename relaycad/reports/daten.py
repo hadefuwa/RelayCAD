@@ -153,7 +153,7 @@ def klemmenplan(netz, blaetter, nummer, einbauorte=None):
         eo = _eo(einbauorte, kl["blatt"])
         zeilen.append({
             "leiste": kl["leiste"], "einbauort": eo, "_gk": (eo, kl["leiste"]),
-            "num": wert_gesetzt(w.get("NUM"), "NUM"),
+            "num": wert_gesetzt(w.get("NUM"), "NUM"), "_ebene": getattr(k, "ebene", 1),
             "hersteller": wert_gesetzt(w.get("MAN"), "MAN"),
             "typ": wert_gesetzt(w.get("TYP"), "TYP"),
             "per": wert_gesetzt(w.get("PER"), "PER"),
@@ -163,7 +163,7 @@ def klemmenplan(netz, blaetter, nummer, einbauorte=None):
             "_blatt": kl["blatt"], "_pos": _pos(k), "_kl": kl})
     zeilen.sort(key=lambda r: (natuerlich(r["einbauort"]), r["leiste"] == "",
                                natuerlich(r["leiste"]),
-                               natuerlich(r["num"]) if r["num"] else (),
+                               natuerlich(r["num"]) if r["num"] else (), r["_ebene"],
                                r["_blatt"], -r["_pos"][1], r["_pos"][0]))
     _bruecken(netz, zeilen)
     # The function text is shown only at the first terminal of a run with the same text
@@ -175,6 +175,8 @@ def klemmenplan(netz, blaetter, nummer, einbauorte=None):
         elif z["funktion"] or schl not in letzte:
             letzte[schl] = z["funktion"] or letzte.get(schl)
         z.pop("_kl", None)
+        if z["_ebene"] > 1 and z["num"]:           # stacked terminal: the level is part of the listed number
+            z["num"] = "%s (E%d)" % (z["num"], z["_ebene"])
     return zeilen
 
 

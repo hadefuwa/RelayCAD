@@ -84,7 +84,7 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
                 ind = leisten.get(id(el), "") or el.werte.get("IND", "").strip()
                 num = el.werte.get("NUM", "").strip()
                 if ind or num:
-                    klemmen[(eo_von(b), ind, num)].append((b, el))
+                    klemmen[(eo_von(b), ind, num, getattr(el, "ebene", 1))].append((b, el))
                 _klemme_offen(el, elemente, b, res, ind)
             elif isinstance(el, Querverweis) and el.text.strip() and not el.extern:
                 qvs[el.text.strip()].append((b, el))
@@ -100,7 +100,7 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
     for per, b, el in hilfs:
         if (eo_von(b), per) not in haupt:
             add(FEHLER, "pr.hilfs_ohne_haupt", b, el, per=per)
-    for (_eo, ind, num), liste in klemmen.items():
+    for (_eo, ind, num, _ebene), liste in klemmen.items():
         if len(liste) > 1:
             for b, el in liste:
                 add(FEHLER, "pr.klemme_doppelt", b, el, ind=ind, num=num)

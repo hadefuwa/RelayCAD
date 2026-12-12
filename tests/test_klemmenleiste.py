@@ -42,4 +42,27 @@ ok("from strip with type", KL.vorlage_aus_leiste(KL.leiste_erzeugen(["1;SAK 4", 
 ok("reserve wired", KL.reserve_belegt([{"typ": "res", "oben": ["K1"], "unten": [], "leiste": "X1", "num": "5"},
                                        {"typ": "res", "oben": [], "unten": [], "leiste": "X1", "num": "6"},
                                        {"typ": "SAK", "oben": ["Q"], "unten": [], "leiste": "X1", "num": "7"}]) == [("X1", "5")])
+# ---- stacked terminals
+from relaycad.model.core import Klemme
+from relaycad.electrical.pruefung import pruefe
+import relaycad.common.i18n as I
+I.SPRACHE["aktuell"] = "en"
+a, b, c = (Klemme(10, 20, {"IND": "-X1", "NUM": "3"}, darstellung="kasten"), Klemme(10, 40, {"NUM": "9"}, darstellung="kasten"),
+           Klemme(50, 0, {"NUM": "7"}, darstellung="kasten"))
+ok("default level", a.ebene == 1 and "ebene" not in a.to_dict())
+ok("stack count", KL.ebenen_setzen([a, b], 2) == 2)
+ok("levels", (a.ebene, b.ebene) == (1, 2))
+ok("same spot above", b.x == a.x and b.y == a.y + 10 and b.werte["NUM"] == "3" and b.werte["IND"] == "-X1")
+ok("terminal ends do not touch", abs(b.anschluss_unten()[1] - a.anschluss_oben()[1]) > 1)
+dd = b.to_dict(); dd.pop("typ", None)
+ok("level saved and loaded", Klemme(**dd).ebene == 2 and b.to_dict()["ebene"] == 2)
+ok("level capped", Klemme(0, 0, ebene=99).ebene == Klemme.EBENEN_MAX and Klemme(0, 0, ebene="x").ebene == 1)
+ok("level text", KL.ebene_text("3", 1) == "3" and KL.ebene_text("3", 2) == "3 (E2)")
+dbl = [x for x in pruefe([(0, "S1", [a, b])]) if "-X1" in x.text and "more than once" in x.text]
+ok("same number on two levels is no duplicate", dbl == [])
+c.werte["IND"], c.werte["NUM"], c.ebene = "-X1", "3", 1
+dbl2 = [x for x in pruefe([(0, "S1", [a, c])]) if "-X1" in x.text and "more than once" in x.text]
+ok("same number on the same level is a duplicate", len(dbl2) == 2)
+ok("box has a level mark", len([e for e in b._zusatz(True, {}) if type(e).__name__ == "Text"]) == 1
+   and not [e for e in a._zusatz(True, {}) if type(e).__name__ == "Text"])
 print("%d checks, %d failed" % tuple(n)); sys.exit(1 if n[1] else 0)

@@ -97,3 +97,22 @@ class KlemmenvorlageMixin:
         leiste.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         ttk.Button(leiste, text=tr("dlg.kvorl.platzieren"), command=platzieren).pack(side="left", padx=(0, 4))
         ttk.Button(leiste, text=tr("dlg.kvorl.speichern"), command=speichern_als).pack(side="left")
+
+    def klemmen_stapeln(self):
+        """Project > Stack selected terminals: the selected terminals become the levels of one multi-level terminal
+        (bottom one first, sorted by position), same strip and number."""
+        if self._ist_layout():
+            self.status.set(tr("txt.0095"))
+            return
+        sel = [k for k in getattr(self, "auswahl", []) if isinstance(k, Klemme)]
+        if len(sel) < 2:
+            self.status.set(tr("msg.stapel.auswahl"))
+            return
+        sel.sort(key=lambda k: (k.y, k.x))
+        if len(sel) > Klemme.EBENEN_MAX:
+            self.status.set(tr("msg.stapel.zuviele", n=Klemme.EBENEN_MAX))
+            return
+        self._snapshot()
+        n = KL.ebenen_setzen(sel, len(sel))
+        self.redraw()
+        self.status.set(tr("msg.stapel.fertig", n=n, ind=sel[0].werte.get("IND", ""), num=sel[0].werte.get("NUM", "")))

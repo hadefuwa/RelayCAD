@@ -1515,6 +1515,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_projekt.add_command(label=tr("menu.projekt.vorplan"), command=self.vorplanung_dialog)
         m_projekt.add_command(label=tr("menu.projekt.io"), command=self.io_liste_importieren)
         m_projekt.add_command(label=tr("menu.projekt.kvorl"), command=self.klemmenvorlage_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.stapel"), command=self.klemmen_stapeln)
         m_projekt.add_command(label=tr("menu.projekt.mehr"), command=self.mehrpolig_erzeugen)
         m_projekt.add_command(label=tr("menu.projekt.nav"), command=self.navigator_dialog)
         m_projekt.add_command(label=tr("menu.projekt.panel"), command=self.schaltschrank_layout_erzeugen)
