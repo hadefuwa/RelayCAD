@@ -1,0 +1,152 @@
+[
+ {
+  "symbol": "02 Contacts and switches/Changeover contact 2-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Foot switch NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Foot switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Key switch NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Key switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Load-break switch 1-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Load-break switch 3-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Pull-cord switch NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Pull-cord switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Arc-fault protection 1-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Fuse switch-disconnector 3-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Fuse switch-disconnector 4-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Motor protection switch trip contact NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Motor protection switch trip contact NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Moulded-case breaker 3-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Moulded-case breaker 4-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Thermal-magnetic breaker 1-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "03 Protection/Thermal-magnetic breaker 3-pole.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Brake coil.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Contactor 3-pole with auxiliary blocks.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Latching relay coil 2 windings.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Latching relay coil.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Relay coil.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Solenoid.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Solid-state relay.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "14 Relays and monitoring/Plug-in relay with socket.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Flow switch NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Flow switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Level switch NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Level switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ }
+]

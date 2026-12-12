@@ -42,6 +42,15 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Push button NC | Taster, Öffner | 21, 22 |
 | Switch NO | Schalter (handbetätigt), Schließer | 13, 14 |
 | Main switch 3-pole | Hauptschalter 3-polig (handbetätigt) | 1, 2, 3, 4, 5, 6 |
+| Changeover contact 2-pole | Wechsler 2-polig | 11, 12, 14, 21, 22, 24 |
+| Load-break switch 1-pole | Lastschalter 1-polig | 1, 2 |
+| Load-break switch 3-pole | Lastschalter 3-polig | 1, 2, 3, 4, 5, 6 |
+| Key switch NO | Schlüsselschalter, Schließer | 13, 14 |
+| Key switch NC | Schlüsselschalter, Öffner | 21, 22 |
+| Foot switch NO | Fußschalter, Schließer | 13, 14 |
+| Foot switch NC | Fußschalter, Öffner | 21, 22 |
+| Pull-cord switch NO | Zugschalter, Schließer | 13, 14 |
+| Pull-cord switch NC | Zugschalter, Öffner | 21, 22 |
 
 ### 03 Protection
 
@@ -56,6 +65,15 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Motor protection switch 3-pole | Motorschutzschalter 3-polig | 1, 2, 3, 4, 5, 6 |
 | Overload relay 3-pole | Motorrelais / Überstromauslöser 3-polig (Hauptstrompfad) | 1, 2, 3, 4, 5, 6 |
 | Overload relay contact NC | Motorrelais Öffnerkontakt (95/96) | 95, 96 |
+| Moulded-case breaker 3-pole | Kompaktleistungsschalter 3-polig | 1, 2, 3, 4, 5, 6 |
+| Moulded-case breaker 4-pole | Kompaktleistungsschalter 4-polig | 1, 2, 3, 4, 5, 6, 7, 8 |
+| Thermal-magnetic breaker 1-pole | Leitungsschutzschalter thermisch-magnetisch 1-polig | 1, 2 |
+| Thermal-magnetic breaker 3-pole | Leitungsschutzschalter thermisch-magnetisch 3-polig | 1, 2, 3, 4, 5, 6 |
+| Arc-fault protection 1-pole | Brandschutzschalter (AFDD) 1-polig | 1, 2 |
+| Fuse switch-disconnector 3-pole | Sicherungslasttrennschalter 3-polig | 1, 2, 3, 4, 5, 6 |
+| Fuse switch-disconnector 4-pole | Sicherungslasttrennschalter 4-polig | 1, 2, 3, 4, 5, 6, 7, 8 |
+| Motor protection switch trip contact NC | Motorschutzschalter Hilfskontakt Öffner (Auslösemeldung) | 95, 96 |
+| Motor protection switch trip contact NO | Motorschutzschalter Hilfskontakt Schließer (Auslösemeldung) | 97, 98 |
 
 ### 04 Coils and actuators
 
@@ -65,6 +83,13 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Solenoid valve coil | Magnetventil (Spule) | 1, 2 |
 | Indicator lamp | Meldeleuchte | X1, X2 |
 | Horn / buzzer | Hupe / Summer | 1, 2 |
+| Relay coil | Relaisspule | A1, A2 |
+| Latching relay coil | Stromstoßrelais / bistabiles Relais, Spule | A1, A2 |
+| Latching relay coil 2 windings | Bistabiles Relais, Spule mit 2 Wicklungen (Set/Reset) | A1, A2, B1, B2 |
+| Solid-state relay | Halbleiterrelais | A1, A2, 1, 2 |
+| Solenoid | Hubmagnet | 1, 2 |
+| Brake coil | Bremsspule | BR+, BR- |
+| Contactor 3-pole with auxiliary blocks | Schütz 3-polig mit Hilfsschalterblock | 1, 2, 3, 4, 5, 6 |
 
 ### 05 Motors and drives
 
@@ -145,6 +170,7 @@ of the overload relay (same IND, e.g. `-F2`).
 | Thermistor relay contact | Thermistor-Motorschutzrelais Wechsler | 95 96 98 |
 | Safety relay 2-channel | Sicherheitsrelais 2-kanalig | A1 S11 S12 S21 S22 S33 S34, A2 |
 | Safety relay contact NO | Sicherheitsrelais Freigabekontakt | 13 14 (rename to 23 24 ...) |
+| Plug-in relay with socket | Steckrelais mit Sockel | A1, A2, 11, 12, 14 |
 
 ### 15 Sensors and field devices
 
@@ -158,6 +184,10 @@ of the overload relay (same IND, e.g. `-F2`).
 | Selector switch 3-position | Wahlschalter Hand-0-Auto | 13 14, 23 24 |
 | Transmitter 2-wire 4-20 mA | Messumformer 2-Leiter | + - |
 | Transmitter 3-wire | Messumformer 3-Leiter | L+ OUT M |
+| Level switch NO | Füllstandsschalter, Schließer | 13, 14 |
+| Level switch NC | Füllstandsschalter, Öffner | 21, 22 |
+| Flow switch NO | Strömungswächter, Schließer | 13, 14 |
+| Flow switch NC | Strömungswächter, Öffner | 21, 22 |
 
 Sensors are *main devices* (each is a part of its own). The wire colours BN / BK / BU are brown,
 black and blue (the usual 3-wire sensor cable).

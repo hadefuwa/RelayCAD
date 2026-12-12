@@ -50,6 +50,9 @@ def on_grid(v, origin, step=2.5):
 
 COIL = "04 Coils and actuators/Coil.relayblock"
 reg = json.load(open(os.path.join(ROOT, "tools", "imported_symbols.json"), encoding="utf-8"))
+_drawn = os.path.join(ROOT, "tools", "drawn_symbols.json")      # symbols drawn by tools/make_symbols_a.py
+if os.path.exists(_drawn):
+    reg += json.load(open(_drawn, encoding="utf-8"))
 check(len(reg) >= 5, "imported_symbols.json lists the imported symbols")
 cp = pins(place(COIL, 0, 0, "-K2"))
 check(len(cp) == 2, "reference coil has 2 pins: %s" % cp)
