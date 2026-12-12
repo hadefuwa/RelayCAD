@@ -923,8 +923,8 @@ class PropertiesDialog(tk.Toplevel):
             row += 1
             add_geo("X:", "x", element.x)
             add_geo("Y:", "y", element.y)
-            add_geo("Höhe:", "hoehe", element.hoehe)
-            add_geo("Winkel:", "winkel", element.winkel)
+            add_geo(tr("dlg.geo.hoehe"), "hoehe", element.hoehe)
+            add_geo(tr("dlg.geo.winkel"), "winkel", element.winkel)
             self.schrift_var = tk.StringVar(value=schrift_name(element.schriftart))
             self.fett_var = tk.BooleanVar(value=schrift_fett(element.schriftart))
             ttk.Label(f, text=tr("dlg.text.schrift")).grid(row=row, column=0,
@@ -997,7 +997,7 @@ class PropertiesDialog(tk.Toplevel):
             add_geo("X:", "x", element.x)
             add_geo("Y:", "y", element.y)
             add_geo("Breite:", "breite", element.breite)
-            add_geo("Höhe:", "hoehe", element.hoehe)
+            add_geo(tr("dlg.geo.hoehe"), "hoehe", element.hoehe)
             add_geo("Modell-CX:", "mcx", element.modell_zentrum_x)
             add_geo("Modell-CY:", "mcy", element.modell_zentrum_y)
             add_geo("Zoom:", "zoom", element.zoom)

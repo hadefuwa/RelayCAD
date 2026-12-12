@@ -121,3 +121,9 @@ while stapel:
         stapel.extend(k.b if k.a is n else k.a for k in n.kanten)
 check(id(ende(30, 200)) in gesehen, "Leitung bis zur Punktmitte ist verbunden")
 print("wires ok:", ok)
+
+# wire numbering: the same junction-centre rule
+import relaycad_skin.drahtnummern as DN
+netze = DN.netze([dot, hoch, quer])
+check(len(netze) == 1, f"Drahtnummern: ein Netz, {len(netze)}")
+print("numbers ok:", ok)

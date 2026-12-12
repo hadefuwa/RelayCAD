@@ -60,9 +60,22 @@ def netze(elemente):
         if isinstance(e, Klemme):
             u(R(*e.anschluss_oben()), R(*e.anschluss_unten()))
         elif isinstance(e, Verbindung):
-            arme = [R(ax, ay) for ax, ay, _d in e.anschluesse()]
-            for p in arme[1:]:
-                u(arme[0], p)
+            arme = {d % 360: R(ax, ay) for ax, ay, d in e.anschluesse()}
+            kreuzung = len(e.arme) == 4 and not e.punkt      # no dot: only straight through
+            for d, p in arme.items():
+                gegen = arme.get((d + 180) % 360) if kreuzung else next(iter(arme.values()))
+                if gegen is not None:
+                    u(gegen, p)
+            # a wire drawn right to the centre of the junction is connected as well
+            mitte = R(e.x, e.y)
+            for s in segmente:
+                for hier, dort in ((R(s.x1, s.y1), R(s.x2, s.y2)), (R(s.x2, s.y2), R(s.x1, s.y1))):
+                    if hier == mitte:
+                        richtung = int(round(math.degrees(math.atan2(
+                            dort[1] - mitte[1], dort[0] - mitte[0])) / 90.0)) * 90 % 360
+                        arm = arme.get(richtung) or (None if kreuzung else next(iter(arme.values()), None))
+                        if arm is not None:
+                            u(arm, mitte)
         elif isinstance(e, BlockReferenz):
             # pins connected inside the symbol: attribute BRIDGE holds their names, e.g. "1 2 3" (busbar tap)
             namen = str(e.attribute.get("BRIDGE") or BRIDGE_ALT.get(e.block_name, "")).replace(",", " ").split()
