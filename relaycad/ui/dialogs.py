@@ -4328,7 +4328,8 @@ class BauteilkatalogDialog(tk.Toplevel):
     vorschlaege: TYP values found in the drawing (button 'Take over types')
     result:      the new catalogue list or None"""
 
-    SPALTEN = ("typ", "hersteller", "bestellnr", "beschreibung")
+    SPALTEN = ("typ", "hersteller", "bestellnr", "beschreibung",
+               "spannung", "strom", "leistung", "verlust", "masse")
 
     def __init__(self, parent, katalog, vorschlaege=()):
         super().__init__(parent)
@@ -4344,8 +4345,12 @@ class BauteilkatalogDialog(tk.Toplevel):
                   style="Hint.TLabel", wraplength=620, justify=tk.LEFT).pack(anchor=tk.W)
         titel = {"typ": "TYP", "hersteller": tr("txt.0224"),
                  "bestellnr": tr("txt.0225"),
-                 "beschreibung": tr("txt.0226")}
-        breiten = {"typ": 150, "hersteller": 150, "bestellnr": 170, "beschreibung": 260}
+                 "beschreibung": tr("txt.0226"),
+                 "spannung": tr("rep.col.spannung"), "strom": tr("rep.col.strom"),
+                 "leistung": tr("rep.col.leistung"), "verlust": tr("rep.col.verlust"),
+                 "masse": tr("rep.col.masse")}
+        breiten = {"typ": 120, "hersteller": 110, "bestellnr": 120, "beschreibung": 200,
+                   "spannung": 70, "strom": 60, "leistung": 70, "verlust": 60, "masse": 120}
         self.tree = ttk.Treeview(f, columns=self.SPALTEN, show="headings",
                                  height=12, selectmode="extended")
         for c in self.SPALTEN:
@@ -4366,6 +4371,8 @@ class BauteilkatalogDialog(tk.Toplevel):
                    command=self._loeschen).pack(side=tk.LEFT, padx=2)
         ttk.Button(bf, text=tr("txt.0247"),
                    command=self._uebernehmen).pack(side=tk.LEFT, padx=12)
+        ttk.Button(bf, text=tr("dlg.bauteil.start"),
+                   command=self._standardteile).pack(side=tk.LEFT, padx=2)
         ok = ttk.Frame(f)
         ok.pack(pady=(10, 0))
         ttk.Button(ok, text=tr("dlg.ok"), command=self._ok).pack(side=tk.LEFT, padx=6)
@@ -4389,6 +4396,17 @@ class BauteilkatalogDialog(tk.Toplevel):
             if t.strip().upper() not in vorhanden:
                 self._zeile_einfuegen({"typ": t})
 
+    def _standardteile(self):
+        """Adds the generic starter parts whose TYP is not in the list yet."""
+        from relaycad.electrical import bauteile as _B
+        vorhanden = self._alle_typen()
+        n = 0
+        for e in _B.start_katalog():
+            if e["typ"].strip().upper() not in vorhanden:
+                self._zeile_einfuegen(e)
+                n += 1
+        self.title(tr("txt.0223") + " - " + tr("msg.bauteil.start", n=n))
+
     def _formular(self, werte):
         dlg = tk.Toplevel(self)
         dlg.title(tr("txt.0227"))
@@ -4399,7 +4417,10 @@ class BauteilkatalogDialog(tk.Toplevel):
         g.pack()
         namen = {"typ": "TYP", "hersteller": tr("txt.0228"),
                  "bestellnr": tr("txt.0229"),
-                 "beschreibung": tr("txt.0230")}
+                 "beschreibung": tr("txt.0230"),
+                 "spannung": tr("rep.col.spannung"), "strom": tr("rep.col.strom"),
+                 "leistung": tr("rep.col.leistung"), "verlust": tr("rep.col.verlust"),
+                 "masse": tr("rep.col.masse")}
         vars_ = {}
         for i, c in enumerate(self.SPALTEN):
             ttk.Label(g, text=namen[c]).grid(row=i, column=0, sticky=tk.W, pady=3)

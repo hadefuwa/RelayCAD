@@ -94,7 +94,7 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None):
     Manufacturer: the MAN field of the device, otherwise the catalogue entry of the TYP;
     order number / description come from the catalogue. The same TYP from different
     manufacturers is listed separately.
-    Rows: pos, anzahl, typ, hersteller, bestellnr, beschreibung, kennzeichen."""
+    Rows: pos, anzahl, typ, hersteller, bestellnr, beschreibung, spannung, strom, leistung, verlust, masse, kennzeichen."""
     kat = katalog_dict(katalog)
     gruppen, reihenfolge = {}, []
 
@@ -131,6 +131,11 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None):
                        "hersteller": g["man"],
                        "bestellnr": str(e.get("bestellnr", "") or ""),
                        "beschreibung": str(e.get("beschreibung", "") or ""),
+                       "spannung": str(e.get("spannung", "") or ""),
+                       "strom": str(e.get("strom", "") or ""),
+                       "leistung": str(e.get("leistung", "") or ""),
+                       "verlust": str(e.get("verlust", "") or ""),
+                       "masse": str(e.get("masse", "") or ""),
                        "kennzeichen": sorted(g["kz"], key=natuerlich)})
     zeilen.sort(key=lambda r: (r["typ"] == "", natuerlich(r["typ"]), natuerlich(r["hersteller"])))
     for i, z in enumerate(zeilen, 1):

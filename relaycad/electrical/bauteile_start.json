@@ -1,0 +1,21 @@
+[
+ {"typ": "MCB C6", "beschreibung": "Miniature circuit breaker 1-pole C6", "spannung": "230 V", "strom": "6 A", "verlust": "2 W", "masse": "18 x 90 x 70"},
+ {"typ": "MCB C10", "beschreibung": "Miniature circuit breaker 1-pole C10", "spannung": "230 V", "strom": "10 A", "verlust": "2.5 W", "masse": "18 x 90 x 70"},
+ {"typ": "MCB C16", "beschreibung": "Miniature circuit breaker 1-pole C16", "spannung": "230 V", "strom": "16 A", "verlust": "3 W", "masse": "18 x 90 x 70"},
+ {"typ": "MPCB 6-10 A", "beschreibung": "Motor protection switch 3-pole 6-10 A", "spannung": "400 V", "strom": "10 A", "verlust": "6 W", "masse": "45 x 90 x 78"},
+ {"typ": "CONTACTOR 9 A", "beschreibung": "Contactor 3-pole 9 A AC-3, coil 24 V DC", "spannung": "400 V", "strom": "9 A", "leistung": "4 kW", "verlust": "2 W", "masse": "45 x 78 x 85"},
+ {"typ": "CONTACTOR 25 A", "beschreibung": "Contactor 3-pole 25 A AC-3, coil 24 V DC", "spannung": "400 V", "strom": "25 A", "leistung": "11 kW", "verlust": "4 W", "masse": "45 x 78 x 90"},
+ {"typ": "RELAY 24V", "beschreibung": "Interface relay 1 changeover, coil 24 V DC", "spannung": "24 V", "strom": "6 A", "verlust": "0.5 W", "masse": "6 x 80 x 56"},
+ {"typ": "PSU 24V 10A", "beschreibung": "Power supply 230 V AC to 24 V DC 10 A", "spannung": "24 V", "strom": "10 A", "leistung": "240 W", "verlust": "24 W", "masse": "60 x 125 x 120"},
+ {"typ": "PLC CPU", "beschreibung": "PLC CPU module", "spannung": "24 V", "strom": "0.5 A", "verlust": "8 W", "masse": "70 x 100 x 75"},
+ {"typ": "PLC DI 16", "beschreibung": "PLC digital input module 16 channels", "spannung": "24 V", "strom": "0.2 A", "verlust": "3 W", "masse": "45 x 100 x 75"},
+ {"typ": "PLC DO 16", "beschreibung": "PLC digital output module 16 channels", "spannung": "24 V", "strom": "4 A", "verlust": "4 W", "masse": "45 x 100 x 75"},
+ {"typ": "VFD 2.2 kW", "beschreibung": "Frequency drive 3-phase 2.2 kW", "spannung": "400 V", "strom": "5.6 A", "leistung": "2.2 kW", "verlust": "70 W", "masse": "90 x 200 x 160"},
+ {"typ": "SOFTSTARTER 11 kW", "beschreibung": "Soft starter 3-phase 11 kW", "spannung": "400 V", "strom": "25 A", "leistung": "11 kW", "verlust": "35 W", "masse": "45 x 150 x 140"},
+ {"typ": "MOTOR 0.75 kW", "beschreibung": "Three-phase motor 0.75 kW", "spannung": "400 V", "strom": "1.9 A", "leistung": "0.75 kW"},
+ {"typ": "MOTOR 2.2 kW", "beschreibung": "Three-phase motor 2.2 kW", "spannung": "400 V", "strom": "4.7 A", "leistung": "2.2 kW"},
+ {"typ": "MOTOR 5.5 kW", "beschreibung": "Three-phase motor 5.5 kW", "spannung": "400 V", "strom": "11 A", "leistung": "5.5 kW"},
+ {"typ": "LAMP 24V", "beschreibung": "Indicator lamp 24 V LED", "spannung": "24 V", "strom": "20 mA", "leistung": "0.5 W", "verlust": "0.5 W"},
+ {"typ": "TERMINAL 2.5", "beschreibung": "Feed-through terminal 2.5 mm2", "spannung": "800 V", "strom": "24 A", "verlust": "0.1 W", "masse": "5 x 50 x 40"},
+ {"typ": "FUSE 6A", "beschreibung": "Fuse 6 A gG", "spannung": "400 V", "strom": "6 A", "verlust": "1 W"}
+]
