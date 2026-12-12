@@ -294,7 +294,7 @@ class Seitenleiste(ttk.Frame):
         return "" if b.bericht else tr("rep.art.zeichnung")
 
     @staticmethod
-    def _name(b, gesperrt):
+    def _blattname(b, gesperrt):
         """Sheet name for the list; a lock mark in front when a colleague holds a fresh lock on the sheet."""
         return ("\U0001F512 " if b.datei in gesperrt else "") + b.name
 
@@ -350,7 +350,7 @@ class Seitenleiste(ttk.Frame):
                         k += 1
                     letzter = b.einbauort
                     self.tree.insert("", "end", iid=str(i),
-                                     values=(p.nummer(i), self._name(b, gesperrt), self._art(b), b.einbauort))
+                                     values=(p.nummer(i), self._blattname(b, gesperrt), self._art(b), b.einbauort))
                 try:
                     self.tree.tag_configure("kopf", foreground=FARBEN["cyan"])
                 except Exception:
@@ -358,7 +358,7 @@ class Seitenleiste(ttk.Frame):
                 self._ort_sig = sig
             else:
                 for i, b in enumerate(p.blaetter):
-                    self.tree.item(str(i), values=(p.nummer(i), self._name(b, gesperrt), self._art(b), b.einbauort))
+                    self.tree.item(str(i), values=(p.nummer(i), self._blattname(b, gesperrt), self._art(b), b.einbauort))
             if p.blaetter and 0 <= p.aktiv < len(p.blaetter):
                 if len(self.tree.selection()) <= 1 and \
                         self.tree.selection() != (str(p.aktiv),):
