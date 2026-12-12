@@ -111,6 +111,47 @@ Schematico has about 68 IEC symbols and 81 installation symbols in TypeScript, w
    function role, pin names and mask. The import script writes the credits entry. Start with one
    folder (contacts), review the result, and only then do the others.
 
+## 3a. The import tool (built)
+
+`tools/import_elmt.py` converts QElectroTech / FaseCAD `.elmt` files into `.relayblock` files.
+It writes to a **staging folder, never into `symbols/`**, so nothing reaches the library
+without a person looking at it.
+
+```
+python tools/import_elmt.py <folder or .elmt files> --out import_staging --commit <commit>
+        [--base <folder paths in the credits are relative to>] [--role auto|haupt|hilfs]
+        [--scale 0.25] [--allow-no-pins] [--limit N]
+```
+
+What it does: lines, polylines, rectangles, circles, ellipses (as polylines), arcs, static text and
+connection points become our elements (`tests/test_import_elmt.py` covers each). The y axis is
+flipped, pin directions are kept, the symbol is centred on its pins, a device mask is added
+(auxiliary device for contacts, main device otherwise, guessed from the element's own "state" and
+name), dashed lines stay dashed and black-filled shapes become solid fills. It writes
+`credits.json` (source file, author line, UUID, licence, commit, changes) and `preview.html`
+(a contact sheet). Parts with no connection points are skipped unless `--allow-no-pins`.
+It flags problems in the credits: "pin off the 2.5 mm grid", "elliptic arc approximated by a
+polyline", fills and line styles we do not have.
+
+**Scale.** QElectroTech draws a pole pitch of 20 units. At **0.25 mm per unit** the pole pitch is
+our 5 mm, pins land on our 2.5 mm grid, and a 3-pole breaker is as wide as ours (15 mm). The
+price: imported symbols are about 10 mm between pins where ours are 15 mm, which only shortens
+the wire between devices. At 0.5 they would be 30 mm wide and the pole pitch 10 mm.
+
+**First results (12 December 2026, commit `7d2d831`), checked by eye on contact sheets:**
+
+| Source folder | Converted | Skipped | Verdict |
+|---|---|---|---|
+| `10_electric/05_iec_60617_cuadros` | 76 of 76 | 0 | Clean. Contacts, coils, breakers, fuses, motors, meters. Shapes, pin numbers and directions look right; no pin off the grid. **Most of these we already have**, so the gain is the delay contacts and a few variants |
+| `10_electric/10_allpole` | 907 of 941 | 34 (graphics only) | Mixed. 302 have pins off our grid (elements rescaled by other contributors), 106 contain elliptic arcs. Many are manufacturer-style or appliance drawings, cables and chips, not IEC symbols. Needs a per-symbol decision |
+| `10_electric/91_en_60617` (912) | not run | | The standard's building blocks (for example "Contactor function"), almost all **without pins**. Useful as parts to draw with, not as devices |
+
+Nothing from this has been added to `symbols/`. The 76 converted symbols of folder 05 are in
+`C:\Users\Adefu\OneDrive\Documents\ECAD_research\_staging\05_iec_60617_cuadros\` (open
+`preview.html`). Still to build: a `--snap-pins` option for the off-grid elements, a check against
+our existing names so duplicates are listed rather than imported, the same for Schematico's
+TypeScript symbols, and the `THIRD_PARTY_SYMBOLS.md` writer that reads `credits.json`.
+
 ## 4. Features: which source to read for each plan item
 
 IDs refer to [FEATURE_PLAN.md](FEATURE_PLAN.md). Paths are inside `ECAD_research\OpenECraft\docs\`
