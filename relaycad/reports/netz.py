@@ -100,6 +100,7 @@ class Netz:
         self.klemmen = []        # {"obj", "blatt", "oben", "unten"}
         self.kabel = []          # {"obj", "blatt", "adern": [{"name","kanten"}]}
         self._leitung = {}       # id(wire) -> edge
+        self._zentren = []       # (sheet, x, y, {direction: arm node}, dot)
 
     # ---- Construction ---------------------------------------------
     def _neu(self, blatt, x, y, art, **kw):
@@ -124,6 +125,17 @@ class Netz:
                    key=lambda t: t[0])
         return best[1] if best else None
 
+    def _mitte(self, blatt, x, y, von_x, von_y):
+        """A wire drawn right to the centre of a junction (not only to the end of its arm) is
+        connected to it: returns the arm node on the side the wire comes from, or None. At a
+        crossing without a dot only that very arm counts."""
+        for b, zx, zy, arme, punkt in self._zentren:
+            if b != blatt or math.hypot(zx - x, zy - y) > SUCH_TOL or not arme:
+                continue
+            richtung = int(round(math.degrees(math.atan2(von_y - zy, von_x - zx)) / 90.0)) * 90 % 360
+            return arme.get(richtung) or (next(iter(arme.values())) if punkt else None)
+        return None
+
     def _anker(self, blatt, k, bes, kennz):
         if isinstance(k, Verbindungspunkt):
             self._neu(blatt, k.x, k.y, "pin", bes=bes, kennz=kennz,
@@ -132,6 +144,7 @@ class Netz:
             arme = [(self._neu(blatt, ax, ay, "verb", bes=bes), d)
                     for (ax, ay, d) in k.anschluesse()]
             kreuzung = len(k.arme) == 4 and not k.punkt
+            self._zentren.append((blatt, k.x, k.y, {d % 360: n for n, d in arme}, not kreuzung))
             for i, (a, da) in enumerate(arme):
                 for b, db in arme[i + 1:]:
                     if not kreuzung or (da - db) % 360 == 180:
@@ -192,8 +205,10 @@ class Netz:
             if not isinstance(l, Leitung):
                 continue
             a = (self._finde(blatt, l.x1, l.y1)
+                 or self._mitte(blatt, l.x1, l.y1, l.x2, l.y2)
                  or self._neu(blatt, l.x1, l.y1, "frei"))
             b = (self._finde(blatt, l.x2, l.y2)
+                 or self._mitte(blatt, l.x2, l.y2, l.x1, l.y1)
                  or self._neu(blatt, l.x2, l.y2, "frei"))
             k = _verbinden(a, b)
             if k is not None:

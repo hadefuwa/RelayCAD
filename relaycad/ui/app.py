@@ -536,6 +536,9 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         self._xref_neu_pfad = None
         core.XREF_LADER = self._xref_datei_laden
         core.XREF_BASIS = self._xref_basis
+        self.spruenge_var = tk.BooleanVar(
+            value=lade_konfiguration().get("leitung_spruenge") is not False)
+        EL_LOGIK.SPRUENGE["an"] = bool(self.spruenge_var.get())
         self.leistung_var = tk.BooleanVar(value=False)       # shows redraw times (not saved)
         self.dxf_iso_var = tk.StringVar(
             value="linien" if lade_konfiguration().get("dxf_iso") == "linien" else "text")
@@ -1847,6 +1850,9 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_elektro.add_separator()
         m_elektro.add_command(label=tr("menu.elektro.geraet_erzeugen"),
                               command=self.geraet_erzeugen)
+        m_elektro.add_separator()
+        m_elektro.add_checkbutton(label=tr("menu.elektro.spruenge"), variable=self.spruenge_var,
+                                  command=self._spruenge_umschalten)
         if self._ws_zeigt("elektro"):
             menubar.add_cascade(label=tr("menu.elektro"), menu=m_elektro)
 
@@ -8085,7 +8091,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             d.pop("aktiv", None)
         if "staerke" not in d:
             d["staerke"] = None
-        for _k in ("refs", "kontakte", "sym_bbox", "kreuzungen", "ziel"):
+        for _k in ("refs", "kontakte", "sym_bbox", "kreuzungen", "spruenge", "ziel"):
             d.pop(_k, None)             # computed values, also from files of 1.0.1
         try:
             if typ == "linie":      return Linie(**d)
@@ -9060,6 +9066,8 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
 
     def _prims(self, el, skala):
         if isinstance(el, Linie):
+            if getattr(el, "spruenge", None):
+                return [("l", el.zeichenpunkte(), False)]
             return [("l", [(el.x1, el.y1), (el.x2, el.y2)], False)]
         if isinstance(el, Rechteck):
             return [("l", [(el.x1, el.y1), (el.x2, el.y1),
@@ -13746,6 +13754,12 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         self.status.set(tr("msg.variante.fertig", name=d.name, variante=vname,
                            n=len(d.variante_liste())))
         self._update_eingabe_hinweis()
+
+    def _spruenge_umschalten(self):
+        """Electrical menu: draw a small arc where wires cross without being connected."""
+        EL_LOGIK.SPRUENGE["an"] = bool(self.spruenge_var.get())
+        self._config_setzen("leitung_spruenge", bool(self.spruenge_var.get()))
+        self.redraw()
 
     def _dxf_iso_modus(self):
         """DXF export of the ISO font: "text" (TEXT with ISO style) or "linien" (strokes)."""

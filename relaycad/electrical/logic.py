@@ -1052,9 +1052,40 @@ def leitungen_automatisch(elemente):
     return neu, len(weg), weg
 
 
+SPRUNG_RADIUS = 1.25          # mm: the arc where a wire jumps over another one
+SPRUENGE = {"an": True}       # user setting (Electrical menu)
+
+
+def draht_spruenge(elemente):
+    """Sets `spruenge` on all wires: x positions where a horizontal wire crosses a vertical one
+    without being connected to it; it is drawn with a small arc there. A junction with a dot
+    at the crossing means connected, so no arc."""
+    leitungen = [l for l in elemente if isinstance(l, Leitung)]
+    for l in leitungen:
+        l.spruenge = []
+    if not SPRUENGE["an"]:
+        return
+    senkrecht = [(l.x1, min(l.y1, l.y2), max(l.y1, l.y2))
+                 for l in leitungen if abs(l.x1 - l.x2) <= TOL]
+    punkte = [(v.x, v.y) for v in elemente if isinstance(v, Verbindung)]
+    r = SPRUNG_RADIUS
+    for l in leitungen:
+        if abs(l.y1 - l.y2) > TOL:
+            continue
+        lo, hi = sorted((l.x1, l.x2))
+        xs = sorted({round(x, 3) for x, y1, y2 in senkrecht
+                     if lo + r < x < hi - r and y1 + TOL < l.y1 < y2 - TOL
+                     and not any(abs(px - x) <= 0.5 and abs(py - l.y1) <= 0.5
+                                 for px, py in punkte)})
+        for x in xs:
+            if not l.spruenge or x - l.spruenge[-1] >= 2 * r:
+                l.spruenge.append(x)
+
+
 def kabel_kreuzungen(elemente):
     """Sets `kreuzungen` on all cables: x positions where a vertical wire
     truly crosses the cable line (wires ending on the line do not count)."""
+    draht_spruenge(elemente)
     kabel = [k for k in elemente if isinstance(k, Kabel)]
     if not kabel:
         return

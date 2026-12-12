@@ -88,3 +88,36 @@ check(spiegel() == "liste", "Anzeige: Liste")
 ref.geraet_maske().spiegel = "unten"
 check(spiegel() == "unten", "Anzeige: Kontaktspiegel wird sofort neu gezeichnet")
 print("cache ok:", ok)
+
+# wire jumps: a horizontal wire crossing a vertical one gets an arc, not at a junction dot
+import relaycad.electrical.logic as L2
+waag = core.Leitung(70, 175, 35, 175)
+senk = core.Leitung(40, 165, 40, 178)
+L2.draht_spruenge([waag, senk])
+check(waag.spruenge == [40] and not senk.spruenge, f"Sprung: {waag.spruenge}")
+pts = waag.zeichenpunkte()
+check(pts[0] == (35, 175) and pts[-1] == (70, 175) and max(y for _x, y in pts) > 176, "Bogen nach oben")
+check("spruenge" not in waag.to_dict(), "Sprung wird nicht gespeichert")
+punkt = core.Verbindung(40, 175, arme=[0, 90, 180, 270], punkt=True)
+L2.draht_spruenge([waag, senk, punkt])
+check(not waag.spruenge, "mit Punkt kein Sprung")
+L2.SPRUENGE["an"] = False
+L2.draht_spruenge([waag, senk])
+check(not waag.spruenge, "abgeschaltet")
+L2.SPRUENGE["an"] = True
+
+# a wire drawn right to the centre of a junction is connected in the connection data
+from relaycad.reports.netz import Netz
+dot = core.Verbindung(30, 185, arme=[0, 90, 270], punkt=True)
+hoch = core.Leitung(30, 187.5, 30, 200)
+quer = core.Leitung(70, 185, 30, 185)
+netz = Netz.aufbauen([(0, [dot, hoch, quer])])
+ende = lambda x, y: next(n for n in netz.knoten if abs(n.x - x) < .1 and abs(n.y - y) < .1)
+gesehen, stapel = set(), [ende(70, 185)]
+while stapel:
+    n = stapel.pop()
+    if id(n) not in gesehen:
+        gesehen.add(id(n))
+        stapel.extend(k.b if k.a is n else k.a for k in n.kanten)
+check(id(ende(30, 200)) in gesehen, "Leitung bis zur Punktmitte ist verbunden")
+print("wires ok:", ok)

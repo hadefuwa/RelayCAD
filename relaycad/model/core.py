@@ -4423,6 +4423,27 @@ class Leitung(Linie):
         super().__init__(x1, y1, x2, y2, **kw)
         self.typ = "leitung"
         self.auto = bool(auto)
+        self.spruenge = []       # computed: x positions of the jumps (never saved)
+
+    def to_dict(self):
+        d = super().to_dict()
+        d.pop("spruenge", None)
+        return d
+
+    def zeichenpunkte(self, radius=1.25, teile=10):
+        """The wire as drawn: straight, with a half circle upwards at every jump."""
+        if not self.spruenge or abs(self.y1 - self.y2) > 0.05:
+            return [(self.x1, self.y1), (self.x2, self.y2)]
+        y = self.y1
+        links, rechts = sorted((self.x1, self.x2))
+        pts = [(links, y)]
+        for x in self.spruenge:
+            if not links + radius < x < rechts - radius:
+                continue
+            pts.extend((x - radius * math.cos(math.pi * i / teile),
+                        y + radius * math.sin(math.pi * i / teile)) for i in range(teile + 1))
+        pts.append((rechts, y))
+        return pts
 
 
 class Verbindungspunkt(AttributDefinition):
