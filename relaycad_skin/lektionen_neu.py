@@ -11,8 +11,10 @@ from relaycad_skin.lektionen_plc import KONT, SCHUTZ, SPULE, _x, lektion
 
 SPUREN = (
     (("Symbols", "Symbole"), (30, 34)),
-    (("Reuse", "Wiederverwenden"), (31,)),
-    (("Data and checks", "Daten und Prüfungen"), (32,)),
+    (("Reuse", "Wiederverwenden"), (31, 35, 36, 37, 38)),
+    (("Data and checks", "Daten und Prüfungen"), (32, 39, 40)),
+    (("Panel and terminals", "Schaltschrank und Klemmen"), (41, 42)),
+    (("Exchange", "Austausch"), (43, 44)),
     (("Fluid power", "Fluidtechnik"), (33,)),
 )
 
@@ -295,3 +297,346 @@ def l34(w):
             "list, check and net like the ones that come with RelayCAD.",
             "Halte die Teile deiner Firma in einem Ordner und kopiere ihn zu den Kollegen: Die Symbole wirken "
             "in jeder Liste, Prüfung und jedem Netz wie die, die mit RelayCAD kommen."))
+
+
+# ================================================================== 35 - 44: menu-guided lessons
+def _menue_lektion(nr, kurz, titel, intro, blatt, schritte, ende_titel, ende_text):
+    """Registers a lesson made of an intro, a sheet and explanatory steps that each point at a menu. `kurz`, `titel`,
+    `intro`, `blatt`, `ende_titel` and `ende_text` are (English, German) pairs; `schritte` is [(title pair, text pair, menu key)]."""
+    @lektion(nr, kurz, kurz)
+    def lesson(w):
+        t = w.t
+        w.intro(titel, intro)
+        w.projekt()
+        w.blatt(*blatt)
+        w.blockleiste()
+        for st_titel, st_text, menue in schritte:
+            w.info(st_titel, st_text, ziel=(lambda m=menue: t._rect_menue(m)))
+        w.ende(ende_titel, ende_text)
+    lesson.__name__ = "l%d" % nr
+    return lesson
+
+
+_menue_lektion(
+    35, ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"),
+    ("Lesson 35: an I/O list becomes a PLC drawing", "Lektion 35: aus einer E/A-Liste wird ein SPS-Plan"),
+    ("The PLC programmer sent an I/O list as a CSV or Excel file: address, symbol, comment. Instead of typing "
+     "every channel you import it. About ten minutes.",
+     "Der SPS-Programmierer hat eine E/A-Liste als CSV- oder Excel-Datei geschickt: Adresse, Symbol, Kommentar. "
+     "Statt jeden Kanal zu tippen, importierst du sie. Etwa zehn Minuten."),
+    ("I/O list", "E/A-Liste"),
+    [(("Import the list", "Die Liste importieren"),
+      ("Choose {menu.projekt} > {menu.projekt.io} and pick the file. The columns are found by their headings "
+       "(address, symbol, comment; the German and Spanish headings work too). Addresses like I0.3, Q1.7 or "
+       "IW64 are read as digital or analogue inputs and outputs.",
+       "Wähle {menu.projekt} > {menu.projekt.io} und die Datei. Die Spalten werden an ihren Überschriften "
+       "erkannt (Adresse, Symbol, Kommentar; auch englische und spanische Überschriften). Adressen wie E0.3, "
+       "A1.7 oder EW64 werden als digitale oder analoge Ein- und Ausgänge gelesen."), "menu.projekt"),
+     (("Channels and modules", "Kanäle und Module"),
+      ("Channels that already sit on a PLC module of the sheet get their symbol and comment. For channels "
+       "without a module RelayCAD offers to place new modules: 16- and 8-channel digital modules and 4-channel "
+       "analogue ones, as many as the list needs.",
+       "Kanäle, die schon auf einem SPS-Modul des Blatts sitzen, bekommen Symbol und Kommentar. Für Kanäle "
+       "ohne Modul bietet RelayCAD an, neue Module zu setzen: digitale mit 16 und 8 Kanälen und analoge mit "
+       "4 Kanälen, so viele, wie die Liste braucht."), "menu.projekt"),
+     (("After a change", "Nach einer Änderung"),
+      ("When the list changes, import it again: only the channels whose text changed are touched, nothing is "
+       "drawn twice. The PLC address report then agrees with the programme.",
+       "Ändert sich die Liste, importiere sie erneut: Nur Kanäle, deren Text sich geändert hat, werden "
+       "angefasst, nichts wird doppelt gezeichnet. Die SPS-Adressliste stimmt dann mit dem Programm überein."),
+      "menu.projekt")],
+    ("One list, one truth", "Eine Liste, eine Wahrheit"),
+    ("The I/O list stays the master: import it again instead of editing channel texts by hand.",
+     "Die E/A-Liste bleibt das Original: Importiere sie erneut, statt Kanaltexte von Hand zu ändern."))
+
+_menue_lektion(
+    36, ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"),
+    ("Lesson 36: from single-line to multi-line", "Lektion 36: vom einpoligen zum mehrpoligen Plan"),
+    ("You draw the power distribution once, as a single-line overview, and let RelayCAD build the three-phase "
+     "power circuit from it. About ten minutes.",
+     "Du zeichnest die Energieverteilung einmal als einpolige Übersicht und lässt RelayCAD daraus den "
+     "dreiphasigen Hauptstromkreis bauen. Etwa zehn Minuten."),
+    ("Single-line", "Einpolig"),
+    [(("Draw the overview", "Die Übersicht zeichnen"),
+      ("Place the single-pole symbols from the folder 12 Single-pole (breaker, motor protection switch, motor) "
+       "and join them with wires. Give each device its name: Q1, F1, M1.",
+       "Setze die einpoligen Symbole aus dem Ordner 12 Single-pole (Leitungsschutzschalter, "
+       "Motorschutzschalter, Motor) und verbinde sie mit Leitungen. Gib jedem Gerät seinen Namen: Q1, F1, M1."),
+      "menu.projekt"),
+     (("Generate the power circuit", "Den Hauptstromkreis erzeugen"),
+      ("Choose {menu.projekt} > {menu.projekt.mehr}. A new sheet appears with the multi-pole symbols of every "
+       "feeder, in the same order, wired pole by pole. The devices keep their names and values.",
+       "Wähle {menu.projekt} > {menu.projekt.mehr}. Es entsteht ein neues Blatt mit den mehrpoligen Symbolen "
+       "jedes Abgangs, in derselben Reihenfolge, polweise verdrahtet. Die Geräte behalten Namen und Werte."),
+      "menu.projekt"),
+     (("One device, two sheets", "Ein Gerät, zwei Blätter"),
+      ("The single-pole symbols are marked, so a device shown on both sheets is counted once in the lists "
+       "and the checks. Change a type on the overview and generate again.",
+       "Die einpoligen Symbole sind gekennzeichnet, ein Gerät auf beiden Blättern wird in Listen und "
+       "Prüfungen nur einmal gezählt. Ändere einen Typ in der Übersicht und erzeuge erneut."),
+      "menu.projekt")],
+    ("Draw once", "Einmal zeichnen"),
+    ("The overview is the master of the power circuit: draw it first, generate the rest.",
+     "Die Übersicht ist das Original des Hauptstromkreises: Erst zeichnen, dann den Rest erzeugen."))
+
+_menue_lektion(
+    37, ("plan first, then draw", "Erst planen, dann zeichnen"),
+    ("Lesson 37: plan first, then draw", "Lektion 37: erst planen, dann zeichnen"),
+    ("You list the devices of the machine before you draw a line: name, type, function. The list tells you "
+     "what is still missing. About ten minutes.",
+     "Du listest die Geräte der Maschine auf, bevor du eine Linie zeichnest: Name, Typ, Funktion. Die Liste "
+     "zeigt dir, was noch fehlt. Etwa zehn Minuten."),
+    ("Pre-planning", "Vorplanung"),
+    [(("Fill the table", "Die Tabelle füllen"),
+      ("Choose {menu.projekt} > {menu.projekt.vorplan} and add a row per device: name (K1), type "
+       "(Contactor), function (main contactor) and optionally the symbol to use. A CSV file can be imported "
+       "or exported.",
+       "Wähle {menu.projekt} > {menu.projekt.vorplan} und lege je Gerät eine Zeile an: Name (K1), Typ "
+       "(Schütz), Funktion (Hauptschütz) und optional das zu verwendende Symbol. Eine CSV-Datei lässt sich "
+       "importieren und exportieren."), "menu.projekt"),
+     (("Place from the list", "Aus der Liste setzen"),
+      ("Select a row and press Place: RelayCAD starts inserting the planned symbol and fills in the name. The "
+       "status column turns from open to drawn.",
+       "Wähle eine Zeile und drücke Setzen: RelayCAD startet das Einfügen des geplanten Symbols und trägt den "
+       "Namen ein. Die Statusspalte wechselt von offen auf gezeichnet."), "menu.projekt"),
+     (("Let the check count", "Die Prüfung zählen lassen"),
+      ("Run {menu.projekt} > {menu.projekt.pruefen}: devices that are planned but not drawn are warned about, "
+       "and drawn main devices that are not in the plan are noted.",
+       "Starte {menu.projekt} > {menu.projekt.pruefen}: Geräte, die geplant, aber nicht gezeichnet sind, "
+       "werden gewarnt, und gezeichnete Hauptgeräte, die nicht im Plan stehen, werden vermerkt."),
+      "menu.projekt")],
+    ("Nothing forgotten", "Nichts vergessen"),
+    ("Plan the parts first and the check tells you when the drawing is complete.",
+     "Plane zuerst die Teile, dann sagt dir die Prüfung, wann die Zeichnung vollständig ist."))
+
+_menue_lektion(
+    38, ("systems and configurations", "Systeme und Konfigurationen"),
+    ("Lesson 38: systems and configurations", "Lektion 38: Systeme und Konfigurationen"),
+    ("A motor feeder looks the same every time. You save it once as a system with parameters, insert it as "
+     "often as you need, and switch options of the machine on and off. About ten minutes.",
+     "Ein Motorabgang sieht jedes Mal gleich aus. Du speicherst ihn einmal als System mit Parametern, fügst "
+     "ihn beliebig oft ein und schaltest Optionen der Maschine ein und aus. Etwa zehn Minuten."),
+    ("Systems", "Systeme"),
+    [(("Save a system", "Ein System speichern"),
+      ("Replace the number in the device names of the sheet with the placeholder N in curly brackets (the "
+       "motor -M1 becomes -M plus the bracketed N, the breaker -Q1 likewise), then choose {menu.projekt} > "
+       "{menu.projekt.sys} and save the sheet as a system. N is its parameter.",
+       "Ersetze die Nummer in den Gerätenamen des Blatts durch den Platzhalter N in geschweiften Klammern (aus "
+       "dem Motor -M1 wird -M plus das geklammerte N, ebenso beim Schalter -Q1), wähle dann {menu.projekt} > "
+       "{menu.projekt.sys} und speichere das Blatt als System. N ist sein Parameter."),
+      "menu.projekt"),
+     (("Insert it", "Es einfügen"),
+      ("Insert the system and enter N = 2: a new sheet appears with -M2 and -Q2. Insert it again with N = 3 "
+       "and nothing is duplicated.",
+       "Füge das System ein und gib N = 2 an: Es entsteht ein neues Blatt mit -M2 und -Q2. Füge es erneut mit "
+       "N = 3 ein, nichts wird doppelt."), "menu.projekt"),
+     (("Options", "Optionen"),
+      ("Choose {menu.projekt} > {menu.projekt.konf}: define an option such as Conveyor 2, assign sheets to it "
+       "and name a set of options. Printing the project leaves out the sheets of options that are switched off.",
+       "Wähle {menu.projekt} > {menu.projekt.konf}: Lege eine Option wie Förderband 2 an, ordne ihr Blätter zu "
+       "und benenne einen Satz von Optionen. Der Projektdruck lässt die Blätter ausgeschalteter Optionen weg."),
+      "menu.projekt")],
+    ("Design by building blocks", "Konstruieren mit Bausteinen"),
+    ("Keep your systems in a folder and a new machine is a handful of insertions.",
+     "Halte deine Systeme in einem Ordner, dann ist eine neue Maschine eine Handvoll Einfügungen."))
+
+_menue_lektion(
+    39, ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"),
+    ("Lesson 39: ratings, snapshots and revisions", "Lektion 39: Kenndaten, Schnappschüsse und Revisionen"),
+    ("The parts catalogue knows more than order numbers: voltage, current, power and loss. And you can freeze "
+     "the project before a change and compare it afterwards. About ten minutes.",
+     "Der Bauteilkatalog kennt mehr als Bestellnummern: Spannung, Strom, Leistung und Verlust. Und du kannst "
+     "das Projekt vor einer Änderung einfrieren und danach vergleichen. Etwa zehn Minuten."),
+    ("Ratings and revisions", "Kenndaten und Revisionen"),
+    [(("Ratings in the catalogue", "Kenndaten im Katalog"),
+      ("Open {menu.projekt} > {menu.projekt.bauteile} and fill the columns voltage, current, power and loss "
+       "for a type, written the way they are printed on the part (24 V, 16 A, 0,75 kW). The calculations and "
+       "the rule check read them.",
+       "Öffne {menu.projekt} > {menu.projekt.bauteile} und fülle die Spalten Spannung, Strom, Leistung und "
+       "Verlust für einen Typ, so geschrieben, wie sie auf dem Teil stehen (24 V, 16 A, 0,75 kW). Die "
+       "Berechnungen und die Regelprüfung lesen sie."), "menu.projekt"),
+     (("Take a snapshot", "Einen Schnappschuss machen"),
+      ("Choose {menu.projekt} > {menu.projekt.schnapp}, save a snapshot named Before rebuild, change the "
+       "drawing, then compare the snapshot with the project as it is now: added, removed and changed elements "
+       "are listed sheet by sheet. A snapshot can be put back.",
+       "Wähle {menu.projekt} > {menu.projekt.schnapp}, speichere einen Schnappschuss Vor dem Umbau, ändere die "
+       "Zeichnung und vergleiche den Schnappschuss mit dem Projekt von jetzt: Hinzugefügte, entfernte und "
+       "geänderte Elemente stehen blattweise in der Liste. Ein Schnappschuss lässt sich zurückspielen."),
+      "menu.projekt"),
+     (("Revision list and cloud", "Revisionsliste und Wolke"),
+      ("Fill the revision table in {menu.projekt} > {menu.projekt.eigenschaften}: it feeds the title block. "
+       "Select the changed parts and choose {menu.projekt} > {menu.projekt.revmarke}: a cloud and a triangle "
+       "with the last revision index mark the change.",
+       "Fülle die Revisionstabelle unter {menu.projekt} > {menu.projekt.eigenschaften}: Sie speist das "
+       "Schriftfeld. Wähle die geänderten Teile und {menu.projekt} > {menu.projekt.revmarke}: Eine Wolke und "
+       "ein Dreieck mit dem letzten Revisionsindex kennzeichnen die Änderung."), "menu.projekt")],
+    ("Every change has a trace", "Jede Änderung hinterlässt eine Spur"),
+    ("Snapshot before big changes and mark every revision on the sheet.",
+     "Mache vor großen Änderungen einen Schnappschuss und kennzeichne jede Revision auf dem Blatt."))
+
+_menue_lektion(
+    40, ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"),
+    ("Lesson 40: cable sizing and heat load", "Lektion 40: Kabelquerschnitt und Wärmelast"),
+    ("Two questions every panel builder asks: which cross-section does this motor cable need, and does the "
+     "cabinet get too hot? About ten minutes. Both screens are design aids, not certified calculations.",
+     "Zwei Fragen jedes Schaltschrankbauers: Welchen Querschnitt braucht dieses Motorkabel, und wird der Schrank "
+     "zu heiß? Etwa zehn Minuten. Beide Fenster sind Auslegungshilfen, keine zertifizierten Berechnungen."),
+    ("Calculations", "Berechnungen"),
+    [(("Size a cable", "Ein Kabel auslegen"),
+      ("Choose {menu.projekt} > {menu.projekt.kabel}. Enter the operating current, length, voltage, "
+       "installation method, temperature and grouping. You get the smallest standard cross-section that carries "
+       "the current with the derating and the voltage drop for the length.",
+       "Wähle {menu.projekt} > {menu.projekt.kabel}. Gib Betriebsstrom, Länge, Spannung, Verlegeart, "
+       "Temperatur und Häufung an. Du erhältst den kleinsten Normquerschnitt, der den Strom mit Belastbarkeits"
+       "faktoren trägt, und den Spannungsfall für die Länge."), "menu.projekt"),
+     (("Heat load of the cabinet", "Wärmelast des Schranks"),
+      ("Choose {menu.projekt} > {menu.projekt.waerme}. The power losses of the parts list (from the catalogue "
+       "ratings) are added and compared with what the walls of the chosen cabinet give off at your "
+       "temperatures. If it is not enough, the cooling power still needed is shown.",
+       "Wähle {menu.projekt} > {menu.projekt.waerme}. Die Verlustleistungen der Stückliste (aus den "
+       "Katalog-Kenndaten) werden addiert und mit der Wärme verglichen, die die Wände des gewählten Schranks "
+       "bei deinen Temperaturen abgeben. Reicht das nicht, wird die noch nötige Kühlleistung gezeigt."),
+      "menu.projekt"),
+     (("Check the result", "Das Ergebnis prüfen"),
+      ("Types without a loss value are listed: fill them in the catalogue and calculate again. The tables "
+       "live in a data file, so a different standard can replace them.",
+       "Typen ohne Verlustwert werden aufgelistet: Trage sie im Katalog ein und rechne erneut. Die Tabellen "
+       "liegen in einer Datendatei, eine andere Norm kann sie ersetzen."), "menu.projekt")],
+    ("Numbers, not guesses", "Zahlen statt Schätzungen"),
+    ("Keep the ratings in the catalogue and every calculation uses the same numbers.",
+     "Halte die Kenndaten im Katalog, dann benutzt jede Berechnung dieselben Zahlen."))
+
+_menue_lektion(
+    41, ("terminal strips", "Klemmenleisten"),
+    ("Lesson 41: terminal strips", "Lektion 41: Klemmenleisten"),
+    ("A terminal strip X1 with PE, L1, L2, L3 and N, a few spare terminals, and one stacked terminal. About ten "
+     "minutes.",
+     "Eine Klemmenleiste X1 mit PE, L1, L2, L3 und N, ein paar Reserveklemmen und eine Mehrstockklemme. Etwa "
+     "zehn Minuten."),
+    ("Terminals", "Klemmen"),
+    [(("A strip from a template", "Eine Leiste aus der Vorlage"),
+      ("Choose {menu.projekt} > {menu.projekt.kvorl}, pick the template power (PE, L1, L2, L3, N), name the strip "
+       "-X1 and ask for two reserve terminals. The strip is placed on the sheet, numbered, with the reserves "
+       "marked.",
+       "Wähle {menu.projekt} > {menu.projekt.kvorl}, nimm die Vorlage power (PE, L1, L2, L3, N), nenne die "
+       "Leiste -X1 und verlange zwei Reserveklemmen. Die Leiste wird auf das Blatt gesetzt, nummeriert, die "
+       "Reserven sind gekennzeichnet."), "menu.projekt"),
+     (("Your own template", "Eine eigene Vorlage"),
+      ("Select the terminals of a strip you like and save them as a template in the same dialog, so the next "
+       "project starts with them.",
+       "Wähle die Klemmen einer Leiste, die dir gefällt, und speichere sie im selben Dialog als Vorlage, damit "
+       "das nächste Projekt damit beginnt."), "menu.projekt"),
+     (("Stacked terminals", "Mehrstockklemmen"),
+      ("Select two or three terminals and choose {menu.projekt} > {menu.projekt.stapel}: they become the levels "
+       "of one terminal with the same strip and number, marked E2, E3 in the box. The terminal list shows "
+       "them as 3, 3 (E2).",
+       "Wähle zwei oder drei Klemmen und {menu.projekt} > {menu.projekt.stapel}: Sie werden zu den Ebenen "
+       "einer Klemme mit derselben Leiste und Nummer, im Kasten mit E2, E3 gekennzeichnet. Die Klemmenliste "
+       "zeigt sie als 3, 3 (E2)."), "menu.projekt"),
+     (("Find anything", "Alles finden"),
+      ("Choose {menu.projekt} > {menu.projekt.nav}: devices, terminals, cables and connectors of the whole "
+       "project in one searchable list. A double click jumps to the symbol.",
+       "Wähle {menu.projekt} > {menu.projekt.nav}: Geräte, Klemmen, Kabel und Stecker des ganzen Projekts in "
+       "einer durchsuchbaren Liste. Ein Doppelklick springt zum Symbol."), "menu.projekt")],
+    ("Strips in minutes", "Leisten in Minuten"),
+    ("Templates and the navigator save the most time on projects with hundreds of terminals.",
+     "Vorlagen und der Navigator sparen bei Projekten mit hunderten Klemmen die meiste Zeit."))
+
+_menue_lektion(
+    42, ("the panel builds itself", "Der Schaltschrank baut sich selbst"),
+    ("Lesson 42: the panel builds itself", "Lektion 42: der Schaltschrank baut sich selbst"),
+    ("From the circuit diagram you generate the panel layout, let the devices find their place on the mounting "
+     "plate and get the wire list with lengths. About ten minutes.",
+     "Aus dem Stromlaufplan erzeugst du den Aufbauplan, lässt die Geräte ihren Platz auf der Montageplatte "
+     "finden und bekommst die Drahtliste mit Längen. Etwa zehn Minuten."),
+    ("Panel", "Schaltschrank"),
+    [(("Generate the panel layout", "Den Aufbauplan erzeugen"),
+      ("Choose {menu.projekt} > {menu.projekt.panel}: every device of the diagram gets a footprint on a new panel "
+       "sheet, named like the device. Footprints come from the parts catalogue (column footprint); devices "
+       "without one get a box of a typical size.",
+       "Wähle {menu.projekt} > {menu.projekt.panel}: Jedes Gerät des Plans bekommt einen Fußabdruck auf einem "
+       "neuen Aufbaublatt, benannt wie das Gerät. Die Fußabdrücke kommen aus dem Bauteilkatalog (Spalte "
+       "Fußabdruck); Geräte ohne einen bekommen einen Kasten üblicher Größe."), "menu.projekt"),
+     (("Place on the plate", "Auf der Platte anordnen"),
+      ("Choose {menu.projekt} > {menu.projekt.platte}: the footprints are arranged on the plate in rows with "
+       "40 mm wiring ducts between them and 20 % spare room, devices of one group together.",
+       "Wähle {menu.projekt} > {menu.projekt.platte}: Die Fußabdrücke werden in Reihen mit 40 mm "
+       "Verdrahtungskanälen dazwischen und 20 % Reserve angeordnet, Geräte einer Gruppe zusammen."),
+      "menu.projekt"),
+     (("The wire list", "Die Drahtliste"),
+      ("Choose {menu.projekt} > {menu.projekt.draht}: every wire with colour by potential, cross-section and an "
+       "estimated length from the footprint positions, and the harness bundles. Export it as CSV for the "
+       "machine that cuts the wires.",
+       "Wähle {menu.projekt} > {menu.projekt.draht}: Jeder Draht mit Farbe nach Potential, Querschnitt und einer "
+       "geschätzten Länge aus den Fußabdruckpositionen, dazu die Kabelbäume. Exportiere sie als CSV für die "
+       "Maschine, die die Drähte ablängt."), "menu.projekt")],
+    ("From diagram to cabinet", "Vom Plan zum Schrank"),
+    ("Lengths are estimates (path along the plate plus loops): add your own margin for the final cut.",
+     "Die Längen sind Schätzungen (Weg über die Platte plus Schlaufen): Rechne für den Zuschnitt deine eigene "
+     "Zugabe dazu."))
+
+_menue_lektion(
+    43, ("one project in two languages", "Ein Projekt in zwei Sprachen"),
+    ("Lesson 43: one project in two languages", "Lektion 43: ein Projekt in zwei Sprachen"),
+    ("The customer wants the documents in Spanish. You keep one drawing and translate its texts. About ten "
+     "minutes.",
+     "Der Kunde will die Unterlagen auf Spanisch. Du behältst eine Zeichnung und übersetzt ihre Texte. Etwa "
+     "zehn Minuten."),
+    ("Languages", "Sprachen"),
+    [(("Translate the texts", "Die Texte übersetzen"),
+      ("Choose {menu.projekt} > {menu.projekt.uebers}: every free text of the project is listed with one "
+       "column per language. Fill the new language, or export a CSV, have it translated and import it back.",
+       "Wähle {menu.projekt} > {menu.projekt.uebers}: Jeder freie Text des Projekts steht mit einer Spalte je "
+       "Sprache in der Tabelle. Fülle die neue Sprache, oder exportiere eine CSV, lass sie übersetzen und "
+       "importiere sie zurück."), "menu.projekt"),
+     (("Print in the language", "In der Sprache drucken"),
+      ("Pick the language in the same dialog and print the project PDF ({menu.projekt} > "
+       "{menu.projekt.drucken}): texts without a translation stay as they are. Only free texts are translated, "
+       "not layouts or device fields.",
+       "Wähle die Sprache im selben Dialog und drucke das Projekt-PDF ({menu.projekt} > "
+       "{menu.projekt.drucken}): Texte ohne Übersetzung bleiben, wie sie sind. Übersetzt werden nur freie "
+       "Texte, nicht Layouts oder Gerätefelder."), "menu.projekt"),
+     (("A PDF you can click", "Ein PDF zum Klicken"),
+      ("The project PDF has a bookmark per sheet, and every cross reference and every line of the table of "
+       "contents is a link that jumps to its sheet.",
+       "Das Projekt-PDF hat ein Lesezeichen je Blatt, und jeder Querverweis und jede Zeile des "
+       "Inhaltsverzeichnisses ist ein Link auf das Blatt."), "menu.projekt")],
+    ("Same drawing, other reader", "Dieselbe Zeichnung, anderer Leser"),
+    ("Keep the translation table in the project: the next change only needs the new texts translated.",
+     "Behalte die Übersetzungstabelle im Projekt: Bei der nächsten Änderung müssen nur die neuen Texte "
+     "übersetzt werden."))
+
+_menue_lektion(
+    44, ("catalogues, exchange and teamwork", "Kataloge, Austausch und Teamarbeit"),
+    ("Lesson 44: catalogues, exchange and teamwork", "Lektion 44: Kataloge, Austausch und Teamarbeit"),
+    ("Manufacturer data in, a neutral netlist out, and two people on one project without stepping on each "
+     "other. About ten minutes.",
+     "Herstellerdaten hinein, eine neutrale Netzliste hinaus, und zwei Personen an einem Projekt, ohne sich "
+     "gegenseitig in die Quere zu kommen. Etwa zehn Minuten."),
+    ("Exchange", "Austausch"),
+    [(("Import a manufacturer catalogue", "Einen Herstellerkatalog importieren"),
+      ("In {menu.projekt} > {menu.projekt.bauteile} use the import button with the CSV or JSON file of the "
+       "manufacturer. Then select a device and choose {menu.projekt} > {menu.projekt.katteil}: pick the part "
+       "and its type and manufacturer fill in.",
+       "Nutze unter {menu.projekt} > {menu.projekt.bauteile} die Import-Schaltfläche mit der CSV- oder "
+       "JSON-Datei des Herstellers. Wähle dann ein Gerät und {menu.projekt} > {menu.projekt.katteil}: Wähle das "
+       "Teil, und Typ und Hersteller werden eingetragen."), "menu.projekt"),
+     (("A neutral netlist", "Eine neutrale Netzliste"),
+      ("Choose {menu.projekt} > {menu.projekt.netz_export} to write devices, pins and nets as XML that other "
+       "tools can read. {menu.projekt} > {menu.projekt.netz_vergleich} compares the project with such a file and "
+       "lists what differs.",
+       "Wähle {menu.projekt} > {menu.projekt.netz_export}, um Geräte, Anschlüsse und Netze als XML zu "
+       "schreiben, das andere Werkzeuge lesen können. {menu.projekt} > {menu.projekt.netz_vergleich} vergleicht "
+       "das Projekt mit einer solchen Datei und listet die Unterschiede."), "menu.projekt"),
+     (("Sheet locks", "Blattsperren"),
+      ("Choose {menu.projekt} > {menu.projekt.sperren}: lock the sheet you are editing so a colleague sees who "
+       "has it. The lock is advice, not a barrier, and runs out after twelve hours. To merge work, compare a "
+       "sheet with a colleague's copy: {menu.projekt} > {menu.projekt.kopie_vergleich}.",
+       "Wähle {menu.projekt} > {menu.projekt.sperren}: Sperre das Blatt, das du bearbeitest, damit ein "
+       "Kollege sieht, wer es hat. Die Sperre ist ein Hinweis, keine Schranke, und läuft nach zwölf Stunden "
+       "ab. Zum Zusammenführen vergleichst du ein Blatt mit der Kopie eines Kollegen: {menu.projekt} > "
+       "{menu.projekt.kopie_vergleich}."), "menu.projekt")],
+    ("Agree before you overwrite", "Absprechen vor dem Überschreiben"),
+    ("Lock the sheet, work, unlock. Real-time editing by several people is not part of RelayCAD.",
+     "Blatt sperren, arbeiten, freigeben. Gleichzeitiges Bearbeiten durch mehrere Personen in Echtzeit gibt es "
+     "in RelayCAD nicht."))
