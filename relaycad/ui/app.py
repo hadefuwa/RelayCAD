@@ -68,6 +68,7 @@ from relaycad.ui.vorplanung import VorplanungMixin
 from relaycad.ui.uebersetzen import UebersetzenMixin
 from relaycad.ui.io_import import IoImportMixin
 from relaycad.ui.klemmenvorlage import KlemmenvorlageMixin
+from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
@@ -307,7 +308,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1507,6 +1508,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_projekt.add_command(label=tr("menu.projekt.vorplan"), command=self.vorplanung_dialog)
         m_projekt.add_command(label=tr("menu.projekt.io"), command=self.io_liste_importieren)
         m_projekt.add_command(label=tr("menu.projekt.kvorl"), command=self.klemmenvorlage_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.mehr"), command=self.mehrpolig_erzeugen)
         m_projekt.add_command(label=tr("menu.projekt.uebers"), command=self.uebersetzen_dialog)
         m_projekt.add_command(label=tr("menu.projekt.schnapp"), command=self.schnappschuesse_dialog)
         m_projekt.add_command(label=tr("menu.projekt.waerme"), command=self.waermelast_dialog)

@@ -3,6 +3,12 @@
 
 NEU = {
     "de": {
+        "menu.projekt.mehr": "Mehrpolig aus einpolig erzeugen",
+        "dlg.mehr.titel": "Mehrpolig aus einpolig",
+        "dlg.mehr.blatt": "Leistungskreis mehrpolig",
+        "msg.mehr.keine": "Auf diesem Blatt gibt es keine einpoligen Symbole der Bibliothek, die sich umsetzen lassen.",
+        "msg.mehr.fertig": "Mehrpolig: {feeders} Abgänge, {devices} Betriebsmittel, {wires} Leitungen auf neuem Blatt.",
+        "msg.mehr.uebersprungen": "Nicht umgesetzt oder nicht verbunden:\n{liste}",
         "dlg.pr.regeln": "Netzregeln:",
         "dlg.pr.regel.kurzschluss": "Kurzschluss",
         "dlg.pr.regel.ausgang": "Ausgang an Ausgang",
@@ -131,6 +137,12 @@ NEU = {
         "msg.schnapp.zurueck": "Schnappschuss zurückgeholt; der vorherige Stand ist als Schnappschuss gesichert.",
     },
     "en": {
+        "menu.projekt.mehr": "Multi-line from single-line",
+        "dlg.mehr.titel": "Multi-line from single-line",
+        "dlg.mehr.blatt": "Power circuit multi-line",
+        "msg.mehr.keine": "This sheet has no single-pole library symbols that can be converted.",
+        "msg.mehr.fertig": "Multi-line: {feeders} feeders, {devices} devices, {wires} wires on a new sheet.",
+        "msg.mehr.uebersprungen": "Not converted or not connected:\n{liste}",
         "dlg.pr.regeln": "Net rules:",
         "dlg.pr.regel.kurzschluss": "Short circuit",
         "dlg.pr.regel.ausgang": "Output to output",
@@ -259,6 +271,12 @@ NEU = {
         "msg.schnapp.zurueck": "Snapshot restored; the previous state is saved as a snapshot.",
     },
     "es": {
+        "menu.projekt.mehr": "Multifilar desde unifilar",
+        "dlg.mehr.titel": "Multifilar desde unifilar",
+        "dlg.mehr.blatt": "Circuito de potencia multifilar",
+        "msg.mehr.keine": "Esta hoja no tiene símbolos unipolares de la biblioteca que se puedan convertir.",
+        "msg.mehr.fertig": "Multifilar: {feeders} salidas, {devices} equipos, {wires} conductores en una hoja nueva.",
+        "msg.mehr.uebersprungen": "No convertido o no conectado:\n{liste}",
         "dlg.pr.regeln": "Reglas de red:",
         "dlg.pr.regel.kurzschluss": "Cortocircuito",
         "dlg.pr.regel.ausgang": "Salida a salida",
@@ -387,6 +405,12 @@ NEU = {
         "msg.schnapp.zurueck": "Instantánea restaurada; el estado anterior está guardado como instantánea.",
     },
     "fr": {
+        "menu.projekt.mehr": "Multifilaire à partir d'unifilaire",
+        "dlg.mehr.titel": "Multifilaire à partir d'unifilaire",
+        "dlg.mehr.blatt": "Circuit de puissance multifilaire",
+        "msg.mehr.keine": "Cette feuille n'a aucun symbole unipolaire de la bibliothèque à convertir.",
+        "msg.mehr.fertig": "Multifilaire : {feeders} départs, {devices} appareils, {wires} fils sur une nouvelle feuille.",
+        "msg.mehr.uebersprungen": "Non converti ou non relié :\n{liste}",
         "dlg.pr.regeln": "Règles de réseau :",
         "dlg.pr.regel.kurzschluss": "Court-circuit",
         "dlg.pr.regel.ausgang": "Sortie sur sortie",

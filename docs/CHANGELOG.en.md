@@ -15,6 +15,7 @@
 - New: terminal strip from template (Project > Terminal strip from template): built-in templates (power, 24 V, motor feeder ...), own templates from a selection, reserve terminals (type RES) and numbering. Stacked terminals are still open.
 - New: function classes for symbols (coil, contact, switch, protective device, motor, load, indicator, supply, drive, PLC, terminal, connector, sensor ...), derived from the name and the library group; the block attribute FUNKTION overrides them. New net rule in the project check: a motor, drive or load with no protective device in its feeder (warning; paths that leave the sheet through a cross reference are not judged).
 - New: the net rules of the project check can be switched on and off one by one in the check dialog.
+- New: multi-line from single-line (Project > Multi-line from single-line): the single-pole symbols of a sheet (breaker, fuse, motor protection, motor ...) become the multi-pole power circuit per feeder on a new sheet, with the same device names and values, wired pole by pole. Feeders whose pole counts differ are reported and not wired.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
