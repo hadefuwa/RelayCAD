@@ -22,7 +22,7 @@ own = tempfile.mkdtemp()
 
 
 def block(folder, name):
-    p = os.path.join(folder, name)
+    p = os.path.normpath(os.path.join(folder, name))
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w").close()
     return p
