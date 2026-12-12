@@ -423,18 +423,6 @@
         "y2": -1.5
       },
       {
-        "typ": "linie",
-        "layer": "0",
-        "farbe": "#c29bff",
-        "linientyp": "Strichlinie (verdeckt)",
-        "eig_farbe": true,
-        "staerke": 0.35,
-        "x1": -1.5,
-        "y1": 3.0,
-        "x2": 11.5,
-        "y2": 3.0
-      },
-      {
         "typ": "maske",
         "layer": "0",
         "farbe": "#c29bff",

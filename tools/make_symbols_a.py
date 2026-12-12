@@ -157,7 +157,7 @@ def mccb(s, n):
 
 
 s = sym("Moulded-case breaker 3-pole", C03, "Kompaktleistungsschalter 3-polig")
-mccb(s, 3); s.line(-1.5, 3.0, 11.5, 3.0, dash=True); s.mask(-8.0, -5.0, "haupt", "-Q")
+mccb(s, 3); s.mask(-8.0, -5.0, "haupt", "-Q")
 
 s = sym("Moulded-case breaker 4-pole", C03, "Kompaktleistungsschalter 4-polig")
 mccb(s, 4); s.mask(-8.0, -5.0, "haupt", "-Q")
