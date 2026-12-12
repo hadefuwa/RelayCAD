@@ -4343,7 +4343,7 @@ class BauteilkatalogDialog(tk.Toplevel):
     result:      the new catalogue list or None"""
 
     SPALTEN = ("typ", "hersteller", "bestellnr", "beschreibung",
-               "spannung", "strom", "leistung", "verlust", "masse")
+               "spannung", "strom", "leistung", "verlust", "masse", "fussabdruck")
 
     def __init__(self, parent, katalog, vorschlaege=()):
         super().__init__(parent)
@@ -4362,9 +4362,9 @@ class BauteilkatalogDialog(tk.Toplevel):
                  "beschreibung": tr("txt.0226"),
                  "spannung": tr("rep.col.spannung"), "strom": tr("rep.col.strom"),
                  "leistung": tr("rep.col.leistung"), "verlust": tr("rep.col.verlust"),
-                 "masse": tr("rep.col.masse")}
+                 "masse": tr("rep.col.masse"), "fussabdruck": tr("rep.col.fussabdruck")}
         breiten = {"typ": 120, "hersteller": 110, "bestellnr": 120, "beschreibung": 200,
-                   "spannung": 70, "strom": 60, "leistung": 70, "verlust": 60, "masse": 120}
+                   "spannung": 70, "strom": 60, "leistung": 70, "verlust": 60, "masse": 120, "fussabdruck": 150}
         self.tree = ttk.Treeview(f, columns=self.SPALTEN, show="headings",
                                  height=12, selectmode="extended")
         for c in self.SPALTEN:
@@ -4434,7 +4434,7 @@ class BauteilkatalogDialog(tk.Toplevel):
                  "beschreibung": tr("txt.0230"),
                  "spannung": tr("rep.col.spannung"), "strom": tr("rep.col.strom"),
                  "leistung": tr("rep.col.leistung"), "verlust": tr("rep.col.verlust"),
-                 "masse": tr("rep.col.masse")}
+                 "masse": tr("rep.col.masse"), "fussabdruck": tr("rep.col.fussabdruck")}
         vars_ = {}
         for i, c in enumerate(self.SPALTEN):
             ttk.Label(g, text=namen[c]).grid(row=i, column=0, sticky=tk.W, pady=3)
