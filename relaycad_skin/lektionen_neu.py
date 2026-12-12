@@ -13,6 +13,7 @@ SPUREN = (
     (("Symbols", "Symbole"), (30,)),
     (("Reuse", "Wiederverwenden"), (31,)),
     (("Data and checks", "Daten und Prüfungen"), (32,)),
+    (("Fluid power", "Fluidtechnik"), (33,)),
 )
 
 
@@ -188,3 +189,56 @@ def l32(w):
             "coil on screen than in the cabinet.",
             "Starte die Prüfung, bevor du ein Projekt ausdruckst oder übergibst; eine fehlende Spule findet "
             "man am Bildschirm viel billiger als im Schaltschrank."))
+
+
+# ================================================================== 33
+FLUID = "16 Fluid power"
+
+
+@lektion(33, ("a pneumatic circuit", "Ein Druckluft-Stromkreis"), ("a pneumatic circuit", "Ein Druckluft-Stromkreis"))
+def l33(w):
+    t = w.t
+    w.intro(("Lesson 33: a pneumatic circuit", "Lektion 33: ein Druckluft-Stromkreis"),
+            ("The library now has hydraulic and pneumatic symbols after ISO 1219. You place the parts of a small "
+             "pneumatic circuit: a compressed-air supply, a 5/2 valve with solenoid and spring return, and a "
+             "double-acting cylinder. About ten minutes.",
+             "Die Bibliothek enthält jetzt hydraulische und pneumatische Symbole nach ISO 1219. Du setzt die Teile "
+             "eines kleinen Druckluft-Stromkreises: eine Druckluftquelle, ein 5/2-Wegeventil mit Magnet und "
+             "Federrückstellung und einen doppeltwirkenden Zylinder. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Pneumatics", "Pneumatik")
+    w.blockleiste()
+    reihe = [G(FLUID, "Pneumatic supply", "Q33"),
+             G(FLUID, "Valve 5_2 solenoid spring", "Y33", spalte=1, neben=True),
+             G(FLUID, "Double-acting cylinder", "M33", "32 x 100", spalte=2, neben=True)]
+    w.geraete(reihe, (40.0, 100.0, 160.0), 120.0, draehte=False)
+    w.info(("How to read the valve", "Das Ventil lesen"),
+           ("A valve is a row of boxes, one per position. The box that touches the port lines is the rest "
+            "position: here P goes to B and A vents through R, so the cylinder is retracted. When the solenoid "
+            "(the box with the diagonal on the left) is energised the left box takes over: P goes to A and B "
+            "vents through S. The zig-zag on the right is the return spring.",
+            "Ein Ventil ist eine Reihe von Kästchen, eines je Schaltstellung. Das Kästchen, an dem die "
+            "Anschlussleitungen sitzen, ist die Ruhestellung: Hier geht P nach B und A entlüftet über R, der "
+            "Zylinder ist also eingefahren. Wird der Magnet (das Kästchen mit der Diagonalen links) erregt, "
+            "übernimmt das linke Kästchen: P geht nach A und B entlüftet über S. Die Zickzacklinie rechts ist "
+            "die Rückstellfeder."),
+           ziel=lambda: t._rect_mm(*reihe[1].rahmen(), pad=6))
+    w.info(("Connect the parts", "Die Teile verbinden"),
+           ("Draw the lines with the wire tool: supply P to valve P, valve A to the cylinder port A (cap side), "
+            "valve B to cylinder port B (rod side). Pneumatic lines connect pin to pin like wires. The project check leaves fluid parts out of its electrical rules, "
+            "so a valve without a coil on the sheet is no mistake.",
+            "Zeichne die Leitungen mit dem Leitungswerkzeug: Quelle P an Ventil P, Ventil A an Zylinderanschluss A "
+            "(Kolbenseite), Ventil B an Zylinderanschluss B (Stangenseite). Druckluftleitungen verbinden Anschluss "
+            "mit Anschluss wie Leitungen. Die Projektprüfung lässt "
+            "Fluidteile bei ihren elektrischen Regeln aus; ein Ventil ohne Spule auf dem Blatt ist also kein Fehler."),
+           ziel=lambda: t._rect_mm(*reihe[0].rahmen(), pad=6))
+    w.felder(reihe[2], ("TYP",), ("Enter the size", "Die Größe eintragen"),
+             ("Double-click the cylinder and enter its bore and stroke as TYP, for example 32 x 100. The size "
+              "shows in the parts list like the type of any other device.",
+              "Doppelklicke den Zylinder und trage Bohrung und Hub als TYP ein, zum Beispiel 32 x 100. Die Größe "
+              "erscheint wie der Typ jedes anderen Geräts in der Stückliste."))
+    w.ende(("Air and electricity on one sheet", "Luft und Strom auf einem Blatt"),
+           ("Draw the solenoid Y33 as a coil in the electrical circuit with the same name: the valve and its "
+            "coil belong together, just like a relay and its contacts.",
+            "Zeichne den Magneten Y33 als Spule im Stromlaufplan mit demselben Namen: Ventil und Spule gehören "
+            "zusammen, wie ein Relais und seine Kontakte."))
