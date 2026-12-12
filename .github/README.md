@@ -176,7 +176,7 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | Import an I/O list from Excel and generate the PLC drawings | SkyCAD, SOLIDWORKS | ⬜ | [ ] |
 | Single-line to multi-line schematic generation | SOLIDWORKS | ⬜ | [ ] |
 | Design by systems and configuration management (options, variants of a project) | SkyCAD | ⬜ | [ ] |
-| Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | ⬜ | [ ] |
+| Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | 🟡 named snapshots, restore with automatic safety snapshot, sheet-by-sheet compare (Project > Snapshots); revision markers on the sheet and a merged revision list are still to build | [ ] |
 | Function definitions for symbols (coil, contact, terminal, sensor ...) | EPLAN | 🟡 | [ ] |
 | Potential and signal tracking with voltage per net | EPLAN | 🟡 supply potentials by arrow name on a net; no voltage value per net yet | [ ] |
 | Stacked and multi-level terminals, terminal strip templates, pin-to-pin wiring list | SkyCAD | 🟡 | [ ] |
