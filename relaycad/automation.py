@@ -106,7 +106,7 @@ class _Bruecke(ZeichnenMixin):
                 try:
                     fn = self.befehle.get(req.get("cmd"))
                     if fn is None:
-                        raise ValueError(f"unknown cmd {req.get('cmd')!r}")
+                        raise ValueError(f"unknown cmd {req.get('cmd')!r}; commands: " + ", ".join(sorted(self.befehle)))
                     res = fn(req)
                     antwort.put({"ok": True, **(res or {})})
                 except Exception as e:
