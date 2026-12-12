@@ -31,6 +31,7 @@
 - Neu: Revisionswolke: Projekt > Revisionswolke um die Auswahl zeichnet eine Wolke um die gewählten Elemente und ein Dreieck mit dem letzten Index der Revisionstabelle (Projekteigenschaften).
 - Neu: **Fluidtechnik** (Ordner 16 Fluid power, 33 Symbole nach ISO 1219-1, nur IEC): Druckluft- und Hydraulikquellen, Filter, Druckregler, Wartungseinheit, Tank, Entlüftung, Verdichter, Hydropumpen, Hydro- und Druckluftmotor, Zylinder (einfach-, doppeltwirkend, gedämpft), Schwenkantrieb, 2/2-, 3/2-, 4/2-, 5/2- und 5/3-Wegeventile mit Magnet, Feder, Taster oder Rolle, Rückschlag-, Drossel-, Wechsel-, Zweidruck- und Druckbegrenzungsventil, Manometer. Die Funktionsklasse "fluid" nimmt sie aus den elektrischen Regeln der Projektprüfung heraus; Ventilspulen (Y...) gelten nicht mehr als Relaisspulen ohne Kontakt. Noch keine eigene Netzart.
 - Neu: Lektion 33 "Ein Druckluft-Stromkreis" (Hilfe > Tutorials > Fluidtechnik).
+- Neu: **Symbol-Assistent** (Blöcke > Symbol-Assistent): Anschlussnamen je Seite eingeben, der Assistent setzt die Anschlüsse aufs 2,5-mm-Raster (mit Anschlusslinie, nach außen gerichtet) und fügt die Geräte-Maske hinzu, entweder um eine gewählte Zeichnung oder als neues Rechteck-Gerät; danach läuft der normale Ablauf "Block/Gerät erzeugen". Dazu Lektion 34 "Ein eigenes Symbol mit dem Assistenten".
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)

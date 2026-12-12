@@ -10,7 +10,7 @@ from relaycad_skin.lektionen_plc import KONT, SCHUTZ, SPULE, _x, lektion
 
 
 SPUREN = (
-    (("Symbols", "Symbole"), (30,)),
+    (("Symbols", "Symbole"), (30, 34)),
     (("Reuse", "Wiederverwenden"), (31,)),
     (("Data and checks", "Daten und Prüfungen"), (32,)),
     (("Fluid power", "Fluidtechnik"), (33,)),
@@ -242,3 +242,56 @@ def l33(w):
             "coil belong together, just like a relay and its contacts.",
             "Zeichne den Magneten Y33 als Spule im Stromlaufplan mit demselben Namen: Ventil und Spule gehören "
             "zusammen, wie ein Relais und seine Kontakte."))
+
+
+# ================================================================== 34
+@lektion(34, ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"),
+         ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"))
+def l34(w):
+    t = w.t
+    w.intro(("Lesson 34: your own symbol with the wizard", "Lektion 34: ein eigenes Symbol mit dem Assistenten"),
+            ("A part you need is not in the library. The symbol wizard builds it for you: you name the pins, it "
+             "draws the body, puts the pins on the grid and adds the device mask. You make a small power supply "
+             "with two inputs and two outputs. About ten minutes.",
+             "Ein Teil, das du brauchst, fehlt in der Bibliothek. Der Symbol-Assistent baut es für dich: Du "
+             "nennst die Anschlüsse, er zeichnet den Körper, setzt die Anschlüsse aufs Raster und fügt die "
+             "Geräte-Maske hinzu. Du machst ein kleines Netzteil mit zwei Eingängen und zwei Ausgängen. "
+             "Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Own symbol", "Eigenes Symbol")
+    w.blockleiste()
+    w.info(("Start the wizard", "Den Assistenten starten"),
+           ("Choose {menu.bloecke} > {menu.bloecke.symass}. With nothing selected the wizard draws a new "
+            "rectangle device from your pin lists.",
+            "Wähle {menu.bloecke} > {menu.bloecke.symass}. Ist nichts gewählt, zeichnet der Assistent ein neues "
+            "Rechteck-Gerät aus deinen Anschlusslisten."),
+           ziel=lambda: t._rect_menue("menu.bloecke"))
+    w.info(("Name the pins", "Die Anschlüsse nennen"),
+           ("Enter L, N at the top and +, - at the bottom, separated by commas. Leave left and right empty. Type "
+            "-G as the designation letter, keep the role Main device and give the label 24 V. Press OK.",
+            "Trage oben L, N und unten +, - ein, durch Kommas getrennt. Links und rechts bleiben leer. Als "
+            "Kennbuchstabe gibst du -G ein, die Rolle bleibt Hauptgerät, die Beschriftung ist 24 V. Bestätige "
+            "mit OK."),
+           ziel=lambda: t._rect_menue("menu.bloecke"))
+    w.info(("Save it as a block", "Als Block speichern"),
+           ("The wizard has drawn the body with its four pins and the mask and asks for the base point: click the "
+            "middle of the box. Name the symbol Power supply 24 V and pick a folder; it is saved as a block file "
+            "like every library symbol and appears in the block list.",
+            "Der Assistent hat den Körper mit den vier Anschlüssen und der Maske gezeichnet und fragt nach dem "
+            "Basispunkt: Klicke auf die Mitte des Kastens. Nenne das Symbol Netzteil 24 V und wähle einen "
+            "Ordner; es wird wie jedes Bibliothekssymbol als Blockdatei gespeichert und erscheint in der "
+            "Blockliste."),
+           ziel=lambda: t._rect_menue("menu.bloecke"))
+    w.info(("Your own drawing as the body", "Die eigene Zeichnung als Körper"),
+           ("The wizard also works around a drawing: draw the outline you want with lines and arcs, select it and "
+            "start the wizard again. Only the pins and the mask are added, and they land on the 2.5 mm grid so "
+            "wires snap to them like to any other symbol.",
+            "Der Assistent arbeitet auch um eine Zeichnung herum: Zeichne die gewünschte Form mit Linien und "
+            "Bögen, wähle sie und starte den Assistenten erneut. Es kommen nur die Anschlüsse und die Maske "
+            "hinzu, und sie liegen auf dem 2,5-mm-Raster, damit Leitungen wie bei jedem Symbol einrasten."),
+           ziel=lambda: t._rect_menue("menu.bloecke"))
+    w.ende(("A symbol library of your own", "Eine eigene Symbolbibliothek"),
+           ("Keep your company's parts in one folder and copy it to your colleagues: the symbols work in every "
+            "list, check and net like the ones that come with RelayCAD.",
+            "Halte die Teile deiner Firma in einem Ordner und kopiere ihn zu den Kollegen: Die Symbole wirken "
+            "in jeder Liste, Prüfung und jedem Netz wie die, die mit RelayCAD kommen."))

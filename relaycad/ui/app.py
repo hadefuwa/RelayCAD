@@ -77,6 +77,7 @@ from relaycad.ui.katalog_ui import KatalogMixin
 from relaycad.ui.neutral_ui import NeutralMixin
 from relaycad.ui.sperren_ui import SperrenMixin
 from relaycad.ui.revisionsmarke_ui import RevisionsmarkeMixin
+from relaycad.ui.symbolassistent_ui import SymbolAssistentMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
@@ -316,7 +317,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1794,6 +1795,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                               accelerator=tr("txt.0255"))
         m_bloecke.add_command(label=tr("menu.einfuegen.block_erzeugen"),
                               command=self.block_erzeugen)
+        m_bloecke.add_command(label=tr("menu.bloecke.symass"), command=self.symbol_assistent)
         m_bloecke.add_command(label=tr("menu.bloecke.variante"),
                               command=self.variante_hinzufuegen)
         m_bloecke.add_separator()

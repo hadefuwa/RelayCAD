@@ -31,6 +31,7 @@
 - New: revision cloud: Project > Revision cloud around the selection draws a cloud around the selected elements and a triangle with the last index of the revision table (project properties).
 - New: **fluid power** (folder 16 Fluid power, 33 symbols after ISO 1219-1, IEC only): compressed-air and hydraulic sources, filter, pressure regulator, service unit, tank, exhaust, compressor, hydraulic pumps, hydraulic and pneumatic motors, cylinders (single-acting, double-acting, cushioned), rotary actuator, 2/2, 3/2, 4/2, 5/2 and 5/3 directional valves with solenoid, spring, push button or roller, check, throttle, shuttle, dual-pressure and pressure relief valves, pressure gauge. The function class "fluid" keeps them out of the electrical rules of the project check; valve coils (Y...) no longer count as relay coils without a contact. No separate net type yet.
 - New: lesson 33 "A pneumatic circuit" (Help > Tutorials > Fluid power).
+- New: **symbol wizard** (Blocks > Symbol wizard): enter the pin names for each side and the wizard puts the pins on the 2.5 mm grid (with a stub line, pointing outward) and adds the device mask, either around a selected drawing or as a new rectangle device; the normal "create block/device" flow follows. With lesson 34 "Your own symbol with the wizard".
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
