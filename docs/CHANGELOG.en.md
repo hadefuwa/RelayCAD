@@ -26,6 +26,7 @@
 - New: sheet locks for teamwork (Project > Sheet locks): whoever edits a sheet locks it (lock file in the project folder with name, computer and time; stale after 12 hours). Also Project > Compare sheet with a copy: shows what another copy of the sheet added, removed or changed. Locks are advisory and not shown in the sheet list yet; real-time multi-user editing is not included.
 - New: project check rule 3 (voltage): warns when a device whose parts-catalogue entry has a rated voltage sits on a potential of another voltage (e.g. a 230 V coil on +24V, or AC and DC swapped). Mains phases L1/L2/L3 are not judged because the plant voltage is not known.
 - New: project check rule 5 (coil and contact): warns about a contact with no coil or driving device of the same identifier (same installation location, across sheets) and about a relay coil with no contact. Devices without a numbered identifier (e.g. "-K") are not judged. Every net rule can be switched in the check dialog.
+- New: lesson 32 "The rule check" (Help > Tutorials > Data and checks) for the net rules of the project check.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)

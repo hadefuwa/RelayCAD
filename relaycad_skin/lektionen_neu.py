@@ -12,6 +12,7 @@ from relaycad_skin.lektionen_plc import KONT, SCHUTZ, SPULE, _x, lektion
 SPUREN = (
     (("Symbols", "Symbole"), (30,)),
     (("Reuse", "Wiederverwenden"), (31,)),
+    (("Data and checks", "Daten und Prüfungen"), (32,)),
 )
 
 
@@ -125,3 +126,65 @@ def l31(w):
             "it with colleagues.",
             "Halte einen Ordner mit Makros für die Stromkreise, die du immer wieder zeichnest; wer den "
             "Ordner kopiert, teilt ihn mit Kollegen."))
+
+
+# ================================================================== 32
+@lektion(32, ("the rule check", "Die Regelprüfung"), ("the rule check", "Die Regelprüfung"))
+def l32(w):
+    t = w.t
+    w.intro(("Lesson 32: the rule check", "Lektion 32: die Regelprüfung"),
+            ("The project check does more than look for open pins. It follows the wires and tells you when a "
+             "contact has no coil, when two outputs drive one wire, when a motor has no protective device or "
+             "when a part is rated for another voltage than its supply. You draw a circuit with one mistake, "
+             "find it and fix it. About ten minutes.",
+             "Die Projektprüfung sucht mehr als offene Anschlüsse. Sie folgt den Leitungen und meldet, wenn ein "
+             "Kontakt keine Spule hat, zwei Ausgänge eine Leitung treiben, ein Motor kein Schutzgerät hat oder "
+             "ein Teil für eine andere Spannung gebaut ist als seine Versorgung. Du zeichnest einen "
+             "Stromkreis mit einem Fehler, findest ihn und behebst ihn. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Rule check", "Regelprüfung")
+    w.blockleiste()
+    spalte = [G(KONT, "NO push-button switch", "S32"),
+              G(KONT, "NO contact", "K33"),
+              G(SPULE, "Coil", "K32")]
+    w.geraete(spalte, (60.0,), 160.0)
+    w.info(("A circuit with one mistake", "Ein Stromkreis mit einem Fehler"),
+           ("The coil is called K32, but the contact above it is called K33: it belongs to a coil that does "
+            "not exist. In a real drawing such a slip often comes from copying a circuit and forgetting one "
+            "name.",
+            "Die Spule heißt K32, der Kontakt darüber aber K33: Er gehört zu einer Spule, die es nicht gibt. In "
+            "einer echten Zeichnung entsteht so ein Fehler oft beim Kopieren eines Stromkreises, wenn ein "
+            "Name vergessen wird."),
+           ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6))
+    w.info(("Run the project check", "Die Projektprüfung starten"),
+           ("Choose {menu.projekt} > {menu.projekt.pruefen}. Under the warnings you find: Contact K33 has no "
+            "coil or driving device with the same identifier, and Coil K32 has no contact. Double-click an "
+            "entry to jump to the part.",
+            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Unter den Warnungen steht: Kontakt K33 hat keine "
+            "Spule oder kein Antriebsgerät mit gleicher Kennzeichnung, und Spule K32 hat keinen Kontakt. Ein "
+            "Doppelklick auf einen Eintrag springt zum Teil."),
+           ziel=lambda: t._rect_menue(1))
+    w.felder(spalte[1], ("IND",), ("Fix the name", "Den Namen berichtigen"),
+             ("Double-click the contact and change its name to K32 so it belongs to the coil. Run the check "
+              "again: both warnings are gone.",
+              "Doppelklicke den Kontakt und ändere seinen Namen in K32, damit er zur Spule gehört. Starte die "
+              "Prüfung erneut: Beide Warnungen sind weg."))
+    w.info(("The rules", "Die Regeln"),
+           ("The check dialog lists the net rules with a switch each: two supply potentials joined on one "
+            "net (L1 with N, +24V with 0V), two outputs on one wire, a motor or load with no protective "
+            "device in its feeder, a part whose rated voltage in the parts catalogue differs from the supply "
+            "it sits on, and coils and contacts that do not pair. Mark a supply with a cross reference arrow "
+            "named like the potential (+24V, 0V, L1, PE). Switch a rule off when a finding does not apply to "
+            "your plant.",
+            "Der Prüfdialog zeigt die Netzregeln mit je einem Schalter: zwei Versorgungspotentiale auf einem "
+            "Netz (L1 mit N, +24V mit 0V), zwei Ausgänge auf einer Leitung, ein Motor oder Verbraucher ohne "
+            "Schutzgerät im Abgang, ein Teil, dessen Nennspannung im Bauteilkatalog von der Versorgung "
+            "abweicht, und Spulen und Kontakte, die nicht zusammenpassen. Eine Versorgung kennzeichnest du "
+            "mit einem Querverweispfeil, der wie das Potential heißt (+24V, 0V, L1, PE). Schalte eine Regel "
+            "aus, wenn ein Befund für deine Anlage nicht gilt."),
+           ziel=lambda: t._rect_menue(1))
+    w.ende(("Catch it before the panel builder does", "Vor dem Schaltschrankbauer finden"),
+           ("Run the check before you print or hand a project over; it is much cheaper to find a missing "
+            "coil on screen than in the cabinet.",
+            "Starte die Prüfung, bevor du ein Projekt ausdruckst oder übergibst; eine fehlende Spule findet "
+            "man am Bildschirm viel billiger als im Schaltschrank."))
