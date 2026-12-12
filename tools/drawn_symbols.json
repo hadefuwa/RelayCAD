@@ -1,5 +1,40 @@
 [
  {
+  "symbol": "01 Connections/Cable gland.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "01 Connections/Double-deck terminal.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "01 Connections/Fieldbus connector M12.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "01 Connections/Fieldbus connector M8.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "01 Connections/Fieldbus connector RJ45.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "01 Connections/Fuse terminal.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "01 Connections/Ground terminal.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
   "symbol": "02 Contacts and switches/Changeover contact 2-pole.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
@@ -11,6 +46,11 @@
  },
  {
   "symbol": "02 Contacts and switches/Foot switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Illuminated push-button NO.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
  },
@@ -90,6 +130,11 @@
   "licence": "own work"
  },
  {
+  "symbol": "04 Coils and actuators/Beacon.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
   "symbol": "04 Coils and actuators/Brake coil.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
@@ -100,12 +145,42 @@
   "licence": "own work"
  },
  {
+  "symbol": "04 Coils and actuators/Indicator lamp blue.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Indicator lamp green.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Indicator lamp red.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Indicator lamp white.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Indicator lamp yellow.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
   "symbol": "04 Coils and actuators/Latching relay coil 2 windings.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
  },
  {
   "symbol": "04 Coils and actuators/Latching relay coil.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "04 Coils and actuators/Panel siren.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
  },
@@ -125,7 +200,162 @@
   "licence": "own work"
  },
  {
+  "symbol": "05 Motors and drives/Brake motor 3-phase.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Cabinet heater.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Fan.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Filter fan.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Generator 1 phase.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Servo motor.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Stepper motor.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Two-speed motor (Dahlander).relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "08 Sources and transformers/Power supply 24 V DC 1-phase.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "08 Sources and transformers/Power supply 24 V DC 3-phase.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "08 Sources and transformers/Rectifier.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "08 Sources and transformers/Transformer 3-phase Dyn.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "08 Sources and transformers/UPS.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "09 Measuring/Display.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "09 Measuring/Shunt.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/Cabinet light.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/Data outlet.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/Dimmer.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/Distribution board.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/Emergency lighting.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/One-way switch.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "11 Installation/Two-way switch.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "14 Relays and monitoring/Ethernet switch.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "14 Relays and monitoring/Light curtain.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
   "symbol": "14 Relays and monitoring/Plug-in relay with socket.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "14 Relays and monitoring/Safety PLC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "14 Relays and monitoring/Safety door switch 2-channel.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "14 Relays and monitoring/Two-hand control.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Cabinet thermostat NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Capacitive sensor 3-wire.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Encoder.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Flow sensor.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
  },
@@ -140,12 +370,37 @@
   "licence": "own work"
  },
  {
+  "symbol": "15 Sensors and field devices/Inductive sensor 3-wire.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Level sensor.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
   "symbol": "15 Sensors and field devices/Level switch NC.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
  },
  {
   "symbol": "15 Sensors and field devices/Level switch NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/PT100 sensor.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Thermocouple type K.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Ultrasonic sensor.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
  }

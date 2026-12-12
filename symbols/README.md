@@ -28,6 +28,13 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 |---|---|---|
 | Earth | Erde | PE |
 | Chassis | Masse / Gehäuse | M |
+| Fieldbus connector M8 | Feldbus-Steckverbinder M8 | 1, 2 |
+| Fieldbus connector M12 | Feldbus-Steckverbinder M12 | 1, 2 |
+| Fieldbus connector RJ45 | Feldbus-Steckverbinder RJ45 | 1, 2 |
+| Fuse terminal | Sicherungsklemme | 1, 2 |
+| Ground terminal | Schutzleiterklemme | PE1, PE2 |
+| Double-deck terminal | Doppelstockklemme | 1, 2, 3, 4 |
+| Cable gland | Kabelverschraubung | 1, 2 |
 
 ### 02 Contacts and switches
 
@@ -51,6 +58,7 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Foot switch NC | Fußschalter, Öffner | 21, 22 |
 | Pull-cord switch NO | Zugschalter, Schließer | 13, 14 |
 | Pull-cord switch NC | Zugschalter, Öffner | 21, 22 |
+| Illuminated push-button NO | Leuchttaster, Schließer | 13, 14 |
 
 ### 03 Protection
 
@@ -90,6 +98,13 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Solenoid | Hubmagnet | 1, 2 |
 | Brake coil | Bremsspule | BR+, BR- |
 | Contactor 3-pole with auxiliary blocks | Schütz 3-polig mit Hilfsschalterblock | 1, 2, 3, 4, 5, 6 |
+| Indicator lamp red | Meldeleuchte rot (RD) | X1, X2 |
+| Indicator lamp green | Meldeleuchte grün (GN) | X1, X2 |
+| Indicator lamp yellow | Meldeleuchte gelb (YE) | X1, X2 |
+| Indicator lamp blue | Meldeleuchte blau (BU) | X1, X2 |
+| Indicator lamp white | Meldeleuchte weiß (WH) | X1, X2 |
+| Beacon | Signalleuchte (Rundumleuchte) | X1, X2 |
+| Panel siren | Sirene (Schaltplan) | 1, 2 |
 
 ### 05 Motors and drives
 
@@ -98,6 +113,14 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Motor 3-phase | Drehstrommotor | U1, V1, W1 |
 | Motor 1-phase | Wechselstrommotor | U1, U2 |
 | Motor DC | Gleichstrommotor | A1, A2 |
+| Servo motor | Servomotor | U1, V1, W1 |
+| Stepper motor | Schrittmotor | A+, A-, B+, B- |
+| Brake motor 3-phase | Bremsmotor 3-phasig | U1, V1, W1 |
+| Two-speed motor (Dahlander) | Dahlander-Motor (zwei Drehzahlen) | 1U, 1V, 1W, 2U, 2V, 2W |
+| Generator 1 phase | Generator einphasig | U1, U2 |
+| Fan | Lüfter | 1, 2 |
+| Filter fan | Filterlüfter | 1, 2 |
+| Cabinet heater | Schaltschrankheizung | 1, 2 |
 
 ### 06 Passive components
 
@@ -124,6 +147,11 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 | Battery | Batterie | +, - |
 | Power supply AC-DC | Netzteil AC/DC | L, N, +, - |
 | Transformer 1-phase | Transformator einphasig | 1, 2, 3, 4 |
+| UPS | USV (unterbrechungsfreie Stromversorgung) | L, N, L', N' |
+| Rectifier | Gleichrichter (Netzteil-Block) | L1, L2, +, - |
+| Transformer 3-phase Dyn | Drehstromtransformator Dyn | 1U1, 2U1, 1U2, 2U2, 1U3, 2U3 |
+| Power supply 24 V DC 1-phase | Netzteil 24 V DC einphasig | L, N, +24V, 0V |
+| Power supply 24 V DC 3-phase | Netzteil 24 V DC dreiphasig | L1, L2, L3, +24V, 0V |
 
 ### 09 Measuring
 
@@ -131,6 +159,8 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 |---|---|---|
 | Voltmeter | Voltmeter | 1, 2 |
 | Ammeter | Amperemeter | 1, 2 |
+| Shunt | Messwiderstand (Shunt) | 1, 2 |
+| Display | Anzeige (Display) | +, - |
 
 ### 10 PLC
 
@@ -145,6 +175,18 @@ im Eintrag **Symbole**, je Kategorie ein Unterordner.
 
 PLC symbols carry the invisible attribute `SPS` (`CPU`, `DI`, `DO`, `AI`, `AO`); the pin name is the
 channel address (rename it in the reference, e.g. `I4.2`). This marks an object as a PLC for the PLC list. Further invisible attributes (edit with **Edit attributes**): `STATION` (controller), `PLATZ` (slot) and per channel `VPn_SYM` (symbol), `VPn_KOM` (comment).
+
+### 11 Installation
+
+| Name | Deutsch | Pins |
+|---|---|---|
+| One-way switch | Ausschalter | 1, 2 |
+| Two-way switch | Wechselschalter | 1, 2 |
+| Dimmer | Dimmer | 1, 2 |
+| Emergency lighting | Notbeleuchtung | 1, 2 |
+| Data outlet | Datendose | 1, 2 |
+| Distribution board | Verteiler | 1, 2 |
+| Cabinet light | Schaltschrankleuchte | 1, 2 |
 
 ### 13 Drives and starters
 
@@ -171,6 +213,11 @@ of the overload relay (same IND, e.g. `-F2`).
 | Safety relay 2-channel | Sicherheitsrelais 2-kanalig | A1 S11 S12 S21 S22 S33 S34, A2 |
 | Safety relay contact NO | Sicherheitsrelais Freigabekontakt | 13 14 (rename to 23 24 ...) |
 | Plug-in relay with socket | Steckrelais mit Sockel | A1, A2, 11, 12, 14 |
+| Light curtain | Lichtvorhang (Sicherheit) | L+, L-, OSSD1, OSSD2 |
+| Safety door switch 2-channel | Sicherheits-Türschalter 2-kanalig | 11, 12, 21, 22 |
+| Two-hand control | Zweihandbedienung | 13, 14, 23, 24 |
+| Safety PLC | Sicherheitssteuerung | L+, M, F-DI, F-DO |
+| Ethernet switch | Ethernet-Switch | P1, P2, P3, P4, 24V |
 
 ### 15 Sensors and field devices
 
@@ -188,6 +235,15 @@ of the overload relay (same IND, e.g. `-F2`).
 | Level switch NC | Füllstandsschalter, Öffner | 21, 22 |
 | Flow switch NO | Strömungswächter, Schließer | 13, 14 |
 | Flow switch NC | Strömungswächter, Öffner | 21, 22 |
+| PT100 sensor | Temperatursensor Pt100 | L+, L-, OUT |
+| Flow sensor | Durchflusssensor | L+, L-, OUT |
+| Encoder | Drehgeber | L+, L-, OUT |
+| Inductive sensor 3-wire | Induktiver Sensor 3-Draht | L+, L-, OUT |
+| Capacitive sensor 3-wire | Kapazitiver Sensor 3-Draht | L+, L-, OUT |
+| Ultrasonic sensor | Ultraschallsensor | L+, L-, OUT |
+| Level sensor | Füllstandssensor | L+, L-, OUT |
+| Thermocouple type K | Thermoelement Typ K | +, - |
+| Cabinet thermostat NC | Schaltschrank-Thermostat, Öffner | 11, 12 |
 
 Sensors are *main devices* (each is a part of its own). The wire colours BN / BK / BU are brown,
 black and blue (the usual 3-wire sensor cable).

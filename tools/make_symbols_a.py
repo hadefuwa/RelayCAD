@@ -280,6 +280,358 @@ s.line(-2.5, 0, 3.0, 0, dash=True)
 s.mask(-9.0, -5.0, "haupt", "-K")
 
 
+# ===============================================================
+# A4 Motors, drives and sources
+# ===============================================================
+C05, C08, C09, C11, C01 = ("05 Motors and drives", "08 Sources and transformers", "09 Measuring",
+                           "11 Installation", "01 Connections")
+C06 = "06 Passive components"
+
+
+def machine(name, de, label, sub, r=7.5, pins=("U1", "V1", "W1"), mask="-M", extra=None, ytop=10.0):
+    s = sym(name, C05, de)
+    s.circle(0, 0, r)
+    s.text(0, 1.5, label, 3.0)
+    if sub:
+        s.text(0, -2.5, sub, 2.2)
+    n = len(pins)
+    for i, nm in enumerate(pins):
+        x = (i - (n - 1) / 2.0) * 5.0
+        y0 = math.sqrt(r ** 2 - x ** 2)
+        s.line(x, ytop, x, y0)
+        s.pin(x, ytop, nm)
+    if extra:
+        extra(s)
+    s.mask(-r - 1.0, -r + 0.5, "haupt", mask)
+    return s
+
+
+machine("Servo motor", "Servomotor", "SM", "3~")
+machine("Stepper motor", "Schrittmotor", "SM", "step", pins=("A+", "A-", "B+", "B-"), r=9.0)
+
+
+def brake_ext(s):
+    s.rect(8.0, -2.5, 12.5, 2.5)
+    s.line(7.5, 0, 8.0, 0)
+    s.text(10.25, 0, "B", 2.0)
+
+
+machine("Brake motor 3-phase", "Bremsmotor 3-phasig", "M", "3~", extra=brake_ext)
+
+s = sym("Two-speed motor (Dahlander)", C05, "Dahlander-Motor (zwei Drehzahlen)")
+s.circle(0, 0, 8.5)
+s.text(0, 2.0, "M", 3.0); s.text(0, -2.0, "3~ 2Y", 2.2)
+for x, nm in ((-5.0, "1U"), (0.0, "1V"), (5.0, "1W")):
+    s.line(x, 10.0, x, math.sqrt(8.5 ** 2 - x ** 2)); s.pin(x, 10.0, nm)
+for x, nm in ((-5.0, "2U"), (0.0, "2V"), (5.0, "2W")):
+    s.line(x, -10.0, x, -math.sqrt(8.5 ** 2 - x ** 2)); s.pin(x, -10.0, nm)
+s.mask(-10.0, -7.0, "haupt", "-M")
+
+s = sym("Generator 1 phase", C05, "Generator einphasig")
+s.circle(0, 0, 6.0); s.text(0, 1.5, "G", 3.5); s.text(0, -2.5, "1~", 2.2)
+for x, nm in ((-2.5, "U1"), (2.5, "U2")):
+    s.line(x, 10.0, x, math.sqrt(36 - x * x)); s.pin(x, 10.0, nm)
+s.mask(-7.0, -6.0, "haupt", "-G")
+
+s = sym("UPS", C08, "USV (unterbrechungsfreie Stromversorgung)")
+s.rect(-7.5, -5.0, 7.5, 5.0)
+s.text(0, 1.5, "UPS", 2.8)
+s.line(-7.5, -1.0, 7.5, -1.0, dash=True)
+s.line(-3.0, 5.0, -3.0, 7.5); s.line(3.0, 5.0, 3.0, 7.5)
+s.line(-3.0, -5.0, -3.0, -7.5); s.line(3.0, -5.0, 3.0, -7.5)
+s.pin(-2.5, 7.5, "L"); s.pin(2.5, 7.5, "N"); s.pin(-2.5, -7.5, "L'"); s.pin(2.5, -7.5, "N'")
+s.mask(-8.5, -5.0, "haupt", "-G")
+
+s = sym("Rectifier", C08, "Gleichrichter (Netzteil-Block)")
+s.rect(-5.0, -5.0, 5.0, 5.0); s.line(-5.0, -5.0, 5.0, 5.0)
+s.text(-2.5, 2.5, "~", 2.5); s.text(2.5, -2.5, "=", 2.5)
+s.line(-2.5, 5.0, -2.5, 7.5); s.line(2.5, 5.0, 2.5, 7.5)
+s.line(-2.5, -5.0, -2.5, -7.5); s.line(2.5, -5.0, 2.5, -7.5)
+s.pin(-2.5, 7.5, "L1"); s.pin(2.5, 7.5, "L2"); s.pin(-2.5, -7.5, "+"); s.pin(2.5, -7.5, "-")
+s.mask(-6.0, -5.0, "haupt", "-T")
+
+s = sym("Transformer 3-phase Dyn", C08, "Drehstromtransformator Dyn")
+for i in range(3):
+    x = 10.0 * i
+    s.line(x, 12.5, x, 7.5); s.line(x, -7.5, x, -12.5)
+    s.circle(x, 4.0, 3.5); s.circle(x, -4.0, 3.5)
+    s.pin(x, 12.5, "1U%d" % (i + 1)); s.pin(x, -12.5, "2U%d" % (i + 1))
+s.text(-3.0, 0, "D", 2.0); s.text(-3.0, -8.0, "yn", 2.0)
+s.mask(-5.0, -10.0, "haupt", "-T")
+
+s = sym("Power supply 24 V DC 1-phase", C08, "Netzteil 24 V DC einphasig")
+s.rect(-7.5, -5.0, 7.5, 5.0); s.line(-7.5, -5.0, 7.5, 5.0)
+s.text(-3.5, 2.5, "~", 3.0); s.text(3.5, -2.5, "24V", 2.2)
+s.line(-2.5, 5.0, -2.5, 7.5); s.line(2.5, 5.0, 2.5, 7.5)
+s.line(-2.5, -5.0, -2.5, -7.5); s.line(2.5, -5.0, 2.5, -7.5)
+s.pin(-2.5, 7.5, "L"); s.pin(2.5, 7.5, "N"); s.pin(-2.5, -7.5, "+24V"); s.pin(2.5, -7.5, "0V")
+s.mask(-8.5, -5.0, "haupt", "-G")
+
+s = sym("Power supply 24 V DC 3-phase", C08, "Netzteil 24 V DC dreiphasig")
+s.rect(-10.0, -5.0, 10.0, 5.0); s.line(-10.0, -5.0, 10.0, 5.0)
+s.text(-5.0, 2.5, "3~", 2.5); s.text(5.0, -2.5, "24V", 2.2)
+for x, nm in ((-5.0, "L1"), (0.0, "L2"), (5.0, "L3")):
+    s.line(x, 5.0, x, 7.5); s.pin(x, 7.5, nm)
+for x, nm in ((-2.5, "+24V"), (2.5, "0V")):
+    s.line(x, -5.0, x, -7.5); s.pin(x, -7.5, nm)
+s.mask(-11.0, -5.0, "haupt", "-G")
+
+# ===============================================================
+# A5 Measuring and signalling
+# ===============================================================
+s = sym("Shunt", C09, "Messwiderstand (Shunt)")
+s.line(0, 7.5, 0, 4.0); s.line(0, -4.0, 0, -7.5)
+s.rect(-1.5, -4.0, 1.5, 4.0)
+s.line(1.5, 2.0, 4.0, 2.0); s.line(1.5, -2.0, 4.0, -2.0)
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-3.5, -5.0, "haupt", "-R")
+
+
+def lamp(name, de, code):
+    s = sym(name, C04, de)
+    s.line(0, 7.5, 0, 3.5); s.line(0, -3.5, 0, -7.5)
+    s.circle(0, 0, 3.5)
+    r = 3.5 * math.cos(math.radians(45))
+    s.line(-r, -r, r, r); s.line(-r, r, r, -r)
+    s.text(6.0, 0, code, 2.0)
+    s.pin(0, 7.5, "X1"); s.pin(0, -7.5, "X2"); s.mask(-4.5, -5.0, "haupt", "-H")
+
+
+lamp("Indicator lamp red", "Meldeleuchte rot (RD)", "RD")
+lamp("Indicator lamp green", "Meldeleuchte grün (GN)", "GN")
+lamp("Indicator lamp yellow", "Meldeleuchte gelb (YE)", "YE")
+lamp("Indicator lamp blue", "Meldeleuchte blau (BU)", "BU")
+lamp("Indicator lamp white", "Meldeleuchte weiß (WH)", "WH")
+
+s = sym("Beacon", C04, "Signalleuchte (Rundumleuchte)")
+s.line(0, 7.5, 0, 3.5); s.line(0, -3.5, 0, -7.5)
+s.circle(0, 0, 3.5)
+r = 3.5 * math.cos(math.radians(45))
+s.line(-r, -r, r, r); s.line(-r, r, r, -r)
+for a in (0, 90, 180, 270):
+    s.line(5.0 * math.cos(math.radians(a)), 5.0 * math.sin(math.radians(a)),
+           6.5 * math.cos(math.radians(a)), 6.5 * math.sin(math.radians(a)))
+s.pin(0, 7.5, "X1"); s.pin(0, -7.5, "X2"); s.mask(-8.0, -5.0, "haupt", "-H")
+
+s = sym("Panel siren", C04, "Sirene (Schaltplan)")
+s.line(0, 7.5, 0, 4.0); s.line(0, -4.0, 0, -7.5)
+s.poly([(-3.5, 4.0), (3.5, 4.0), (3.5, -1.0), (0, -4.0), (-3.5, -1.0)], closed=True)
+s.arc(0, 0, 6.0, 300, 60)
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-4.5, -5.0, "haupt", "-H")
+
+s = sym("Display", C09, "Anzeige (Display)")
+s.line(0, 7.5, 0, 5.0); s.line(0, -5.0, 0, -7.5)
+s.rect(-5.0, -5.0, 5.0, 5.0); s.text(0, 0, "888", 2.5)
+s.pin(0, 7.5, "+"); s.pin(0, -7.5, "-"); s.mask(-6.0, -5.0, "haupt", "-P")
+
+s = sym("Illuminated push-button NO", C02, "Leuchttaster, Schließer")
+contact_pole(s, 0, "13", "14"); head(s, 0, "push")
+s.line(-8.0, -1.5, -8.0, 1.5)
+s.circle(-9.5, 0, 1.5)
+s.line(-9.5 - 1.06, -1.06, -9.5 + 1.06, 1.06); s.line(-9.5 - 1.06, 1.06, -9.5 + 1.06, -1.06)
+s.line(-8.0, 0, -5.0, 0, dash=True)
+s.mask(-12.0, -5.0, "hilfs", "-S")
+
+# ===============================================================
+# A6 Sensors, safety and communication
+# ===============================================================
+def sensor3(name, de, c, mask="-B", body=None):
+    """Three-wire sensor in a box: +, - on the top and bottom pins, signal on the right."""
+    s = sym(name, c, de)
+    s.rect(-5.0, -5.0, 5.0, 5.0)
+    if body:
+        body(s)
+    s.line(0, 5.0, 0, 7.5); s.line(0, -5.0, 0, -7.5); s.line(5.0, 0, 7.5, 0)
+    s.pin(0, 7.5, "L+"); s.pin(0, -7.5, "L-"); s.pin(7.5, 0, "OUT", winkel=0.0)
+    s.mask(-6.0, -5.0, "haupt", mask)
+    return s
+
+
+def b_pt100(s):
+    s.rect(-2.0, -2.5, 2.0, 2.5); s.text(0, 0, "PT", 1.8)
+    s.line(-3.5, -3.5, 3.5, 3.5)
+
+
+def b_flow(s):
+    s.text(0, 0, "Q", 3.0)
+
+
+def b_enc(s):
+    s.circle(0, 0, 3.0); s.line(-3.0, 0, 3.0, 0); s.line(0, -3.0, 0, 3.0)
+
+
+def b_ind(s):
+    s.poly([(-3.0, 3.0), (3.0, 3.0), (3.0, -3.0), (-3.0, -3.0)], closed=True)
+    s.line(-3.0, 0, 3.0, 0)
+
+
+def b_cap(s):
+    s.line(-3.0, 1.0, 3.0, 1.0); s.line(-3.0, -1.0, 3.0, -1.0)
+
+
+def b_us(s):
+    s.arc(0, 0, 2.0, 300, 60); s.arc(0, 0, 3.5, 300, 60)
+
+
+sensor3("PT100 sensor", "Temperatursensor Pt100", C15, "-B", b_pt100)
+sensor3("Flow sensor", "Durchflusssensor", C15, "-B", b_flow)
+sensor3("Encoder", "Drehgeber", C15, "-B", b_enc)
+sensor3("Inductive sensor 3-wire", "Induktiver Sensor 3-Draht", C15, "-B", b_ind)
+sensor3("Capacitive sensor 3-wire", "Kapazitiver Sensor 3-Draht", C15, "-B", b_cap)
+sensor3("Ultrasonic sensor", "Ultraschallsensor", C15, "-B", b_us)
+sensor3("Level sensor", "Füllstandssensor", C15, "-B", lambda s: s.text(0, 0, "L", 3.0))
+
+s = sym("Thermocouple type K", C15, "Thermoelement Typ K")
+s.line(0, 7.5, 0, 2.0); s.line(0, -2.0, 0, -7.5)
+s.poly([(-3.0, 2.0), (0, -2.0), (3.0, 2.0)])
+s.text(5.0, 0, "K", 2.2)
+s.pin(0, 7.5, "+"); s.pin(0, -7.5, "-"); s.mask(-4.5, -5.0, "haupt", "-B")
+
+# safety
+s = sym("Light curtain", C14, "Lichtvorhang (Sicherheit)")
+s.rect(-7.5, -5.0, 7.5, 5.0)
+for x in (-5.0, -2.5, 0, 2.5, 5.0):
+    s.line(x, -3.0, x, 3.0, dash=True)
+s.text(0, 0, "", 1.0)
+s.line(-2.5, 5.0, -2.5, 7.5); s.line(2.5, 5.0, 2.5, 7.5)
+s.line(-2.5, -5.0, -2.5, -7.5); s.line(2.5, -5.0, 2.5, -7.5)
+s.pin(-2.5, 7.5, "L+"); s.pin(2.5, 7.5, "L-"); s.pin(-2.5, -7.5, "OSSD1"); s.pin(2.5, -7.5, "OSSD2")
+s.mask(-8.5, -5.0, "haupt", "-B")
+
+s = sym("Safety door switch 2-channel", C14, "Sicherheits-Türschalter 2-kanalig")
+for i, (a, b) in enumerate((("11", "12"), ("21", "22"))):
+    x = 5.0 * i
+    contact_pole(s, x, a, b, nc=True)
+gang(s, 0, 5.0)
+s.line(-1.25, 0, -5.0, 0, dash=True)
+s.poly([(-5.0, 2.0), (-5.0, -2.0), (-8.0, -2.0), (-8.0, 2.0)], closed=True)
+s.mask(-10.0, -5.0, "haupt", "-S")
+
+s = sym("Two-hand control", C14, "Zweihandbedienung")
+for i, (a, b) in enumerate((("13", "14"), ("23", "24"))):
+    x = 5.0 * i
+    contact_pole(s, x, a, b)
+gang(s, 0, 5.0)
+s.line(-1.25, 0, -5.0, 0, dash=True)
+s.line(-5.0, -1.5, -5.0, 1.5); s.line(-8.0, -1.5, -8.0, 1.5); s.line(-5.0, 0, -8.0, 0, dash=True)
+s.mask(-10.0, -5.0, "haupt", "-S")
+
+s = sym("Safety PLC", C14, "Sicherheitssteuerung")
+s.rect(-10.0, -5.0, 10.0, 5.0)
+s.text(0, 0, "F-CPU", 2.5)
+for x, nm in ((-5.0, "L+"), (5.0, "M")):
+    s.line(x, -5.0, x, -7.5); s.pin(x, -7.5, nm)
+for x, nm in ((-5.0, "F-DI"), (5.0, "F-DO")):
+    s.line(x, 5.0, x, 7.5); s.pin(x, 7.5, nm)
+s.mask(-11.0, -5.0, "haupt", "-A")
+
+# communication
+s = sym("Ethernet switch", C14, "Ethernet-Switch")
+s.rect(-10.0, -5.0, 10.0, 5.0); s.text(0, 0, "SW", 2.5)
+for i in range(4):
+    x = -7.5 + 5.0 * i
+    s.line(x, 5.0, x, 7.5); s.pin(x, 7.5, "P%d" % (i + 1))
+s.line(0, -5.0, 0, -7.5); s.pin(0, -7.5, "24V")
+s.mask(-11.0, -5.0, "haupt", "-A")
+
+
+def conn(name, de, n, pins_text):
+    s = sym(name, C01, de)
+    s.circle(0, 0, 3.0); s.text(0, 0, str(n), 2.0)
+    s.line(0, 3.0, 0, 5.0); s.line(0, -3.0, 0, -5.0)
+    s.pin(0, 5.0, "1"); s.pin(0, -5.0, "2")
+    s.mask(-4.5, -5.0, "haupt", "-X")
+
+
+conn("Fieldbus connector M8", "Feldbus-Steckverbinder M8", 8, "")
+conn("Fieldbus connector M12", "Feldbus-Steckverbinder M12", 12, "")
+conn("Fieldbus connector RJ45", "Feldbus-Steckverbinder RJ45", 45, "")
+
+# ===============================================================
+# A7 Installation and panel parts
+# ===============================================================
+def inst(name, de, mask, body, pins=("1", "2")):
+    s = sym(name, C11, de)
+    s.line(0, 7.5, 0, 3.5); s.line(0, -3.5, 0, -7.5)
+    body(s)
+    s.pin(0, 7.5, pins[0]); s.pin(0, -7.5, pins[1]); s.mask(-4.5, -5.0, "haupt", mask)
+    return s
+
+
+def sw_body(s):
+    s.circle(0, 3.5 - 3.5, 0.5)
+    s.line(0, 3.5, 0, 0)
+    s.line(0, 0, 2.5, -3.5)
+
+
+inst("One-way switch", "Ausschalter", "-S", lambda s: (s.line(0, 3.5, 0, 0), s.line(0, 0, 2.5, -3.0), s.line(0, -3.0, 0, -3.5)))
+inst("Two-way switch", "Wechselschalter", "-S", lambda s: (s.line(0, 3.5, 0, 0), s.line(0, 0, 2.5, -3.0), s.line(0, -3.0, 0, -3.5), s.line(2.5, 0, 4.0, 0)))
+inst("Dimmer", "Dimmer", "-S", lambda s: (s.rect(-3.0, -3.0, 3.0, 3.0), s.line(-3.0, -3.0, 3.0, 3.0), s.text(0, 0, "", 1)))
+inst("Emergency lighting", "Notbeleuchtung", "-E", lambda s: (s.circle(0, 0, 3.0), s.line(-2.1, -2.1, 2.1, 2.1), s.line(-2.1, 2.1, 2.1, -2.1), s.rect(-4.0, -4.0, 4.0, 4.0)))
+inst("Data outlet", "Datendose", "-X", lambda s: (s.rect(-3.0, -3.0, 3.0, 3.0), s.text(0, 0, "D", 2.5)))
+inst("Distribution board", "Verteiler", "-A", lambda s: (s.rect(-4.0, -3.5, 4.0, 3.5), s.line(-4.0, 3.5, 4.0, -3.5), s.line(-4.0, -3.5, 4.0, 3.5)))
+
+s = sym("Fuse terminal", C01, "Sicherungsklemme")
+s.line(0, 7.5, 0, 5.0); s.line(0, -5.0, 0, -7.5)
+s.rect(-2.0, -5.0, 2.0, 5.0); s.line(0, -4.0, 0, 4.0)
+s.circle(0, 5.0, 0.6); s.circle(0, -5.0, 0.6)
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-3.5, -5.0, "haupt", "-X")
+
+s = sym("Ground terminal", C01, "Schutzleiterklemme")
+s.line(0, 7.5, 0, 3.0); s.line(0, -3.0, 0, -7.5)
+s.rect(-2.0, -3.0, 2.0, 3.0)
+s.line(-3.0, 0, 3.0, 0); s.line(-2.0, -1.2, 2.0, -1.2); s.line(-1.0, -2.4, 1.0, -2.4)
+s.pin(0, 7.5, "PE1"); s.pin(0, -7.5, "PE2"); s.mask(-3.5, -5.0, "haupt", "-X")
+
+s = sym("Double-deck terminal", C01, "Doppelstockklemme")
+s.line(-2.5, 7.5, -2.5, 3.0); s.line(2.5, 7.5, 2.5, 3.0)
+s.line(-2.5, -3.0, -2.5, -7.5); s.line(2.5, -3.0, 2.5, -7.5)
+s.rect(-5.0, -3.0, 5.0, 3.0); s.line(-5.0, 0, 5.0, 0)
+s.pin(-2.5, 7.5, "1"); s.pin(2.5, 7.5, "2"); s.pin(-2.5, -7.5, "3"); s.pin(2.5, -7.5, "4")
+s.mask(-6.0, -5.0, "haupt", "-X")
+
+s = sym("Cable gland", C01, "Kabelverschraubung")
+s.line(0, 7.5, 0, 3.0); s.line(0, -3.0, 0, -7.5)
+s.rect(-3.0, -3.0, 3.0, 3.0); s.line(-3.0, -1.0, 3.0, -1.0); s.line(-3.0, 1.0, 3.0, 1.0)
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-4.5, -5.0, "haupt", "-X")
+
+s = sym("Fan", C05, "Lüfter")
+s.line(0, 7.5, 0, 5.0); s.line(0, -5.0, 0, -7.5)
+s.circle(0, 0, 5.0)
+for a in (90, 210, 330):
+    s.line(0, 0, 4.0 * math.cos(math.radians(a)), 4.0 * math.sin(math.radians(a)))
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-6.5, -5.0, "haupt", "-E")
+
+s = sym("Filter fan", C05, "Filterlüfter")
+s.line(0, 7.5, 0, 5.0); s.line(0, -5.0, 0, -7.5)
+s.circle(0, 0, 5.0)
+for a in (90, 210, 330):
+    s.line(0, 0, 4.0 * math.cos(math.radians(a)), 4.0 * math.sin(math.radians(a)))
+s.rect(-6.5, -6.5, 6.5, -5.2)
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-8.0, -5.0, "haupt", "-E")
+
+s = sym("Cabinet heater", C05, "Schaltschrankheizung")
+s.line(0, 7.5, 0, 5.0); s.line(0, -5.0, 0, -7.5)
+s.rect(-3.0, -5.0, 3.0, 5.0)
+s.poly([(-3.0, 3.0), (-1.5, 1.5), (0, 3.0), (1.5, 1.5), (3.0, 3.0)])
+s.poly([(-3.0, 0.0), (-1.5, -1.5), (0, 0.0), (1.5, -1.5), (3.0, 0.0)])
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-4.5, -5.0, "haupt", "-E")
+
+s = sym("Cabinet thermostat NC", C15, "Schaltschrank-Thermostat, Öffner")
+contact_pole(s, 0, "11", "12", nc=True)
+s.line(-1.25, 0, -3.0, 0, dash=True)
+s.poly([(-3.0, 3.0), (-6.0, 3.0), (-3.0, -3.0), (-6.0, -3.0)])
+s.text(-4.5, 0, "ϑ", 2.0)
+s.mask(-8.0, -5.0, "hilfs", "-B")
+
+s = sym("Cabinet light", C11, "Schaltschrankleuchte")
+s.line(0, 7.5, 0, 3.5); s.line(0, -3.5, 0, -7.5)
+s.circle(0, 0, 3.5)
+r = 3.5 * math.cos(math.radians(45))
+s.line(-r, -r, r, r); s.line(-r, r, r, -r)
+s.rect(-5.0, -5.0, 5.0, 5.0)
+s.pin(0, 7.5, "1"); s.pin(0, -7.5, "2"); s.mask(-6.0, -5.0, "haupt", "-E")
+
+
 def main():
     written = []
     seen = set()
@@ -292,6 +644,7 @@ def main():
     reg = []
     if os.path.exists(REGISTER):
         reg = json.load(open(REGISTER, encoding="utf-8"))
+    reg = [e for e in reg if os.path.exists(os.path.join(OUT, e["symbol"]))]    # drop entries of deleted files
     known = {e["symbol"] for e in reg}
     reg += [w for w in written if w["symbol"] not in known]
     reg.sort(key=lambda e: e["symbol"])
