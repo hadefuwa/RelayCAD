@@ -208,9 +208,12 @@ harness (wire bundle) report.
 
 New symbol folders (cylinders, valves with position boxes, pumps, filters, lines) built like
 the electrical sets, and a net type "fluid" so the electrical rule check skips them (M for
-the symbols, S for the net type). The IEC / ANSI symbol set switch (L) sits here too: a second
-set of the common symbols in ANSI style, a *Project properties* standard setting and a *swap
-symbols* command that keeps names and wiring.
+the symbols, S for the net type).
+
+**Decided: IEC only.** ANSI / IEEE 315 symbols, US device letters and ladder-style numbering are
+out of scope for now. If US customers become a target later, the way in is a per-project
+standard setting with ANSI looks stored as variants of the same devices, so lists and wiring do
+not change.
 
 ## Tutorials for the features
 
@@ -297,7 +300,7 @@ symbol in lesson 23.
 1. **Which manufacturers** for F1, and do you have the right to ship their data?
 2. **Which other ECAD format** for F2: a neutral one, or a specific tool you exchange with.
 3. **Multi-user:** is file locking enough, or do you need real-time editing?
-4. **Standards:** is IEC enough for cable sizing, or do you also need NEC tables?
+4. **Standards:** IEC only (decided); ANSI / NEC symbols and tables are left out. Open: is IEC 60364 enough for cable sizing.
 5. **Macros first:** do you want B1 before the symbol library (A), since macros are what you
    asked for by name? A can run alongside it: the symbols are drawing work, not program work.
 
@@ -314,7 +317,7 @@ symbol in lesson 23.
 | 1.14.0 | B6 to B10 |
 | 1.15.0 | E1 to E3 panel |
 | 1.16.0 | B4 systems and configurations, B5 scripting, B1 variants and macro projects |
-| 2.0.0 | F1 to F3, then G fluid power and IEC / ANSI sets |
+| 2.0.0 | F1 to F3, then G fluid power |
 
 ## Sources
 
