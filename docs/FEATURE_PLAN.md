@@ -297,6 +297,20 @@ Suggested order: write the lesson for each feature in the same release as the fe
 to 32 go with Phase A, and lesson 32 should be the first one a user meets after drawing their own
 symbol in lesson 23.
 
+## Build status (1.8.0, in progress, not released)
+
+Built and tested without a display (logic and file formats; no window has been opened for any of it):
+A1 to A8 (81 drawn symbols, symbol wizard), B1 (window macros; page macros and variants are the systems of B4),
+B2 to B10 except the open points below, C1 to C3, D1 (all five rules, each switchable), D2, D3, E1 to E3, F1 to F3
+(sheet locks are advice only, the neutral netlist is a RelayCAD XML), G (33 symbols, function class "fluid").
+Lessons 30 to 44 exist (lesson numbers follow build order, not the table below). Lessons 35 to 44 are menu-guided
+text steps that do not yet check what you did; there is no scripting lesson.
+
+Open or partial: table-of-contents lines in the PDF are not clickable; list exports follow the configuration but DXF
+and DWG do not; locks are not checked automatically when a sheet is opened; wire lengths are estimates; the cable
+tables are not verified against the standard; no separate "fluid" net type (the function class keeps fluid parts out
+of the electrical rules); no third-party ECAD format. The first real-window run of every new screen is still to do.
+
 ## Decisions I need from you
 
 1. **Which manufacturers** for F1, and do you have the right to ship their data?
