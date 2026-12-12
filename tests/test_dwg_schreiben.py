@@ -89,7 +89,8 @@ check(arten.count("line") >= 3, "Ellipse -> Linien")
 check(b.uebersprungen["DIMENSION"] == 1 and b.uebersprungen["IMAGE"] == 1, "Unbekanntes gezaehlt")
 check(b.ersetzt["ELLIPSE"] == 1 and b.ersetzt["MTEXT"] == 1 and b.ersetzt["LWPOLYLINE"] == 1, "Ersetzt gezaehlt")
 check("CD" in z.layers and z.layers["CD"] and "0" not in z.layers, "Layer uebertragen")
-check("nicht übernommen" in b.text() and "als Linien" in b.text(), "Berichtstext")
+_tr = __import__("relaycad.common.i18n", fromlist=["tr"]).tr
+check(_tr("msg.dwg.uebersprungen") in b.text() and _tr("msg.dwg.ersetzt") in b.text(), "Berichtstext")
 
 # fallback to the older format
 neu.fail_32 = True
@@ -99,7 +100,8 @@ neu.fail_32 = False
 
 # engine choice in cad_import
 txt = cad_import.dxf_doc_als_dwg_speichern(Doc(ents[:1]), "z.dwg")
-check(txt.startswith("ezdwg:") and "1 Elemente" in txt, "cad_import nutzt ezdwg")
+check(txt.startswith("ezdwg:") and _tr("msg.dwg.geschrieben", n=1, v="") .split("(")[0].strip() in txt,
+      "cad_import nutzt ezdwg")
 check(not hasattr(cad_import, "oda_verfuegbar"), "ODA entfernt")
 from relaycad.common import i18n
 for lang in ("de", "en", "es"):

@@ -10,6 +10,7 @@ the report ("uebersprungen") so the user can be told. The ezdwg calls are made t
 _aufruf(), which only passes the parameters the installed ezdwg version knows - so small API
 differences between ezdwg versions do not break the export.
 """
+from relaycad.common.i18n import tr
 import inspect
 import math
 from collections import Counter
@@ -30,11 +31,11 @@ class SchreibBericht:
         self.version = ""
 
     def text(self):
-        t = [f"{self.geschrieben} Elemente geschrieben ({self.version})"]
+        t = [tr("msg.dwg.geschrieben", n=self.geschrieben, v=self.version)]
         if self.ersetzt:
-            t.append("als Linien/Bögen: " + ", ".join(f"{k} {v}" for k, v in self.ersetzt.items()))
+            t.append(tr("msg.dwg.ersetzt") + ", ".join(f"{k} {v}" for k, v in self.ersetzt.items()))
         if self.uebersprungen:
-            t.append("nicht übernommen: " + ", ".join(f"{k} {v}" for k, v in self.uebersprungen.items()))
+            t.append(tr("msg.dwg.uebersprungen") + ", ".join(f"{k} {v}" for k, v in self.uebersprungen.items()))
         return "; ".join(t)
 
 
@@ -288,7 +289,7 @@ def dxf_doc_zu_dwg(doc, pfad, version="R2018"):
     try:
         import ezdwg
     except Exception as ex:
-        raise RuntimeError(f"ezdwg nicht verfügbar: {ex}")
+        raise RuntimeError(tr("msg.dwg.nicht_verfuegbar", ex=ex))
     ziel = VERSIONEN.get(str(version).upper(), "AC1032")
     letzter = None
     for v in ((ziel, "AC1015") if ziel != "AC1015" else ("AC1015",)):
@@ -306,4 +307,4 @@ def dxf_doc_zu_dwg(doc, pfad, version="R2018"):
             return bericht
         except Exception as ex:                              # try the older format once
             letzter = ex
-    raise RuntimeError(f"DWG-Export mit ezdwg fehlgeschlagen: {letzter}")
+    raise RuntimeError(tr("msg.dwg.fehlgeschlagen", ex=letzter))

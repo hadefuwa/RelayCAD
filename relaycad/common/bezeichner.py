@@ -44,7 +44,36 @@ def anzeige(name):
     if lang == "de":
         return name
     t = NAMEN.get(name)
-    return (t.get(lang) or t["en"]) if t else name
+    if t:
+        return t.get(lang) or t["en"]
+    return _symbolname(name)
+
+
+_ALTE_SYMBOLE = {
+    "Schütz": "Contactor", "Spule": "Coil", "Sicherung": "Fuse", "Sicherung 1pol": "Fuse 1-pole",
+    "Sicherung 1 pol": "Fuse 1-pole", "Sicherung 2pol": "Fuse 2-pole", "Sicherung 3pol": "Fuse 3-pole",
+    "Leistungsschalter": "Circuit breaker", "Motorschutzschalter": "Motor protection switch",
+    "Leitungsschutzschalter 1pol": "Circuit breaker 1-pole", "Hauptschalter 1p": "Main switch 1-pole",
+    "FI 1pol": "RCD 1-pole", "FI 3pol": "RCD 3-pole", "FI 1p": "RCD 1-pole",
+    "FI Schutzschalter 4pol": "RCD 4-pole", "CEE-Steckdose": "CEE socket", "Verbindung": "Connection",
+    "Elektroherd Allg": "Electric cooker", "Schriftkopf A3": "Title block A3",
+    "Schriftkkopf": "Title block", "Grenzen Blatt": "Sheet limits",
+    "Stromlaufplan Verbindungspunkt": "Schematic connection point",
+}
+
+
+def _symbolname(name):
+    """Library symbols carry German internal names ("Schütz", "Taster Öffner"); a text that is
+    exactly such a name is shown with the English name of the symbol file (blocks.anzeigename)."""
+    if not name or len(name) > 60:
+        return name
+    if name in _ALTE_SYMBOLE:                        # old names that have no symbol file any more
+        return _ALTE_SYMBOLE[name]
+    try:
+        from relaycad.model.blocks import anzeigename
+        return anzeigename(name)
+    except Exception:
+        return name
 
 
 def anzeige_text(text):
@@ -52,5 +81,5 @@ def anzeige_text(text):
     if not text or _sprache() == "de":
         return text
     if not any(k in text for k in NAMEN):            # cheap test before the regular expression
-        return text
+        return _symbolname(text) if "\n" not in text else text
     return _MUSTER.sub(lambda m: anzeige(m.group(0)), text)

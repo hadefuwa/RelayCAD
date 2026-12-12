@@ -584,7 +584,7 @@ def importiere_datei(pfad, layers):
     _r2007 = False
     if ext == ".dwg":
         if not EZDXF_OK:
-            raise RuntimeError("ezdxf ist nicht installiert (pip install ezdxf).")
+            raise RuntimeError(tr("msg.import.ezdxf_fehlt"))
         try:
             doc, erg.quelle = dwg_zu_dxf_doc(pfad)
         except RuntimeError as konv_fehler:
@@ -596,7 +596,7 @@ def importiere_datei(pfad, layers):
         _r2007 = erg.quelle == "ezdwg" and dwg_version(pfad) == "AC1021"
     else:
         if not EZDXF_OK:
-            raise RuntimeError("ezdxf ist nicht installiert (pip install ezdxf).")
+            raise RuntimeError(tr("msg.import.ezdxf_fehlt"))
         doc, hin = dxf_lesen(pfad)
         erg.hinweise += hin
         erg.quelle = "ezdxf"

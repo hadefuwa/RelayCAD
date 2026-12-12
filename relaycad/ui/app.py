@@ -7617,7 +7617,7 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
 
     def viewport_modus_starten(self):
         if not self._ist_layout():
-            self.status.set("Bitte zuerst ein Layout öffnen.")
+            self.status.set(tr("msg.layout.zuerst_oeffnen"))
             return
         self._viewport_modus = True
         self.letzter_punkt = None
