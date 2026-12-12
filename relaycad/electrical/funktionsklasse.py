@@ -18,8 +18,9 @@ MOTOR, LAST, MELDER, VERSORGUNG, ANTRIEB = "motor", "load", "indicator", "supply
 SPS, KLEMME, STECKER, ERDE, SENSOR = "plc", "terminal", "connector", "earth", "sensor"
 SICHERHEIT, MESSUNG, BAUTEIL, INSTALLATION, NETZWERK, SONSTIGE = (
     "safety", "measuring", "component", "installation", "network", "other")
+FLUID = "fluid"            # hydraulic and pneumatic parts (library folder 16): not part of the electrical rules
 KLASSEN = (SPULE, SCHUETZ, KONTAKT, SCHALTER, SCHUTZ, MOTOR, LAST, MELDER, VERSORGUNG, ANTRIEB, SPS, KLEMME,
-           STECKER, ERDE, SENSOR, SICHERHEIT, MESSUNG, BAUTEIL, INSTALLATION, NETZWERK, SONSTIGE)
+           STECKER, ERDE, SENSOR, SICHERHEIT, MESSUNG, BAUTEIL, INSTALLATION, NETZWERK, FLUID, SONSTIGE)
 
 # The classes a current path passes through (contacts, switches, protective devices, terminals, connectors)
 DURCHLASS = (KONTAKT, SCHALTER, SCHUTZ, KLEMME, STECKER, SICHERHEIT, SCHUETZ, ANTRIEB, VERSORGUNG)
@@ -65,6 +66,8 @@ def klasse(englisch, kategorie=""):
     n = re.sub(r"\s+1p$", "", n)                    # single-pole twins classify like their multi-pole original
     if kategorie in ("11",):
         return INSTALLATION
+    if kategorie == "16":                           # fluid power: valves are no coils, motors are no electric loads
+        return FLUID
     for rx, c in _UEBERSETZUNG:
         if rx.search(n):
             if c is None:

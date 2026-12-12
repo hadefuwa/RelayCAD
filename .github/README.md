@@ -110,7 +110,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Single-pole | overview and distribution-board symbols | ✅ | [ ] |
 | Panel layout | DIN rail and device footprints in real millimetres | ✅ | [ ] |
 | Floor plan | electrical installation and fire protection symbols | ✅ | [ ] |
-| Hydraulic and pneumatic symbols | | ⬜ | [ ] |
+| Hydraulic and pneumatic symbols | | 🟡 | [ ] |
 | Standard-specific symbol sets (IEC / ANSI switchable) | | ⬜ | [ ] |
 
 ### Checks and numbering

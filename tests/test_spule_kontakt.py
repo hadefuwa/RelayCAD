@@ -58,5 +58,8 @@ ct = place("13 Drives and starters/Overload relay contact NC.relayblock", "F2", 
 if ct is not None:
     check(b([(0, "S1", [cz, ct])]) == [], "overload relay contact pairs with the relay")
 check([x for x in pruefe([(0, "S1", [no("K9")])], netz_regeln=()) if "no coil or driving" in x.text] == [], "rule can be switched off")
+check(b([(0, "S1", [coil("Y1")])]) == [], "a valve coil without contact is fine (only relay coils K are checked)")
+fl = place("16 Fluid power/Valve 5_2 solenoid spring.relayblock", "Y1")
+check(b([(0, "S1", [fl, coil("Y1", 60)])]) == [], "fluid valve and its coil pair")
 check(P.REGEL_SPULE in P.ALLE_REGELN, "on by default")
 print("OK (%d Pruefungen)" % ok)

@@ -29,6 +29,7 @@
 - Neu: Lektion 32 "Die Regelprüfung" (Hilfe > Tutorials > Daten und Prüfungen) zu den Netzregeln der Projektprüfung.
 - Neu: Mehrstockklemmen: Projekt > Gewählte Klemmen stapeln macht gewählte Klemmen zu den Ebenen einer Klemme (gleiche Leiste und Nummer, Ebene E2, E3 ... im Kasten markiert). Die Projektprüfung meldet dieselbe Nummer auf verschiedenen Ebenen nicht als doppelt; die Klemmenliste führt die Ebene als "3 (E2)". Die Ebene wird in der Datei gespeichert.
 - Neu: Revisionswolke: Projekt > Revisionswolke um die Auswahl zeichnet eine Wolke um die gewählten Elemente und ein Dreieck mit dem letzten Index der Revisionstabelle (Projekteigenschaften).
+- Neu: **Fluidtechnik** (Ordner 16 Fluid power, 33 Symbole nach ISO 1219-1, nur IEC): Druckluft- und Hydraulikquellen, Filter, Druckregler, Wartungseinheit, Tank, Entlüftung, Verdichter, Hydropumpen, Hydro- und Druckluftmotor, Zylinder (einfach-, doppeltwirkend, gedämpft), Schwenkantrieb, 2/2-, 3/2-, 4/2-, 5/2- und 5/3-Wegeventile mit Magnet, Feder, Taster oder Rolle, Rückschlag-, Drossel-, Wechsel-, Zweidruck- und Druckbegrenzungsventil, Manometer. Die Funktionsklasse "fluid" nimmt sie aus den elektrischen Regeln der Projektprüfung heraus; Ventilspulen (Y...) gelten nicht mehr als Relaisspulen ohne Kontakt. Noch keine Lektion und keine eigene Netzart.
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)

@@ -63,6 +63,8 @@ for name, cat, want in (("NO contact", "02", F.KONTAKT), ("Coil", "04", F.SPULE)
                         ("Emergency stop", "02", F.SICHERHEIT), ("Light-emitting diode", "07", F.BAUTEIL),
                         ("Thermistor relay contact", "14", F.KONTAKT), ("Something odd", "99", F.SONSTIGE)):
     check(k(name, cat) == want, "%s -> %s (got %s)" % (name, want, k(name, cat)))
+check(F.klasse("Valve 5/2 solenoid spring", "16") == F.FLUID and F.klasse("Hydraulic motor", "16") == F.FLUID
+      and F.klasse("Motor 3 phase", "05") == F.MOTOR, "folder 16 is fluid power")
 check(F.klasse("") == F.SONSTIGE and F.klasse(None) == F.SONSTIGE, "empty name")
 
 tab = F.bibliothek_klassen()
@@ -78,6 +80,19 @@ ref.attribute["FUNKTION"] = "coil"
 check(F.klasse_von_referenz(ref, tab) == F.SPULE, "attribute FUNKTION wins")
 ref.attribute["FUNKTION"] = "nonsense"
 check(F.klasse_von_referenz(ref, tab) == F.KONTAKT, "unknown attribute value is ignored")
+
+import glob
+import json
+fluid_namen = [json.load(open(f, encoding="utf-8"))["block"]["name"]
+               for f in glob.glob(os.path.join(ROOT, "symbols", "16 Fluid power", "*.relayblock"))]
+check(len(fluid_namen) >= 30 and all(tab[n] == F.FLUID for n in fluid_namen), "every fluid power symbol has the class fluid")
+ventil = place("16 Fluid power/Valve 5_2 solenoid spring.relayblock", 0, 0, "Q1")
+zyl = place("16 Fluid power/Double-acting cylinder.relayblock", 60, 0, "M1")
+pa, pb = pin(ventil, "A"), pin(zyl, "A")
+fluid_nets = [draht(pa, (pa[0], pa[1] + 10)), draht((pa[0], pa[1] + 10), (pb[0], pa[1] + 10)), draht((pb[0], pa[1] + 10), pb)]
+check([b for b in pruefe([(0, "S1", [ventil, zyl] + fluid_nets)]) if b.stufe != "hinweis"
+       and ("protective" in b.text or "rated voltage" in b.text or "no contact" in b.text or "no coil" in b.text)] == [],
+      "a fluid circuit raises no electrical rule findings")
 
 # ---- rule 4
 def feeder(with_breaker, with_overload=False, x=0.0):

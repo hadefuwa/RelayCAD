@@ -273,3 +273,45 @@ in the device or parts list; type the designation into the attribute `DEV`. Wiri
   can simply be placed in any sub-folder of `symbols/` as `*.relayblock` files
   (**Blocks > Save block as file...**), but regenerating deletes the category sub-folders first,
   so keep your own symbols in your own block folder or add them to the script.
+
+### 16 Fluid power
+
+Hydraulic and pneumatic symbols after ISO 1219-1 (IEC only). Valves are rows of position boxes; the box that
+holds the ports is the rest position. Pneumatic energy is a hollow triangle, hydraulic a filled one. These parts
+are ignored by the electrical rules of the project check (they have the function class *fluid*).
+
+| Name | Deutsch | Pins |
+|---|---|---|
+| Air service unit | Wartungseinheit | 2, 1 |
+| Check valve | Rückschlagventil | 1, 2 |
+| Compressor | Verdichter | P, S |
+| Double-acting cylinder cushioned | Zylinder, doppeltwirkend, Endlagendämpfung | A, B |
+| Double-acting cylinder | Zylinder, doppeltwirkend | A, B |
+| Dual-pressure valve | Zweidruckventil (UND) | A, B, X |
+| Exhaust | Entlüftung | R |
+| Filter | Filter | 2, 1 |
+| Hydraulic motor | Hydromotor | A, T |
+| Hydraulic pump fixed | Hydropumpe, konstant | P, S |
+| Hydraulic pump variable | Hydropumpe, verstellbar | P, S |
+| Hydraulic supply | Hydraulikquelle | P |
+| Pneumatic motor | Druckluftmotor | A, T |
+| Pneumatic supply | Druckluftquelle | P |
+| Pressure gauge | Manometer | P |
+| Pressure regulator | Druckregler | 2, 1 |
+| Pressure relief valve | Druckbegrenzungsventil | P, T |
+| Rotary actuator | Schwenkantrieb | A, B |
+| Shuttle valve | Wechselventil (ODER) | A, B, X |
+| Single-acting cylinder | Zylinder, einfachwirkend (Federrückstellung) | A |
+| Tank | Behälter | T |
+| Throttle valve adjustable | Drosselventil, einstellbar | 2, 1 |
+| Throttle valve | Drosselventil | 2, 1 |
+| Valve 2_2 NC solenoid spring | Wegeventil 2/2, in Ruhe gesperrt, Magnet, Feder | P, A |
+| Valve 2_2 NO solenoid spring | Wegeventil 2/2, in Ruhe offen, Magnet, Feder | P, A |
+| Valve 3_2 NC pushbutton spring | Wegeventil 3/2, in Ruhe gesperrt, Handtaster, Feder | A, P, R |
+| Valve 3_2 NC roller lever spring | Wegeventil 3/2, in Ruhe gesperrt, Rollenhebel, Feder | A, P, R |
+| Valve 3_2 NC solenoid spring | Wegeventil 3/2, in Ruhe gesperrt, Magnet, Feder | A, P, R |
+| Valve 3_2 NO solenoid spring | Wegeventil 3/2, in Ruhe offen, Magnet, Feder | A, P, R |
+| Valve 4_2 solenoid spring | Wegeventil 4/2, Magnet, Feder | A, B, P, R |
+| Valve 5_2 double solenoid | Wegeventil 5/2, zwei Magnete (Impulsventil) | A, B, R, P, S |
+| Valve 5_2 solenoid spring | Wegeventil 5/2, Magnet, Feder | A, B, R, P, S |
+| Valve 5_3 closed centre solenoid spring | Wegeventil 5/3, Mittelstellung gesperrt, Magnet, Feder | A, B, R, P, S |

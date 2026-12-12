@@ -189,7 +189,7 @@ def schutz_befunde(elemente, tabelle=None):
 def spulen_befunde(blaetter, einbauorte=None, tabelle=None):
     """Rule 5: coils and contacts that do not pair up. A relay contact needs a driving device with the same
     identifier (coil, contactor, protective device, drive, PLC ... anything that is not itself a contact) in the same
-    installation location; a coil (relay coil, not a contactor) needs at least one contact with its identifier.
+    installation location; a relay coil (designation K..., not a contactor or a valve coil) needs at least one contact with its identifier.
     Elements without a numbered identifier are left to the open-pin and identifier checks. blaetter: [(index, name, elements)].
     -> [(blatt_index, blatt_name, REGEL_SPULE, {"art", "ind"}, (x, y))] with art 'kontakt' or 'spule'."""
     from relaycad.electrical import funktionsklasse as F
@@ -212,7 +212,7 @@ def spulen_befunde(blaetter, einbauorte=None, tabelle=None):
                 continue
             else:
                 treiber.add(key)
-                if c == F.SPULE:
+                if c == F.SPULE and ind.lstrip("-+=").upper().startswith("K"):      # relay coils only (valve and brake coils drive no contacts)
                     spulen.setdefault(key, []).append((idx, name, el))
     out = []
     for key, liste in kontakte.items():

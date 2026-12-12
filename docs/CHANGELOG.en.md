@@ -29,6 +29,7 @@
 - New: lesson 32 "The rule check" (Help > Tutorials > Data and checks) for the net rules of the project check.
 - New: multi-level terminals: Project > Stack selected terminals turns the selected terminals into the levels of one terminal (same strip and number, level mark E2, E3 ... in the box). The project check does not report the same number on different levels as a duplicate; the terminal list shows the level as "3 (E2)". The level is saved in the file.
 - New: revision cloud: Project > Revision cloud around the selection draws a cloud around the selected elements and a triangle with the last index of the revision table (project properties).
+- New: **fluid power** (folder 16 Fluid power, 33 symbols after ISO 1219-1, IEC only): compressed-air and hydraulic sources, filter, pressure regulator, service unit, tank, exhaust, compressor, hydraulic pumps, hydraulic and pneumatic motors, cylinders (single-acting, double-acting, cushioned), rotary actuator, 2/2, 3/2, 4/2, 5/2 and 5/3 directional valves with solenoid, spring, push button or roller, check, throttle, shuttle, dual-pressure and pressure relief valves, pressure gauge. The function class "fluid" keeps them out of the electrical rules of the project check; valve coils (Y...) no longer count as relay coils without a contact. No lesson and no separate net type yet.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
