@@ -2440,10 +2440,13 @@ class PruefungDialog(tk.Toplevel):
     """Non-modal result list of the project check. Double click = jump to
     the location (callback springen(befund))."""
 
-    def __init__(self, parent, befunde, springen, neu_pruefen=None):
+    def __init__(self, parent, befunde, springen, neu_pruefen=None, regeln=None, aktive_regeln=()):
+        """regeln: [(rule key, label)] shown as check boxes (net rules); neu_pruefen then gets the tuple of the
+        ticked keys. aktive_regeln: the keys ticked at the start."""
         super().__init__(parent)
         self._springen = springen
         self._neu = neu_pruefen
+        self._regel_vars = {}
         self._befunde = []
         self.title(tr("dlg.pr.titel"))
         self.transient(parent)
@@ -2463,6 +2466,14 @@ class PruefungDialog(tk.Toplevel):
         sb.pack(side=tk.LEFT, fill=tk.Y)
         self.tree.bind("<Double-1>", lambda e: self._los())
         self.tree.bind("<Return>", lambda e: self._los())
+        if regeln:
+            rf = ttk.Frame(self, padding=(10, 0, 10, 4))
+            rf.pack(fill=tk.X)
+            ttk.Label(rf, text=tr("dlg.pr.regeln")).pack(side=tk.LEFT, padx=(0, 6))
+            for key, label in regeln:
+                v = tk.BooleanVar(value=key in aktive_regeln)
+                self._regel_vars[key] = v
+                ttk.Checkbutton(rf, text=label, variable=v, command=self._aktualisieren).pack(side=tk.LEFT, padx=4)
         bf = ttk.Frame(self, padding=(10, 0, 10, 10))
         bf.pack(fill=tk.X)
         ttk.Button(bf, text=tr("dlg.pr.neu"), command=self._aktualisieren).pack(side=tk.LEFT)
@@ -2491,7 +2502,10 @@ class PruefungDialog(tk.Toplevel):
 
     def _aktualisieren(self):
         if self._neu:
-            self.befunde_setzen(self._neu())
+            if self._regel_vars:
+                self.befunde_setzen(self._neu(tuple(k for k, v in self._regel_vars.items() if v.get())))
+            else:
+                self.befunde_setzen(self._neu())
 
     def _kopieren(self):
         from relaycad.electrical.pruefung import bericht_text

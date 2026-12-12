@@ -14,6 +14,7 @@
 - New: import an I/O list (Project > Import I/O list): CSV or Excel (.xlsx) with address, symbol and comment. PLC modules already on the sheet get symbol and comment (only changed channels are touched, a second import changes nothing); for channels without a module RelayCAD places matching modules from the library. The PLC list reads the values.
 - New: terminal strip from template (Project > Terminal strip from template): built-in templates (power, 24 V, motor feeder ...), own templates from a selection, reserve terminals (type RES) and numbering. Stacked terminals are still open.
 - New: function classes for symbols (coil, contact, switch, protective device, motor, load, indicator, supply, drive, PLC, terminal, connector, sensor ...), derived from the name and the library group; the block attribute FUNKTION overrides them. New net rule in the project check: a motor, drive or load with no protective device in its feeder (warning; paths that leave the sheet through a cross reference are not judged).
+- New: the net rules of the project check can be switched on and off one by one in the check dialog.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)

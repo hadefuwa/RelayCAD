@@ -3,6 +3,10 @@
 
 NEU = {
     "de": {
+        "dlg.pr.regeln": "Netzregeln:",
+        "dlg.pr.regel.kurzschluss": "Kurzschluss",
+        "dlg.pr.regel.ausgang": "Ausgang an Ausgang",
+        "dlg.pr.regel.schutz": "Schutzeinrichtung",
         "pr.netz.schutz": "Ohne Schutzeinrichtung im Abgang: {ind}.",
         "menu.projekt.kvorl": "Klemmenleiste aus Vorlage ...",
         "dlg.kvorl.titel": "Klemmenleiste aus Vorlage",
@@ -127,6 +131,10 @@ NEU = {
         "msg.schnapp.zurueck": "Schnappschuss zurückgeholt; der vorherige Stand ist als Schnappschuss gesichert.",
     },
     "en": {
+        "dlg.pr.regeln": "Net rules:",
+        "dlg.pr.regel.kurzschluss": "Short circuit",
+        "dlg.pr.regel.ausgang": "Output to output",
+        "dlg.pr.regel.schutz": "Protective device",
         "pr.netz.schutz": "No protective device in the feeder of {ind}.",
         "menu.projekt.kvorl": "Terminal strip from template ...",
         "dlg.kvorl.titel": "Terminal strip from template",
@@ -251,6 +259,10 @@ NEU = {
         "msg.schnapp.zurueck": "Snapshot restored; the previous state is saved as a snapshot.",
     },
     "es": {
+        "dlg.pr.regeln": "Reglas de red:",
+        "dlg.pr.regel.kurzschluss": "Cortocircuito",
+        "dlg.pr.regel.ausgang": "Salida a salida",
+        "dlg.pr.regel.schutz": "Dispositivo de protección",
         "pr.netz.schutz": "Sin dispositivo de protección en la salida de {ind}.",
         "menu.projekt.kvorl": "Regleta desde plantilla ...",
         "dlg.kvorl.titel": "Regleta desde plantilla",
@@ -375,6 +387,10 @@ NEU = {
         "msg.schnapp.zurueck": "Instantánea restaurada; el estado anterior está guardado como instantánea.",
     },
     "fr": {
+        "dlg.pr.regeln": "Règles de réseau :",
+        "dlg.pr.regel.kurzschluss": "Court-circuit",
+        "dlg.pr.regel.ausgang": "Sortie sur sortie",
+        "dlg.pr.regel.schutz": "Dispositif de protection",
         "pr.netz.schutz": "Aucun dispositif de protection dans le départ de {ind}.",
         "menu.projekt.kvorl": "Bornier à partir d'un modèle ...",
         "dlg.kvorl.titel": "Bornier à partir d'un modèle",

@@ -14,6 +14,7 @@
 - Neu: I/O-Liste importieren (Projekt > I/O-Liste importieren): CSV oder Excel (.xlsx) mit Adresse, Symbol und Kommentar. Vorhandene SPS-Baugruppen des Blatts erhalten Symbol und Kommentar (nur geänderte Kanäle werden angefasst, ein zweiter Import ändert nichts), für Kanäle ohne Baugruppe legt RelayCAD passende Baugruppen aus der Bibliothek an. Die SPS-Liste liest die Werte.
 - Neu: Klemmenleiste aus Vorlage (Projekt > Klemmenleiste aus Vorlage): eingebaute Vorlagen (Netz, 24 V, Motorabgang ...), eigene Vorlagen aus einer Auswahl, Reserveklemmen (Typ RES) und Nummerierung. Gestapelte Klemmen sind noch offen.
 - Neu: Funktionsklassen für Symbole (Spule, Kontakt, Schalter, Schutzgerät, Motor, Last, Melder, Versorgung, Antrieb, SPS, Klemme, Steckverbinder, Sensor ...), aus dem Namen und der Bibliotheksgruppe abgeleitet; das Blattattribut FUNKTION überschreibt sie. Neue Netzregel in der Projektprüfung: Motor, Antrieb oder Last ohne Schutzeinrichtung im Abgang (Warnung; Wege über Querverweise werden nicht beurteilt).
+- Neu: Die Netzregeln der Projektprüfung lassen sich im Prüfdialog einzeln ein- und ausschalten.
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)

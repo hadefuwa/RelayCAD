@@ -12954,8 +12954,13 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
     # ========================================================
     # Project check
     # ========================================================
-    def _pruefung_ausfuehren(self):
+    def _pruefung_ausfuehren(self, regeln=None):
+        """regeln: the net rules to run (potentiale.ALLE_REGELN keys); None = those last chosen in the dialog."""
         from relaycad.electrical.pruefung import pruefe
+        from relaycad.electrical import potentiale
+        if regeln is None:
+            regeln = getattr(self, "_netz_regeln", potentiale.ALLE_REGELN)
+        self._netz_regeln = tuple(regeln)
         from relaycad.electrical import vorplanung
         infos, indizes = self._zeichnungsblaetter_einlesen()
         if infos is None:
@@ -12963,6 +12968,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         return pruefe([(i, inf.name, inf.elemente)
                        for i, inf in zip(indizes, infos)],
                       {i: inf.einbauort for i, inf in zip(indizes, infos)},
+                      netz_regeln=self._netz_regeln,
                       vorplanung=vorplanung.plan_lesen(self.projekt.daten))
 
     def projekt_pruefen(self):
@@ -12972,7 +12978,10 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         if not self._blatt_sichern():
             return
         befunde = self._pruefung_ausfuehren()
-        PruefungDialog(self.root, befunde, self._zu_befund, self._pruefung_ausfuehren)
+        from relaycad.electrical import potentiale
+        PruefungDialog(self.root, befunde, self._zu_befund, self._pruefung_ausfuehren,
+                       regeln=[(k, tr("dlg.pr.regel." + k)) for k in potentiale.ALLE_REGELN],
+                       aktive_regeln=self._netz_regeln)
 
     def _zu_befund(self, b):
         if not self.blatt_wechseln(b.blatt):
