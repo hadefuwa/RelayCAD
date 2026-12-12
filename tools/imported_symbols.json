@@ -1,0 +1,57 @@
+[
+ {
+  "source": "QElectroTech elements (via FaseCAD)",
+  "source_file": "10_electric/05_iec_60617_cuadros/01_contactos/contacto_na_temporizado_conexion.elmt",
+  "commit": "7d2d831",
+  "author": "Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).",
+  "licence": "CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)",
+  "element_uuid": "{e5f74427-cf7c-495a-a4fa-a9356632f225}",
+  "source_id": null,
+  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit",
+  "symbol": "02 Contacts and switches/NO contact on-delay.relayblock"
+ },
+ {
+  "source": "QElectroTech elements (via FaseCAD)",
+  "source_file": "10_electric/05_iec_60617_cuadros/01_contactos/contacto_na_temporizado_desconexion.elmt",
+  "commit": "7d2d831",
+  "author": "Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).",
+  "licence": "CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)",
+  "element_uuid": "{b5ad500d-f0a8-40b7-b353-ac78338fd575}",
+  "source_id": null,
+  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit",
+  "symbol": "02 Contacts and switches/NO contact off-delay.relayblock"
+ },
+ {
+  "source": "QElectroTech elements (via FaseCAD)",
+  "source_file": "10_electric/05_iec_60617_cuadros/01_contactos/contacto_nc_temporizado_conexion.elmt",
+  "commit": "7d2d831",
+  "author": "Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).",
+  "licence": "CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)",
+  "element_uuid": "{21d78e76-6220-4957-8f45-3e2eb6341612}",
+  "source_id": null,
+  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit",
+  "symbol": "02 Contacts and switches/NC contact on-delay.relayblock"
+ },
+ {
+  "source": "QElectroTech elements (via FaseCAD)",
+  "source_file": "10_electric/05_iec_60617_cuadros/01_contactos/contacto_nc_temporizado_desconexion.elmt",
+  "commit": "7d2d831",
+  "author": "Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).",
+  "licence": "CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)",
+  "element_uuid": "{2834c60e-4ca9-466b-a44d-4a65c2484eeb}",
+  "source_id": null,
+  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit",
+  "symbol": "02 Contacts and switches/NC contact off-delay.relayblock"
+ },
+ {
+  "source": "QElectroTech elements (via FaseCAD)",
+  "source_file": "10_electric/05_iec_60617_cuadros/06_mando/pulsador_na_nc.elmt",
+  "commit": "7d2d831",
+  "author": "Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules).",
+  "licence": "CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)",
+  "element_uuid": "{c8c777ec-c591-414f-9bfc-4f405b610cdf}",
+  "source_id": null,
+  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit",
+  "symbol": "02 Contacts and switches/NO+NC push-button switch.relayblock"
+ }
+]

@@ -168,7 +168,7 @@ misses real duplicates with different names (RCCB against RCD). Read the list; u
 | FaseCAD `10_electric/91_en_60617` (912) | not run | | | The standard's building blocks, almost all without pins. Parts to draw with, not devices |
 | Schematico (`994201e`), three hand-coded files | 185 | 17 (routing helpers) | 130 / 31 / 24 | Good: contacts, relays, protection, terminals, controls, motors, sensors, and 81 installation-plan symbols. Their own style differs from ours (round contact dots, rounded corners drawn square), so they need a style pass. 14 have pins off the grid. Names are German with the English name made from the id |
 
-Nothing from this has been added to `symbols/`. The converted sets are in
+First promotion (12 December 2026, via `tools/promote_symbols.py`): five FaseCAD symbols went into `symbols/02 Contacts and switches`: NO and NC contacts with on-delay and off-delay, and the NO+NC push-button. Their credits are in `symbols/THIRD_PARTY_SYMBOLS.md` (shipped with the app) and `tools/imported_symbols.json`. Everything else in staging is still unreviewed and not in `symbols/`. The converted sets are in
 `C:\Users\Adefu\OneDrive\Documents\ECAD_research\_staging\` (`05_iec_60617_cuadros` and
 `schematico`; open each `preview.html`).
 
