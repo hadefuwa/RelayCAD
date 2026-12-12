@@ -1,6 +1,12 @@
 # Changes
 
-## 1.8.1 (in progress, not released)
+## 1.8.1 (RelayCAD)
+- New: a small jump is drawn where wires cross without being connected (on by default, Electrical menu).
+- New: wire numbers sit centred in the line, which is broken around them, and move along the wire rather than sit on a crossing or jump.
+- New: right-click a wire number to lock or unlock it; locked numbers are kept by renumbering and not used again.
+- Fixed: a wire ending on the centre of a junction is connected to it, also for wire numbers.
+- Fixed: Height and Angle in Properties are translated; changing the display setting redraws at once.
+- Changed: the tutorial explains the numbers under a coil; the contact mirror is described as an option.
 - New: the block browser bar has a row of quick buttons above the search field with the eight symbols you placed most recently or use most (kept on this computer only).
 - Fixed: the cable table for installation method E held the values for two loaded conductors and rated three-phase cables 5 to 9 % too high. Check cross-sections calculated with method E in 1.8.0 again.
 - Fixed: busbar taps placed before 1.8.0 are one net too, without placing them again.

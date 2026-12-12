@@ -1,6 +1,12 @@
 # Änderungen
 
-## 1.8.1 (in Arbeit, noch nicht veröffentlicht)
+## 1.8.1 (RelayCAD)
+- Neu: Wo sich Leitungen ohne Verbindung kreuzen, wird ein kleiner Sprung gezeichnet (standardmäßig an, Menü Elektro).
+- Neu: Leitungsnummern sitzen mittig in der Linie, die dort unterbrochen ist, und weichen Kreuzungen und Sprüngen entlang der Leitung aus.
+- Neu: Leitungsnummern per Rechtsklick sperren und entsperren; gesperrte Nummern bleiben beim Neunummerieren und werden nicht neu vergeben.
+- Behoben: Eine Leitung, die im Mittelpunkt einer Verbindung endet, ist angeschlossen, auch bei den Leitungsnummern.
+- Behoben: Höhe und Winkel in den Eigenschaften sind übersetzt; eine geänderte Anzeigeeinstellung wird sofort neu gezeichnet.
+- Geändert: Das Tutorial erklärt die Zahlen unter einer Spule; der Kontaktspiegel ist als Option beschrieben.
 - Neu: Die Blockbrowser-Leiste hat über dem Suchfeld eine Reihe Schnellwahltasten mit den acht zuletzt oder am häufigsten platzierten Symbolen (nur auf diesem Rechner gespeichert).
 - Behoben: Die Kabeltabelle für Verlegeart E enthielt die Werte für zwei belastete Leiter und bewertete Drehstromkabel 5 bis 9 % zu hoch. Mit Verlegeart E in 1.8.0 berechnete Querschnitte erneut prüfen.
 - Behoben: Auch vor 1.8.0 gesetzte Sammelschienenabgänge sind ein Netz, ohne neu gesetzt zu werden.
