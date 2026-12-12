@@ -13,6 +13,7 @@ tool tips) have none.
 """
 
 import os
+import re
 import sys
 import time
 import math
@@ -1327,17 +1328,9 @@ class Wm:
             w, h = groesse.split("x")
             self._kt_geo_gesetzt = (int(w), int(h))
         if pos:
-            teile = []
-            aktuell = ""
-            for ch in pos:
-                if ch in "+-" and aktuell:
-                    teile.append(aktuell)
-                    aktuell = ch
-                else:
-                    aktuell += ch
-            teile.append(aktuell)
+            teile = re.findall(r"[+-]-?\d+", pos)      # like Tk, "+-7" is a negative position
             if len(teile) >= 2:
-                x, y = int(teile[0].replace("+", "")), int(teile[1].replace("+", ""))
+                x, y = int(teile[0].lstrip("+")), int(teile[1].lstrip("+"))
                 self._kt_pos_gesetzt = (x, y)
         self._kt_geometrie_angewandt()
         self._kt_layout_planen()
