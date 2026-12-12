@@ -75,6 +75,7 @@ from relaycad.ui.schaltschrank_ui import SchaltschrankMixin
 from relaycad.ui.drahtliste_ui import DrahtlisteMixin
 from relaycad.ui.katalog_ui import KatalogMixin
 from relaycad.ui.neutral_ui import NeutralMixin
+from relaycad.ui.sperren_ui import SperrenMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
@@ -314,7 +315,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1522,6 +1523,8 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_projekt.add_command(label=tr("menu.projekt.katteil"), command=self.katalogteil_waehlen)
         m_projekt.add_command(label=tr("menu.projekt.netz_export"), command=self.netzliste_exportieren)
         m_projekt.add_command(label=tr("menu.projekt.netz_vergleich"), command=self.netzliste_vergleichen)
+        m_projekt.add_command(label=tr("menu.projekt.sperren"), command=self.sperren_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.kopie_vergleich"), command=self.blatt_mit_kopie_vergleichen)
         m_projekt.add_command(label=tr("menu.projekt.sys"), command=self.systeme_dialog)
         m_projekt.add_command(label=tr("menu.projekt.konf"), command=self.konfiguration_dialog)
         m_projekt.add_command(label=tr("menu.projekt.uebers"), command=self.uebersetzen_dialog)

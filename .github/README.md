@@ -162,7 +162,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Command line with aliases, relative and exact coordinates | ✅ | [ ] |
 | Interface languages: English, German, Spanish, French | ✅ | [ ] |
 | Built-in tutorials (1 and 2, the 18-lesson PLC controls series, then the 9-lesson CAD tools series; a third series for new features is planned) | ✅ | [ ] |
-| Import from or export to other ECAD formats | ⬜ | [ ] |
+| Import from or export to other ECAD formats | 🟡 | [ ] |
 | Multi-user editing of one project | ⬜ | [ ] |
 
 ### Gaps found by comparing with EPLAN, SOLIDWORKS Electrical and SkyCAD
