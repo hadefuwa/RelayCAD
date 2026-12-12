@@ -73,3 +73,18 @@ fake = types.SimpleNamespace(
 D.VerwendungenDialog.springen(fake, types.SimpleNamespace(y=0, type="2"))
 check(sprung == ["e2"] and fa.projekt.aktiv == 1, f"Sprung: {sprung}")
 print("dialog ok:", ok)
+
+# changing the Display of a placed device must redraw it (resolved-children cache)
+import json
+pfad = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                    "symbols", "04 Coils and actuators", "Coil.relayblock")
+with open(pfad, encoding="utf-8") as fh:
+    blk = json.load(fh)["block"]
+ref = A.CadApp._dict_zu_element(t, {"typ": "block", "x": 0, "y": 0, "block_name": blk["name"],
+                                    "elemente": blk["elemente"], "attribute": {"IND": "K1"}})
+spiegel = lambda: next(e for e in ref.aufgeloest() if isinstance(e, core.ElektroMaske)).spiegel
+ref.geraet_maske().spiegel = "liste"
+check(spiegel() == "liste", "Anzeige: Liste")
+ref.geraet_maske().spiegel = "unten"
+check(spiegel() == "unten", "Anzeige: Kontaktspiegel wird sofort neu gezeichnet")
+print("cache ok:", ok)

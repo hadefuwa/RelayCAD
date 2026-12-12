@@ -3626,7 +3626,10 @@ class BlockReferenz(Element):
                tuple((a, tuple(p), tuple(o) if isinstance(o, (tuple, list)) else o)
                      for a, p, o in self.kontakte),
                self.sp_dx, self.sp_dy, self.gespiegelt,
-               tuple(sorted((k, tuple(v)) for k, v in self.text_versatz.items())))
+               tuple(sorted((k, tuple(v)) for k, v in self.text_versatz.items())),
+               # device settings changed in the dialog (Display, main/auxiliary, single-pole)
+               tuple((m.spiegel, m.rolle, m.einpolig, m.pole)
+                     for m in self.elemente if isinstance(m, ElektroMaske)))
         if self._cache is not None and self._cache[0] == sig:
             return self._cache[1]
         out = []

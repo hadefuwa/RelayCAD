@@ -262,12 +262,12 @@ def l23(w):
          ziel=lambda: t._rect_menue("menu.einfuegen"))
     w.info(("Main and auxiliary devices", "Haupt- und Hilfsgeräte"),
            ("Devices with the same IND belong together: the main device shows the sheets of its auxiliary "
-            "devices in REF (that is the contact mirror you saw under coils), and each auxiliary device "
+            "devices in REF (those are the numbers you saw under coils), and each auxiliary device "
             "shows the main one. A device with several contacts is built as several auxiliary devices, "
             "one per contact. A variant is another look of the same device, for example a socket in four "
             "orientations.",
             "Geräte mit gleichem IND gehören zusammen: Das Hauptgerät zeigt in REF die Blätter seiner "
-            "Hilfsgeräte (das ist der Kontaktspiegel, den du unter Spulen gesehen hast), und jedes "
+            "Hilfsgeräte (das sind die Zahlen, die du unter Spulen gesehen hast), und jedes "
             "Hilfsgerät zeigt das Hauptgerät. Ein Gerät mit mehreren Kontakten besteht aus mehreren "
             "Hilfsgeräten, eines je Kontakt. Eine Variante ist ein anderes Aussehen desselben Geräts, "
             "etwa eine Steckdose in vier Ausrichtungen."))

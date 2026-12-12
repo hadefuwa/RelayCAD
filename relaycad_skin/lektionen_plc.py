@@ -459,20 +459,18 @@ def l5(w):
                    2, (s1.x, s1.y - 15, k1.x, s1.y), "leitung")
     w.auswahl()
     w.info(("Contacts know their coil", "Kontakte kennen ihre Spule"),
-           ("Both parts are called K1, so RelayCAD links them. Look under the coil: the small list of "
-            "contacts there is the contact mirror. RelayCAD draws it by itself; you never place those "
-            "contacts, and there is nothing to delete. It shows every contact of K1 and where it sits, "
-            "sheet and column, so you can find them without searching. To change it, double-click the "
-            "coil and use Display: Reference list shows only the sheet references, Contact mirror below "
-            "keeps the list. The emergency stop S0 and the stop button S2 are normally closed: "
-            "wire-break safe, the circuit drops out if a wire fails.",
-            "Beide Teile heißen K1, deshalb verknüpft RelayCAD sie. Sieh unter die Spule: Die kleine "
-            "Kontaktliste dort ist der Kontaktspiegel. RelayCAD zeichnet ihn selbst; diese Kontakte setzt "
-            "du nie, und es gibt nichts zu löschen. Er zeigt jeden Kontakt von K1 und wo er liegt, Blatt "
-            "und Spalte, damit du nicht suchen musst. Zum Ändern doppelklicke die Spule und nutze "
-            "Darstellung: Referenzliste zeigt nur die Blattverweise, Kontaktspiegel unten behält die "
-            "Liste. Not-Aus S0 und Aus-Taster S2 sind Öffner: drahtbruchsicher, der Stromkreis fällt bei "
-            "einem Leitungsfehler ab."),
+           ("Both parts are called K1, so RelayCAD links them. The small numbers in brackets are the "
+            "links: under the coil, the sheets where its contacts are; at the contact, the sheet where "
+            "its coil is. RelayCAD writes them by itself. If you would rather see every contact listed "
+            "under the coil, double-click the coil and set Display to Contact mirror below. The "
+            "emergency stop S0 and the stop button S2 are normally closed: wire-break safe, the circuit "
+            "drops out if a wire fails.",
+            "Beide Teile heißen K1, deshalb verknüpft RelayCAD sie. Die kleinen Zahlen in Klammern sind "
+            "diese Verknüpfungen: unter der Spule die Blätter ihrer Kontakte, am Kontakt das Blatt "
+            "seiner Spule. RelayCAD schreibt sie selbst. Willst du lieber jeden Kontakt unter der Spule "
+            "aufgelistet sehen, doppelklicke die Spule und stelle Darstellung auf Kontaktspiegel unten. "
+            "Not-Aus S0 und Aus-Taster S2 sind Öffner: drahtbruchsicher, der Stromkreis fällt bei einem "
+            "Leitungsfehler ab."),
            ziel=lambda: t._rect_mm(spalte[-1].rahmen()[0] - 4, spalte[-1].rahmen()[1] - 40,
                                    spalte[-1].rahmen()[2] + 30, spalte[-1].rahmen()[3] + 2, pad=4))
     w.ende(("A latching circuit", "Eine Selbsthalteschaltung"),
@@ -590,11 +588,11 @@ def l6(w):
            ziel=lambda: t._rect_mm(*timer[1].rahmen(), pad=8))
     w.info(("Contacts and coils across sheets", "Kontakte und Spulen über Blätter hinweg"),
            ("Look at the contact K1 here: its reference names the sheet and column of the K1 coil on the "
-            "other sheet, and that coil's contact list now includes this contact. Open the Start/stop "
+            "other sheet, and the numbers under that coil now include this sheet. Open the Start/stop "
             "sheet and see it. Wherever you draw a device with the same name, RelayCAD keeps both sides "
             "in step.",
             "Sieh dir den Kontakt K1 hier an: Seine Referenz nennt Blatt und Spalte der Spule K1 auf dem "
-            "anderen Blatt, und deren Kontaktliste enthält jetzt diesen Kontakt. Öffne das Blatt "
+            "anderen Blatt, und die Zahlen unter jener Spule nennen jetzt auch dieses Blatt. Öffne das Blatt "
             "Start/Stopp und sieh nach. Überall, wo du ein Gerät mit demselben Namen zeichnest, hält "
             "RelayCAD beide Seiten im Takt."),
            ziel=lambda: t._rect_mm(*timer[0].rahmen(), pad=8))
@@ -615,12 +613,12 @@ def l7(w):
     w.intro(("Lesson 7: forward and reverse", "Lektion 7: Rechts- und Linkslauf"),
             ("Two contactors, one motor. K2 swaps two phases to turn it the other way, and an electrical "
              "interlock makes sure K1 and K2 can never be on together. On the way you duplicate a device "
-             "with Ctrl+D, see what the contact mirror under a coil is for, number the wires and run the "
+             "with Ctrl+D, see what the numbers under a coil are for, number the wires and run the "
              "project check. About twenty minutes.",
              "Zwei Schütze, ein Motor. K2 vertauscht zwei Phasen für die Gegenrichtung, und eine "
              "elektrische Verriegelung verhindert, dass K1 und K2 zugleich anziehen. Unterwegs "
-             "duplizierst du ein Gerät mit Strg+D, siehst, wofür der Kontaktspiegel unter einer Spule da "
-             "ist, nummerierst die Leitungen und startest die Projektprüfung. Etwa zwanzig Minuten."))
+             "duplizierst du ein Gerät mit Strg+D, siehst, wofür die Zahlen unter einer Spule da "
+             "sind, nummerierst die Leitungen und startest die Projektprüfung. Etwa zwanzig Minuten."))
     w.projekt()
     w.blatt("Forward/reverse", "Rechts/Links")
     w.blockleiste()
@@ -670,30 +668,29 @@ def l7(w):
             "zuerst anzieht, öffnet den Weg zum anderen. Verlasse dich nie nur auf die Taster-"
             "Verriegelung: Die Schütze müssen sich selbst gegenseitig sperren."),
            ziel=lambda: t._rect_mm(130, c1[1].y - 20, 185, c1[0].y + 10, pad=10))
-    w.info(("What the list under a coil is", "Was die Liste unter einer Spule ist"),
-           ("Under each coil RelayCAD shows its contact mirror: every contact that carries the coil's name, "
-            "here the power contact, the interlock contact and later the seal-in contacts, each with the "
-            "sheet and column where it sits. You did not draw it and you do not need to do anything with "
-            "it. It is a checklist: if a contact you expect is missing, you forgot to draw it or "
-            "misnamed it. To hide it, double-click the coil and set Display to Reference list; to move "
-            "it, select the coil and drag the yellow grip.",
-            "Unter jeder Spule zeigt RelayCAD ihren Kontaktspiegel: jeden Kontakt, der den Namen der "
-            "Spule trägt, hier den Leistungskontakt, den Verriegelungskontakt und später die "
-            "Selbsthaltekontakte, jeweils mit Blatt und Spalte. Du hast ihn nicht gezeichnet und musst "
-            "nichts damit tun. Er ist eine Checkliste: Fehlt ein erwarteter Kontakt, hast du ihn nicht "
-            "gezeichnet oder falsch benannt. Zum Ausblenden doppelklicke die Spule und stelle Darstellung "
-            "auf Referenzliste; zum Verschieben wähle die Spule und ziehe den gelben Griff."),
+    w.info(("What the numbers under a coil are", "Was die Zahlen unter einer Spule sind"),
+           ("They say on which sheets this contactor's contacts are. Someone fault-finding asks \"when "
+            "K1 pulls in, what else changes?\" and can turn straight to those pages. You did not type "
+            "them and you do not maintain them. For more detail, double-click a coil and set Display to "
+            "Contact mirror below: it then lists each contact with its pin numbers. That is the contact "
+            "mirror, worth having on large drawings that get printed.",
+            "Sie sagen, auf welchen Blättern die Kontakte dieses Schützes liegen. Wer einen Fehler "
+            "sucht, fragt \"Was ändert sich noch, wenn K1 anzieht?\" und kann direkt diese Blätter "
+            "aufschlagen. Du hast sie nicht getippt und musst sie nicht pflegen. Für mehr Details "
+            "doppelklicke eine Spule und stelle Darstellung auf Kontaktspiegel unten: Dann steht jeder "
+            "Kontakt mit seinen Anschlussnummern darunter. Das ist der Kontaktspiegel, nützlich bei "
+            "großen Zeichnungen, die ausgedruckt werden."),
            ziel=lambda: t._rect_mm(c2[1].rahmen()[0] - 4, c2[1].rahmen()[1] - 40,
                                    c2[1].rahmen()[2] + 30, c2[1].rahmen()[3] + 2, pad=4))
     w.info(("Find every use of a device", "Alle Verwendungen eines Geräts finden"),
-           ("The contact mirror only lists contacts from the coil's side. To see every place a device "
+           ("The numbers under a coil only give sheets. To see every place a device "
             "is used, from any part, right-click it and choose Show all uses. Try it on K1: a list opens "
             "with the coil, the power contact and the interlock contact, each with its sheet and "
             "column. Double-click a row, or press Enter, to jump there; the list stays open so you can "
             "step through the uses, and it switches sheet for you. It works the same on a contact "
             "or on a motor, and it matches by device tag, so a misspelled tag shows up as a part that "
             "is missing from the list.",
-            "Der Kontaktspiegel listet Kontakte nur von der Spule aus. Um jede Stelle zu sehen, an der "
+            "Die Zahlen unter einer Spule nennen nur Blätter. Um jede Stelle zu sehen, an der "
             "ein Gerät vorkommt, von jedem Teil aus, klicke es mit der rechten Maustaste an und wähle "
             "Alle Verwendungen anzeigen. Probiere es an K1: Es öffnet sich eine Liste mit Spule, "
             "Leistungskontakt und Verriegelungskontakt, jeweils mit Blatt und Spalte. Ein Doppelklick "
