@@ -1,5 +1,7 @@
 import os, sys, tempfile, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stub  # noqa: F401
 from relaycad.model import konfiguration as K, systeme as S
 
 n = [0, 0]
@@ -67,4 +69,15 @@ with tempfile.TemporaryDirectory() as t:
     except S.SystemFehler: ok("bad raises", True)
     S.loeschen(p)
     ok("deleted", not os.path.exists(p))
+# the list and CSV exports follow the active configuration too (they filter with _konfig_filtern)
+import types
+from relaycad.ui.systeme_ui import SystemeMixin
+h = types.SimpleNamespace(projekt=types.SimpleNamespace(daten=d, blaetter=[types.SimpleNamespace(datei=f) for f in dateien]))
+h._konfig_indizes = lambda ind: SystemeMixin._konfig_indizes(h, ind)
+infos = ["i0", "i1", "i2", "i3"]
+d["konfiguration"]["aktiv"] = "Basic"
+ok("export filter keeps the active sheets and their numbers", SystemeMixin._konfig_filtern(h, infos, [0, 1, 2, 3]) == (["i0", "i2", "i3"], [0, 2, 3]))
+d["konfiguration"]["aktiv"] = ""
+ok("export filter without configuration keeps all", SystemeMixin._konfig_filtern(h, infos, [0, 1, 2, 3]) == (infos, [0, 1, 2, 3]))
+ok("export filter passes a read error on", SystemeMixin._konfig_filtern(h, None, None) == (None, None))
 print("%d checks, %d failed" % tuple(n)); sys.exit(1 if n[1] else 0)

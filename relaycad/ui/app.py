@@ -13432,7 +13432,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                                        title=tr("msg.doku.csv_titel"))
         if not ziel:
             return
-        infos, indizes = self._zeichnungsblaetter_einlesen()
+        infos, indizes = self._konfig_filtern(*self._zeichnungsblaetter_einlesen())   # active configuration only
         if infos is None:
             return
         programm = os.path.dirname(TB.program_folder())
@@ -13490,7 +13490,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             return
         if not self._blatt_sichern():
             return
-        infos, indizes = self._zeichnungsblaetter_einlesen()
+        infos, indizes = self._konfig_filtern(*self._zeichnungsblaetter_einlesen())   # active configuration only
         if infos is None:
             return
         programm = os.path.dirname(TB.program_folder())

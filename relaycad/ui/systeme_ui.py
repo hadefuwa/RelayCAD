@@ -217,6 +217,15 @@ class SystemeMixin:
         ttk.Button(bf, text=tr("dlg.vorplan.ok"), command=ok).pack(side="right")
         fuellen()
 
+    def _konfig_filtern(self, infos, indizes):
+        """(infos, indizes) of _zeichnungsblaetter_einlesen() reduced to the sheets of the active configuration; the
+        sheet numbers (the indices) stay what they are."""
+        if infos is None:
+            return infos, indizes
+        erlaubt = set(self._konfig_indizes(indizes))
+        paare = [(b, i) for b, i in zip(infos, indizes) if i in erlaubt]
+        return [b for b, _i in paare], [i for _b, i in paare]
+
     def _konfig_indizes(self, indizes):
         """`indizes` reduced to the sheets of the active configuration."""
         p = self.projekt
