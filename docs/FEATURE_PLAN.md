@@ -1,5 +1,7 @@
 # Plan: electrical CAD features still to build
 
+> Where to look for each item (which open project has it, which file, which licence): see [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md).
+
 This plan covers every ⬜ row of the *Electrical CAD feature list* in
 [`.github/README.md`](../.github/README.md), plus the gaps found by comparing RelayCAD with
 EPLAN Electric P8, SOLIDWORKS Electrical and SkyCAD Electrical. **Electrical engineering comes

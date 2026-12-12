@@ -1,0 +1,560 @@
+Coils	coil	
+Coils	coil_on	
+Coils	coil_off	
+Coils	valve	
+Contacts	no	
+Contacts	nc	
+Contacts	co	
+Contacts	main3	
+Contacts	main1	
+Contacts	ol_nc	
+Contacts	no_on	
+Contacts	nc_on	
+Contacts	no_off	
+Contacts	nc_off	
+Contacts	main4	
+Switches	pb_no	
+Switches	pb_nc	
+Switches	estop	
+Switches	sel	
+Switches	prox	
+Switches	limit	
+Switches	limit_nc	
+Switches	sel_nc	
+Switches	key_no	
+Switches	pressure_no	
+Switches	temp_nc	
+Switches	level_no	
+Switches	disc3	
+Switches	transmitter	
+Switches	ptc	
+Protection	fuse	
+Protection	cb1	
+Protection	cb3	
+Protection	mps3	
+Protection	ol3	
+Protection	cb2	
+Protection	cb4	
+Protection	rcd4	
+Protection	fuse3	
+Protection	spd	
+Loads	motor3	
+Loads	motor1	
+Loads	lamp	
+Loads	luminaire	
+Loads	horn	
+Loads	psu	
+Loads	trafo	
+Loads	motor_dc	
+Loads	brake	
+Loads	heater	
+Loads	vfd	
+Loads	softstarter	
+Loads	socket	
+Loads	socket3	
+Loads	heater3	
+Loads	ammeter	
+Loads	voltmeter	
+Loads	ct	
+Loads	kwh3	
+Loads	kwh3_ct	
+Loads	battery	
+Loads	pv	
+Loads	hybrid_inverter	
+Loads	mppt	
+Loads	inverter_charger	
+Loads	actuator	
+Terminals	term	
+Terminals	term_pe	
+Terminals	term_n	
+Terminals	term_4	
+Terminals	term_disc	
+Terminals	term_fuse	
+Plugs	plug_pair	
+Plugs	plug_m	
+Plugs	plug_f	
+Plc	plc_in	
+Plc	plc_out	
+Plc	plc_ai	
+Plc	plc_ao	
+Potentials	pot_l1	
+Potentials	pot_l2	
+Potentials	pot_l3	
+Potentials	pot_n	
+Potentials	pot_pe	
+Potentials	pot_24	
+Potentials	pot_0v	
+Potentials	pot	
+Potentials	ground	
+Protection	earth_electrode	
+Potentials	intr	
+Passive	res	
+Passive	cap	
+Semiconductors	diode	
+Semiconductors	led	
+Passive	inductor	
+Passive	varistor	
+Passive	potentiometer	
+Passive	cap_pol	
+Semiconductors	zener	
+Semiconductors	photodiode	
+Semiconductors	npn	
+Semiconductors	pnp	
+Semiconductors	nmos	
+Semiconductors	thyristor	
+Semiconductors	triac	
+Passive	ntc	
+Passive	ldr	
+Semiconductors	optocoupler	
+Semiconductors	bridge_rect	
+Installation	inst_switch	
+Installation	inst_switch2	
+Installation	inst_dimmer	
+Installation	inst_push	
+Installation	inst_lamp	
+Installation	inst_luminaire	
+Installation	inst_socket2	
+Installation	inst_junction	
+Installation	inst_motion	
+Installation	inst_board	
+BlackBox	box1	
+BlackBox	box2	
+BlackBox	box4	
+BlackBox	devbox	
+BlackBox	devconn	
+BlackBox	plcbox_di8	
+BlackBox	plcbox_do8	
+SingleLine	sl_cb	
+SingleLine	sl_contactor	
+SingleLine	sl_fuse	
+SingleLine	sl_motor	
+SingleLine	sl_trafo	
+SingleLine	sl_fuse_switch	
+SingleLine	sl_meter	
+SingleLine	sl_inverter	
+SingleLine	sl_pv	
+SingleLine	sl_battery	
+Nfpa	nfpa_coil	
+Nfpa	nfpa_no	
+Nfpa	nfpa_nc	
+Nfpa	nfpa_pb_no	
+Nfpa	nfpa_pb_nc	
+Nfpa	nfpa_ol	
+Nfpa	nfpa_lamp	
+Nfpa	nfpa_notc	
+Nfpa	nfpa_ncto	
+Nfpa	nfpa_ls_no	
+Nfpa	nfpa_ls_nc	
+Nfpa	nfpa_ss	
+Nfpa	nfpa_fuse	
+Nfpa	nfpa_cb3	
+Nfpa	nfpa_disc3	
+Nfpa	nfpa_motor	
+Nfpa	nfpa_sol	
+Nfpa	nfpa_tr_coil	
+Nfpa	nfpa_ol_nc	
+Nfpa	nfpa_main3	
+Fluid	fl_pump	
+Fluid	fl_cylinder	
+Fluid	fl_valve42	
+Fluid	fl_filter	
+Fluid	fl_gauge	
+Fluid	fl_tank	
+Fluid	fl_source	
+Fluid	fl_silencer	
+Fluid	fl_throttle	
+Fluid	fl_valve52	
+Fluid	fl_cylinder_sa	
+Fluid	fl_shutoff	
+Fluid	fl_regulator	
+Fluid	fl_compressor	
+Fluid	fl_receiver	
+Fluid	fl_dryer	
+Fluid	fl_lubricator	
+Fluid	fl_coupling	
+Process	pid_vessel	
+Process	pid_pump	
+Process	pid_valve	
+Process	pid_control_valve	
+Process	pid_motor_valve	
+Process	pid_flow_meter	
+Process	pid_connection	
+Process	pid_check_valve	
+Process	pid_heat_exchanger	
+Process	pid_heat_pump	
+Process	pid_buffer	
+Process	pid_instrument	
+Coils	coil_ac	
+Coils	coil_fast	
+Coils	coil_latched	
+Coils	coil_latching	
+Coils	coil_led	
+Coils	coil_resonance	
+Coils	coil_thermal	
+Coils	coil_indicator	
+Coils	coil_flashing	
+Coils	coil_suppressor	
+Coils	coil_remanence	
+Coils	coil_polarized	
+Coils	coil_ac_resistant	
+Coils	coil_on_off	
+Coils	coil_clock	
+Coils	relay_overvoltage	
+Coils	relay_undervoltage	
+Coils	coil_motor_operator	
+Measuring	relay_grid_protection	
+Coils	counter_pulse	
+Coils	counter_preset	
+Coils	counter_reset	
+Loads	clutch	
+Loads	solenoid	
+Contacts	no_early	
+Contacts	no_late	
+Contacts	nc_early	
+Contacts	nc_late	
+Contacts	no_pass	
+Contacts	no_pass_rel	
+Contacts	no_pass_both	
+Contacts	co_mbb	
+Contacts	co_pass	
+Contacts	co_on	
+Contacts	co_off	
+Contacts	co_on_off	
+Contacts	no_on_off	
+Contacts	nc_on_off	
+Contacts	clock_no	
+Contacts	clock_nc	
+Contacts	counter_no	
+Contacts	counter_nc	
+Contacts	counter_cam_no	
+Contacts	counter_cam_nc	
+Contacts	main3_nc	
+Contacts	main3_trip	
+Contacts	main3_semi	
+Switches	man_no	
+Switches	man_nc	
+Switches	man_no_m	
+Switches	man_nc_m	
+Switches	pb_no_m	
+Switches	pb_nc_m	
+Switches	pull_no	
+Switches	pull_nc	
+Switches	pull_no_m	
+Switches	pull_nc_m	
+Switches	key_nc	
+Switches	key_no_m	
+Switches	key_nc_m	
+Switches	pb_key_no_m	
+Switches	pb_key_nc_m	
+Switches	estop_no	
+Switches	estop_turn_no	
+Switches	estop_turn_nc	
+Switches	estop_pull_no	
+Switches	estop_pull_nc	
+Switches	estop_key_no	
+Switches	estop_key_nc	
+Switches	sel_no_m	
+Switches	sel_nc_m	
+Switches	foot_no	
+Switches	foot_nc	
+Switches	counter_sw_no	
+Switches	counter_sw_nc	
+Switches	thermo_no	
+Switches	thermo_nc	
+Switches	pressure_nc	
+Switches	flow_no	
+Switches	flow_nc	
+Switches	gasflow_no	
+Switches	gasflow_nc	
+Switches	level_nc	
+Switches	cam_no	
+Switches	cam_nc	
+Switches	roller_no	
+Switches	roller_nc	
+Switches	camprof_no	
+Switches	camprof_nc	
+Switches	sel_no_pa	
+Switches	sel_no_pb	
+Switches	sel_nc_pa	
+Switches	sel_nc_pb	
+Switches	sel_no_m_pd	
+Switches	sel_nc_m_pd	
+Switches	sel3_no_sr_off	
+Switches	sel3_nc_sr_off	
+Switches	sel3_no_ret_off	
+Switches	sel3_nc_ret_off	
+Switches	sel3_no_m_off	
+Switches	sel3_nc_m_off	
+Switches	sel3_no_sr_mid	
+Switches	sel3_nc_sr_mid	
+Switches	sel3_no_sr_mm	
+Switches	sel3_nc_sr_mm	
+Switches	sel3_no_m	
+Switches	sel3_nc_m	
+Switches	co_cam	
+Switches	co_roller	
+Switches	co_camprof	
+Switches	co_man	
+Switches	co_inter	
+Switches	isol1	
+Switches	isol2	
+Switches	isol3	
+Switches	isol1_lock	
+Switches	isol2_lock	
+Switches	isol3_lock	
+Switches	swdisc1	
+Switches	swdisc2	
+Switches	swdisc3	
+Switches	swdisc1_trip	
+Switches	swdisc2_trip	
+Switches	swdisc3_trip	
+Switches	main_sw1	
+Switches	main_sw2	
+Sensors	prox_ind3	
+Sensors	prox_cap3	
+Sensors	prox_mag	
+Sensors	touch3	
+Sensors	photo_retro3	
+Sensors	photo_retro4	
+Sensors	photo_diffuse3	
+Sensors	photo_diffuse4	
+Sensors	photo_rx3	
+Sensors	photo_rx4	
+Sensors	prox_ind2	
+Sensors	prox_cap2	
+Sensors	touch2	
+Sensors	photo_tx	
+Sensors	photo_thru3	
+Sensors	photo_thru4	
+Protection	cb1_tm	
+Protection	cb2_tm	
+Protection	cb3_tm	
+Protection	mcb1	
+Protection	mcb2	
+Protection	rcd1	
+Protection	rcd2	
+Protection	rcd3	
+Protection	fuse2	
+Protection	fuse_hbc1	
+Protection	fuse_hbc2	
+Protection	fuse_hbc3	
+Protection	fuse_sw1	
+Protection	fuse_sw2	
+Protection	fuse_sw3	
+Protection	fuse_disc1	
+Protection	fuse_disc2	
+Protection	fuse_disc3	
+Protection	fuse_swdisc1	
+Protection	fuse_swdisc2	
+Protection	fuse_swdisc3	
+Protection	fuse_mcb1	
+Protection	fuse_mcb2	
+Protection	fuse_mcb3	
+Protection	ol1	
+Protection	ol2	
+Protection	olm1	
+Protection	olm2	
+Protection	olm3	
+Loads	lamp_flash	
+Loads	lamp_trafo	
+Loads	beacon	
+Loads	siren	
+Loads	buzzer	
+Loads	motor_dc_shunt	
+Loads	motor_ec	
+Loads	motor1_2	
+Loads	motor1_series	
+Loads	motor1_aux	
+Loads	fan1	
+Loads	motor3_6	
+Loads	motor3_series	
+Loads	motor3_slip	
+Loads	motor3_linear	
+Loads	fan3	
+Loads	fan3_6	
+Measuring	ammeter_reactive	
+Measuring	varmeter	
+Measuring	freqmeter	
+Measuring	voltmeter_diff	
+Measuring	salinity_meter	
+Measuring	tachometer	
+Measuring	pf_meter	
+Measuring	phase_meter	
+Measuring	wavemeter	
+Measuring	thermometer	
+Measuring	wattmeter	
+Measuring	ohmmeter	
+Measuring	galvanometer	
+Measuring	wattmeter_rec	
+Measuring	watt_var_rec	
+Measuring	hour_meter	
+Measuring	ah_meter	
+Measuring	wh_meter	
+Measuring	varh_meter	
+Measuring	wh_uni	
+Measuring	wh_from	
+Measuring	wh_to	
+Measuring	wh_from_to	
+Measuring	wh_multi	
+Measuring	wh_excess	
+Measuring	wh_tx	
+Measuring	wh_slave	
+Measuring	wh_slave_print	
+Measuring	wh_maxdem	
+Measuring	wh_maxrec	
+Measuring	ct_2core	
+Measuring	ct_2wind	
+Power	psu_dcac	
+Power	psu_dcdc	
+Power	psu_bidir	
+Power	rect_bridge	
+Power	rect_b	
+Power	rect_c	
+Power	rect_d	
+Power	trafo1_var	
+Power	trafo1_screen	
+Power	trafo1_ct	
+Power	trafo1_taps	
+Power	trafo_3w	
+Power	autotrafo1	
+Power	autotrafo1_var	
+Power	trafo3	
+Power	trafo3_dd	
+Power	trafo3_yy	
+Power	trafo3_dy	
+Power	trafo3_yd	
+Power	trafo3_yz	
+Power	trafo3_yyd	
+Power	trafo3_taps	
+Power	autotrafo3	
+Power	autotrafo3_star	
+Power	trafo3_bank	
+Gb	gb_coil_km	Contactor coil KM (GB)
+Gb	gb_coil_ka	Intermediate relay coil KA (GB)
+Gb	gb_coil_kt	Time relay coil KT (GB)
+Gb	gb_main3	Contactor main contacts KM (GB)
+Gb	gb_no	NO contact KA (GB)
+Gb	gb_nc	NC contact KA (GB)
+Gb	gb_no_on	NO contact, on-delay KT (GB)
+Gb	gb_nc_on	NC contact, on-delay KT (GB)
+Gb	gb_pb_no	Push button NO SB (GB)
+Gb	gb_pb_nc	Push button NC SB (GB)
+Gb	gb_estop	Emergency stop SB (GB)
+Gb	gb_sel	Selector switch SA (GB)
+Gb	gb_limit	Position switch NO SQ (GB)
+Gb	gb_limit_nc	Position switch NC SQ (GB)
+Gb	gb_fuse	Fuse FU (GB)
+Gb	gb_cb1	Circuit breaker 1-pole QF (GB)
+Gb	gb_cb3	Circuit breaker 3-pole QF (GB)
+Gb	gb_disc3	Disconnector 3-pole QS (GB)
+Gb	gb_ol3	Thermal relay FR (GB)
+Gb	gb_ol_nc	Thermal relay NC contact FR (GB)
+Gb	gb_motor3	Motor 3-phase M (GB)
+Gb	gb_lamp	Indicator lamp HL (GB)
+Gb	gb_horn	Horn / buzzer HA (GB)
+Gb	gb_trafo	Control transformer TC (GB)
+Gb	gb_valve	Solenoid valve coil YV (GB)
+Gb	gb_term	Terminal XT (GB)
+Gost	gost_coil_km	Contactor coil KM (GOST)
+Gost	gost_coil_k	Relay coil K (GOST)
+Gost	gost_coil_kt	Time relay coil KT (GOST)
+Gost	gost_main3	Contactor main contacts KM (GOST)
+Gost	gost_no	NO contact K (GOST)
+Gost	gost_nc	NC contact K (GOST)
+Gost	gost_no_on	NO contact, on-delay KT (GOST)
+Gost	gost_nc_on	NC contact, on-delay KT (GOST)
+Gost	gost_pb_no	Push button NO SB (GOST)
+Gost	gost_pb_nc	Push button NC SB (GOST)
+Gost	gost_estop	Emergency stop SB (GOST)
+Gost	gost_sel	Selector switch SA (GOST)
+Gost	gost_limit	Position switch NO SQ (GOST)
+Gost	gost_limit_nc	Position switch NC SQ (GOST)
+Gost	gost_fuse	Fuse FU (GOST)
+Gost	gost_cb1	Circuit breaker 1-pole QF (GOST)
+Gost	gost_cb3	Circuit breaker 3-pole QF (GOST)
+Gost	gost_disc3	Disconnector 3-pole QS (GOST)
+Gost	gost_ol3	Thermal relay KK (GOST)
+Gost	gost_ol_nc	Thermal relay NC contact KK (GOST)
+Gost	gost_motor3	Motor 3-phase M (GOST)
+Gost	gost_lamp	Indicator lamp HL (GOST)
+Gost	gost_horn	Horn / buzzer HA (GOST)
+Gost	gost_trafo	Control transformer T (GOST)
+Gost	gost_valve	Solenoid valve coil YA (GOST)
+Gost	gost_term	Terminal XT (GOST)
+Jis	jis_coil_mc	Electromagnetic contactor coil MC (JIS)
+Jis	jis_coil_r	Auxiliary relay coil R (JIS)
+Jis	jis_coil_tlr	Time-lag relay coil TLR (JIS)
+Jis	jis_main3	Contactor main contacts MC (JIS)
+Jis	jis_no	NO contact R (JIS)
+Jis	jis_nc	NC contact R (JIS)
+Jis	jis_no_on	NO contact, on-delay TLR (JIS)
+Jis	jis_nc_on	NC contact, on-delay TLR (JIS)
+Jis	jis_pb_no	Push button NO PBS (JIS)
+Jis	jis_pb_nc	Push button NC PBS (JIS)
+Jis	jis_estop	Emergency stop PBS (JIS)
+Jis	jis_sel	Selector switch COS (JIS)
+Jis	jis_limit	Position switch NO LS (JIS)
+Jis	jis_limit_nc	Position switch NC LS (JIS)
+Jis	jis_fuse	Fuse F (JIS)
+Jis	jis_cb1	Circuit breaker 1-pole MCCB (JIS)
+Jis	jis_cb3	Circuit breaker 3-pole MCCB (JIS)
+Jis	jis_disc3	Disconnector 3-pole DS (JIS)
+Jis	jis_ol3	Thermal relay THR (JIS)
+Jis	jis_ol_nc	Thermal relay NC contact THR (JIS)
+Jis	jis_motor3	Motor 3-phase M (JIS)
+Jis	jis_lamp	Pilot lamp PL (JIS)
+Jis	jis_horn	Buzzer BZ (JIS)
+Jis	jis_trafo	Control transformer T (JIS)
+Jis	jis_valve	Solenoid valve coil SV (JIS)
+Jis	jis_term	Terminal block TB (JIS)
+Installation	inst_socket	
+Installation	inst_socket3	
+Installation	inst_socket_switched	
+Installation	inst_socket_ip44	
+Installation	inst_socket_cee	
+Installation	inst_switch_inter	
+Installation	inst_switch_series	
+Installation	inst_switch_blind	
+Installation	inst_wall_light	
+Installation	inst_downlight	
+Installation	inst_spot	
+Installation	inst_emergency	
+Installation	inst_connection	
+Installation	inst_data	
+Installation	inst_aerial	
+Installation	inst_heater	
+Installation	inst_thermostat	
+Installation	inst_motor	
+Installation	inst_fan	
+Installation	inst_intercom	
+Installation	inst_bell	
+Installation	inst_smoke	
+Installation	inst_contact	
+SingleLine	sl_disc	
+SingleLine	sl_mps	
+SingleLine	sl_ol	
+Nfpa	nfpa_estop	
+Nfpa	nfpa_foot_no	
+Nfpa	nfpa_fs_no	
+Nfpa	nfpa_ps_no	
+Nfpa	nfpa_ts_no	
+Nfpa	nfpa_flow_no	
+Nfpa	nfpa_prox_no	
+Nfpa	nfpa_xfmr	
+Nfpa	nfpa_horn	
+Nfpa	nfpa_cb1	
+Fluid	fl_valve32	
+Fluid	fl_check	
+Fluid	fl_relief	
+Fluid	fl_flow_valve	
+Fluid	fl_frl	
+Fluid	fl_accumulator	
+Fluid	fl_hyd_motor	
+Fluid	fl_cooler	
+Coils	counter_1stage	
+Coils	counter_2stage	
+Installation	jbox	
+Installation	jbox3	
+Installation	conn_box	
+Installation	conn_box3	
+Sensors	temp_controller	
