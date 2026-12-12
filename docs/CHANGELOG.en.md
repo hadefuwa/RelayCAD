@@ -34,6 +34,7 @@
 - New: **symbol wizard** (Blocks > Symbol wizard): enter the pin names for each side and the wizard puts the pins on the 2.5 mm grid (with a stub line, pointing outward) and adds the device mask, either around a selected drawing or as a new rectangle device; the normal "create block/device" flow follows. With lesson 34 "Your own symbol with the wizard".
 - New: lessons 35 to 44 (Help > Tutorials): I/O list, single-line to multi-line, pre-planning, systems and configurations, ratings/snapshots/revisions, cable and heat load, terminal strips, panel, languages, catalogues/exchange/teamwork. They guide you through the menus and explain the steps; they do not yet check what you did. A scripting lesson is missing (see docs/SCRIPTING.md).
 - New: plug connectors in parts: a connector (X...) may be drawn on several sheets as long as each part shows other pins; the project check no longer reports it as a duplicate. The connector overview lists the parts under one designation.
+- New: Export netlist (Project menu) can also write the KiCad netlist format (file type .net), an open text format with devices, pins and nets.
 - New: fluid nets: a line with only fluid power symbols on it is a fluid net (air or oil line) and gets no wire number. The table of contents of the project PDF is clickable (each row jumps to its sheet), and the project DXF/DWG export follows the active configuration. Lesson 45 on scripting.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 

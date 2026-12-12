@@ -48,12 +48,13 @@ class NeutralMixin:
         if bl is None:
             return
         pf = filedialog.asksaveasfilename(parent=self.root, defaultextension=".xml", initialfile=self.projekt.name + ".xml",
-                                          filetypes=[("XML", "*.xml")])
+                                          filetypes=[("XML", "*.xml"), ("KiCad netlist", "*.net")])
         if not pf:
             return
         try:
             with open(pf, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(NE.exportieren(bl, self.projekt.name))
+                xml = NE.exportieren(bl, self.projekt.name)
+                fh.write(NE.kicad_netzliste(NE.lesen(xml)) if pf.lower().endswith(".net") else xml)
         except OSError as e:
             messagebox.showerror(tr("menu.projekt.netz_export"), str(e), parent=self.root)
             return

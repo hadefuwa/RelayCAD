@@ -148,3 +148,29 @@ def gleich(diff):
 def _nat(s):
     import re
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", str(s))]
+
+
+def _sx(t):
+    """A string as a quoted S-expression atom."""
+    return '"' + str(t).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def kicad_netzliste(daten):
+    """The netlist (as read by lesen()) in the text netlist format of KiCad (".net", an open S-expression format), so the
+    devices, pins and nets can be read by tools that import it. Terminals are written as parts with one pin."""
+    z = ["(export (version \"E\")", "  (design (source %s) (tool \"RelayCAD\"))" % _sx(daten.get("project", "")), "  (components"]
+    for name in sorted(daten["devices"], key=_nat):
+        d = daten["devices"][name]
+        z.append("    (comp (ref %s) (value %s) (fields (field (name \"Manufacturer\") %s) (field (name \"Class\") %s)))"
+                 % (_sx(name), _sx(d["type"] or d["class"]), _sx(d["manufacturer"]), _sx(d["class"])))
+    z.append("  )")
+    z.append("  (nets")
+    for k, n in enumerate(daten["nets"], 1):
+        z.append("    (net (code %d) (name %s)" % (k, _sx(n["name"])))
+        for ref in n["pins"]:
+            r, _, pin = ref.partition(":")
+            z.append("      (node (ref %s) (pin %s))" % (_sx(r.strip()), _sx(pin.strip())))
+        z.append("    )")
+    z.append("  )")
+    z.append(")")
+    return "\n".join(z) + "\n"
