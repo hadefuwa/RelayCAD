@@ -3,11 +3,15 @@
 One lesson (sometimes two) per feature of docs/FEATURE_PLAN.md, written in the release that adds the
 feature. The lessons register in the same tables as lessons 3 to 29 (lektionen_plc.LEKTIONEN ...);
 this module adds the numbers and the tracks of the Help menu."""
+from relaycad.model.core import BlockReferenz
 from relaycad_skin.lektionen import Geraet as G
-from relaycad_skin.lektionen_plc import KONT, SCHUTZ, SPULE, lektion
+from relaycad_skin.lektionen_cad import _anz, _fertig, _ueberspringen
+from relaycad_skin.lektionen_plc import KONT, SCHUTZ, SPULE, _x, lektion
+
 
 SPUREN = (
     (("Symbols", "Symbole"), (30,)),
+    (("Reuse", "Wiederverwenden"), (31,)),
 )
 
 
@@ -59,3 +63,65 @@ def l30(w):
             "net list. The lessons that follow come with the features they teach.",
             "Die neuen Symbole sind Geräte wie alle anderen: Sie erscheinen in den Listen und nehmen am "
             "Netz teil. Die folgenden Lektionen kommen mit den Funktionen, die sie lehren."))
+
+
+# ================================================================== 31
+@lektion(31, ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"),
+         ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"))
+def l31(w):
+    t = w.t
+    w.intro(("Lesson 31: macros", "Lektion 31: Makros"),
+            ("Motor 2 is built like motor 1. Instead of copying by hand you save the circuit once as a macro "
+             "and insert it as often as you like: its devices are renumbered by themselves. About ten "
+             "minutes.",
+             "Motor 2 ist wie Motor 1 gebaut. Statt von Hand zu kopieren, speicherst du den Stromkreis einmal "
+             "als Makro und fügst ihn so oft ein, wie du willst: Seine Geräte werden von selbst umnummeriert. "
+             "Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Macros", "Makros")
+    w.blockleiste()
+    spalte = [G(KONT, "NO push-button switch", "S31"),
+              G(KONT, "NO contact", "K31"),
+              G(SPULE, "Coil", "K31")]
+    w.geraete(spalte, (60.0,), 160.0)
+    n0 = {}
+    w.add(titel=_x("Select the circuit", "Den Stromkreis wählen"),
+          text=_x("Drag a selection window around the push button, the contact and the coil, wires "
+                   "included.",
+                   "Ziehe ein Auswahlfenster um Taster, Kontakt und Spule, Leitungen eingeschlossen."),
+          ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6),
+          fertig=lambda: len(getattr(t.app, "auswahl", []) or []) >= 3,
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Save it as a macro", "Als Makro speichern"),
+          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, name it Motor start/stop and "
+                   "answer No to the project folder question (macros for everyone on this PC go to the user "
+                   "folder; macros for one project go to the project folder).",
+                   "Wähle {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, nenne es Motor Start/Stopp "
+                   "und antworte Nein auf die Frage nach dem Projektordner (Makros für alle an diesem PC "
+                   "liegen im Benutzerordner, Makros für ein Projekt im Projektordner)."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          knoepfe=_fertig())
+    w.add(titel=_x("Insert it again", "Erneut einfügen"),
+          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen}, pick Motor start/stop and "
+                   "click a free spot to the right of the circuit.",
+                   "Wähle {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen}, wähle Motor Start/Stopp "
+                   "und klicke rechts neben den Stromkreis auf eine freie Stelle."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          vorher=lambda: n0.update(n=_anz(t, BlockReferenz)),
+          fertig=lambda: _anz(t, BlockReferenz) >= n0.get("n", 0) + 3,
+          knoepfe=_ueberspringen())
+    w.info(("Devices renumber", "Geräte werden umnummeriert"),
+           ("Look at the inserted contact and coil: they are called K32, not K31, and the contact still "
+            "belongs to its coil. A macro keeps the wires and the layout; only the device numbers change. "
+            "Macros can hold several sheets' worth of parts, but this version saves what is selected on one "
+            "sheet. Page macros and variants follow in a later release.",
+            "Sieh dir den eingefügten Kontakt und die Spule an: Sie heißen K32, nicht K31, und der Kontakt "
+            "gehört weiter zu seiner Spule. Ein Makro behält die Leitungen und die Anordnung; nur die "
+            "Gerätenummern ändern sich. Diese Version speichert, was auf einem Blatt gewählt ist. "
+            "Seitenmakros und Varianten folgen in einer späteren Version."),
+           ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6))
+    w.ende(("Reuse is one click", "Wiederverwenden mit einem Klick"),
+           ("Keep a folder of macros for the circuits you draw again and again; copying the folder shares "
+            "it with colleagues.",
+            "Halte einen Ordner mit Makros für die Stromkreise, die du immer wieder zeichnest; wer den "
+            "Ordner kopiert, teilt ihn mit Kollegen."))

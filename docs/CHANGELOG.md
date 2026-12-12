@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.8.0 (in Arbeit, noch nicht veröffentlicht)
+- Neu: 30 selbst gezeichnete Symbole (Phase A1 bis A3, tools/make_symbols_a.py, additiv: überschreibt nie eine vorhandene Datei): Wechsler 2-polig, Lastschalter 1- und 3-polig, Schlüssel-, Fuß- und Zugschalter (Schließer und Öffner), Füllstands- und Strömungswächter, Kompaktleistungsschalter 3- und 4-polig, Leitungsschutzschalter thermisch-magnetisch, Brandschutzschalter, Sicherungslasttrennschalter 3- und 4-polig, Hilfskontakte des Motorschutzschalters, Relaisspule, Stromstoß- und bistabiles Relais, Halbleiterrelais, Hubmagnet, Bremsspule, Schütz mit Hilfsschalterblock und Steckrelais mit Sockel. Jedes wird von tests/test_imported_symbols.py in einen Stromkreis gesetzt und durchverfolgt.
+- Neu: **Makros (B1, Fenstermakro).** Bearbeiten > Als Makro speichern ... speichert die Auswahl als Datei, Bearbeiten > Makro einfügen ... setzt sie wie Einfügen ein; Geräte werden umnummeriert (K1 -> K2). Ordner für den Benutzer und für das Projekt. Seitenmakros, Varianten und Makroprojekte folgen.
+- Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
+
 ## 1.7.36 (RelayCAD)
 - Neu: 42 Symbole aus der QElectroTech-Elementsammlung (CC BY 3.0) und Schematico (MIT), jedes in symbols/THIRD_PARTY_SYMBOLS.md genannt: Transistoren, Thyristor, Triac, MOSFET, IGBT, Fotodiode, Potentiometer, Heizelement, Strom- und Spannungswandler, DC-DC-Wandler, Wechselrichter, Energiezähler, Betriebsstunden-, Frequenz- und Leistungsmesser, 4-poliger Schutzschalter und Schalter, Sicherungs-Trennschalter, Generatoren, ein Motor mit 6 Klemmen, Thermostate, Thermoelement, Hupe, Klingel, Ventilantrieb, Meldeleuchte, Summer, Potentialausgleich, Schutzerde, Sammelschienenabgriff und Steckverbinder. Jedes wurde vor dem Aufnehmen in einen Stromkreis gezeichnet und durchverfolgt.
 

@@ -261,7 +261,7 @@ there yet is not started.
 | 30 The new symbols | Symbols | time-delay contacts, relay coils, protection devices in a working circuit | A1 to A3 |
 | 31 Motors, sensors and safety parts | Symbols | servo, sensors, light curtain, safety door switch in a machine circuit | A4 to A7 |
 | 32 Your own symbol with the wizard | Symbols | the symbol wizard and importing symbols | A8 |
-| 33 Macros: save and reuse a circuit | Reuse | window macro, insert with renumbering, the macro browser | B1 (1.9.0) |
+| 31 Macros: save and reuse a circuit (built; was 33, numbers follow release order) | Reuse | window macro, insert with renumbering | B1 (1.8.0) |
 | 34 Macros: variants and sheets | Reuse | page macros, variants, a macro project | B1 (1.16.0) |
 | 35 An I/O list becomes a PLC drawing | Reuse | Excel import, regenerate after a change | B2 |
 | 36 From single-line to multi-line | Reuse | generate the power circuit from the overview | B3 |

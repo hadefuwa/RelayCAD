@@ -54,9 +54,9 @@ def text_von(st, key):
     return v() if callable(v) else v
 
 
-NUMMERN = tuple(range(3, 31))
+NUMMERN = tuple(range(3, 32))
 SPS_NUMMERN = tuple(range(3, 21))
-check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 30 sind alle da")
+check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 31 sind alle da")
 check(sorted(P.KURZNAMEN) == list(NUMMERN) and sorted(P.MENUE) == list(NUMMERN), "Namen und Menuetexte")
 from relaycad_skin import lektionen_cad as CAD
 in_spuren = [n for _t, nrn in P.SPUREN for n in nrn]
@@ -64,13 +64,15 @@ check(sorted(in_spuren) == list(SPS_NUMMERN), "jede SPS-Lektion steht in genau e
 in_spuren2 = [n for _t, nrn in CAD.SPUREN for n in nrn]
 check(sorted(in_spuren2) == list(range(21, 30)), "jede CAD-Lektion steht in genau einer Spur")
 from relaycad_skin import lektionen_neu as NEU
-check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == [30], "jede Lektion der Reihe 3 steht in genau einer Spur")
+check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == [30, 31], "jede Lektion der Reihe 3 steht in genau einer Spur")
 
 # every interface word a text quotes exists in all four languages
 platzhalter = set()
 quelle = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                            "relaycad_skin", "lektionen_plc.py"), encoding="utf-8").read()
 platzhalter |= set(re.findall(r"\{(menu\.[a-z_0-9.]+)\}", quelle))
+quelle_neu = open(os.path.join(os.path.dirname(quelle_pfad := os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "relaycad_skin", "lektionen_neu.py")), "lektionen_neu.py"), encoding="utf-8").read()
+platzhalter |= set(re.findall(r"\{(menu\.[a-z_0-9.]+)\}", quelle_neu))
 platzhalter |= {"menu.projekt.doku", "dlg.doku.erzeugen"} | {"rep." + k for k in (
     "potenziale", "sps", "klemmen", "kabel", "verbindungen", "etiketten", "stueckliste", "deckblatt",
     "inhalt", "geraete")}

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.8.0 (in progress, not released)
+- New: 30 hand-drawn symbols (Phase A1 to A3, tools/make_symbols_a.py, additive: never overwrites an existing file): 2-pole changeover, load-break switch 1- and 3-pole, key, foot and pull-cord switches (NO and NC), level and flow switches, moulded-case breakers 3- and 4-pole, thermal-magnetic breakers, arc-fault protection, fuse switch-disconnectors 3- and 4-pole, motor protection switch trip contacts, relay coil, latching and impulse relay, solid-state relay, solenoid, brake coil, contactor with auxiliary block and plug-in relay with socket. tests/test_imported_symbols.py puts each into a circuit and net-traces it.
+- New: **macros (B1, window macro).** Edit > Save as macro ... saves the selection as a file, Edit > Insert macro ... places it like a paste, and devices are renumbered (K1 -> K2). One folder for the user and one for the project. Page macros, variants and macro projects follow.
+- New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
+
 ## 1.7.36 (RelayCAD)
 - New: 42 symbols from the QElectroTech element collection (CC BY 3.0) and Schematico (MIT), each credited in symbols/THIRD_PARTY_SYMBOLS.md: transistors, thyristor, triac, MOSFET, IGBT, photodiode, potentiometer, heating element, current and voltage transformers, DC-DC converter, power inverter, energy meters, hour, frequency and watt meters, 4-pole breaker and switches, fuse-disconnectors, generators, a 6-terminal motor, thermostats, thermocouple, horn, bell, valve actuator, pilot lamp, buzzer, bonding, protective earth, busbar tap and connectors. Each was wired into a circuit and net-traced before it went in.
 
