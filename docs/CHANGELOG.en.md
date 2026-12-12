@@ -10,6 +10,7 @@
 - New: **snapshots (C2, revision control).** Project > Snapshots: save the state of the project under a name (with author and description), compare two states or a state with the project now sheet by sheet (new and removed sheets; added, removed and changed elements, devices matched by their designation) and restore a state. The current state is saved automatically before a restore, so a restore can itself be undone. The files are in the project folder under schnappschuesse/. The revision list in the title block and revision clouds follow.
 - New: scripting interface for batch jobs: `python -m relaycad.script_api script.py` drives the open window through the automation bridge (`rc.draw_line(...)`, `rc.fuer_jedes_blatt(...)`). Examples in `examples/scripts/`, guide in `docs/SCRIPTING.md`.
 - New: pre-planning (Project > Pre-planning): a table of the planned devices with status open/drawn, CSV import and export; "Place" starts inserting the symbol. The project check reports devices planned but not drawn (warning) and drawn but not planned (hint).
+- New: translate project texts (Project > Translate texts): all free texts in a table with a column per language, CSV import/export and a PDF language for the project. The drawing stays unchanged; only the project PDF print uses the translation (texts in layouts and attributes not yet).
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
