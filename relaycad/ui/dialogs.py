@@ -4207,6 +4207,66 @@ class SuchenErsetzenDialog(tk.Toplevel):
         self.v_status.set(tr("dlg.sr.fertig", n=n))
 
 
+class VerwendungenDialog(tk.Toplevel):
+    """"Show all uses": every device of the project with the same designation as the picked one
+    (coil, its contacts, the main symbol). Double click / Enter jumps to the object (switching
+    the sheet if needed). Not modal, so the drawing stays usable."""
+
+    def __init__(self, parent, app, per, eintraege):
+        super().__init__(parent)
+        self.app = app
+        self._eintraege = eintraege
+        self.title(tr("dlg.vw.titel", per=per))
+        self.transient(parent)
+        self.configure(bg=FARBEN["bg_mittel"])
+        f = ttk.Frame(self, padding=10)
+        f.pack(fill=tk.BOTH, expand=True)
+        ttk.Label(f, text=tr("dlg.vw.kopf", per=per, n=len(eintraege)),
+                  style="Hint.TLabel").pack(anchor=tk.W, pady=(0, 6))
+        spalten = ("blatt", "art", "feld")
+        self.tree = ttk.Treeview(f, columns=spalten, show="headings", height=10,
+                                 selectmode="browse")
+        for c, w in (("blatt", 190), ("art", 130), ("feld", 80)):
+            self.tree.heading(c, text=tr("dlg.vw.col." + c))
+            self.tree.column(c, width=w)
+        p = app.projekt
+        for i, e in enumerate(eintraege):
+            blatt = ("%s %s" % (p.nummer(e["blatt"]), p.blaetter[e["blatt"]].name)
+                     if p is not None else "-")
+            self.tree.insert("", "end", iid=str(i), values=(
+                blatt, tr("dlg.vw.art." + e["art"]), e["feld"]))
+        self.tree.pack(fill=tk.BOTH, expand=True)
+        if eintraege:
+            self.tree.selection_set("0")
+        ttk.Label(f, text=tr("dlg.vw.hinweis"), style="Hint.TLabel").pack(anchor=tk.W, pady=4)
+        ttk.Button(f, text=tr("dlg.schliessen"), command=self.destroy).pack(anchor=tk.E)
+        self.tree.bind("<Double-Button-1>", self.springen)
+        self.tree.bind("<Return>", self.springen)
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.tree.focus_set()
+
+    def springen(self, event=None):
+        iid = self.tree.identify_row(event.y) if event is not None and hasattr(event, "y") \
+            and event.type == tk.EventType.ButtonPress else ""
+        if not iid:
+            sel = self.tree.selection()
+            iid = sel[0] if sel else ""
+        if not iid:
+            return
+        e = self._eintraege[int(iid)]
+        app = self.app
+        aktiv = app.projekt.aktiv if app.projekt is not None else 0
+        if e["blatt"] != aktiv:
+            if not app.blatt_wechseln(e["blatt"]):
+                return
+            if app._ist_layout():
+                app.ansicht.set("modell")
+                app.ansicht_wechseln()
+        if e["index"] is None or e["index"] >= len(app.elemente):
+            return
+        app.zu_element_springen(app.elemente[e["index"]])
+
+
 class SchnellauswahlDialog(tk.Toplevel):
     """Quick select: choose type / layer / colour / line type.
     result = dict(kriterien, negiert, hinzufuegen) or None."""

@@ -358,6 +358,74 @@ def geraete_aus_blattdaten(daten):
     return res
 
 
+def verwendung_art(rolle, pins):
+    """What a device is on its sheet: "haupt" (main symbol), "kabel", else the contact kind
+    ("spule", "schliesser", ... from kontakt_art) of an auxiliary part."""
+    if rolle == "hilfs":
+        return kontakt_art(pins) or "hilfs"
+    return rolle
+
+
+def verwendungen_live(elemente, blatt_nr, per):
+    """All devices of the open sheet with the designation `per`.
+    -> list of dicts {index, element, rolle, art, ind, feld, blatt}."""
+    pos = {id(e): i for i, e in enumerate(elemente)}
+    out = []
+    for g in geraete(elemente, blatt_nr):
+        if g["per"] and g["per"] == per:
+            out.append({"index": pos.get(id(g["obj"])), "element": g["obj"],
+                        "rolle": g["rolle"],
+                        "art": verwendung_art(g["rolle"], g.get("pins", [])),
+                        "ind": g["ind"], "feld": g.get("feld", ""), "blatt": blatt_nr})
+    return out
+
+
+def verwendungen_aus_blattdaten(daten, blatt_nr, per):
+    """Same for a sheet that is not loaded (JSON data); `index` is the position in the sheet's
+    element list. Single-pole second representations are skipped like in geraete()."""
+    res = []
+    if not isinstance(daten, dict):
+        return res
+    felder = felder_aus_blattdaten(daten)
+
+    def feld_von(d):
+        try:
+            return feld_an(felder, float(d.get("x", 0)), float(d.get("y", 0)))
+        except (TypeError, ValueError):
+            return ""
+
+    for i, d in enumerate(daten.get("elemente", [])):
+        if not isinstance(d, dict):
+            continue
+        typ = d.get("typ")
+        if typ in ("maske", "kabel") and einpolig_ignorieren(d.get("einpolig")):
+            continue
+        if typ == "maske":
+            w = d.get("werte", {}) or {}
+            p, rolle, pins = str(w.get(REF_FELD, "")).strip(), d.get("rolle", "haupt"), []
+            ind = str(w.get("IND", ""))
+        elif typ == "kabel":
+            w = d.get("werte", {}) or {}
+            p, rolle, pins, ind = str(w.get("CAB", "")).strip(), "kabel", [], ""
+        elif typ == "block":
+            kinder = d.get("elemente", []) or []
+            masken = [k for k in kinder if isinstance(k, dict) and k.get("typ") == "maske"]
+            if not masken or any(einpolig_ignorieren(k.get("einpolig")) for k in masken):
+                continue
+            a = d.get("attribute", {}) or {}
+            p, rolle = str(a.get(REF_FELD, "")).strip(), masken[0].get("rolle", "haupt")
+            ind = str(a.get("IND", ""))
+            pins = [str(a.get(v.get("tag"), v.get("wert", ""))) for v in kinder
+                    if isinstance(v, dict) and v.get("typ") == "vpunkt"]
+        else:
+            continue
+        if p and p == per:
+            res.append({"index": i, "element": d, "rolle": rolle,
+                        "art": verwendung_art(rolle, pins), "ind": ind,
+                        "feld": feld_von(d), "blatt": blatt_nr})
+    return res
+
+
 def geraete_referenzen(eigene, blatt_nr, andere_blaetter):
     """Sets `refs` (sorted, unique (sheet, "column/row")) on all
     devices.

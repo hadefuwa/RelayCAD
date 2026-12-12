@@ -64,6 +64,7 @@ from relaycad.ui.blockleiste import BlockleisteMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
+from relaycad.electrical import logic as EL_LOGIK
 from relaycad.model.geom2d import spline_punkte
 from relaycad.ui.sidebar import Seitenleiste
 from relaycad.ui.widgets import FlatButton, farb_swatch, Tooltip
@@ -102,7 +103,7 @@ from relaycad.ui.dialogs import (
     _BlockNameDialog, _BlockAuswahlDialog, BlockBrowserDialog,
     BlockSpeichernDialog, ImportZielDialog, XrefDialog,
     ProjektNeuDialog, AttributDefinitionDialog, BlockAttributeDialog,
-    MasstextDialog, WandDialog, KanalDialog, OeffnungDialog, RaumDialog, DeckeDialog, TreppeDialog, DachDialog, EtageAnsichtDialog, BauteilkatalogDialog, SchnellauswahlDialog, SuchenErsetzenDialog, QuerverweisDialog, PruefungDialog, EigenschaftenPalette, VerbindungspunkteDialog, ProjektDruckDialog,
+    MasstextDialog, WandDialog, KanalDialog, OeffnungDialog, RaumDialog, DeckeDialog, TreppeDialog, DachDialog, EtageAnsichtDialog, BauteilkatalogDialog, SchnellauswahlDialog, SuchenErsetzenDialog, VerwendungenDialog, QuerverweisDialog, PruefungDialog, EigenschaftenPalette, VerbindungspunkteDialog, ProjektDruckDialog,
     VerbindungspunktDialog, VerbindungDialog, FestMaskeDialog,
     KoordinatenfeldDialog,
     TitleBlockDialog, DokumentationDialog, ListenAuswahlDialog, SchriftenDialog, ProjektEigenschaftenDialog,
@@ -10670,6 +10671,9 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 if any(isinstance(e, Oeffnung) and e.art == "tuer" for e in self.auswahl):
                     m.add_command(label=tr("menu.wand.umkehren"),
                                   command=lambda: self._oeffnung_umschalten("umkehren"))
+            if self.projekt is not None and self._verwendungs_geraet() is not None:
+                m.add_command(label=tr("menu.bearbeiten.verwendungen"),
+                              command=self.verwendungen_zeigen)
             if any(hasattr(e, "texte_zuruecksetzen") for e in self.auswahl):
                 m.add_command(label=tr("menu.bearbeiten.texte_zuruecksetzen"),
                               command=self.texte_zuruecksetzen)
@@ -10735,6 +10739,41 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
             sm.add_command(label=tr("menu.bearbeiten.reihenfolge." + key),
                            command=lambda m=modus: self.zeichenreihenfolge(m))
         return sm
+
+    def _verwendungs_geraet(self):
+        """(element, designation) of the selected device (block with electrical mask, free mask
+        or cable) that has a designation, else None."""
+        if self._ist_layout() or len(self.auswahl) != 1:
+            return None
+        g = EL_LOGIK.geraete(list(self.auswahl), 0)
+        if g and g[0]["per"]:
+            return g[0]["obj"], g[0]["per"]
+        return None
+
+    def verwendungen_zeigen(self):
+        """Context menu "Show all uses": lists every device of the project with the designation
+        of the selected one (coil, its contacts ...) and jumps to the one picked."""
+        w = self._verwendungs_geraet()
+        if w is None:
+            self.status.set(tr("msg.verwendungen.kein_geraet"))
+            return
+        per = w[1]
+        p = self.projekt
+        self._blatt_sichern()
+        eintraege = EL_LOGIK.verwendungen_live(self.elemente, p.aktiv, per)
+        for i, _pf, d in self._andere_blaetter_daten():
+            eintraege.extend(EL_LOGIK.verwendungen_aus_blattdaten(d, i, per))
+        eintraege.sort(key=lambda e: (e["blatt"], e["rolle"] != "haupt", e["feld"]))
+        if not eintraege:
+            self.status.set(tr("msg.verwendungen.keine", per=per))
+            return
+        alt = getattr(self, "_verw_dialog", None)
+        try:
+            if alt is not None and alt.winfo_exists():
+                alt.destroy()
+        except tk.TclError:
+            pass
+        self._verw_dialog = VerwendungenDialog(self.root, self, per, eintraege)
 
     def texte_zuruecksetzen(self):
         """Puts the freely moved texts of the selected objects (terminals,
