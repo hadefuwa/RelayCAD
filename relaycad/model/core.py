@@ -834,6 +834,12 @@ class PdfSeite:
         self.ops = []
         self.ebene = None        # current layer name (-> PDF optional content)
         self.ebenen = []         # layer names in order of first use
+        self.verweise = []       # clickable areas: (x_mm, y_mm, breite_mm, hoehe_mm, ziel_seite_index)
+
+    def verweis(self, x, y, breite, hoehe, ziel_seite):
+        """A clickable rectangle (mm, origin bottom left) that jumps to page `ziel_seite` (0-based) of the
+        same PDF. Only written by pdf_mehrseitig; a single page has nothing to jump to."""
+        self.verweise.append((float(x), float(y), float(breite), float(hoehe), int(ziel_seite)))
 
     def _op(self, op):
         if self.ebene:
@@ -956,8 +962,15 @@ def _pdf_bild_objekte(daten, format, pw, ph):
              b"/Length %d >>\nstream\n" % (pw, ph, len(alpha))) + alpha + b"\nendstream"]
 
 
-def pdf_mehrseitig(seiten):
-    """Writes a PDF file with one page per PdfSeite object."""
+def _pdf_text_hex(s):
+    """A PDF text string as UTF-16BE hex (any character)."""
+    return "<" + ("\ufeff" + str(s)).encode("utf-16-be").hex().upper() + ">"
+
+
+def pdf_mehrseitig(seiten, lesezeichen=None):
+    """Writes a PDF file with one page per PdfSeite object.
+    lesezeichen: [(title, page_index)] makes a bookmark (outline) entry per item; the clickable areas
+    added with PdfSeite.verweis() become link annotations that jump to their page."""
     if not seiten:
         raise ValueError("Keine Seiten")
     n = len(seiten)
@@ -1006,9 +1019,18 @@ def pdf_mehrseitig(seiten):
         if sp.ebenen:
             res += " /Properties << %s>>" % "".join(
                 "/OC%d %d 0 R " % (k + 1, ocg[nm]) for k, nm in enumerate(sp.ebenen))
+        annots = ""
+        for (vx, vy, vb, vh, ziel) in getattr(sp, "verweise", []):
+            if not (0 <= ziel < n):
+                continue
+            objs[naechste] = ("<< /Type /Annot /Subtype /Link /Rect [%.3f %.3f %.3f %.3f] /Border [0 0 0] "
+                              "/Dest [%d 0 R /Fit] >>" % (vx * sp.MM, vy * sp.MM, (vx + vb) * sp.MM,
+                                                          (vy + vh) * sp.MM, 4 + 2 * ziel)).encode("latin-1")
+            annots += "%d 0 R " % naechste
+            naechste += 1
         objs[pid] = ("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.3f %.3f] "
-                     "/Contents %d 0 R /Resources << %s >> >>"
-                     % (w, h, cid, res)).encode("latin-1")
+                     "/Contents %d 0 R /Resources << %s >>%s >>"
+                     % (w, h, cid, res, (" /Annots [%s]" % annots) if annots else "")).encode("latin-1")
         objs[cid] = (b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(strom)
                      + strom + b"\nendstream")
     for (fam, fett), (nr0, ttf, gids) in zusatz_nr.items():
@@ -1022,6 +1044,25 @@ def pdf_mehrseitig(seiten):
         for nm, nr in ocg.items():
             hexname = ("\ufeff" + nm).encode("utf-16-be").hex().upper()
             objs[nr] = ("<< /Type /OCG /Name <%s> >>" % hexname).encode("latin-1")
+    marken = [(str(tt), int(si)) for tt, si in (lesezeichen or []) if 0 <= int(si) < n]
+    if marken:
+        wurzel = naechste
+        naechste += 1 + len(marken)
+        ersterbe = wurzel + 1
+        letzter = wurzel + len(marken)
+        objs[wurzel] = ("<< /Type /Outlines /First %d 0 R /Last %d 0 R /Count %d >>"
+                        % (ersterbe, letzter, len(marken))).encode("latin-1")
+        for k, (titel, si) in enumerate(marken):
+            nr = ersterbe + k
+            teile = ["/Title " + _pdf_text_hex(titel), "/Parent %d 0 R" % wurzel,
+                     "/Dest [%d 0 R /Fit]" % (4 + 2 * si)]
+            if k > 0:
+                teile.append("/Prev %d 0 R" % (nr - 1))
+            if k < len(marken) - 1:
+                teile.append("/Next %d 0 R" % (nr + 1))
+            objs[nr] = ("<< " + " ".join(teile) + " >>").encode("latin-1")
+        kat = objs[1].decode("latin-1").rstrip()
+        objs[1] = (kat[:-2].rstrip() + " /Outlines %d 0 R /PageMode /UseOutlines >>" % wurzel).encode("latin-1")
     out = bytearray((b"%PDF-1.5" if ocg else b"%PDF-1.4") + b"\n%\xe2\xe3\xcf\xd3\n")
     offs = []
     total = naechste - 1

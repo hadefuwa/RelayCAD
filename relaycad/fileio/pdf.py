@@ -337,8 +337,17 @@ def pdf_seite_erzeugen(app, quelle, farbig, vp_rahmen, layout_index=None,
         return (b / 2 + (x - cx) * z, h / 2 + (y - cy) * z)
 
     seite = seite_klasse(b, h)
+    seite.qv_boxen = []                 # cross-reference arrows on the page (for clickable links)
     for el in sichtbar:
         _pdf_element(seite, el, tf, z, farbig, app.layers, einh, komma)
+        if isinstance(el, Querverweis) and el.text.strip() and not el.extern:
+            try:
+                bb = el.bbox()
+                p1, p2 = tf(bb[0], bb[1]), tf(bb[2], bb[3])
+                seite.qv_boxen.append((el.text.strip(), el.art, min(p1[0], p2[0]), min(p1[1], p2[1]),
+                                       abs(p2[0] - p1[0]), abs(p2[1] - p1[1])))
+            except Exception:
+                pass
     seite.text(rand, 4.0,
                (tr("txt.0249")) + massstab_text(z),
                3.0, 0.0, "#000000")
@@ -363,6 +372,21 @@ def _layout_leer_modell_da(ctx):
         return False
 
 
+def querverweise_verlinken(seiten):
+    """Every cross-reference arrow becomes a clickable area that jumps to the page holding its
+    counterpart (same text, the other kind: outgoing <-> incoming). seiten: list of PdfSeite."""
+    gegen = {"abgehend": "ankommend", "ankommend": "abgehend"}
+    nach_text = {}
+    for i, sp in enumerate(seiten):
+        for text, art, _x, _y, _w, _h in getattr(sp, "qv_boxen", []):
+            nach_text.setdefault((text, art), []).append(i)
+    for i, sp in enumerate(seiten):
+        for text, art, x, y, w, h in getattr(sp, "qv_boxen", []):
+            ziele = [j for j in nach_text.get((text, gegen.get(art, art)), []) if j != i]
+            if ziele:
+                sp.verweis(x, y, max(w, 2.0), max(h, 2.0), ziele[0])
+
+
 def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
     """Several sheets into ONE PDF file (one page per sheet/layout).
 
@@ -370,7 +394,7 @@ def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
               as `app` in pdf_erzeugen.
     Returns: (pdf_bytes, skipped_names)
     """
-    seiten, uebersprungen = [], []
+    seiten, uebersprungen, marken = [], [], []
     for name, ctx in kontexte:
         try:
             # Report sheets (lists, cover sheet) live in the layout
@@ -381,11 +405,13 @@ def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
                 uebersprungen.append(name)      # an empty drawing sheet is skipped and reported
                 continue
             seiten.append(pdf_seite_erzeugen(ctx, q, farbig, vp_rahmen))
+            marken.append((name, len(seiten) - 1))          # one bookmark per page
         except Exception:
             uebersprungen.append(name)
     if not seiten:
         raise ValueError(tr("msg.druckp.keine_seiten"))
-    return pdf_mehrseitig(seiten), uebersprungen
+    querverweise_verlinken(seiten)
+    return pdf_mehrseitig(seiten, lesezeichen=marken), uebersprungen
 
 
 def pdf_senden(pfad, drucken):
