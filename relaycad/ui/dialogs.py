@@ -3184,7 +3184,7 @@ class VerbindungspunktDialog(tk.Toplevel):
 # ============================================================
 # Block browser (block files directly in the file system) + preview
 # ============================================================
-def zeichne_block_vorschau(canvas, geom, breite=320, hoehe=300):
+def zeichne_block_vorschau(canvas, geom, breite=320, hoehe=300, rand=16):
     """Draws a preview geometry (blocks.vorschau_geometrie) centred
     and to scale on a canvas."""
     canvas.delete("all")
@@ -3195,7 +3195,6 @@ def zeichne_block_vorschau(canvas, geom, breite=320, hoehe=300):
         return
     x1, y1, x2, y2 = bb
     bw, bh = max(x2 - x1, 1e-6), max(y2 - y1, 1e-6)
-    rand = 16
     sk = min((breite - 2 * rand) / bw, (hoehe - 2 * rand) / bh)
     ox = (breite - bw * sk) / 2 - x1 * sk
     oy = (hoehe + bh * sk) / 2 + y1 * sk

@@ -57,6 +57,7 @@ jobs:
           pyinstaller --noconfirm --windowed --name RelayCAD --icon "$ICON" \
             --additional-hooks-dir installer/hooks --collect-submodules relaycad --collect-submodules ezdxf --collect-submodules pypdf --collect-all ezdwg \
             --add-data "relaycad/electrical/*.json${SEP}relaycad/electrical" \
+            --add-data "relaycad/script_api.py${SEP}scripting" --add-data "examples/scripts/*.py${SEP}scripting" \
             --add-data "symbols${SEP}symbols" \
             --add-data "title_blocks${SEP}title_blocks" \
             --add-data "report_templates${SEP}report_templates" \

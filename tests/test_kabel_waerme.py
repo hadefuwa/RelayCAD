@@ -38,6 +38,8 @@ check(near(K.strom_belastbarkeit(2.5, "C", 40, 1), 24 * 0.87), "40 C: Faktor 0,8
 check(near(K.strom_belastbarkeit(2.5, "C", 30, 3), 24 * 0.7), "3 Kabel gebuendelt: 0,7")
 check(near(K.strom_belastbarkeit(2.5, "C", 37, 1), 24 * 0.87), "zwischen den Stufen gilt der vorsichtigere Faktor")
 check(K.strom_belastbarkeit(3.0, "C") is None, "unbekannter Querschnitt")
+# three loaded conductors, BS 7671 table 4D2A column 9 (method E held the two-core values of method C once)
+check(tab["belastbarkeit_A"]["E"] == [18.5, 25, 34, 43, 60, 80, 101, 126, 153, 196, 238, 276], "Methode E, 3 belastete Leiter")
 check(near(K.umgebungsfaktor(5), 1.22) and near(K.umgebungsfaktor(80), 0.5), "ausserhalb der Tabelle: naechster Rand")
 check(near(K.gruppenfaktor(20), 0.5), "viele Kabel: letzter Faktor")
 

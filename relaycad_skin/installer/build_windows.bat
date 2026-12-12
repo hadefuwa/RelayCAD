@@ -35,6 +35,7 @@ pyinstaller --noconfirm --windowed --name RelayCAD ^
   --collect-submodules relaycad --collect-submodules relaycad_skin ^
   --collect-submodules ezdxf --collect-submodules pypdf --collect-all ezdwg ^
   --add-data "%ROOT%\relaycad\electrical\*.json;relaycad\electrical" ^
+  --add-data "%ROOT%\relaycad\script_api.py;scripting" --add-data "%ROOT%\examples\scripts\*.py;scripting" ^
   --add-data "%ROOT%\symbols;symbols" --add-data "%ROOT%\title_blocks;title_blocks" ^
   --add-data "%ROOT%\report_templates;report_templates" --add-data "%OUT%\licenses;licenses" ^
   --add-data "%ROOT%\LICENSE;." --add-data "%ROOT%\THIRD_PARTY_NOTICES.txt;." %DOCS% ^

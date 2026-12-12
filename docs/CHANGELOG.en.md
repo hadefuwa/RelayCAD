@@ -1,5 +1,11 @@
 # Changes
 
+## 1.8.1 (in progress, not released)
+- New: the block browser bar has a row of quick buttons above the search field with the eight symbols you placed most recently or use most (kept on this computer only).
+- Fixed: the cable table for installation method E held the values for two loaded conductors and rated three-phase cables 5 to 9 % too high. Check cross-sections calculated with method E in 1.8.0 again.
+- Fixed: busbar taps placed before 1.8.0 are one net too, without placing them again.
+- Fixed: the scripting module and its examples come with the installed program; lesson 45 names the right command.
+
 ## 1.8.0 (RelayCAD)
 - Fixed: the library PLC modules carry their PLC attributes, so the PLC list and I/O import find them.
 - Fixed: the three pins of the busbar tap are one net. A tap already on a drawing has to be placed again.

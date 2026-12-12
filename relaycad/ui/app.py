@@ -48,6 +48,7 @@ from relaycad.common.config import (lade_konfiguration, speichere_sprache,
                              speichere_konfiguration, konfig_ordner)
 from relaycad.fileio import sicherung as SICH
 from relaycad.common import fenster as FENSTER
+from relaycad.common import nutzung
 from relaycad.model import titleblock as TB
 from relaycad.model.project import (Projekt, ProjektFehler, PROJEKT_ENDUNG,
                               BLOCK_ENDUNG, BLOCK_ENDUNG_ALT)
@@ -13895,12 +13896,28 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             return
         self.block_bibliothek.setze(d, persistieren=False)
         name = d.name
+        self._block_einfuege_datei = (name, pf)          # counted when it is placed (quick buttons)
         self._block_einfuege_name = name
         self._warte_auf_blockpunkt = True
         self.letzter_punkt = None
         self._update_eingabe_hinweis()
         self.status.set(tr("msg.block.einfuegepunkt"))
         self.entry_eingabe.focus_set()
+
+    def _block_benutzt_merken(self, name):
+        """Counts a placed block file for the quick buttons of the block browser bar."""
+        datei, self._block_einfuege_datei = getattr(self, "_block_einfuege_datei", None), None
+        if not datei or datei[0] != name:
+            return
+        try:
+            if self._blockleiste is not None:
+                self._blockleiste.block_benutzt(datei[1])
+            else:                                        # placed from the dialog, no bar yet
+                cfg = lade_konfiguration()
+                nutzung.merken(cfg, nutzung.schluessel(datei[1], symbol_ordner()), time.time())
+                speichere_konfiguration(cfg)
+        except Exception as ex:
+            print(f"[RelayCAD] Schnellwahl: {ex}")
 
     def _block_einfuegen_an(self, x, y):
         if not self._block_einfuege_name:
@@ -13930,6 +13947,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         self._warte_auf_blockpunkt = False
         name = self._block_einfuege_name
         self._block_einfuege_name = None
+        self._block_benutzt_merken(name)
         self._clear_temp()
         self.redraw()
         self._update_eingabe_hinweis()

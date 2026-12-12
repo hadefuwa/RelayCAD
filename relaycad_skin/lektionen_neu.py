@@ -3,10 +3,25 @@
 One lesson (sometimes two) per feature of docs/FEATURE_PLAN.md, written in the release that adds the
 feature. The lessons register in the same tables as lessons 3 to 29 (lektionen_plc.LEKTIONEN ...);
 this module adds the numbers and the tracks of the Help menu."""
+import os
+import sys
+
 from relaycad.model.core import BlockReferenz
 from relaycad_skin.lektionen import Geraet as G
 from relaycad_skin.lektionen_cad import _anz, _fertig, _ueberspringen
 from relaycad_skin.lektionen_plc import KONT, SCHUTZ, SPULE, _x, lektion
+
+
+def _beispiel_aufruf():
+    """How to run the example script (English, German): the installed program ships the scripting module and
+    the examples in its folder "scripting"; from the source code the module is run directly."""
+    if getattr(sys, "frozen", False):
+        ordner = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)), "scripting")
+        befehl = "python script_api.py number_all_sheets.py"
+        return ('In a terminal, go to the folder "%s" and run: %s.' % (ordner, befehl),
+                'Wechsle in einem Terminal in den Ordner "%s" und führe aus: %s.' % (ordner, befehl))
+    befehl = "python -m relaycad.script_api examples/scripts/number_all_sheets.py"
+    return "In a terminal run: %s." % befehl, "Führe in einem Terminal aus: %s." % befehl
 
 
 SPUREN = (
@@ -657,12 +672,10 @@ _menue_lektion(
        "Starte RelayCAD mit der Option --bridge (oder hake im Installer die KI-Zeichenassistenten an). Sie "
        "lauscht nur auf diesem Rechner, am Port 8765."), "menu.projekt"),
      (("Run an example", "Ein Beispiel ausführen"),
-      ("In a terminal run: python -m relaycad.script_api examples/scripts/number_all_sheets.py. The script "
-       "finds a connection called rc and calls rc.fuer_jedes_blatt for every sheet; you watch the window work "
-       "and can undo it.",
-       "Führe in einem Terminal aus: python -m relaycad.script_api examples/scripts/number_all_sheets.py. Das "
-       "Skript findet eine Verbindung namens rc und ruft für jedes Blatt rc.fuer_jedes_blatt auf; du siehst "
-       "dem Fenster zu und kannst alles rückgängig machen."), "menu.projekt"),
+      ("%s The script finds a connection called rc and calls rc.fuer_jedes_blatt for every sheet; you watch "
+       "the window work and can undo it." % _beispiel_aufruf()[0],
+       "%s Das Skript findet eine Verbindung namens rc und ruft für jedes Blatt rc.fuer_jedes_blatt auf; du "
+       "siehst dem Fenster zu und kannst alles rückgängig machen." % _beispiel_aufruf()[1]), "menu.projekt"),
      (("Write your own", "Ein eigenes schreiben"),
       ("Every bridge command is a method of rc, for example rc.place_symbol or rc.export_pdf. rc.befehle() "
        "lists them. A script runs with your rights: run only scripts you trust. docs/SCRIPTING.md has the "

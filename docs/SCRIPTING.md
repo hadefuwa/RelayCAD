@@ -19,6 +19,17 @@ python -m relaycad.script_api my_script.py [arguments]
 The script finds a connection called `rc`. Arguments land in `sys.argv`. A script runs with your rights, like any
 Python file: run only scripts you trust.
 
+## With the installed program
+
+The installer and the portable build put the scripting module and the examples into the folder
+`_internal\scripting` of the program (normally `C:\Program Files\RelayCAD\_internal\scripting`). You need Python 3
+on the computer. In that folder:
+
+```
+python script_api.py number_all_sheets.py
+python script_api.py C:\path\to\my_script.py [arguments]
+```
+
 ## Commands
 
 Every bridge command is a method of `rc`, with the command's name and keyword arguments:

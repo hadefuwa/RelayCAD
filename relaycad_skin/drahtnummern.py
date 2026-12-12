@@ -33,6 +33,10 @@ def _anker(s):
     return mx, my + VERSATZ, 0.0, "unten_zentriert"
 
 
+# symbols placed before the BRIDGE attribute existed: block name -> pins connected inside
+BRIDGE_ALT = {"Sammelschienenabgang": "1 2 3"}
+
+
 def netze(elemente):
     """-> list of {"segmente": [Leitung], "pins": ["-K1:A1", ...], "pfeile": [text], "fluid": bool}
     "fluid" is true for an air or oil line: every pin on the net belongs to a fluid power symbol (library folder 16)."""
@@ -61,7 +65,7 @@ def netze(elemente):
                 u(arme[0], p)
         elif isinstance(e, BlockReferenz):
             # pins connected inside the symbol: attribute BRIDGE holds their names, e.g. "1 2 3" (busbar tap)
-            namen = str(e.attribute.get("BRIDGE", "")).replace(",", " ").split()
+            namen = str(e.attribute.get("BRIDGE") or BRIDGE_ALT.get(e.block_name, "")).replace(",", " ").split()
             innen = [R(v.x, v.y) for v in verbindungspunkte([e]) if str(v.wert) in namen] if namen else []
             for p in innen[1:]:
                 u(innen[0], p)

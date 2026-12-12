@@ -38,6 +38,20 @@ def nets_of(rel, **kw):
 for kw in ({}, {"winkel": 90}, {"winkel": 180}):
     nets = nets_of("01 Connections/Busbar tap.relayblock", **kw)
     ok("busbar tap is one net %s" % kw, len(nets) == 1 and nets[0]["pins"] == ["-X1:1", "-X1:2", "-X1:3"])
+
+def old_tap():
+    """A tap as stored before the attribute existed: no BRIDGE anywhere."""
+    d = block_laden(os.path.join(ROOT, "symbols", "01 Connections/Busbar tap.relayblock"), holder._dict_zu_element)
+    elements = [e for e in d.elemente if getattr(e, "tag", "") != "BRIDGE"]
+    ref = BlockReferenz(100, 100, d.name, elements)
+    ref.setze_attribute({"IND": "-X1"})
+    wires = [Leitung(v.x, v.y, v.x + (v.x - 100) * 4, v.y + (v.y - 100) * 4) for v in verbindungspunkte([ref])]
+    return ref, drahtnummern.netze([ref] + wires)
+
+
+ref, nets = old_tap()
+ok("old tap has no attribute", "BRIDGE" not in ref.attribute)
+ok("old tap is one net too", len(nets) == 1)
 ok("coil pins stay separate", len(nets_of("04 Coils and actuators/Coil.relayblock")) == 2)
 print("%d checks, %d failed" % tuple(n))
 sys.exit(1 if n[1] else 0)

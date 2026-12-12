@@ -15,13 +15,17 @@ the ⇄ button); its inner edge changes the width. Side and width are kept in th
 """
 
 import os
+import time
 import tkinter as tk
 from tkinter import ttk
 
+from relaycad.common import nutzung
 from relaycad.common.config import lade_konfiguration, speichere_konfiguration
 from relaycad.common.i18n import tr
+from relaycad.model.blocks import anzeigename, symbol_ordner, vorschau_geometrie
 from relaycad.model.core import FARBEN
-from relaycad.ui.dialogs import BlockBrowserBasis
+from relaycad.ui.dialogs import BlockBrowserBasis, zeichne_block_vorschau
+from relaycad.ui.widgets import Tooltip
 
 BREITE_STANDARD = 300
 BREITE_MIN = 200
@@ -32,6 +36,7 @@ HOEHE_VORSCHAU_STANDARD = 200
 HOEHE_VORSCHAU_MIN = 60
 HOEHE_LISTE_MIN = 70             # the block list always keeps at least this much
 SEITEN = ("links", "rechts")
+SCHNELL_ANZAHL = 8               # quick buttons: the most recent or most used blocks
 
 
 class Blockleiste(BlockBrowserBasis, ttk.Frame):
@@ -70,6 +75,7 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
         self.btn_seite = ttk.Button(kopf, text="⇄", width=3, command=self.app.blockleiste_seite_wechseln)
         self.btn_seite.pack(side=tk.RIGHT, padx=(0, 4))
 
+        self._schnell_bauen()
         self._suche_bauen(self).pack(fill=tk.X, pady=(8, 0))
         ttk.Label(self, text=tr("dlg.bb.ordner"), style="Hint.TLabel").pack(anchor=tk.W, pady=(8, 2))
         self._bf = bf = ttk.Frame(self, height=self.hoehe_baum)
@@ -118,6 +124,64 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
             side=tk.LEFT, fill=tk.X, expand=True, padx=(2, 0))
         self.btn_del = None                      # deleting files stays in the dialog
 
+    # ---------------------------------------------------- quick buttons
+    def _schnell_bauen(self):
+        """A row of small preview buttons above the search field: the blocks this user placed last
+        or most often (relaycad.common.nutzung). A click starts inserting the block."""
+        kopf = ttk.Frame(self)
+        kopf.pack(fill=tk.X, pady=(8, 2))
+        modus = lade_konfiguration().get("block_schnell_modus")
+        self.schnell_modus = tk.StringVar(value=modus if modus in nutzung.MODI else nutzung.MODI[0])
+        for wert in nutzung.MODI:
+            ttk.Radiobutton(kopf, text=tr("dlg.bb.schnell_" + wert), value=wert, variable=self.schnell_modus,
+                            command=self._schnell_modus_gewaehlt).pack(side=tk.LEFT, padx=(0, 10))
+        self._schnell_rahmen = ttk.Frame(self)
+        self._schnell_rahmen.pack(fill=tk.X)
+        self.schnell_knoepfe = []        # [(canvas, block file)]
+        self.schnell_aktualisieren()
+
+    def _schnell_modus_gewaehlt(self):
+        cfg = lade_konfiguration()
+        cfg["block_schnell_modus"] = self.schnell_modus.get()
+        speichere_konfiguration(cfg)
+        self.schnell_aktualisieren()
+
+    def _schnell_groesse(self):
+        """Edge length of a button so that all of them fit into the width of the bar."""
+        return max(18, min(40, (self.breite - 14) // SCHNELL_ANZAHL - 4))
+
+    def schnell_aktualisieren(self):
+        Tooltip.alle_schliessen()
+        for w in self._schnell_rahmen.winfo_children():
+            w.destroy()
+        self.schnell_knoepfe = []
+        kante = self._schnell_groesse()
+        for pf in nutzung.liste(lade_konfiguration(), self.schnell_modus.get(), symbol_ordner(), SCHNELL_ANZAHL):
+            try:
+                geom = vorschau_geometrie(self._lader(pf))
+            except Exception as ex:               # a damaged file of the user's own: no button
+                print(f"[RelayCAD] Schnellwahl {pf}: {ex}")
+                continue
+            c = tk.Canvas(self._schnell_rahmen, width=kante, height=kante, cursor="hand2",
+                          highlightthickness=1, highlightbackground=FARBEN["bg_mittel"])
+            c.pack(side=tk.LEFT, padx=(0, 2))
+            zeichne_block_vorschau(c, dict(geom, texte=[]), kante, kante, rand=3)
+            c.bind("<Button-1>", lambda e, p=pf: self.app.block_aus_datei_einfuegen(p))
+            c.bind("<Enter>", lambda e, w=c: w.config(highlightbackground=FARBEN["cyan"]), add="+")
+            c.bind("<Leave>", lambda e, w=c: w.config(highlightbackground=FARBEN["bg_mittel"]), add="+")
+            Tooltip(c, anzeigename(os.path.splitext(os.path.basename(pf))[0]), verzoegerung=300)
+            self.schnell_knoepfe.append((c, pf))
+        if not self.schnell_knoepfe:
+            ttk.Label(self._schnell_rahmen, text=tr("dlg.bb.schnell_leer"), style="Hint.TLabel",
+                      wraplength=self.breite - 20, justify=tk.LEFT).pack(anchor=tk.W)
+
+    def block_benutzt(self, pf):
+        """A block was placed: count it and show it."""
+        cfg = lade_konfiguration()
+        nutzung.merken(cfg, nutzung.schluessel(pf, symbol_ordner()), time.time())
+        speichere_konfiguration(cfg)
+        self.schnell_aktualisieren()
+
     # ---------------------------------------------------- splitters (heights of the parts)
     def _trenner_bauen(self, eltern, bei_ziehen):
         """A thin bar between two parts of the block browser; dragging it up / down changes the
@@ -137,7 +201,7 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
         gesamt = self.winfo_height()
         if gesamt < 100:
             return 2000
-        rest = gesamt - HOEHE_LISTE_MIN - 200      # header, labels, info text, buttons (about)
+        rest = gesamt - HOEHE_LISTE_MIN - 260      # header, quick buttons, labels, info text, buttons (about)
         return max(HOEHE_BAUM_MIN, rest - ohne)
 
     def _baum_hoehe_ziehen(self, ev, t):
@@ -191,9 +255,12 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
             neu = self.winfo_rootx() + self.winfo_width() - ev.x_root
         neu = max(BREITE_MIN, min(BREITE_MAX, int(neu)))
         if neu != self.breite:
+            kante = self._schnell_groesse()
             self.breite = neu
             self.configure(width=neu)
             self.info.configure(wraplength=neu - 20)
+            if self._schnell_groesse() != kante:
+                self.schnell_aktualisieren()
 
     # ---------------------------------------------------- content
     def _vorschau_groesse(self):
