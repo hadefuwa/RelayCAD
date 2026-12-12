@@ -64,6 +64,7 @@ from relaycad.ui.blockleiste import BlockleisteMixin
 from relaycad.ui.makros import MakroMixin
 from relaycad.ui.rechnen import RechnenMixin
 from relaycad.ui.schnappschuesse import SchnappschussMixin
+from relaycad.ui.vorplanung import VorplanungMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
@@ -303,7 +304,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1500,6 +1501,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                               command=self.geraete_nummerieren)
         m_projekt.add_command(label=tr("menu.projekt.bauteile"),
                               command=self.bauteilkatalog)
+        m_projekt.add_command(label=tr("menu.projekt.vorplan"), command=self.vorplanung_dialog)
         m_projekt.add_command(label=tr("menu.projekt.schnapp"), command=self.schnappschuesse_dialog)
         m_projekt.add_command(label=tr("menu.projekt.waerme"), command=self.waermelast_dialog)
         m_projekt.add_command(label=tr("menu.projekt.kabel"), command=self.kabelberechnung_dialog)
@@ -12948,12 +12950,14 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
     # ========================================================
     def _pruefung_ausfuehren(self):
         from relaycad.electrical.pruefung import pruefe
+        from relaycad.electrical import vorplanung
         infos, indizes = self._zeichnungsblaetter_einlesen()
         if infos is None:
             return []
         return pruefe([(i, inf.name, inf.elemente)
                        for i, inf in zip(indizes, infos)],
-                      {i: inf.einbauort for i, inf in zip(indizes, infos)})
+                      {i: inf.einbauort for i, inf in zip(indizes, infos)},
+                      vorplanung=vorplanung.plan_lesen(self.projekt.daten))
 
     def projekt_pruefen(self):
         if self.projekt is None:

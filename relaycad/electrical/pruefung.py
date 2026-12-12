@@ -41,10 +41,11 @@ def _geraet_daten(el):
     return None
 
 
-def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN):
+def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorplanung=None):
     """blaetter: [(index, name, elements)]; einbauorte: {index: location}.
     The same identifier at different installation locations is no duplicate.
-    netz_regeln: which net rules run (potentiale.ALLE_REGELN; () switches them off)."""
+    netz_regeln: which net rules run (potentiale.ALLE_REGELN; () switches them off).
+    vorplanung: the pre-planning list (electrical/vorplanung.py); planned but undrawn devices are reported."""
     res = []
     eo_von = lambda b: str((einbauorte or {}).get(b[0], "") or "").strip()
 
@@ -125,6 +126,16 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN):
                 break
             for regel, kw, (x, y) in gefunden:
                 res.append(Befund(FEHLER, tr("pr.netz." + regel, **kw), b[0], b[1], x, y))
+    if vorplanung:
+        from relaycad.electrical import vorplanung as VP
+        erste = blaetter[0] if blaetter else (0, "", [])
+        for art, was in VP.befunde_texte(vorplanung, blaetter):
+            if art == "fehlt":
+                res.append(Befund(WARNUNG, tr("pr.vorplan.fehlt", ind=was["ind"],
+                                              typ=was["typ"] or was["funktion"] or "-"),
+                                  erste[0], erste[1], 0.0, 0.0))
+            else:
+                res.append(Befund(HINWEIS, tr("pr.vorplan.ungeplant", ind=was), erste[0], erste[1], 0.0, 0.0))
     rang = {s: i for i, s in enumerate(STUFEN)}
     res.sort(key=lambda f: (rang[f.stufe], f.blatt, f.text))
     return res
