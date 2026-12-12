@@ -10724,6 +10724,13 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             if self.projekt is not None and self._verwendungs_geraet() is not None:
                 m.add_command(label=tr("menu.bearbeiten.verwendungen"),
                               command=self.verwendungen_zeigen)
+            marken = [e for e in self.auswahl
+                      if isinstance(e, Text) and e.layer == "WIRE_NO"]
+            if marken and hasattr(self, "drahtnummer_sperren"):
+                offen = any(not e.fest for e in marken)
+                m.add_command(label=tr("menu.elektro.nummer_sperren" if offen
+                                       else "menu.elektro.nummer_entsperren"),
+                              command=lambda an=offen: self.drahtnummer_sperren(an))
             if any(hasattr(e, "texte_zuruecksetzen") for e in self.auswahl):
                 m.add_command(label=tr("menu.bearbeiten.texte_zuruecksetzen"),
                               command=self.texte_zuruecksetzen)

@@ -131,6 +131,45 @@ def _bisherige_namen(netzliste, alte_texte):
     return namen
 
 
+SPERR_ABSTAND = 6.0         # mm: how far a locked number may be dragged from its wire
+
+
+def _abstand(t, s):
+    dx, dy = s.x2 - s.x1, s.y2 - s.y1
+    l2 = dx * dx + dy * dy
+    u = max(0.0, min(1.0, ((t.x - s.x1) * dx + (t.y - s.y1) * dy) / l2)) if l2 else 0.0
+    return math.hypot(t.x - s.x1 - u * dx, t.y - s.y1 - u * dy)
+
+
+def _netz_von(netzliste, t):
+    """Index of the net the label `t` belongs to (nearest wire), or None."""
+    best = min(((_abstand(t, s), i) for i, n in enumerate(netzliste) for s in n["segmente"]),
+               default=None)
+    return best[1] if best and best[0] <= SPERR_ABSTAND else None
+
+
+def sperren(app, auswahl, an):
+    """Locks (an=True) or unlocks the wire numbers in `auswahl`, together with the other
+    labels showing the same number on the same net. Returns the number of labels changed."""
+    elemente = app._ziel_liste()
+    marken = [e for e in elemente if isinstance(e, Text) and e.layer == LAYER]
+    netzliste = netze(elemente)
+    gewaehlt = [t for t in auswahl if t in marken]
+    ziele = list(gewaehlt)
+    for t in gewaehlt:
+        i = _netz_von(netzliste, t)
+        if i is not None:
+            ziele += [o for o in marken if o not in ziele and o.inhalt.strip() == t.inhalt.strip()
+                      and _netz_von(netzliste, o) == i]
+    ziele = [t for t in ziele if t.fest != an]
+    if ziele:
+        app._snapshot()
+        for t in ziele:
+            t.fest = an
+        app.redraw()
+    return len(ziele)
+
+
 def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True,
                 nur_benannt=False):
     """Numbers the wires of the current sheet. Returns [{name, pins, arrows, labels}].
@@ -148,6 +187,15 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
         raise ValueError(f"pins not found on this sheet: {fehlt} (format '-IND:pin')")
     alte = [e for e in elemente if isinstance(e, Text) and e.layer == LAYER]
     bisher = _bisherige_namen(netzliste, alte) if behalten else {}
+    # locked numbers always win; their labels stay as they are
+    gesperrt = [t for t in alte if t.fest and t.inhalt.strip()]
+    je_netz = {}
+    for t in gesperrt:
+        i = _netz_von(netzliste, t)
+        if i is not None:
+            je_netz.setdefault(i, []).append(t)
+    fest = {i: Counter(t.inhalt.strip() for t in ts).most_common(1)[0][0]
+            for i, ts in je_netz.items()}
 
     app._snapshot()
     if LAYER not in app.layers:
@@ -156,22 +204,26 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
             app.layer_cb.config(values=list(app.layers.keys()))
         except Exception:
             pass
-    elemente[:] = [e for e in elemente if not (isinstance(e, Text) and e.layer == LAYER)]
+    elemente[:] = [e for e in elemente
+                   if not (isinstance(e, Text) and e.layer == LAYER and e not in gesperrt)]
 
     # reading order: top to bottom, left to right
     reihenfolge = sorted(range(len(netzliste)), key=lambda i: (
         -max(max(s.y1, s.y2) for s in netzliste[i]["segmente"]),
         min(min(s.x1, s.x2) for s in netzliste[i]["segmente"])))
-    vergeben = set(namen.values()) | set(bisher.values())
+    reserviert = {t.inhalt.strip() for t in gesperrt}
+    bisher = {i: n for i, n in bisher.items() if n not in reserviert}
+    vergeben = set(namen.values()) | set(bisher.values()) | reserviert
     naechste = int(start)
     ergebnis = []
     for i in reihenfolge:
         n = netzliste[i]
-        name = next((namen[p] for p in n["pins"] + n["pfeile"] if namen.get(p)), None) \
+        name = fest.get(i) or next((namen[p] for p in n["pins"] + n["pfeile"] if namen.get(p)), None) \
             or bisher.get(i)
         leer = any(namen.get(p) == "" for p in n["pins"] + n["pfeile"]) or n.get("fluid", False)   # air and oil lines get no wire number
-        if name is None and n["pfeile"]:
+        if name is None and n["pfeile"] and n["pfeile"][0] not in reserviert:
             name = n["pfeile"][0]
+        leer = leer and i not in fest
         if leer or (name is None and nur_benannt):
             ergebnis.append({"name": "", "pins": n["pins"], "arrows": n["pfeile"],
                              "labels": 0})
@@ -184,10 +236,13 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
         vergeben.add(name)
         segs = [s for s in n["segmente"] if _laenge(s) >= min_len] or \
             [max(n["segmente"], key=_laenge)]
+        eigene = je_netz.get(i, [])
         for s in segs:
+            if any(_abstand(t, s) <= SPERR_ABSTAND / 2 for t in eigene):
+                continue                        # the locked label of this segment stays
             x, y, winkel, anker = _anker(s)
             elemente.append(Text(x, y, name, hoehe=hoehe, winkel=winkel, einfuegepunkt=anker,
-                                 layer=LAYER, farbe=app.layers[LAYER].farbe))
+                                 layer=LAYER, farbe=app.layers[LAYER].farbe, fest=i in fest))
         ergebnis.append({"name": name, "pins": n["pins"], "arrows": n["pfeile"],
                          "labels": len(segs)})
     app.redraw()

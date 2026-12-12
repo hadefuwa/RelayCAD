@@ -2648,9 +2648,16 @@ class Text(Element):
     )
     STANDARD_EINFUEGEPUNKT = "unten_links"
 
+    def to_dict(self):
+        d = super().to_dict()
+        if not d.get("fest"):
+            d.pop("fest", None)
+        return d
+
     def __init__(self, x, y, inhalt, hoehe=3.5, winkel=0.0,
-                 schriftart="Arial", einfuegepunkt=None, **kw):
+                 schriftart="Arial", einfuegepunkt=None, fest=False, **kw):
         super().__init__("text", **kw)
+        self.fest = bool(fest)     # locked wire number: auto numbering keeps and skips it
         self.x, self.y = x, y
         self.inhalt = inhalt
         self.hoehe = hoehe

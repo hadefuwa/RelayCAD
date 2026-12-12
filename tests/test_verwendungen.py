@@ -139,3 +139,25 @@ alt = core.Text(20, 100.8, "7", hoehe=2.0, einfuegepunkt="unten_zentriert", laye
 check(DN._bisherige_namen([{"segmente": [draht]}], [alt]) == {0: "7"}, "alte Nummer bleibt")
 check(DN._anker(draht)[:2] == (20.0, 100.0), "Nummer mittig auf der Leitung")
 print("labels ok:", ok)
+
+# locked wire numbers: kept (even when dragged a little) and never given to another wire
+class NApp:
+    def __init__(self, els): self.els, self.layers = els, {}
+    def _ziel_liste(self): return self.els
+    def _snapshot(self): pass
+    def redraw(self): pass
+w1, w2 = core.Leitung(0, 100, 40, 100), core.Leitung(0, 80, 40, 80)
+na = NApp([w1, w2])
+DN.nummerieren(na)
+marke = lambda y: next(e for e in na.els if isinstance(e, core.Text) and abs(e.y - y) < 5)
+unten = marke(80)
+unten.inhalt = "1"                      # the number the upper wire has now
+check(DN.sperren(na, [unten], True) == 1 and unten.fest, "sperren")
+unten.y = 77.0                          # dragged off the line
+DN.nummerieren(na)
+check(unten in na.els and unten.inhalt == "1", "gesperrte Nummer bleibt")
+check(marke(100).inhalt != "1", f"gesperrte Nummer wird uebersprungen: {marke(100).inhalt}")
+check(sum(1 for e in na.els if isinstance(e, core.Text)) == 2, "keine doppelte Beschriftung")
+check(unten.to_dict()["fest"] is True and "fest" not in marke(100).to_dict(), "nur gesperrt gespeichert")
+check(DN.sperren(na, [unten], False) == 1 and not unten.fest, "entsperren")
+print("lock ok:", ok)

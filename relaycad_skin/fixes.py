@@ -266,6 +266,12 @@ def drahtnummern_ui(app_modul):
 
     cls.drahtnummern_vergeben = drahtnummern_vergeben
 
+    def drahtnummer_sperren(self, an):
+        n = drahtnummern.sperren(self, self.auswahl, an)
+        self.status.set(tr("msg.nummer.gesperrt" if an else "msg.nummer.entsperrt", n=n))
+
+    cls.drahtnummer_sperren = drahtnummer_sperren
+
     orig_menu = cls._build_menu
 
     def _build_menu(self, *a, **kw):
