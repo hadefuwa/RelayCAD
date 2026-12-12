@@ -293,6 +293,23 @@ class Seitenleiste(ttk.Frame):
             return b.art
         return "" if b.bericht else tr("rep.art.zeichnung")
 
+    @staticmethod
+    def _name(b, gesperrt):
+        """Sheet name for the list; a lock mark in front when a colleague holds a fresh lock on the sheet."""
+        return ("\U0001F512 " if b.datei in gesperrt else "") + b.name
+
+    def _gesperrte_blaetter(self, p):
+        """Files of the sheets that someone else has locked (fresh locks only); empty when there are none or on any error."""
+        try:
+            import os, socket
+            from relaycad.model import sperren as SP
+            me = os.environ.get("USERNAME") or os.environ.get("USER") or "user"
+            host = socket.gethostname()
+            sp = SP.uebersicht(p.ordner, [b.datei for b in p.blaetter])
+            return {d for d, s in sp.items() if s and not s["veraltet"] and not SP.eigene(s, me, host)}
+        except Exception:
+            return set()
+
     def aktualisieren(self):
         """Update the sheet list from app.projekt.
 
@@ -317,6 +334,7 @@ class Seitenleiste(ttk.Frame):
             vorhanden = self.tree.get_children()
             # header rows (like EPLAN's location structure) wherever the location changes;
             # the sheet order itself is never changed
+            gesperrt = self._gesperrte_blaetter(p)
             eplan = self.app._eplan()
             sig = (eplan,) + tuple(b.einbauort for b in p.blaetter)
             mit_kopf = eplan and any(sig[1:])
@@ -332,7 +350,7 @@ class Seitenleiste(ttk.Frame):
                         k += 1
                     letzter = b.einbauort
                     self.tree.insert("", "end", iid=str(i),
-                                     values=(p.nummer(i), b.name, self._art(b), b.einbauort))
+                                     values=(p.nummer(i), self._name(b, gesperrt), self._art(b), b.einbauort))
                 try:
                     self.tree.tag_configure("kopf", foreground=FARBEN["cyan"])
                 except Exception:
@@ -340,7 +358,7 @@ class Seitenleiste(ttk.Frame):
                 self._ort_sig = sig
             else:
                 for i, b in enumerate(p.blaetter):
-                    self.tree.item(str(i), values=(p.nummer(i), b.name, self._art(b), b.einbauort))
+                    self.tree.item(str(i), values=(p.nummer(i), self._name(b, gesperrt), self._art(b), b.einbauort))
             if p.blaetter and 0 <= p.aktiv < len(p.blaetter):
                 if len(self.tree.selection()) <= 1 and \
                         self.tree.selection() != (str(p.aktiv),):

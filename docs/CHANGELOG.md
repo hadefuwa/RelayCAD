@@ -35,6 +35,7 @@
 - Neu: Lektionen 35 bis 44 (Hilfe > Tutorials): E/A-Liste, einpolig zu mehrpolig, Vorplanung, Systeme und Konfigurationen, Kenndaten/Schnappschüsse/Revisionen, Kabel und Wärmelast, Klemmenleisten, Schaltschrank, Sprachen, Kataloge/Austausch/Teamarbeit. Sie führen durch die Menüs und erklären die Schritte; sie prüfen noch nicht, was du getan hast. Eine Lektion zum Skripting fehlt (siehe docs/SCRIPTING.md).
 - Neu: Steckverbinder in Teilen: Ein Steckverbinder (X...) darf auf mehreren Blättern gezeichnet werden, solange jedes Teil andere Anschlüsse zeigt; die Projektprüfung meldet ihn dann nicht mehr als doppelt. Die Steckerübersicht fasst die Teile unter einer Kennzeichnung zusammen.
 - Neu: Netzliste exportieren (Projekt-Menü) schreibt auf Wunsch (Dateityp .net) das KiCad-Netzlistenformat, ein offenes Textformat mit Geräten, Pins und Netzen.
+- Neu: In der Blattliste zeigt ein Schloss, dass ein Kollege das Blatt gesperrt hat.
 - Neu: Fluid-Netze: Eine Leitung, an der nur Fluidtechnik-Symbole hängen, ist ein Fluid-Netz (Luft- oder Ölleitung) und bekommt keine Drahtnummer. Das Inhaltsverzeichnis im Projekt-PDF ist anklickbar (jede Zeile springt auf ihr Blatt), und der DXF/DWG-Export des Projekts folgt der aktiven Konfiguration. Lektion 45 zu Skripten.
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 

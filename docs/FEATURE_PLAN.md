@@ -306,9 +306,8 @@ B2 to B10 except the open points below, C1 to C3, D1 (all five rules, each switc
 Lessons 30 to 45 exist (lesson numbers follow build order, not the table below). Lessons 35 to 45 are menu-guided
 text steps that do not yet check what you did.
 
-Open or partial: locks warn in the status line when a sheet is opened but are not shown in the sheet list; wire lengths
-are estimates; the cable tables are not verified against the standard; no third-party ECAD format (the neutral XML
-is RelayCAD's own); the first real-window run of every new screen is still to do. Fluid nets are recognised from the
+Open or partial: locks warn in the status line when a sheet is opened and mark the sheet list with a lock sign; wire lengths
+are estimates; the cable tables are not verified against the standard; the neutral XML is RelayCAD's own, with a KiCad netlist (.net) writer that has not been tried in KiCad; the first real-window run of every new screen is still to do. Fluid nets are recognised from the
 symbols on a line (they get no wire number); they are not a separate drawing layer.
 
 ## Decisions I need from you

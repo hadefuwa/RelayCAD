@@ -35,6 +35,7 @@
 - New: lessons 35 to 44 (Help > Tutorials): I/O list, single-line to multi-line, pre-planning, systems and configurations, ratings/snapshots/revisions, cable and heat load, terminal strips, panel, languages, catalogues/exchange/teamwork. They guide you through the menus and explain the steps; they do not yet check what you did. A scripting lesson is missing (see docs/SCRIPTING.md).
 - New: plug connectors in parts: a connector (X...) may be drawn on several sheets as long as each part shows other pins; the project check no longer reports it as a duplicate. The connector overview lists the parts under one designation.
 - New: Export netlist (Project menu) can also write the KiCad netlist format (file type .net), an open text format with devices, pins and nets.
+- New: the sheet list shows a lock sign when a colleague has locked the sheet.
 - New: fluid nets: a line with only fluid power symbols on it is a fluid net (air or oil line) and gets no wire number. The table of contents of the project PDF is clickable (each row jumps to its sheet), and the project DXF/DWG export follows the active configuration. Lesson 45 on scripting.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
