@@ -19,3 +19,18 @@ Licence: Creative Commons Attribution 3.0 (CC BY 3.0), https://creativecommons.o
 | 02 Contacts and switches/NO+NC push-button switch.relayblock | `10_electric/05_iec_60617_cuadros/06_mando/pulsador_na_nc.elmt` | Author: FaseCAD. Drawn following IEC 60617 (graphical symbols) and IEC 61082-1 (document rules). | `7d2d831` |
 
 Changes: converted to the RelayCAD block format, scaled to the RelayCAD grid, device mask and pin data added, names translated.
+
+## Schematico symbol library
+
+Source: https://github.com/vitals5/schematico
+
+Licence: MIT License. Copyright (c) 2026 Schematico contributors. Permission is granted, free of charge, to use, copy, modify, merge, publish, distribute, sublicense and/or sell copies of the Software, subject to the inclusion of this copyright notice and permission notice in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Copyright (c) 2026 Schematico contributors.
+
+| Symbol | Source file | Author or notice | Commit |
+|---|---|---|---|
+| 04 Coils and actuators/Buzzer.relayblock | `src/model/StandardIecSymbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
+| 04 Coils and actuators/Pilot lamp.relayblock | `src/model/symbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
+
+Changes: converted to the RelayCAD block format, scaled to the RelayCAD grid, device mask and pin data added, names translated.
