@@ -346,6 +346,7 @@ with tempfile.TemporaryDirectory() as tmp:
     fake._blatt_laden = lambda i: geladen.append(i)
     fake.bg_layout = "#1c132d"
     fake._zeichnungsblaetter_einlesen = lambda: A.CadApp._zeichnungsblaetter_einlesen(fake)
+    fake._konfig_filtern = lambda infos, indizes: (infos, indizes)      # no configuration in this project
     A.DokumentationDialog = lambda *a, **k: SimpleNamespace(result={
         "berichte": ["deckblatt", "inhalt", "geraete", "klemmen", "kabel"],
         "daten": {"anlage": "Pumpwerk", "kunde": "SW"}, "vorlage": tbpfad,
