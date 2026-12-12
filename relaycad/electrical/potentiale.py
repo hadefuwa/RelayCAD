@@ -133,7 +133,7 @@ def schutz_befunde(elemente, tabelle=None):
     to the open-pin check. -> [(REGEL_SCHUTZ, {"ind", "name"}, (x, y))]"""
     from relaycad.electrical import funktionsklasse as F
     from relaycad.electrical.logic import verbindungspunkte
-    from relaycad.model.core import BlockReferenz, Klemme, Leitung, Querverweis
+    from relaycad.model.core import BlockReferenz, Klemme
     from relaycad_skin import drahtnummern
     tabelle = F.bibliothek_klassen() if tabelle is None else tabelle
     R = lambda x, y: (round(x, 2), round(y, 2))

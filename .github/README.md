@@ -180,7 +180,7 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | Function definitions for symbols (coil, contact, terminal, sensor ...) | EPLAN | 🟡 | [ ] |
 | Potential and signal tracking with voltage per net | EPLAN | 🟡 supply potentials by arrow name on a net; a voltage is read from names like +24V, 230VAC; mains phases L1 to L3 carry no number | [ ] |
 | Stacked and multi-level terminals, terminal strip templates, pin-to-pin wiring list | SkyCAD | 🟡 | [ ] |
-| Plug connectors with numbered pins; device, terminal and cable navigators | EPLAN | 🟡 | [ ] |
+| Plug connectors with numbered pins; device, terminal and cable navigators | EPLAN | ✅ navigators for devices, terminals, cables and connectors; a connector can be drawn in parts on several sheets | [ ] |
 | Pre-planning: list devices and functions before drawing them | EPLAN | 🟡 | [ ] |
 | Translation of project texts into other languages | EPLAN | 🟡 | [ ] |
 | PDF with bookmarks and clickable cross-references | SkyCAD | 🟡 bookmark per sheet and clickable cross-reference arrows in the project PDF; table-of-contents lines are not clickable yet | [ ] |

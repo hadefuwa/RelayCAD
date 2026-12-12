@@ -90,7 +90,7 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
                 qvs[el.text.strip()].append((b, el))
 
     for (_eo, per), liste in haupt.items():
-        if len(liste) > 1:
+        if len(liste) > 1 and not _stecker_auf_mehreren_blaettern(liste):
             for b, el in liste:
                 add(FEHLER, "pr.haupt_doppelt", b, el, per=per, n=len(liste))
     for (_eo, c), liste in kabel.items():
@@ -147,6 +147,31 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
     rang = {s: i for i, s in enumerate(STUFEN)}
     res.sort(key=lambda f: (rang[f.stufe], f.blatt, f.text))
     return res
+
+
+def _pin_namen(ref):
+    """The pin names a placed symbol shows (its VPn attribute values)."""
+    from relaycad.electrical.logic import verbindungspunkte
+    return {str(getattr(vp, "wert", "") or vp.tag).strip() for vp in verbindungspunkte([ref])}
+
+
+def _stecker_auf_mehreren_blaettern(liste):
+    """A plug connector may be drawn in parts, for example on two sheets, as long as every part shows other pins:
+    the same designation then is no duplicate. liste = [(sheet, element)] with one designation."""
+    from relaycad.reports.daten_listen import ist_stecker
+    refs = [el for _b, el in liste]
+    if not all(isinstance(el, BlockReferenz) for el in refs):
+        return False
+    a = refs[0].attribute
+    if not ist_stecker(a.get("IND", ""), a.get("TYP", "")):
+        return False
+    gesehen = set()
+    for el in refs:
+        pins = _pin_namen(el)
+        if not pins or pins & gesehen:
+            return False
+        gesehen |= pins
+    return True
 
 
 def _klemme_offen(k, elemente, b, res, ind=None):

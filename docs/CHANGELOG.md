@@ -33,6 +33,7 @@
 - Neu: Lektion 33 "Ein Druckluft-Stromkreis" (Hilfe > Tutorials > Fluidtechnik).
 - Neu: **Symbol-Assistent** (Blöcke > Symbol-Assistent): Anschlussnamen je Seite eingeben, der Assistent setzt die Anschlüsse aufs 2,5-mm-Raster (mit Anschlusslinie, nach außen gerichtet) und fügt die Geräte-Maske hinzu, entweder um eine gewählte Zeichnung oder als neues Rechteck-Gerät; danach läuft der normale Ablauf "Block/Gerät erzeugen". Dazu Lektion 34 "Ein eigenes Symbol mit dem Assistenten".
 - Neu: Lektionen 35 bis 44 (Hilfe > Tutorials): E/A-Liste, einpolig zu mehrpolig, Vorplanung, Systeme und Konfigurationen, Kenndaten/Schnappschüsse/Revisionen, Kabel und Wärmelast, Klemmenleisten, Schaltschrank, Sprachen, Kataloge/Austausch/Teamarbeit. Sie führen durch die Menüs und erklären die Schritte; sie prüfen noch nicht, was du getan hast. Eine Lektion zum Skripting fehlt (siehe docs/SCRIPTING.md).
+- Neu: Steckverbinder in Teilen: Ein Steckverbinder (X...) darf auf mehreren Blättern gezeichnet werden, solange jedes Teil andere Anschlüsse zeigt; die Projektprüfung meldet ihn dann nicht mehr als doppelt. Die Steckerübersicht fasst die Teile unter einer Kennzeichnung zusammen.
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)
