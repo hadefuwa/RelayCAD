@@ -13,6 +13,7 @@ from relaycad.model.core import (Querverweis, BlockReferenz, ElektroMaske,
 from relaycad.common.i18n import tr
 from relaycad.electrical.logic import REF_FELD, _pos, _nahe
 from relaycad.reports.netz import leisten_ermitteln
+from relaycad.electrical import potentiale
 
 FEHLER, WARNUNG, HINWEIS = "fehler", "warnung", "hinweis"
 STUFEN = (FEHLER, WARNUNG, HINWEIS)
@@ -40,9 +41,10 @@ def _geraet_daten(el):
     return None
 
 
-def pruefe(blaetter, einbauorte=None):
+def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN):
     """blaetter: [(index, name, elements)]; einbauorte: {index: location}.
-    The same identifier at different installation locations is no duplicate."""
+    The same identifier at different installation locations is no duplicate.
+    netz_regeln: which net rules run (potentiale.ALLE_REGELN; () switches them off)."""
     res = []
     eo_von = lambda b: str((einbauorte or {}).get(b[0], "") or "").strip()
 
@@ -115,6 +117,14 @@ def pruefe(blaetter, einbauorte=None):
             b, el = liste[0]
             if not el.extern:
                 add(FEHLER, "pr.qv_ohne_gegenstueck", b, el, text=t)
+    if netz_regeln:
+        for b in blaetter:
+            try:
+                gefunden = potentiale.netz_befunde(b[2], netz_regeln)
+            except ImportError:            # the skin (net builder) is not installed: skip the net rules
+                break
+            for regel, kw, (x, y) in gefunden:
+                res.append(Befund(FEHLER, tr("pr.netz." + regel, **kw), b[0], b[1], x, y))
     rang = {s: i for i, s in enumerate(STUFEN)}
     res.sort(key=lambda f: (rang[f.stufe], f.blatt, f.text))
     return res

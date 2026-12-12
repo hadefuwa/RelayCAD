@@ -20,6 +20,8 @@ NEU = {
         "msg.makro.leer": "Keine Makros gefunden. Wähle Elemente und speichere sie mit Bearbeiten > Als Makro speichern.",
         "msg.makro.fehler": "Makro konnte nicht gelesen werden: {fehler}",
         "msg.makro.einfuegen": "Makro \"{name}\": Klicke den Einfügepunkt.",
+        "pr.netz.kurzschluss": "Ein Netz verbindet verschiedene Potentiale: {alle}. Das ist ein Kurzschluss.",
+        "pr.netz.ausgang": "Mehrere Ausgänge treiben dasselbe Netz: {pins}.",
     },
     "en": {
         "menu.bearbeiten.makro_speichern": "Save as macro ...",
@@ -39,6 +41,8 @@ NEU = {
         "msg.makro.leer": "No macros found. Select elements and save them with Edit > Save as macro.",
         "msg.makro.fehler": "The macro could not be read: {fehler}",
         "msg.makro.einfuegen": "Macro \"{name}\": click the insertion point.",
+        "pr.netz.kurzschluss": "One net joins different potentials: {alle}. This is a short circuit.",
+        "pr.netz.ausgang": "Several outputs drive the same net: {pins}.",
     },
     "es": {
         "menu.bearbeiten.makro_speichern": "Guardar como macro ...",
@@ -58,6 +62,8 @@ NEU = {
         "msg.makro.leer": "No hay macros. Selecciona elementos y guárdalos con Editar > Guardar como macro.",
         "msg.makro.fehler": "No se pudo leer la macro: {fehler}",
         "msg.makro.einfuegen": "Macro \"{name}\": haz clic en el punto de inserción.",
+        "pr.netz.kurzschluss": "Una red une potenciales distintos: {alle}. Es un cortocircuito.",
+        "pr.netz.ausgang": "Varias salidas excitan la misma red: {pins}.",
     },
     "fr": {
         "menu.bearbeiten.makro_speichern": "Enregistrer comme macro ...",
@@ -77,5 +83,7 @@ NEU = {
         "msg.makro.leer": "Aucune macro. Sélectionnez des éléments et enregistrez-les avec Édition > Enregistrer comme macro.",
         "msg.makro.fehler": "La macro n'a pas pu être lue : {fehler}",
         "msg.makro.einfuegen": "Macro \"{name}\" : cliquez sur le point d'insertion.",
+        "pr.netz.kurzschluss": "Un réseau relie des potentiels différents : {alle}. C'est un court-circuit.",
+        "pr.netz.ausgang": "Plusieurs sorties pilotent le même réseau : {pins}.",
     },
 }
