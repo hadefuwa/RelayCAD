@@ -1,0 +1,101 @@
+# -*- coding: utf-8 -*-
+"""
+relaycad/electrical/klemmenleiste.py - terminal strip templates and reserve terminals (B6 of docs/FEATURE_PLAN.md;
+NO Tkinter).
+
+A template is a named list of terminal entries. An entry is a number/name ("PE", "L1", "1") with an optional
+type ("L1;SAK 4") and "res" as the type for a reserve terminal. leiste_erzeugen() builds the terminals side by side
+as a terminal strip (the first carries the strip name, the others inherit it, as leisten_ermitteln expects).
+Own templates are stored in the project (Projekt.daten["klemmenvorlagen"]).
+"""
+from relaycad.model.core import Klemme
+
+RESERVE = "RES"                      # TYP of a reserve terminal
+VORLAGEN = {                         # built-in templates
+    "power": ["PE", "L1", "L2", "L3", "N"],
+    "power 1-phase": ["PE", "L", "N"],
+    "24 V DC": ["+24V", "+24V", "0V", "0V", "PE"],
+    "motor feeder": ["U", "V", "W", "PE"],
+    "sensor 3-wire": ["+24V", "0V", "S"],
+    "numbered 10": [str(i) for i in range(1, 11)],
+}
+SCHLUESSEL = "klemmenvorlagen"
+
+
+def eintrag(text):
+    """'L1;SAK 4' -> ('L1', 'SAK 4'); 'res' -> ('', 'RES'); 'L1;res' -> ('L1', 'RES')."""
+    teile = [t.strip() for t in str(text).split(";")]
+    num = teile[0]
+    typ = teile[1] if len(teile) > 1 else ""
+    if num.lower() in ("res", "reserve", "spare") and not typ:
+        return "", RESERVE
+    if typ.lower() in ("res", "reserve", "spare"):
+        typ = RESERVE
+    return num, typ
+
+
+def ist_reserve(klemme):
+    return str(klemme.werte.get("TYP", "")).strip().upper() == RESERVE
+
+
+def vorlagen(projekt_daten=None):
+    """All templates: the built-in ones and the project's own ({name: [entries]}); own ones override."""
+    alle = {k: list(v) for k, v in VORLAGEN.items()}
+    for k, v in ((projekt_daten or {}).get(SCHLUESSEL) or {}).items():
+        if isinstance(v, list) and v:
+            alle[str(k)] = [str(e) for e in v]
+    return alle
+
+
+def vorlage_speichern(projekt_daten, name, eintraege):
+    name = str(name).strip()
+    eintraege = [str(e).strip() for e in eintraege if str(e).strip()]
+    if not name or not eintraege:
+        raise ValueError("a template needs a name and at least one terminal")
+    projekt_daten.setdefault(SCHLUESSEL, {})[name] = eintraege
+
+
+def vorlage_aus_leiste(klemmen):
+    """Template entries of existing terminals (a row of one strip), left to right."""
+    out = []
+    for k in sorted(klemmen, key=lambda c: c.x):
+        num = str(k.werte.get("NUM", "")).strip()
+        typ = str(k.werte.get("TYP", "")).strip()
+        out.append(num + (";" + typ if typ else ""))
+    return out
+
+
+def leiste_erzeugen(eintraege, ind, x, y, abstand=5.0, darstellung="kasten", reserve_dazu=0, nummer_ab=None):
+    """Terminals for a strip. eintraege: list of entries (see eintrag()); ind: strip name (-X1) for the first
+    terminal; reserve_dazu: that many reserve terminals appended; nummer_ab: if given, entries without a number
+    are numbered from there (terminal numbers of a reserve are filled too, so the strip stays continuous)."""
+    folge = list(eintraege) + [RESERVE] * int(reserve_dazu)
+    zaehler = nummer_ab
+    klemmen = []
+    for i, roh in enumerate(folge):
+        num, typ = eintrag(roh)
+        if not num and zaehler is not None:
+            num = str(zaehler)
+        if zaehler is not None and num.isdigit():
+            zaehler = int(num) + 1
+        werte = {"NUM": num, "TYP": typ}
+        if i == 0 and ind:
+            werte["IND"] = ind
+        klemmen.append(Klemme(x + i * abstand, y, werte, darstellung=darstellung))
+    return klemmen
+
+
+def reserve_zaehlen(klemmen):
+    """(reserve, total) of a list of terminals."""
+    kl = [k for k in klemmen if isinstance(k, Klemme)]
+    return sum(1 for k in kl if ist_reserve(k)), len(kl)
+
+
+def reserve_belegt(zeilen):
+    """Rows of a terminal plan (reports.daten.klemmenplan) that are reserve terminals but have a connection on
+    either side: [(leiste, num)]."""
+    out = []
+    for z in zeilen:
+        if str(z.get("typ", "")).strip().upper() == RESERVE and (z.get("oben") or z.get("unten")):
+            out.append((z.get("leiste", ""), z.get("num", "")))
+    return out

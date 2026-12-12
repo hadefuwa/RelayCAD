@@ -12,6 +12,7 @@
 - Neu: Vorplanung (Projekt > Vorplanung): Tabelle der geplanten Betriebsmittel mit Status offen/gezeichnet, CSV-Import und -Export, "Platzieren" startet das Einfügen des Symbols. Die Projektprüfung meldet geplante, aber nicht gezeichnete Betriebsmittel (Warnung) und gezeichnete, aber nicht geplante (Hinweis).
 - Neu: Projekttexte übersetzen (Projekt > Texte übersetzen): alle freien Texte in einer Tabelle mit einer Spalte je Sprache, CSV-Import/-Export und eine PDF-Sprache fürs Projekt. Die Zeichnung bleibt unverändert; nur der Projekt-PDF-Druck verwendet die Übersetzung (Texte im Layout und Attribute noch nicht).
 - Neu: I/O-Liste importieren (Projekt > I/O-Liste importieren): CSV oder Excel (.xlsx) mit Adresse, Symbol und Kommentar. Vorhandene SPS-Baugruppen des Blatts erhalten Symbol und Kommentar (nur geänderte Kanäle werden angefasst, ein zweiter Import ändert nichts), für Kanäle ohne Baugruppe legt RelayCAD passende Baugruppen aus der Bibliothek an. Die SPS-Liste liest die Werte.
+- Neu: Klemmenleiste aus Vorlage (Projekt > Klemmenleiste aus Vorlage): eingebaute Vorlagen (Netz, 24 V, Motorabgang ...), eigene Vorlagen aus einer Auswahl, Reserveklemmen (Typ RES) und Nummerierung. Gestapelte Klemmen sind noch offen.
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)

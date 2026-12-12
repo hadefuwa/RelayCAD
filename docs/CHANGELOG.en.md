@@ -12,6 +12,7 @@
 - New: pre-planning (Project > Pre-planning): a table of the planned devices with status open/drawn, CSV import and export; "Place" starts inserting the symbol. The project check reports devices planned but not drawn (warning) and drawn but not planned (hint).
 - New: translate project texts (Project > Translate texts): all free texts in a table with a column per language, CSV import/export and a PDF language for the project. The drawing stays unchanged; only the project PDF print uses the translation (texts in layouts and attributes not yet).
 - New: import an I/O list (Project > Import I/O list): CSV or Excel (.xlsx) with address, symbol and comment. PLC modules already on the sheet get symbol and comment (only changed channels are touched, a second import changes nothing); for channels without a module RelayCAD places matching modules from the library. The PLC list reads the values.
+- New: terminal strip from template (Project > Terminal strip from template): built-in templates (power, 24 V, motor feeder ...), own templates from a selection, reserve terminals (type RES) and numbering. Stacked terminals are still open.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
