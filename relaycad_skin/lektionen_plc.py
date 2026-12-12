@@ -545,9 +545,9 @@ def l6(w):
 
     w.add(titel=_x("Paste the circuit", "Den Kreis einfügen"),
           text=_x("Press Ctrl+V. The copy hangs on the mouse. Click in the left part of the sheet to drop "
-                  "it; keep the middle free, the next steps need it. Devices and wires come together.",
+                  "it; keep the middle and the right free, the next steps need them. Devices and wires come together.",
                   "Drücke Strg+V. Die Kopie hängt an der Maus. Klicke im linken Teil des Blatts, um sie "
-                  "abzulegen; lass die Mitte frei, die nächsten Schritte brauchen sie. Geräte und "
+                  "abzulegen; lass die Mitte und die rechte Seite frei, die nächsten Schritte brauchen sie. Geräte und "
                   "Leitungen kommen zusammen."),
           nur_wenn=hat_start,
           fertig=lambda: len(_bloecke(t)) >= 6,
@@ -577,7 +577,7 @@ def l6(w):
           fertig=lambda: any(wert(e, "TYP") for e in spulen()),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     timer = [G(KONT, "NO contact", "K1"), G(SPULE, "Coil with pull-in delay", "K6", "5 s")]
-    w.geraete(timer, (140.0,), 170.0)
+    w.geraete(timer, (215.0,), 170.0)           # far right: the pasted circuit sits in the left third
     w.info(("An on-delay timer", "Ein anzugsverzögertes Zeitrelais"),
            ("K6 pulls in 5 seconds after its coil gets voltage. The contact above it, K1, belongs to the "
             "contactor of motor 1 on the Start/stop sheet: when motor 1 runs, K6 counts, and its own "
