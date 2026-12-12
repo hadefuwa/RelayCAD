@@ -173,7 +173,7 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | Feature | Seen in | State | Improve |
 |---|---|---|---|
 | Macros: save a selection or sheets, insert with renumbering, variants, macro library | EPLAN | 🟡 window macros (save a selection, insert with renumbering, user and project folders); page macros, variants and macro projects are still to build | [ ] |
-| Import an I/O list from Excel and generate the PLC drawings | SkyCAD, SOLIDWORKS | ⬜ | [ ] |
+| Import an I/O list from Excel and generate the PLC drawings | SkyCAD, SOLIDWORKS | 🟡 | [ ] |
 | Single-line to multi-line schematic generation | SOLIDWORKS | ⬜ | [ ] |
 | Design by systems and configuration management (options, variants of a project) | SkyCAD | ⬜ | [ ] |
 | Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | 🟡 named snapshots, restore with automatic safety snapshot, sheet-by-sheet compare (Project > Snapshots); revision markers on the sheet and a merged revision list are still to build | [ ] |

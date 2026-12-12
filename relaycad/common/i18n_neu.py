@@ -3,6 +3,12 @@
 
 NEU = {
     "de": {
+        "menu.projekt.io": "I/O-Liste importieren ...",
+        "dlg.io.titel": "I/O-Liste importieren",
+        "dlg.io.dateien": "I/O-Listen (CSV, Excel)",
+        "msg.io.leer": "In der Datei wurden keine gültigen Adressen gefunden.",
+        "msg.io.module_fragen": "{n} Kanäle haben noch keine Baugruppe auf diesem Blatt. Baugruppen dafür anlegen?",
+        "msg.io.fertig": "I/O-Liste: {geaendert} Kanäle geändert, {gleich} unverändert, {neu} Baugruppen neu.",
         "menu.projekt.uebers": "Texte übersetzen ...",
         "dlg.uebers.titel": "Projekttexte übersetzen",
         "dlg.uebers.text": "Text",
@@ -108,6 +114,12 @@ NEU = {
         "msg.schnapp.zurueck": "Schnappschuss zurückgeholt; der vorherige Stand ist als Schnappschuss gesichert.",
     },
     "en": {
+        "menu.projekt.io": "Import I/O list ...",
+        "dlg.io.titel": "Import I/O list",
+        "dlg.io.dateien": "I/O lists (CSV, Excel)",
+        "msg.io.leer": "No valid addresses were found in the file.",
+        "msg.io.module_fragen": "{n} channels have no module on this sheet yet. Create modules for them?",
+        "msg.io.fertig": "I/O list: {geaendert} channels changed, {gleich} unchanged, {neu} new modules.",
         "menu.projekt.uebers": "Translate texts ...",
         "dlg.uebers.titel": "Translate project texts",
         "dlg.uebers.text": "Text",
@@ -213,6 +225,12 @@ NEU = {
         "msg.schnapp.zurueck": "Snapshot restored; the previous state is saved as a snapshot.",
     },
     "es": {
+        "menu.projekt.io": "Importar lista de E/S ...",
+        "dlg.io.titel": "Importar lista de E/S",
+        "dlg.io.dateien": "Listas de E/S (CSV, Excel)",
+        "msg.io.leer": "No se encontraron direcciones válidas en el archivo.",
+        "msg.io.module_fragen": "{n} canales aún no tienen módulo en esta hoja. ¿Crear módulos para ellos?",
+        "msg.io.fertig": "Lista de E/S: {geaendert} canales cambiados, {gleich} sin cambios, {neu} módulos nuevos.",
         "menu.projekt.uebers": "Traducir textos ...",
         "dlg.uebers.titel": "Traducir textos del proyecto",
         "dlg.uebers.text": "Texto",
@@ -318,6 +336,12 @@ NEU = {
         "msg.schnapp.zurueck": "Instantánea restaurada; el estado anterior está guardado como instantánea.",
     },
     "fr": {
+        "menu.projekt.io": "Importer une liste d'E/S ...",
+        "dlg.io.titel": "Importer une liste d'E/S",
+        "dlg.io.dateien": "Listes d'E/S (CSV, Excel)",
+        "msg.io.leer": "Aucune adresse valide dans le fichier.",
+        "msg.io.module_fragen": "{n} voies n'ont pas encore de module sur cette feuille. Créer des modules pour elles ?",
+        "msg.io.fertig": "Liste d'E/S : {geaendert} voies modifiées, {gleich} inchangées, {neu} nouveaux modules.",
         "menu.projekt.uebers": "Traduire les textes ...",
         "dlg.uebers.titel": "Traduire les textes du projet",
         "dlg.uebers.text": "Texte",
