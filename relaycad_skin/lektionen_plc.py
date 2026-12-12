@@ -685,6 +685,23 @@ def l7(w):
             "auf Referenzliste; zum Verschieben wähle die Spule und ziehe den gelben Griff."),
            ziel=lambda: t._rect_mm(c2[1].rahmen()[0] - 4, c2[1].rahmen()[1] - 40,
                                    c2[1].rahmen()[2] + 30, c2[1].rahmen()[3] + 2, pad=4))
+    w.info(("Find every use of a device", "Alle Verwendungen eines Geräts finden"),
+           ("The contact mirror only lists contacts from the coil's side. To see every place a device "
+            "is used, from any part, right-click it and choose Show all uses. Try it on K1: a list opens "
+            "with the coil, the power contact and the interlock contact, each with its sheet and "
+            "column. Double-click a row, or press Enter, to jump there; the list stays open so you can "
+            "step through the uses, and it switches sheet for you. It works the same on a contact "
+            "or on a motor, and it matches by device tag, so a misspelled tag shows up as a part that "
+            "is missing from the list.",
+            "Der Kontaktspiegel listet Kontakte nur von der Spule aus. Um jede Stelle zu sehen, an der "
+            "ein Gerät vorkommt, von jedem Teil aus, klicke es mit der rechten Maustaste an und wähle "
+            "Alle Verwendungen anzeigen. Probiere es an K1: Es öffnet sich eine Liste mit Spule, "
+            "Leistungskontakt und Verriegelungskontakt, jeweils mit Blatt und Spalte. Ein Doppelklick "
+            "auf eine Zeile oder Enter springt dorthin; die Liste bleibt offen, damit du die Stellen "
+            "der Reihe nach durchgehen kannst, und wechselt dabei das Blatt. Es funktioniert genauso an "
+            "einem Kontakt oder an einem Motor und gleicht über das Gerätekennzeichen ab, ein falsch "
+            "geschriebenes Kennzeichen fehlt also in der Liste."),
+           ziel=lambda: t._rect_mm(*c1[1].rahmen(), pad=6))
     w.info(("Number the wires", "Die Leitungen nummerieren"),
            ("Electricians trace wires by their numbers. Choose {menu.elektro} > Number wires "
             "and RelayCAD numbers every wire of the sheet, the same number along one potential. The "
