@@ -13172,7 +13172,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             from relaycad.fileio.dxf_projekt import (seiten_sammeln,
                                                      dxf_projekt_schreiben)
             kontexte, nicht_lesbar = self._kontexte_vorbereiten(
-                list(range(len(p.blaetter))))
+                self._konfig_indizes(range(len(p.blaetter))))      # active configuration only
             seiten, uebersprungen = seiten_sammeln(
                 self._je_layout([(n, c) for _, n, c in kontexte]), False)
             if not seiten:

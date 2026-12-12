@@ -303,13 +303,13 @@ Built and tested without a display (logic and file formats; no window has been o
 A1 to A8 (81 drawn symbols, symbol wizard), B1 (window macros; page macros and variants are the systems of B4),
 B2 to B10 except the open points below, C1 to C3, D1 (all five rules, each switchable), D2, D3, E1 to E3, F1 to F3
 (sheet locks are advice only, the neutral netlist is a RelayCAD XML), G (33 symbols, function class "fluid").
-Lessons 30 to 44 exist (lesson numbers follow build order, not the table below). Lessons 35 to 44 are menu-guided
-text steps that do not yet check what you did; there is no scripting lesson.
+Lessons 30 to 45 exist (lesson numbers follow build order, not the table below). Lessons 35 to 45 are menu-guided
+text steps that do not yet check what you did.
 
-Open or partial: table-of-contents lines in the PDF are not clickable; list exports follow the configuration but DXF
-and DWG do not; locks warn in the status line when a sheet is opened but are not shown in the sheet list; wire lengths are estimates; the cable
-tables are not verified against the standard; no separate "fluid" net type (the function class keeps fluid parts out
-of the electrical rules); no third-party ECAD format. The first real-window run of every new screen is still to do.
+Open or partial: locks warn in the status line when a sheet is opened but are not shown in the sheet list; wire lengths
+are estimates; the cable tables are not verified against the standard; no third-party ECAD format (the neutral XML
+is RelayCAD's own); the first real-window run of every new screen is still to do. Fluid nets are recognised from the
+symbols on a line (they get no wire number); they are not a separate drawing layer.
 
 ## Decisions I need from you
 

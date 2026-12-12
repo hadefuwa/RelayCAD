@@ -94,6 +94,22 @@ check([b for b in pruefe([(0, "S1", [ventil, zyl] + fluid_nets)]) if b.stufe != 
        and ("protective" in b.text or "rated voltage" in b.text or "no contact" in b.text or "no coil" in b.text)] == [],
       "a fluid circuit raises no electrical rule findings")
 
+from relaycad_skin import drahtnummern as DN
+check([n["fluid"] for n in DN.netze([ventil, zyl] + fluid_nets)] == [True] * 3 or all(n["fluid"] for n in DN.netze([ventil, zyl] + fluid_nets)),
+      "a line between fluid power symbols is a fluid net")
+spule = place("04 Coils and actuators/Coil.relayblock", 120, 0, "Y1")
+sp = pin(spule, "A1")
+gem = DN.netze([ventil, spule, draht(pa, (pa[0], pa[1] + 10)), draht((pa[0], pa[1] + 10), (sp[0], pa[1] + 10)), draht((sp[0], pa[1] + 10), sp)])
+check(len(gem) == 1 and gem[0]["fluid"] is False, "a net that also reaches an electrical pin is no fluid net")
+el_netz = DN.netze([spule, draht(sp, (sp[0], sp[1] + 10))])
+check(el_netz and el_netz[0]["fluid"] is False, "an electrical net stays electrical")
+
+liste = [ventil, zyl] + fluid_nets + [spule, draht(sp, (sp[0], sp[1] + 10))]
+fake = types.SimpleNamespace(_ziel_liste=lambda: liste, _snapshot=lambda: None, layers={},
+                             layer_cb=types.SimpleNamespace(config=lambda **k: None), redraw=lambda: None)
+erg = DN.nummerieren(fake)
+check(len([r for r in erg if r["name"]]) == 1, "wire numbers go to the electrical wire only: %s" % [(r["name"], r["pins"]) for r in erg])
+
 # ---- rule 4
 def feeder(with_breaker, with_overload=False, x=0.0):
     """Motor at the bottom, optional overload relay and breaker above it, wired pole by pole."""

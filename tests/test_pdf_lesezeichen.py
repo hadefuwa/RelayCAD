@@ -81,4 +81,24 @@ try:
 except AttributeError as ex:                      # the stand-in context lacks something the page code reads
     print("Hinweis: Projekt-PDF-Test uebersprungen:", ex)
 
+
+# table-of-contents rows become links to the page of their sheet
+from relaycad.fileio.pdf import inhalt_zeilen, inhalt_verlinken
+from relaycad.model.core import Text
+toc = [Text(20, 150, "Blatt", 3.0), Text(25, 140, "1", 3.0), Text(25, 134, "2", 3.0), Text(22, 128, "10", 3.0),
+       Text(60, 140, "Deckblatt", 3.0), Text(150, 140, "7", 3.0)]       # a digit in another column is no sheet number
+for t_ in toc[1:3] + toc[3:4]:                    # right-align the sheet numbers on x = 30
+    t_.x += 30.0 - t_.bbox()[2]
+zeilen = inhalt_zeilen(toc, 297)
+check(sorted(z[0] for z in zeilen) == [1, 2, 10], "sheet numbers of the first digit column: %s" % [z[0] for z in zeilen])
+check(all(z[3] > 200 for z in zeilen), "the whole row is clickable")
+t1, t2, t3 = seite(), seite(), seite()
+t1.toc_boxen = zeilen
+inhalt_verlinken([t1, t2, t3], {1: 1, 2: 2})            # 10 has no page: no link
+r4 = PdfReader(io.BytesIO(pdf_mehrseitig([t1, t2, t3])))
+an4 = r4.pages[0].get("/Annots")
+check(an4 is not None and len(an4) == 2, "one link per row with a page")
+ziele = sorted(r4.pages.index(a_.get_object()["/Dest"][0].get_object()) if False else
+               [i for i, pg in enumerate(r4.pages) if pg.get_object() == a_.get_object()["/Dest"][0].get_object()][0] for a_ in an4)
+check(ziele == [1, 2], "rows jump to their pages: %s" % ziele)
 print("OK     test_pdf_lesezeichen - OK (%d Pruefungen)" % ok)

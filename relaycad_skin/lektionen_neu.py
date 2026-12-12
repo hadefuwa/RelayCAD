@@ -15,6 +15,7 @@ SPUREN = (
     (("Data and checks", "Daten und Prüfungen"), (32, 39, 40)),
     (("Panel and terminals", "Schaltschrank und Klemmen"), (41, 42)),
     (("Exchange", "Austausch"), (43, 44)),
+    (("Automation", "Automatisierung"), (45,)),
     (("Fluid power", "Fluidtechnik"), (33,)),
 )
 
@@ -640,3 +641,35 @@ _menue_lektion(
     ("Lock the sheet, work, unlock. Real-time editing by several people is not part of RelayCAD.",
      "Blatt sperren, arbeiten, freigeben. Gleichzeitiges Bearbeiten durch mehrere Personen in Echtzeit gibt es "
      "in RelayCAD nicht."))
+
+
+_menue_lektion(
+    45, ("scripting: a batch job", "Skripte: ein Stapelauftrag"),
+    ("Lesson 45: scripting", "Lektion 45: Skripte"),
+    ("A Python script drives the open RelayCAD window: it numbers the wires of every sheet and exports one PDF per "
+     "sheet. About ten minutes; you need Python on your computer.",
+     "Ein Python-Skript steuert das geöffnete RelayCAD-Fenster: Es nummeriert die Leitungen jedes Blatts und "
+     "exportiert je Blatt ein PDF. Etwa zehn Minuten; du brauchst Python auf deinem Rechner."),
+    ("Scripting", "Skripte"),
+    [(("Switch the bridge on", "Die Schnittstelle einschalten"),
+      ("Start RelayCAD with the option --bridge (or tick Allow AI drawing assistants in the installer). It "
+       "listens on this computer only, on port 8765.",
+       "Starte RelayCAD mit der Option --bridge (oder hake im Installer die KI-Zeichenassistenten an). Sie "
+       "lauscht nur auf diesem Rechner, am Port 8765."), "menu.projekt"),
+     (("Run an example", "Ein Beispiel ausführen"),
+      ("In a terminal run: python -m relaycad.script_api examples/scripts/number_all_sheets.py. The script "
+       "finds a connection called rc and calls rc.fuer_jedes_blatt for every sheet; you watch the window work "
+       "and can undo it.",
+       "Führe in einem Terminal aus: python -m relaycad.script_api examples/scripts/number_all_sheets.py. Das "
+       "Skript findet eine Verbindung namens rc und ruft für jedes Blatt rc.fuer_jedes_blatt auf; du siehst "
+       "dem Fenster zu und kannst alles rückgängig machen."), "menu.projekt"),
+     (("Write your own", "Ein eigenes schreiben"),
+      ("Every bridge command is a method of rc, for example rc.place_symbol or rc.export_pdf. rc.befehle() "
+       "lists them. A script runs with your rights: run only scripts you trust. docs/SCRIPTING.md has the "
+       "full list.",
+       "Jeder Schnittstellenbefehl ist eine Methode von rc, zum Beispiel rc.place_symbol oder rc.export_pdf. "
+       "rc.befehle() listet sie auf. Ein Skript läuft mit deinen Rechten: Führe nur Skripte aus, denen du "
+       "vertraust. docs/SCRIPTING.md hat die ganze Liste."), "menu.projekt")],
+    ("Batch jobs", "Stapelaufträge"),
+    ("Anything you do the same way on every sheet is a candidate for a script.",
+     "Alles, was du auf jedem Blatt gleich machst, ist ein Kandidat für ein Skript."))

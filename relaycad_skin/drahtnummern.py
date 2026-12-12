@@ -34,7 +34,8 @@ def _anker(s):
 
 
 def netze(elemente):
-    """-> list of {"segmente": [Leitung], "pins": ["-K1:A1", ...], "pfeile": [text]}"""
+    """-> list of {"segmente": [Leitung], "pins": ["-K1:A1", ...], "pfeile": [text], "fluid": bool}
+    "fluid" is true for an air or oil line: every pin on the net belongs to a fluid power symbol (library folder 16)."""
     par = {}
 
     def f(a):
@@ -58,12 +59,21 @@ def netze(elemente):
             arme = [R(ax, ay) for ax, ay, _d in e.anschluesse()]
             for p in arme[1:]:
                 u(arme[0], p)
-    pins, pfeile = {}, {}
+    pins, pfeile, elektrisch = {}, {}, set()
+    try:
+        from relaycad.electrical import funktionsklasse as FK
+        tabelle = FK.bibliothek_klassen()
+    except Exception:
+        FK = tabelle = None
     for e in elemente:
         if isinstance(e, BlockReferenz):
             ind = str(e.attribute.get("IND", "")).strip()
+            fluid = FK is not None and FK.klasse_von_referenz(e, tabelle) == FK.FLUID
             for vp in verbindungspunkte([e]):
-                pins.setdefault(f(R(vp.x, vp.y)), []).append(f"{ind}:{vp.wert}")
+                w = f(R(vp.x, vp.y))
+                pins.setdefault(w, []).append(f"{ind}:{vp.wert}")
+                if not fluid:
+                    elektrisch.add(w)
         elif isinstance(e, Querverweis) and e.text.strip():
             for p in (e.basis_punkt(), e.spitze_punkt()):
                 pfeile.setdefault(f(R(*p)), []).append(e.text.strip())
@@ -73,6 +83,7 @@ def netze(elemente):
     for wurzel, n in out.items():
         n["pins"] = sorted(set(pins.get(wurzel, [])))
         n["pfeile"] = sorted(set(pfeile.get(wurzel, [])))
+        n["fluid"] = bool(n["pins"]) and wurzel not in elektrisch
     return list(out.values())
 
 
@@ -129,7 +140,7 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
         n = netzliste[i]
         name = next((namen[p] for p in n["pins"] + n["pfeile"] if namen.get(p)), None) \
             or bisher.get(i)
-        leer = any(namen.get(p) == "" for p in n["pins"] + n["pfeile"])
+        leer = any(namen.get(p) == "" for p in n["pins"] + n["pfeile"]) or n.get("fluid", False)   # air and oil lines get no wire number
         if name is None and n["pfeile"]:
             name = n["pfeile"][0]
         if leer or (name is None and nur_benannt):

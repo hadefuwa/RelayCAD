@@ -8,6 +8,7 @@ NEW (step 8): hatchings (solid and lines) are supported.
 NEW (electrical): cross references, connection point labels, multi-page PDFs.
 """
 
+import re
 import math, os, sys, tempfile, subprocess
 from relaycad.ui import meldung as messagebox
 
@@ -305,6 +306,8 @@ def pdf_seite_erzeugen(app, quelle, farbig, vp_rahmen, layout_index=None,
         lay = app.layouts[layout_index]
         b, h = ZEICHNUNGSFORMATE[lay.format]
         seite = seite_klasse(b, h)
+        if getattr(app, "bericht", None) == "inhalt":
+            seite.toc_boxen = inhalt_zeilen(lay.elemente, b)
         for el in lay.elemente:
             l = app.layers.get(el.layer)
             if l and not l.sichtbar:
@@ -372,6 +375,38 @@ def _layout_leer_modell_da(ctx):
         return False
 
 
+def inhalt_zeilen(elemente, seitenbreite):
+    """Rows of a table-of-contents page as [(sheet number, x, y, w, h)] in page mm. The sheet number is the text in
+    the first all-digit column (the Text elements holding only digits whose right edges line up on the left-most such
+    edge); the clickable area is the whole row between the page margins."""
+    from relaycad.model.core import Text
+    zahlen = []
+    for el in elemente:
+        if isinstance(el, Text) and str(el.inhalt).strip().isdigit():
+            try:
+                zahlen.append((int(str(el.inhalt).strip()), el.bbox()))
+            except Exception:
+                pass
+    if not zahlen:
+        return []
+    rechts = min(bb[2] for _n, bb in zahlen)
+    zeilen = []
+    for n, bb in zahlen:
+        if abs(bb[2] - rechts) < 0.5:
+            rand = max(0.0, bb[0] - 1.0)
+            zeilen.append((n, rand, bb[1] - 0.6, max(1.0, seitenbreite - 2 * rand), (bb[3] - bb[1]) + 1.2))
+    return zeilen
+
+
+def inhalt_verlinken(seiten, nr_seite):
+    """Every row of a table-of-contents page becomes a clickable area that jumps to the page of its sheet.
+    nr_seite: {sheet number: page index}."""
+    for sp in seiten:
+        for n, x, y, w, h in getattr(sp, "toc_boxen", []):
+            if n in nr_seite:
+                sp.verweis(x, y, w, h, nr_seite[n])
+
+
 def querverweise_verlinken(seiten):
     """Every cross-reference arrow becomes a clickable area that jumps to the page holding its
     counterpart (same text, the other kind: outgoing <-> incoming). seiten: list of PdfSeite."""
@@ -394,7 +429,7 @@ def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
               as `app` in pdf_erzeugen.
     Returns: (pdf_bytes, skipped_names)
     """
-    seiten, uebersprungen, marken = [], [], []
+    seiten, uebersprungen, marken, nr_seite = [], [], [], {}
     for name, ctx in kontexte:
         try:
             # Report sheets (lists, cover sheet) live in the layout
@@ -406,11 +441,15 @@ def pdf_mehrseitig_erzeugen(kontexte, quelle, farbig, vp_rahmen):
                 continue
             seiten.append(pdf_seite_erzeugen(ctx, q, farbig, vp_rahmen))
             marken.append((name, len(seiten) - 1))          # one bookmark per page
+            m = re.match(r"\s*(\d+)\s", name)
+            if m:
+                nr_seite.setdefault(int(m.group(1)), len(seiten) - 1)
         except Exception:
             uebersprungen.append(name)
     if not seiten:
         raise ValueError(tr("msg.druckp.keine_seiten"))
     querverweise_verlinken(seiten)
+    inhalt_verlinken(seiten, nr_seite)
     return pdf_mehrseitig(seiten, lesezeichen=marken), uebersprungen
 
 

@@ -183,7 +183,7 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | Plug connectors with numbered pins; device, terminal and cable navigators | EPLAN | ✅ navigators for devices, terminals, cables and connectors; a connector can be drawn in parts on several sheets | [ ] |
 | Pre-planning: list devices and functions before drawing them | EPLAN | 🟡 | [ ] |
 | Translation of project texts into other languages | EPLAN | 🟡 | [ ] |
-| PDF with bookmarks and clickable cross-references | SkyCAD | 🟡 bookmark per sheet and clickable cross-reference arrows in the project PDF; table-of-contents lines are not clickable yet | [ ] |
+| PDF with bookmarks and clickable cross-references | SkyCAD | 🟡 bookmark per sheet and clickable cross-reference arrows in the project PDF; table-of-contents rows are clickable too | [ ] |
 | Symbol wizard and import of other users' symbols | SOLIDWORKS | 🟡 wizard built (pins, mask, rectangle devices); importing other users' symbol files is the existing Blocks > Load block from file |  [ ] |
 | Scripting interface for batch jobs | EPLAN | 🟡 | [ ] |
 | Missing electrical symbols (A1 to A8 done: 81 drawn symbols and the symbol wizard): time-delay contacts, disconnectors, RCBO, relay coils, servo and stepper motors, UPS, current transformers, energy meters, temperature / level / flow / encoder sensors, light curtains, safety door switches, fieldbus connectors, fan / heater / thermostat | all three | ✅ | [ ] |
