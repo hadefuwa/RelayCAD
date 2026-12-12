@@ -17,6 +17,7 @@
 - New: the net rules of the project check can be switched on and off one by one in the check dialog.
 - New: multi-line from single-line (Project > Multi-line from single-line): the single-pole symbols of a sheet (breaker, fuse, motor protection, motor ...) become the multi-pole power circuit per feeder on a new sheet, with the same device names and values, wired pole by pole. Feeders whose pole counts differ are reported and not wired.
 - New: project navigator (Project > Navigator): devices, terminals, cables and connectors of the whole project in one searchable list; double-click jumps to the symbol.
+- New: systems and configurations (Project > Systems, Project > Configurations). A sheet can be saved as a reusable system with parameters (placeholders like {N} or {POWER} in texts and device fields) and inserted again with its own values. Options, sheet assignment and named configurations: the project PDF print leaves out the sheets of options that are off. Other exports (DXF, lists) do not follow the configuration yet.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)

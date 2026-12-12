@@ -70,6 +70,7 @@ from relaycad.ui.io_import import IoImportMixin
 from relaycad.ui.klemmenvorlage import KlemmenvorlageMixin
 from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.ui.navigator_ui import NavigatorMixin
+from relaycad.ui.systeme_ui import SystemeMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
@@ -309,7 +310,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1511,6 +1512,8 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_projekt.add_command(label=tr("menu.projekt.kvorl"), command=self.klemmenvorlage_dialog)
         m_projekt.add_command(label=tr("menu.projekt.mehr"), command=self.mehrpolig_erzeugen)
         m_projekt.add_command(label=tr("menu.projekt.nav"), command=self.navigator_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.sys"), command=self.systeme_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.konf"), command=self.konfiguration_dialog)
         m_projekt.add_command(label=tr("menu.projekt.uebers"), command=self.uebersetzen_dialog)
         m_projekt.add_command(label=tr("menu.projekt.schnapp"), command=self.schnappschuesse_dialog)
         m_projekt.add_command(label=tr("menu.projekt.waerme"), command=self.waermelast_dialog)
@@ -13186,6 +13189,10 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         if not dlg.result:
             return
         aktion, indizes, quelle, farbig, rahmen = dlg.result
+        indizes = self._konfig_indizes(indizes)        # sheets of options that are off stay out (Project > Configurations)
+        if not indizes:
+            messagebox.showinfo("PDF", tr("msg.druckp.keine_seiten"), parent=self.root)
+            return
         kontexte, nicht_lesbar = self._kontexte_vorbereiten(indizes)
         self._projekt_uebersetzen(kontexte)            # print language of the project (Project > Translate texts)
         try:
