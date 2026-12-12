@@ -16,6 +16,7 @@
 - Neu: Funktionsklassen für Symbole (Spule, Kontakt, Schalter, Schutzgerät, Motor, Last, Melder, Versorgung, Antrieb, SPS, Klemme, Steckverbinder, Sensor ...), aus dem Namen und der Bibliotheksgruppe abgeleitet; das Blattattribut FUNKTION überschreibt sie. Neue Netzregel in der Projektprüfung: Motor, Antrieb oder Last ohne Schutzeinrichtung im Abgang (Warnung; Wege über Querverweise werden nicht beurteilt).
 - Neu: Die Netzregeln der Projektprüfung lassen sich im Prüfdialog einzeln ein- und ausschalten.
 - Neu: Mehrpolig aus einpolig (Projekt > Mehrpolig aus einpolig erzeugen): aus den einpoligen Symbolen des Blatts (Leitungsschutz, Sicherung, Motorschutz, Motor ...) entsteht auf einem neuen Blatt der mehrpolige Leistungskreis je Abgang, mit denselben Betriebsmittelnamen und Werten, polweise verdrahtet. Abgänge mit unterschiedlicher Polzahl werden gemeldet und nicht verdrahtet.
+- Neu: Projekt-Navigator (Projekt > Navigator): Betriebsmittel, Klemmen, Kabel und Stecker des ganzen Projekts in einer durchsuchbaren Liste; Doppelklick springt zum Symbol.
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)
