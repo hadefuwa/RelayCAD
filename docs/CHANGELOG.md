@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.7.35 (RelayCAD)
+- Neu: fünf Symbole im Ordner Kontakte: Schließer und Öffner mit Anzugs- und mit Abfallverzögerung sowie ein Taster mit einem Schließer und einem Öffner. Sie wurden aus der QElectroTech-Elementsammlung (CC BY 3.0) umgewandelt und in symbols/THIRD_PARTY_SYMBOLS.md genannt.
+- Behoben: "Alle Verwendungen anzeigen..." hat jetzt spanische und französische Texte.
+- Doku: Dokument zu den Recherchequellen und Importwerkzeuge für Symbole aus anderen Projekten (tools/import_elmt.py, tools/import_schematico.py).
+
 ## 1.7.34 (RelayCAD)
 - Neu: eine zweite Tutorial-Reihe, die CAD-Werkzeuge (Lektionen 21 bis 29), für Funktionen, die im Programm waren, aber in keiner Lektion: Zeichen- und Bearbeitungswerkzeuge, Ebenen, Blöcke und Attribute, eigenes Symbol mit Anschlüssen und Gerätemaske, einpolige Darstellung, Funktionstexte, Klemmenbrücken und PE, Import und Export mit automatischem Speichern und Sicherung, Schriftkopf-Vorlagen, Installation und Grundriss und die Brücke zu KI-Assistenten. Hilfe > Tutorials: CAD-Werkzeuge.
 - Doku: Der Funktionsplan beschreibt eine dritte Reihe für die noch zu bauenden Funktionen.

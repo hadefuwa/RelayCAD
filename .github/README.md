@@ -241,9 +241,9 @@ the mouse or takes the keyboard focus. See [mcp_server/README.md](../mcp_server/
    Result: `relaycad_skin\installer\dist\RelayCAD\RelayCAD.exe`
 2. Build the setup with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
    ```bat
-   iscc /DAppVersion=1.7.34 relaycad_skin\installer\RelayCAD.iss
+   iscc /DAppVersion=1.7.35 relaycad_skin\installer\RelayCAD.iss
    ```
-   Result: `relaycad_skin\installer\release\RelayCAD-1.7.34-Windows-Setup.exe`
+   Result: `relaycad_skin\installer\release\RelayCAD-1.7.35-Windows-Setup.exe`
 
 ## Relationship to KatieCAD
 

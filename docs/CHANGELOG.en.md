@@ -1,5 +1,10 @@
 # Changes
 
+## 1.7.35 (RelayCAD)
+- New: five symbols in the contacts folder: NO and NC contacts with on-delay and with off-delay, and a push-button with one NO and one NC contact. They are converted from the QElectroTech element collection (CC BY 3.0) and credited in symbols/THIRD_PARTY_SYMBOLS.md.
+- Fixed: "Show all uses..." now has Spanish and French texts.
+- Docs: research sources document, and import tools for symbols from other projects (tools/import_elmt.py, tools/import_schematico.py).
+
 ## 1.7.34 (RelayCAD)
 - New: a second tutorial series, the CAD tools series (lessons 21 to 29), for features that were in the program but in no lesson: drawing and editing tools, layers, blocks and attributes, your own symbol with pins and device mask, single-pole drawings, function texts, terminal bridges and PE, import and export with autosave and backup, title block templates, installation and floor plan, and the AI assistant bridge. Help > Tutorials: CAD tools series.
 - Docs: the feature plan describes a third series for the features still to build.
