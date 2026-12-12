@@ -5,6 +5,7 @@
 - Fixed: the cable table for installation method E held the values for two loaded conductors and rated three-phase cables 5 to 9 % too high. Check cross-sections calculated with method E in 1.8.0 again.
 - Fixed: busbar taps placed before 1.8.0 are one net too, without placing them again.
 - Fixed: the scripting module and its examples come with the installed program; lesson 45 names the right command.
+- Fixed: the two scripting examples of lesson 45 stopped with an error (wrong element after automatic wiring; a sheet without wires).
 
 ## 1.8.0 (RelayCAD)
 - Fixed: the library PLC modules carry their PLC attributes, so the PLC list and I/O import find them.

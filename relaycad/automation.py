@@ -277,7 +277,9 @@ class _Bruecke(ZeichnenMixin):
             ref.setze_ausgeblendet(r["hide"])
         a._ziel_liste().append(ref)
         a.redraw()
-        return {"index": len(a._ziel_liste()) - 1, "name": d.name,
+        # not simply the last element: the redraw may have added automatic wires after the symbol
+        index = next(i for i, e in enumerate(a._ziel_liste()) if e is ref)
+        return {"index": index, "name": d.name,
                 "pins": self._pins(ref)}
 
     def get_pins(self, r):

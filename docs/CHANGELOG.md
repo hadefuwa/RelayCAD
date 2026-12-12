@@ -5,6 +5,7 @@
 - Behoben: Die Kabeltabelle für Verlegeart E enthielt die Werte für zwei belastete Leiter und bewertete Drehstromkabel 5 bis 9 % zu hoch. Mit Verlegeart E in 1.8.0 berechnete Querschnitte erneut prüfen.
 - Behoben: Auch vor 1.8.0 gesetzte Sammelschienenabgänge sind ein Netz, ohne neu gesetzt zu werden.
 - Behoben: Das Skriptmodul und seine Beispiele sind beim installierten Programm dabei; Lektion 45 nennt den richtigen Befehl.
+- Behoben: Die beiden Skriptbeispiele zu Lektion 45 brachen mit einem Fehler ab (falsches Element nach automatischer Verdrahtung; Blatt ohne Leitungen).
 
 ## 1.8.0 (RelayCAD)
 - Behoben: Die SPS-Baugruppen der Bibliothek haben ihre SPS-Attribute; SPS-Liste und E/A-Import finden sie.
