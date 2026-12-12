@@ -12982,6 +12982,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             regeln = getattr(self, "_netz_regeln", potentiale.ALLE_REGELN)
         self._netz_regeln = tuple(regeln)
         from relaycad.electrical import vorplanung
+        from relaycad.reports.daten_listen import katalog_dict
         infos, indizes = self._zeichnungsblaetter_einlesen()
         if infos is None:
             return []
@@ -12989,7 +12990,8 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                        for i, inf in zip(indizes, infos)],
                       {i: inf.einbauort for i, inf in zip(indizes, infos)},
                       netz_regeln=self._netz_regeln,
-                      vorplanung=vorplanung.plan_lesen(self.projekt.daten))
+                      vorplanung=vorplanung.plan_lesen(self.projekt.daten),
+                      katalog=katalog_dict(self.projekt.daten.get("bauteile", [])))
 
     def projekt_pruefen(self):
         if self.projekt is None:

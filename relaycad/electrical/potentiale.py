@@ -16,10 +16,11 @@ import re
 REGEL_KURZSCHLUSS = "kurzschluss"
 REGEL_AUSGANG = "ausgang"
 REGEL_SCHUTZ = "schutz"
-ALLE_REGELN = (REGEL_KURZSCHLUSS, REGEL_AUSGANG, REGEL_SCHUTZ)
+REGEL_SPANNUNG = "spannung"
+ALLE_REGELN = (REGEL_KURZSCHLUSS, REGEL_AUSGANG, REGEL_SCHUTZ, REGEL_SPANNUNG)
 # severity of a rule's finding ("fehler" unless listed): a missing protective device is a warning, because the
 # protection may sit on another sheet or in the supply
-STUFE = {REGEL_SCHUTZ: "warnung"}
+STUFE = {REGEL_SCHUTZ: "warnung", REGEL_SPANNUNG: "warnung"}
 
 # potential names: mains phases, neutral, protective earth, DC rails
 _POTENTIAL = re.compile(r"^(L[123]|N|PE|PEN|[+-]?\d+(\.\d+)?V(DC|AC)?|0V|L\+|L-|[+-]\d+V\d*)$", re.IGNORECASE)
@@ -37,7 +38,7 @@ def ist_ausgang(pin_name):
     return bool(_AUSGANG.match(str(pin_name or "").strip()))
 
 
-def netz_befunde(elemente, regeln=ALLE_REGELN):
+def netz_befunde(elemente, regeln=ALLE_REGELN, katalog=None):
     """-> [(regel, params, (x, y))] for one sheet's elements. params feed the message text."""
     from relaycad_skin import drahtnummern
     out = []
@@ -54,6 +55,72 @@ def netz_befunde(elemente, regeln=ALLE_REGELN):
                 out.append((REGEL_AUSGANG, {"pins": ", ".join(quellen)}, pos))
     if REGEL_SCHUTZ in regeln:
         out.extend(schutz_befunde(elemente))
+    if REGEL_SPANNUNG in regeln and katalog:
+        out.extend(spannungs_befunde(elemente, katalog))
+    return out
+
+
+_NUM_POT = re.compile(r"^[+-]?(\d+(?:\.\d+)?)V(DC|AC)?$", re.IGNORECASE)
+TOLERANZ = 0.10          # a rated voltage within 10 % of the supply counts as matching
+
+
+def potential_spannung(pot):
+    """'+24V' -> (24.0, 'DC'); '230VAC' -> (230.0, 'AC'); '24V' -> (24.0, ''); L1, N, PE, 0V -> None
+    (mains phases carry no number: the supply voltage of the plant is not known to the program)."""
+    m = _NUM_POT.match(str(pot or ""))
+    if not m:
+        return None
+    u = float(m.group(1))
+    if u <= 0:
+        return None
+    art = (m.group(2) or "").upper()
+    if not art and str(pot).startswith(("+", "-")):
+        art = "DC"
+    return u, art
+
+
+def spannungs_befunde(elemente, katalog):
+    """Rule 3: a device whose rated voltage (parts catalogue, C1) differs from the voltage of a supply potential
+    on its net, or whose rating says AC where the net is DC (or the other way round). `katalog` is
+    {TYP.upper(): entry} (reports.daten_listen.katalog_dict). A device without type or rating is skipped.
+    -> [(REGEL_SPANNUNG, {"ind", "typ", "nenn", "netz"}, (x, y))]"""
+    from relaycad.electrical import bauteile
+    from relaycad.model.core import BlockReferenz
+    from relaycad_skin import drahtnummern
+    geraete = {}
+    for el in elemente:
+        if isinstance(el, BlockReferenz):
+            a = getattr(el, "attribute", {})
+            ind = str(a.get("IND", "")).strip()
+            typ = str(a.get("TYP", "")).strip()
+            if ind and typ and typ.upper() in katalog:
+                geraete.setdefault(ind, (el, typ, katalog[typ.upper()]))
+    out, gemeldet = [], set()
+    for n in drahtnummern.netze(elemente):
+        pots = [(p, potential_spannung(p)) for p in sorted({p for p in (potential(t) for t in n["pfeile"]) if p})]
+        pots = [(p, v) for p, v in pots if v]
+        if not pots:
+            continue
+        for pin in n["pins"]:
+            ind = pin.rsplit(":", 1)[0]
+            if ind not in geraete or ind in gemeldet:
+                continue
+            el, typ, eintrag = geraete[ind]
+            nenn = bauteile.zahl_mit_einheit(eintrag.get("spannung"))
+            if nenn is None or nenn <= 0:
+                continue
+            text = str(eintrag.get("spannung", "")).upper()
+            art_nenn = "DC" if "DC" in text or "=" in text else ("AC" if "AC" in text or "~" in text else "")
+            for p, (u, art) in pots:
+                falsch = abs(nenn - u) > TOLERANZ * u
+                if art and art_nenn and art != art_nenn:
+                    falsch = True
+                if falsch:
+                    gemeldet.add(ind)
+                    out.append((REGEL_SPANNUNG, {"ind": ind, "typ": typ,
+                                                 "nenn": str(eintrag.get("spannung", "")).strip(), "netz": p},
+                                (el.x, el.y)))
+                    break
     return out
 
 

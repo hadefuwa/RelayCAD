@@ -41,10 +41,11 @@ def _geraet_daten(el):
     return None
 
 
-def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorplanung=None):
+def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorplanung=None, katalog=None):
     """blaetter: [(index, name, elements)]; einbauorte: {index: location}.
     The same identifier at different installation locations is no duplicate.
     netz_regeln: which net rules run (potentiale.ALLE_REGELN; () switches them off).
+    katalog: {TYP.upper(): entry} for the voltage rule (reports.daten_listen.katalog_dict).
     vorplanung: the pre-planning list (electrical/vorplanung.py); planned but undrawn devices are reported."""
     res = []
     eo_von = lambda b: str((einbauorte or {}).get(b[0], "") or "").strip()
@@ -121,7 +122,7 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
     if netz_regeln:
         for b in blaetter:
             try:
-                gefunden = potentiale.netz_befunde(b[2], netz_regeln)
+                gefunden = potentiale.netz_befunde(b[2], netz_regeln, katalog)
             except ImportError:            # the skin (net builder) is not installed: skip the net rules
                 break
             for regel, kw, (x, y) in gefunden:
