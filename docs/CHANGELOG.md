@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.7.36 (RelayCAD)
+- Neu: 42 Symbole aus der QElectroTech-Elementsammlung (CC BY 3.0) und Schematico (MIT), jedes in symbols/THIRD_PARTY_SYMBOLS.md genannt: Transistoren, Thyristor, Triac, MOSFET, IGBT, Fotodiode, Potentiometer, Heizelement, Strom- und Spannungswandler, DC-DC-Wandler, Wechselrichter, Energiezähler, Betriebsstunden-, Frequenz- und Leistungsmesser, 4-poliger Schutzschalter und Schalter, Sicherungs-Trennschalter, Generatoren, ein Motor mit 6 Klemmen, Thermostate, Thermoelement, Hupe, Klingel, Ventilantrieb, Meldeleuchte, Summer, Potentialausgleich, Schutzerde, Sammelschienenabgriff und Steckverbinder. Jedes wurde vor dem Aufnehmen in einen Stromkreis gezeichnet und durchverfolgt.
+
 ## 1.7.35 (RelayCAD)
 - Neu: fünf Symbole im Ordner Kontakte: Schließer und Öffner mit Anzugs- und mit Abfallverzögerung sowie ein Taster mit einem Schließer und einem Öffner. Sie wurden aus der QElectroTech-Elementsammlung (CC BY 3.0) umgewandelt und in symbols/THIRD_PARTY_SYMBOLS.md genannt.
 - Behoben: "Alle Verwendungen anzeigen..." hat jetzt spanische und französische Texte.

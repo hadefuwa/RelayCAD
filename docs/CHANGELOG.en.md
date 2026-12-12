@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.36 (RelayCAD)
+- New: 42 symbols from the QElectroTech element collection (CC BY 3.0) and Schematico (MIT), each credited in symbols/THIRD_PARTY_SYMBOLS.md: transistors, thyristor, triac, MOSFET, IGBT, photodiode, potentiometer, heating element, current and voltage transformers, DC-DC converter, power inverter, energy meters, hour, frequency and watt meters, 4-pole breaker and switches, fuse-disconnectors, generators, a 6-terminal motor, thermostats, thermocouple, horn, bell, valve actuator, pilot lamp, buzzer, bonding, protective earth, busbar tap and connectors. Each was wired into a circuit and net-traced before it went in.
+
 ## 1.7.35 (RelayCAD)
 - New: five symbols in the contacts folder: NO and NC contacts with on-delay and with off-delay, and a push-button with one NO and one NC contact. They are converted from the QElectroTech element collection (CC BY 3.0) and credited in symbols/THIRD_PARTY_SYMBOLS.md.
 - Fixed: "Show all uses..." now has Spanish and French texts.
