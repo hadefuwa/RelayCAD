@@ -1063,6 +1063,7 @@ def draht_spruenge(elemente):
     leitungen = [l for l in elemente if isinstance(l, Leitung)]
     for l in leitungen:
         l.spruenge = []
+    draht_luecken(elemente, leitungen)
     if not SPRUENGE["an"]:
         return
     senkrecht = [(l.x1, min(l.y1, l.y2), max(l.y1, l.y2))
@@ -1080,6 +1081,30 @@ def draht_spruenge(elemente):
         for x in xs:
             if not l.spruenge or x - l.spruenge[-1] >= 2 * r:
                 l.spruenge.append(x)
+
+
+LUECKE_RAND = 0.7             # mm of free space left and right of a wire number
+
+
+def draht_luecken(elemente, leitungen):
+    """Sets `luecken` on all wires: the stretches (from, to) along the wire that stay free
+    because a wire number sits in the line."""
+    for l in leitungen:
+        l.luecken = []
+    nummern = [t for t in elemente if isinstance(t, Text) and t.layer == "WIRE_NO"
+               and t.inhalt.strip()]
+    for t in nummern:
+        x1, y1, x2, y2 = t.bbox()
+        for l in leitungen:
+            if abs(l.y1 - l.y2) <= TOL and abs(t.y - l.y1) <= 0.3:
+                von, bis, a, b = x1, x2, min(l.x1, l.x2), max(l.x1, l.x2)
+            elif abs(l.x1 - l.x2) <= TOL and abs(t.x - l.x1) <= 0.3:
+                von, bis, a, b = y1, y2, min(l.y1, l.y2), max(l.y1, l.y2)
+            else:
+                continue
+            von, bis = von - LUECKE_RAND, bis + LUECKE_RAND
+            if a < von and bis < b:          # never swallow the end of a wire
+                l.luecken.append((von, bis))
 
 
 def kabel_kreuzungen(elemente):

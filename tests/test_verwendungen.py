@@ -127,3 +127,15 @@ import relaycad_skin.drahtnummern as DN
 netze = DN.netze([dot, hoch, quer])
 check(len(netze) == 1, f"Drahtnummern: ein Netz, {len(netze)}")
 print("numbers ok:", ok)
+
+# wire numbers sit in the line, which is broken around them; older offset labels are still read
+draht = core.Leitung(0, 100, 40, 100)
+nummer = core.Text(20, 100, "L1", hoehe=2.0, einfuegepunkt="mitte_zentriert", layer="WIRE_NO")
+L2.draht_spruenge([draht, nummer])
+stuecke = draht.zeichenstrecken()
+check(len(stuecke) == 2 and stuecke[0][-1][0] < 20 < stuecke[1][0][0], f"Luecke: {stuecke}")
+check("luecken" not in draht.to_dict(), "Luecke wird nicht gespeichert")
+alt = core.Text(20, 100.8, "7", hoehe=2.0, einfuegepunkt="unten_zentriert", layer="WIRE_NO")
+check(DN._bisherige_namen([{"segmente": [draht]}], [alt]) == {0: "7"}, "alte Nummer bleibt")
+check(DN._anker(draht)[:2] == (20.0, 100.0), "Nummer mittig auf der Leitung")
+print("labels ok:", ok)

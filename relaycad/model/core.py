@@ -4424,11 +4424,32 @@ class Leitung(Linie):
         self.typ = "leitung"
         self.auto = bool(auto)
         self.spruenge = []       # computed: x positions of the jumps (never saved)
+        self.luecken = []        # computed: (from, to) left free for wire numbers
 
     def to_dict(self):
         d = super().to_dict()
         d.pop("spruenge", None)
+        d.pop("luecken", None)
         return d
+
+    def zeichenstrecken(self):
+        """The wire as drawn, as one or more polylines: with its jumps, and interrupted
+        where a wire number sits in the line."""
+        pts = self.zeichenpunkte()
+        if not self.luecken:
+            return [pts]
+        k = 0 if abs(self.y1 - self.y2) <= 0.05 else 1       # the coordinate along the wire
+        if pts[0][k] > pts[-1][k]:
+            pts = pts[::-1]
+        teile = [list(pts)]
+        for von, bis in sorted(self.luecken):
+            rest = teile.pop()
+            fest = rest[0][1 - k]
+            punkt = lambda s: (s, fest) if k == 0 else (fest, s)
+            vor = [q for q in rest if q[k] < von] + [punkt(von)]
+            nach = [punkt(bis)] + [q for q in rest if q[k] > bis]
+            teile.extend([vor, nach])
+        return teile
 
     def zeichenpunkte(self, radius=1.25, teile=10):
         """The wire as drawn: straight, with a half circle upwards at every jump."""

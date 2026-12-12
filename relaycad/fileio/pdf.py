@@ -54,8 +54,8 @@ def _effektive_staerke_mm(el, layers):
 def _prims(el, skala, einh_faktor, dezimalkomma):
     """Returns the primitives of an element (like CadApp._prims)."""
     if isinstance(el, Linie):
-        if getattr(el, "spruenge", None):
-            return [("l", el.zeichenpunkte(), False)]
+        if getattr(el, "spruenge", None) or getattr(el, "luecken", None):
+            return [("l", pts, False) for pts in el.zeichenstrecken()]
         return [("l", [(el.x1, el.y1), (el.x2, el.y2)], False)]
     if isinstance(el, Rechteck):
         return [("l", [(el.x1, el.y1), (el.x2, el.y1),

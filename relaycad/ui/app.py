@@ -8091,7 +8091,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             d.pop("aktiv", None)
         if "staerke" not in d:
             d["staerke"] = None
-        for _k in ("refs", "kontakte", "sym_bbox", "kreuzungen", "spruenge", "ziel"):
+        for _k in ("refs", "kontakte", "sym_bbox", "kreuzungen", "spruenge", "luecken", "ziel"):
             d.pop(_k, None)             # computed values, also from files of 1.0.1
         try:
             if typ == "linie":      return Linie(**d)
@@ -9066,8 +9066,8 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
 
     def _prims(self, el, skala):
         if isinstance(el, Linie):
-            if getattr(el, "spruenge", None):
-                return [("l", el.zeichenpunkte(), False)]
+            if getattr(el, "spruenge", None) or getattr(el, "luecken", None):
+                return [("l", pts, False) for pts in el.zeichenstrecken()]
             return [("l", [(el.x1, el.y1), (el.x2, el.y2)], False)]
         if isinstance(el, Rechteck):
             return [("l", [(el.x1, el.y1), (el.x2, el.y1),

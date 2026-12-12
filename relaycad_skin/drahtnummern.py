@@ -18,7 +18,7 @@ from relaycad.model.core import (BlockReferenz, Klemme, Layer, Leitung, Querverw
 
 LAYER = "WIRE_NO"
 FARBE = "#4d4d4d"
-VERSATZ = 0.8               # label distance from the wire
+VERSATZ = 0.8               # label distance from the wire in older drawings
 
 
 def _laenge(s):
@@ -28,9 +28,14 @@ def _laenge(s):
 def _anker(s):
     """Label position and angle of a segment."""
     mx, my = (s.x1 + s.x2) / 2.0, (s.y1 + s.y2) / 2.0
-    if abs(s.x2 - s.x1) < abs(s.y2 - s.y1):               # vertical: along the wire
-        return mx + VERSATZ, my, 90.0, "oben_zentriert"
-    return mx, my + VERSATZ, 0.0, "unten_zentriert"
+    winkel = 90.0 if abs(s.x2 - s.x1) < abs(s.y2 - s.y1) else 0.0     # vertical: along the wire
+    return mx, my, winkel, "mitte_zentriert"            # in the line, which is broken there
+
+
+def _plaetze(s):
+    """Where a label of this segment may sit: in the line, or beside it (older drawings)."""
+    mx, my, winkel, _e = _anker(s)
+    return [(mx, my), (mx + VERSATZ, my) if winkel else (mx, my + VERSATZ)]
 
 
 # symbols placed before the BRIDGE attribute existed: block name -> pins connected inside
@@ -116,9 +121,10 @@ def _bisherige_namen(netzliste, alte_texte):
     for i, n in enumerate(netzliste):
         gefunden = Counter()
         for s in n["segmente"]:
-            ax, ay, _w, _e = _anker(s)
+            plaetze = _plaetze(s)
             for t in alte_texte:
-                if abs(t.x - ax) < 0.6 and abs(t.y - ay) < 0.6 and t.inhalt.strip():
+                if t.inhalt.strip() and any(abs(t.x - ax) < 0.6 and abs(t.y - ay) < 0.6
+                                            for ax, ay in plaetze):
                     gefunden[t.inhalt.strip()] += 1
         if gefunden:
             namen[i] = gefunden.most_common(1)[0][0]
