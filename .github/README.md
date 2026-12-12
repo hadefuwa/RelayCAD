@@ -90,7 +90,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Mirror, rotate, scale, stretch, array, copy with base point | ✅ | [ ] |
 | Properties palette (Ctrl+1) | ✅ | [ ] |
 | Find and replace across the whole project | ✅ | [ ] |
-| Dynamic device selection from a manufacturer catalogue | ⬜ | [ ] |
+| Dynamic device selection from a manufacturer catalogue | 🟡 | [ ] |
 
 ### Symbol library
 

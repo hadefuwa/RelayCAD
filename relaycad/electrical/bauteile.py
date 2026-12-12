@@ -16,6 +16,7 @@ import os
 import re
 
 RATING_FELDER = ("spannung", "strom", "leistung", "verlust", "masse")
+EXTRA_FELDER = ("fussabdruck", "symbol")      # panel footprint name (E1), symbol the part belongs to (F1)
 _ZAHL = re.compile(r"[-+]?\d+(?:[.,]\d+)?")
 _FAKTOR = {"": 1.0, "v": 1.0, "a": 1.0, "w": 1.0, "ma": 1e-3, "ka": 1e3, "mw": 1e-3, "kw": 1e3,
            "mv": 1e-3, "kv": 1e3, "va": 1.0, "kva": 1e3}
@@ -66,7 +67,7 @@ def nennwerte(eintrag):
 def normalisieren(eintrag):
     """A clean copy: strings stripped, the rating fields always present (empty when unset)."""
     e = {k: str(eintrag.get(k, "") or "").strip() for k in ("typ", "hersteller", "bestellnr", "beschreibung")}
-    for k in RATING_FELDER:
+    for k in RATING_FELDER + EXTRA_FELDER:
         e[k] = str(eintrag.get(k, "") or "").strip()
     return e
 

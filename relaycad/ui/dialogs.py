@@ -4343,7 +4343,7 @@ class BauteilkatalogDialog(tk.Toplevel):
     result:      the new catalogue list or None"""
 
     SPALTEN = ("typ", "hersteller", "bestellnr", "beschreibung",
-               "spannung", "strom", "leistung", "verlust", "masse", "fussabdruck")
+               "spannung", "strom", "leistung", "verlust", "masse", "fussabdruck", "symbol")
 
     def __init__(self, parent, katalog, vorschlaege=()):
         super().__init__(parent)
@@ -4362,9 +4362,10 @@ class BauteilkatalogDialog(tk.Toplevel):
                  "beschreibung": tr("txt.0226"),
                  "spannung": tr("rep.col.spannung"), "strom": tr("rep.col.strom"),
                  "leistung": tr("rep.col.leistung"), "verlust": tr("rep.col.verlust"),
-                 "masse": tr("rep.col.masse"), "fussabdruck": tr("rep.col.fussabdruck")}
+                 "masse": tr("rep.col.masse"), "fussabdruck": tr("rep.col.fussabdruck"),
+                 "symbol": tr("dlg.sys.sp.symbol")}
         breiten = {"typ": 120, "hersteller": 110, "bestellnr": 120, "beschreibung": 200,
-                   "spannung": 70, "strom": 60, "leistung": 70, "verlust": 60, "masse": 120, "fussabdruck": 150}
+                   "spannung": 70, "strom": 60, "leistung": 70, "verlust": 60, "masse": 120, "fussabdruck": 150, "symbol": 150}
         self.tree = ttk.Treeview(f, columns=self.SPALTEN, show="headings",
                                  height=12, selectmode="extended")
         for c in self.SPALTEN:
@@ -4387,6 +4388,8 @@ class BauteilkatalogDialog(tk.Toplevel):
                    command=self._uebernehmen).pack(side=tk.LEFT, padx=12)
         ttk.Button(bf, text=tr("dlg.bauteil.start"),
                    command=self._standardteile).pack(side=tk.LEFT, padx=2)
+        ttk.Button(bf, text=tr("dlg.bauteil.import"),
+                   command=self._datei_importieren).pack(side=tk.LEFT, padx=2)
         ok = ttk.Frame(f)
         ok.pack(pady=(10, 0))
         ttk.Button(ok, text=tr("dlg.ok"), command=self._ok).pack(side=tk.LEFT, padx=6)
@@ -4409,6 +4412,28 @@ class BauteilkatalogDialog(tk.Toplevel):
         for t in self._vorschlaege:
             if t.strip().upper() not in vorhanden:
                 self._zeile_einfuegen({"typ": t})
+
+    def _datei_importieren(self):
+        """Reads a manufacturer catalogue file (CSV or JSON) and adds the parts whose TYP is not in the list yet."""
+        from tkinter import filedialog
+        from relaycad.electrical import katalogdatei as _KD
+        pf = filedialog.askopenfilename(parent=self, filetypes=[("CSV / JSON", "*.csv *.txt *.tsv *.json"), ("*", "*.*")])
+        if not pf:
+            return
+        try:
+            with open(pf, "rb") as fh:
+                teile = _KD.lesen(fh.read())
+        except (OSError, _KD.KatalogFehler) as e:
+            messagebox.showerror(tr("txt.0223"), str(e), parent=self)
+            return
+        vorhanden = self._alle_typen()
+        n = 0
+        for e in teile:
+            if e["typ"].strip().upper() not in vorhanden:
+                self._zeile_einfuegen(e)
+                vorhanden.add(e["typ"].strip().upper())
+                n += 1
+        self.title(tr("txt.0223") + " - " + tr("msg.bauteil.import", n=n, alle=len(teile)))
 
     def _standardteile(self):
         """Adds the generic starter parts whose TYP is not in the list yet."""
@@ -4434,7 +4459,8 @@ class BauteilkatalogDialog(tk.Toplevel):
                  "beschreibung": tr("txt.0230"),
                  "spannung": tr("rep.col.spannung"), "strom": tr("rep.col.strom"),
                  "leistung": tr("rep.col.leistung"), "verlust": tr("rep.col.verlust"),
-                 "masse": tr("rep.col.masse"), "fussabdruck": tr("rep.col.fussabdruck")}
+                 "masse": tr("rep.col.masse"), "fussabdruck": tr("rep.col.fussabdruck"),
+                 "symbol": tr("dlg.sys.sp.symbol")}
         vars_ = {}
         for i, c in enumerate(self.SPALTEN):
             ttk.Label(g, text=namen[c]).grid(row=i, column=0, sticky=tk.W, pady=3)
