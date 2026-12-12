@@ -61,6 +61,7 @@ from relaycad.ui.aendern import AendernMixin
 from relaycad.ui.toolbar_dock import ToolbarDockMixin, LEISTEN_ATTR
 from relaycad.ui.tabs import TabsMixin
 from relaycad.ui.blockleiste import BlockleisteMixin
+from relaycad.ui.makros import MakroMixin
 from relaycad.model import geom2d as G2
 from relaycad.model import auswahl as AUSW
 from relaycad.electrical import nummerierung as NUM
@@ -300,7 +301,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1535,6 +1536,8 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
         m_bearb.add_command(label=tr("menu.bearbeiten.ausschneiden"), command=self.ausschneiden)
         m_bearb.add_command(label=tr("menu.bearbeiten.einfuegen"), command=self.einfuegen)
         m_bearb.add_command(label=tr("menu.bearbeiten.duplizieren"), command=self.duplizieren)
+        m_bearb.add_command(label=tr("menu.bearbeiten.makro_speichern"), command=self.makro_speichern_dialog)
+        m_bearb.add_command(label=tr("menu.bearbeiten.makro_einfuegen"), command=self.makro_einfuegen_dialog)
         m_bearb.add_separator()
         # 3. Modify: move / rotate / scale / mirror / stretch / array, then offset, length,
         #    trim, break, fillet, chamfer, align

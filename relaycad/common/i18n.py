@@ -7776,6 +7776,12 @@ TEXTE = {
 }
 
 
+# texts of newer features live in i18n_neu.py
+from relaycad.common.i18n_neu import NEU as _NEU  # noqa: E402
+for _sp, _d in _NEU.items():
+    TEXTE[_sp].update(_d)
+
+
 def tr(schluessel, **kwargs):
     text = TEXTE.get(SPRACHE["aktuell"], {}).get(schluessel)
     if text is None and SPRACHE["aktuell"] in ("es", "fr"):
