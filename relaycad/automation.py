@@ -798,16 +798,21 @@ class _Bruecke(ZeichnenMixin):
         menu = next((m for l, m in self._menues() if self._norm(l) == teile[0]), None)
         if menu is None:
             raise ValueError(f"no menu {teile[0]!r}")
-        for n, teil in enumerate(teile[1:], 1):
-            treffer = [(i, typ) for i, typ, l in self._eintraege(menu)
-                       if self._norm(l) == teil]
+        n = 1
+        while n < len(teile):
+            eintraege = [(i, typ, [t.strip() for t in self._norm(l).split("/")])
+                         for i, typ, l in self._eintraege(menu)]
+            # a label may itself contain "/" ("Create / update documentation"), so it covers several parts
+            treffer = [(i, typ, len(t)) for i, typ, t in eintraege if teile[n:n + len(t)] == t]
+            teil = teile[n]
             if not treffer:
                 raise ValueError(f"no entry {teil!r} under {'/'.join(teile[:n])!r}")
-            i, typ = treffer[0]
+            i, typ, laenge = max(treffer, key=lambda x: x[2])
+            n += laenge
             if typ == "cascade":
                 menu = menu.nametowidget(menu.entrycget(i, "menu"))
                 continue
-            if n != len(teile) - 1:
+            if n != len(teile):
                 raise ValueError(f"{teil!r} is not a sub menu")
             if menu.entrycget(i, "state") == "disabled":
                 raise ValueError(f"{teil!r} is disabled")

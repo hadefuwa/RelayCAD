@@ -31,13 +31,14 @@ class SymbolAssistentMixin:
             ttk.Label(f, text=tr("dlg.symass." + s)).grid(row=z, column=0, sticky="w", pady=2)
             ttk.Entry(f, textvariable=var[s], width=34).grid(row=z, column=1, sticky="w")
         ind = tk.StringVar(value="-K")
-        rolle = tk.StringVar(value="haupt")
+        rollen = {tr("dlg.symass." + r): r for r in ("haupt", "hilfs")}     # shown text -> stored role
+        rolle = tk.StringVar(value=tr("dlg.symass.haupt"))
         text = tk.StringVar()
         koerper = tk.StringVar(value="auswahl" if mit_auswahl else "neu")
-        ttk.Label(f, text=tr("dlg.symass.ind")).grid(row=5, column=0, sticky="w", pady=2)
+        ttk.Label(f, text=tr("dlg.symass.ind")).grid(row=5, column=0, sticky="w", pady=2, padx=(0, 8))
         ttk.Entry(f, textvariable=ind, width=8).grid(row=5, column=1, sticky="w")
-        ttk.Label(f, text=tr("dlg.symass.rolle")).grid(row=6, column=0, sticky="w", pady=2)
-        ttk.Combobox(f, textvariable=rolle, values=("haupt", "hilfs"), state="readonly", width=8).grid(
+        ttk.Label(f, text=tr("dlg.symass.rolle")).grid(row=6, column=0, sticky="w", pady=2, padx=(0, 8))
+        ttk.Combobox(f, textvariable=rolle, values=tuple(rollen), state="readonly", width=12).grid(
             row=6, column=1, sticky="w")
         ttk.Label(f, text=tr("dlg.symass.text")).grid(row=7, column=0, sticky="w", pady=2)
         ttk.Entry(f, textvariable=text, width=20).grid(row=7, column=1, sticky="w")
@@ -53,7 +54,7 @@ class SymbolAssistentMixin:
                 self.status.set(tr("msg.symass.keine_pins"))
                 return
             win.destroy()
-            self._symbol_assistent_ausfuehren(seiten, ind.get().strip() or "-K", rolle.get(), text.get(),
+            self._symbol_assistent_ausfuehren(seiten, ind.get().strip() or "-K", rollen[rolle.get()], text.get(),
                                               koerper.get() == "auswahl" and mit_auswahl)
 
         bf = ttk.Frame(f)
