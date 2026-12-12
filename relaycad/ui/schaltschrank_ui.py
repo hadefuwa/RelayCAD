@@ -83,3 +83,71 @@ class SchaltschrankMixin:
             zeilen.append(tr("msg.panel.fehlt", liste=", ".join(fehlt)))
         if zeilen:
             messagebox.showinfo(tr("menu.projekt.panel").rstrip(". "), "\n\n".join(zeilen), parent=self.root)
+
+    def schaltschrank_anordnen(self):
+        """Project > Arrange panel layout on plate: puts the footprints of the panel sheet rail by rail (E2)."""
+        import tkinter as tk
+        from tkinter import ttk
+        from relaycad.electrical import plattenbelegung as PB
+        from relaycad.model import schrank
+        p = self.projekt
+        if p is None:
+            self.status.set(tr("msg.projekt.kein_projekt"))
+            return
+        panel = next((i for i, b in enumerate(p.blaetter) if self._art_schluessel(b.art) == "gestell"), None)
+        if panel is None:
+            self.status.set(tr("msg.panel.kein_blatt"))
+            return
+        if panel != p.aktiv and not self.blatt_wechseln(panel):
+            return
+        win = tk.Toplevel(self.root)
+        win.title(tr("dlg.platte.titel"))
+        win.transient(self.root)
+        f = ttk.Frame(win, padding=10)
+        f.pack(fill="both", expand=True)
+        eintraege = ["%s - %s x %s" % (schrank.vorgabe_name(s), s[3], s[4]) for s in schrank.SCHRAENKE]
+        wahl = tk.StringVar(value=eintraege[3])
+        ttk.Label(f, text=tr("dlg.platte.schrank")).grid(row=0, column=0, sticky="w")
+        ttk.Combobox(f, textvariable=wahl, values=eintraege, state="readonly", width=48).grid(row=0, column=1, pady=2)
+        ttk.Label(f, text=tr("dlg.platte.hinweis"), wraplength=420).grid(row=1, column=0, columnspan=2, sticky="w", pady=6)
+
+        def los():
+            s = schrank.SCHRAENKE[eintraege.index(wahl.get())]
+            win.destroy()
+            self._platte_belegen(float(s[3]), float(s[4]))
+        ttk.Button(f, text=tr("dlg.platte.anordnen"), command=los).grid(row=2, column=1, sticky="e")
+
+    def _platte_belegen(self, pb, ph):
+        from relaycad.electrical import plattenbelegung as PB
+        liste = self._ziel_liste()
+        refs = [el for el in liste if hasattr(el, "attribute") and str(el.attribute.get(FP.DEV, "")).strip()]
+        if not refs:
+            self.status.set(tr("msg.panel.keine_fussabdruecke"))
+            return
+        infos, indizes = self._zeichnungsblaetter_einlesen()
+        gruppe = {}
+        if infos is not None:
+            schema = [(i, inf.name, inf.elemente) for i, inf in zip(indizes, infos)
+                      if self._art_schluessel(self.projekt.blaetter[i].art) != "gestell"]
+            for g in FP.geraete_erfassen(schema):
+                gruppe[g["ind"].lower()] = g["blatt"]
+        teile, nach = [], {}
+        for k, r in enumerate(refs):
+            x1, y1, x2, y2 = r.bbox()
+            dev = str(r.attribute[FP.DEV]).lstrip("-")
+            teile.append({"id": k, "b": x2 - x1, "h": y2 - y1, "gruppe": gruppe.get(dev.lower(), -1)})
+            nach[k] = r
+        erg = PB.anordnen(teile, pb, ph)
+        self._snapshot()                                   # one undo step for the whole arrangement
+        for k, (x, y) in erg["positionen"].items():
+            r = nach[k]
+            x1, y1, x2, y2 = r.bbox()
+            r.x += x - x1
+            r.y += (-y) - y2
+        self.redraw()
+        self.projekt.speichern()
+        self.status.set(tr("msg.platte.fertig", n=len(erg["positionen"]), reihen=len(erg["reihen"]),
+                           nicht=len(erg["nicht_platziert"]), frei=int(round(erg["frei"] * 100))))
+        if erg["nicht_platziert"]:
+            namen = ", ".join(str(nach[k].attribute[FP.DEV]) for k in erg["nicht_platziert"])
+            messagebox.showwarning(tr("dlg.platte.titel"), tr("msg.platte.nicht", liste=namen), parent=self.root)

@@ -1514,6 +1514,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_projekt.add_command(label=tr("menu.projekt.mehr"), command=self.mehrpolig_erzeugen)
         m_projekt.add_command(label=tr("menu.projekt.nav"), command=self.navigator_dialog)
         m_projekt.add_command(label=tr("menu.projekt.panel"), command=self.schaltschrank_layout_erzeugen)
+        m_projekt.add_command(label=tr("menu.projekt.platte"), command=self.schaltschrank_anordnen)
         m_projekt.add_command(label=tr("menu.projekt.sys"), command=self.systeme_dialog)
         m_projekt.add_command(label=tr("menu.projekt.konf"), command=self.konfiguration_dialog)
         m_projekt.add_command(label=tr("menu.projekt.uebers"), command=self.uebersetzen_dialog)

@@ -149,7 +149,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Layouts with viewports at a chosen scale (for example 1:5) | ✅ | [ ] |
 | Footprints generated from the circuit diagram devices automatically (today you place them by hand and give them the same names) | 🟡 | [ ] |
 | Heat load calculation and cabinet sizing | 🟡 sums the catalogue power loss and names the smallest cabinet that needs no cooling (Project > Check heat load and cabinet) | [ ] |
-| Automatic placement of devices on a plate | ⬜ | [ ] |
+| Automatic placement of devices on a plate | 🟡 | [ ] |
 | Wire length and harness list from the 3D layout | ⬜ | [ ] |
 
 ### Exchange and automation
