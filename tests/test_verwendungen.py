@@ -153,11 +153,17 @@ marke = lambda y: next(e for e in na.els if isinstance(e, core.Text) and abs(e.y
 unten = marke(80)
 unten.inhalt = "1"                      # the number the upper wire has now
 check(DN.sperren(na, [unten], True) == 1 and unten.fest, "sperren")
-unten.y = 77.0                          # dragged off the line
+unten.y = 77.0                          # dragged off the line: only the number is locked
 DN.nummerieren(na)
-check(unten in na.els and unten.inhalt == "1", "gesperrte Nummer bleibt")
+neu = marke(80)
+check(neu.inhalt == "1" and neu.fest and abs(neu.y - 80) < 0.1, "Nummer bleibt, Lage wird neu gesetzt")
 check(marke(100).inhalt != "1", f"gesperrte Nummer wird uebersprungen: {marke(100).inhalt}")
 check(sum(1 for e in na.els if isinstance(e, core.Text)) == 2, "keine doppelte Beschriftung")
+neu.inhalt = "99"                       # edited while locked, then locked again
+DN.sperren(na, [neu], True)
+DN.nummerieren(na)
+check(marke(80).inhalt == "99", "neue Nummer gesperrt")
+unten = marke(80)
 check(unten.to_dict()["fest"] is True and "fest" not in marke(100).to_dict(), "nur gesperrt gespeichert")
 check(DN.sperren(na, [unten], False) == 1 and not unten.fest, "entsperren")
 print("lock ok:", ok)

@@ -174,25 +174,30 @@ def _netz_von(netzliste, t):
 
 
 def sperren(app, auswahl, an):
-    """Locks (an=True) or unlocks the wire numbers in `auswahl`, together with the other
-    labels showing the same number on the same net. Returns the number of labels changed."""
+    """Locks (an=True) or unlocks the NUMBER of the selected labels for their whole net: all
+    labels of the net take that number and the flag. Only the number is locked - numbering
+    still places the labels. Returns the number of labels changed."""
     elemente = app._ziel_liste()
     marken = [e for e in elemente if isinstance(e, Text) and e.layer == LAYER]
     netzliste = netze(elemente)
-    gewaehlt = [t for t in auswahl if t in marken]
-    ziele = list(gewaehlt)
-    for t in gewaehlt:
+    ziele = {}                                              # id(label) -> (label, number)
+    for t in (t for t in auswahl if t in marken):
+        nummer = t.inhalt.strip()
+        ziele[id(t)] = (t, nummer)
         i = _netz_von(netzliste, t)
         if i is not None:
-            ziele += [o for o in marken if o not in ziele and o.inhalt.strip() == t.inhalt.strip()
-                      and _netz_von(netzliste, o) == i]
-    ziele = [t for t in ziele if t.fest != an]
-    if ziele:
+            for o in marken:
+                if o is not t and _netz_von(netzliste, o) == i:
+                    ziele.setdefault(id(o), (o, nummer))
+    aendern = [(t, n) for t, n in ziele.values() if t.fest != an or (an and t.inhalt != n)]
+    if aendern:
         app._snapshot()
-        for t in ziele:
+        for t, nummer in aendern:
             t.fest = an
+            if an:
+                t.inhalt = nummer
         app.redraw()
-    return len(ziele)
+    return len(aendern)
 
 
 def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True,
@@ -212,7 +217,7 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
         raise ValueError(f"pins not found on this sheet: {fehlt} (format '-IND:pin')")
     alte = [e for e in elemente if isinstance(e, Text) and e.layer == LAYER]
     bisher = _bisherige_namen(netzliste, alte) if behalten else {}
-    # locked numbers always win; their labels stay as they are
+    # locked numbers always win; their labels are placed afresh like all others
     gesperrt = [t for t in alte if t.fest and t.inhalt.strip()]
     je_netz = {}
     for t in gesperrt:
@@ -229,8 +234,10 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
             app.layer_cb.config(values=list(app.layers.keys()))
         except Exception:
             pass
+    # a locked label too far from any wire to belong to one is left where it is
+    lose = [t for t in gesperrt if _netz_von(netzliste, t) is None]
     elemente[:] = [e for e in elemente
-                   if not (isinstance(e, Text) and e.layer == LAYER and e not in gesperrt)]
+                   if not (isinstance(e, Text) and e.layer == LAYER and e not in lose)]
 
     # reading order: top to bottom, left to right
     reihenfolge = sorted(range(len(netzliste)), key=lambda i: (
@@ -261,13 +268,9 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
         vergeben.add(name)
         segs = [s for s in n["segmente"] if _laenge(s) >= min_len] or \
             [max(n["segmente"], key=_laenge)]
-        eigene = je_netz.get(i, [])
         alle = [s for netz in netzliste for s in netz["segmente"]]
-        offen = [s for s in segs
-                 if not any(_abstand(t, s) <= SPERR_ABSTAND / 2 for t in eigene)]   # locked stays
-        plaetze = [(s, _freier_platz(s, alle, name, hoehe)) for s in offen]
-        frei = [(s, p) for s, p in plaetze if p]
-        if not frei and offen and not eigene:
+        frei = [(s, p) for s in segs for p in [_freier_platz(s, alle, name, hoehe)] if p]
+        if not frei:
             # nothing clear on the preferred segments: any other one, else the middle after all
             andere = sorted(n["segmente"], key=_laenge, reverse=True)
             frei = next(([(s, p)] for s in andere for p in [_freier_platz(s, alle, name, hoehe)] if p),
@@ -277,6 +280,6 @@ def nummerieren(app, names=None, start=1, min_len=12.0, hoehe=2.0, behalten=True
             elemente.append(Text(x, y, name, hoehe=hoehe, winkel=winkel, einfuegepunkt=anker,
                                  layer=LAYER, farbe=app.layers[LAYER].farbe, fest=i in fest))
         ergebnis.append({"name": name, "pins": n["pins"], "arrows": n["pfeile"],
-                         "labels": len(frei) + len(eigene)})
+                         "labels": len(frei)})
     app.redraw()
     return ergebnis

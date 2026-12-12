@@ -10727,10 +10727,12 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             marken = [e for e in self.auswahl
                       if isinstance(e, Text) and e.layer == "WIRE_NO"]
             if marken and hasattr(self, "drahtnummer_sperren"):
-                offen = any(not e.fest for e in marken)
-                m.add_command(label=tr("menu.elektro.nummer_sperren" if offen
-                                       else "menu.elektro.nummer_entsperren"),
-                              command=lambda an=offen: self.drahtnummer_sperren(an))
+                # "Lock" also on a locked label: applies an edited number to the whole wire
+                m.add_command(label=tr("menu.elektro.nummer_sperren"),
+                              command=lambda: self.drahtnummer_sperren(True))
+                if any(e.fest for e in marken):
+                    m.add_command(label=tr("menu.elektro.nummer_entsperren"),
+                                  command=lambda: self.drahtnummer_sperren(False))
             if any(hasattr(e, "texte_zuruecksetzen") for e in self.auswahl):
                 m.add_command(label=tr("menu.bearbeiten.texte_zuruecksetzen"),
                               command=self.texte_zuruecksetzen)
