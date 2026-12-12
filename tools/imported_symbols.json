@@ -238,7 +238,7 @@
   "licence": "CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)",
   "element_uuid": "{d5f3d9a3-db57-47bd-aa90-013f3a85e54d}",
   "source_id": null,
-  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit",
+  "changes": "converted to RelayCAD format, scaled 0.25 mm/unit; device mask added; three pins connected inside (BRIDGE)",
   "symbol": "01 Connections/Busbar tap.relayblock"
  },
  {

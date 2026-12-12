@@ -127,7 +127,10 @@ for entry in reg:
         load = {by_pin[pre + n] for n, _x, _y in bot}
         check(len(supply) == 1, name + ": supply pins share one net")
         check(len(load) == 1, name + ": load pins share one net")
-        check(supply != load, name + ": supply and load nets are different")
+        if sym.attribute.get("BRIDGE"):                  # connected inside (busbar tap): one net right through
+            check(supply == load, name + ": bridged pins are one net")
+        else:
+            check(supply != load, name + ": supply and load nets are different")
         check(by_pin["-K2:" + ca1] in load, name + ": the load net reaches the coil's first pin")
         check(by_pin["-K2:" + ca2] not in load | supply, name + ": coil's other pin is on its own net")
     for n_, _x, _y in side:

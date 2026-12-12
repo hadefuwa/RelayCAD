@@ -59,6 +59,12 @@ def netze(elemente):
             arme = [R(ax, ay) for ax, ay, _d in e.anschluesse()]
             for p in arme[1:]:
                 u(arme[0], p)
+        elif isinstance(e, BlockReferenz):
+            # pins connected inside the symbol: attribute BRIDGE holds their names, e.g. "1 2 3" (busbar tap)
+            namen = str(e.attribute.get("BRIDGE", "")).replace(",", " ").split()
+            innen = [R(v.x, v.y) for v in verbindungspunkte([e]) if str(v.wert) in namen] if namen else []
+            for p in innen[1:]:
+                u(innen[0], p)
     pins, pfeile, elektrisch = {}, {}, set()
     try:
         from relaycad.electrical import funktionsklasse as FK

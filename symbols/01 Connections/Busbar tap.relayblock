@@ -140,6 +140,25 @@
     "spiegel": "liste",
     "sp_dx": 0.0,
     "sp_dy": 0.0
+   },
+   {
+    "typ": "attdef",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": false,
+    "staerke": null,
+    "x": 0.0,
+    "y": 0.0,
+    "inhalt": "<BRIDGE>",
+    "hoehe": 2.0,
+    "winkel": 0.0,
+    "schriftart": "Arial",
+    "einfuegepunkt": "unten_links",
+    "tag": "BRIDGE",
+    "prompt": "Internally connected pins",
+    "wert": "1 2 3",
+    "sichtbar": false
    }
   ]
  }
