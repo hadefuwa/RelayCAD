@@ -28,6 +28,7 @@
 - Neu: Projektprüfung Regel 5 (Spule und Kontakt): warnt bei einem Kontakt ohne Spule/Antriebsgerät gleicher Kennzeichnung (am selben Einbauort, auch über Blätter hinweg) und bei einer Relaisspule ohne Kontakt. Betriebsmittel ohne nummerierte Kennzeichnung (z. B. "-K") werden nicht beurteilt. Alle Netzregeln lassen sich im Prüfdialog einzeln schalten.
 - Neu: Lektion 32 "Die Regelprüfung" (Hilfe > Tutorials > Daten und Prüfungen) zu den Netzregeln der Projektprüfung.
 - Neu: Mehrstockklemmen: Projekt > Gewählte Klemmen stapeln macht gewählte Klemmen zu den Ebenen einer Klemme (gleiche Leiste und Nummer, Ebene E2, E3 ... im Kasten markiert). Die Projektprüfung meldet dieselbe Nummer auf verschiedenen Ebenen nicht als doppelt; die Klemmenliste führt die Ebene als "3 (E2)". Die Ebene wird in der Datei gespeichert.
+- Neu: Revisionswolke: Projekt > Revisionswolke um die Auswahl zeichnet eine Wolke um die gewählten Elemente und ein Dreieck mit dem letzten Index der Revisionstabelle (Projekteigenschaften).
 - Neu: Tutorial-Reihe 3 (neue Funktionen): Lektion 30 (die neuen Symbole) und Lektion 31 (Makros), Hilfe > Tutorials: neue Funktionen.
 
 ## 1.7.36 (RelayCAD)

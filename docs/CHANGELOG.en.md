@@ -28,6 +28,7 @@
 - New: project check rule 5 (coil and contact): warns about a contact with no coil or driving device of the same identifier (same installation location, across sheets) and about a relay coil with no contact. Devices without a numbered identifier (e.g. "-K") are not judged. Every net rule can be switched in the check dialog.
 - New: lesson 32 "The rule check" (Help > Tutorials > Data and checks) for the net rules of the project check.
 - New: multi-level terminals: Project > Stack selected terminals turns the selected terminals into the levels of one terminal (same strip and number, level mark E2, E3 ... in the box). The project check does not report the same number on different levels as a duplicate; the terminal list shows the level as "3 (E2)". The level is saved in the file.
+- New: revision cloud: Project > Revision cloud around the selection draws a cloud around the selected elements and a triangle with the last index of the revision table (project properties).
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
