@@ -597,10 +597,10 @@ _menue_lektion(
        "{menu.projekt.drucken}): Texte ohne Übersetzung bleiben, wie sie sind. Übersetzt werden nur freie "
        "Texte, nicht Layouts oder Gerätefelder."), "menu.projekt"),
      (("A PDF you can click", "Ein PDF zum Klicken"),
-      ("The project PDF has a bookmark per sheet, and every cross reference and every line of the table of "
-       "contents is a link that jumps to its sheet.",
-       "Das Projekt-PDF hat ein Lesezeichen je Blatt, und jeder Querverweis und jede Zeile des "
-       "Inhaltsverzeichnisses ist ein Link auf das Blatt."), "menu.projekt")],
+      ("The project PDF has a bookmark per sheet in the PDF reader, and every cross-reference arrow is a link "
+       "that jumps to the sheet it points to.",
+       "Das Projekt-PDF hat im PDF-Leser ein Lesezeichen je Blatt, und jeder Querverweispfeil ist ein Link, "
+       "der zum Blatt springt, auf das er zeigt."), "menu.projekt")],
     ("Same drawing, other reader", "Dieselbe Zeichnung, anderer Leser"),
     ("Keep the translation table in the project: the next change only needs the new texts translated.",
      "Behalte die Übersetzungstabelle im Projekt: Bei der nächsten Änderung müssen nur die neuen Texte "

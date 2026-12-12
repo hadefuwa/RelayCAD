@@ -120,7 +120,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Project check (duplicate designations, open pins, contacts without a coil, missing cross-references) | ✅ | [ ] |
 | Automatic device numbering across the whole project (K1, K2, ...) | ✅ | [ ] |
 | Parts catalogue: manufacturer, order number and description per type | ✅ | [ ] |
-| Electrical rule check for short circuits and incompatible voltages | 🟡 short circuit between potentials and outputs driving outputs; feeder without a protective device (warning); voltage mismatch is still to build | [ ] |
+| Electrical rule check for short circuits and incompatible voltages | 🟡 short circuit between potentials and outputs driving outputs; feeder without a protective device (warning); voltage mismatch against the catalogue rated voltage on potentials named like +24V or 230VAC (warning); relay coils and contacts that do not pair (warning); each rule can be switched off in the check dialog | [ ] |
 | Current and cable cross-section calculation | 🟡 manual input (current, length, method) in Project > Calculate cable cross-section; not yet taken from the connected device or the 3D layout; tables must be verified against the standard | [ ] |
 
 ### Documentation and lists
@@ -176,9 +176,9 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | Import an I/O list from Excel and generate the PLC drawings | SkyCAD, SOLIDWORKS | 🟡 | [ ] |
 | Single-line to multi-line schematic generation | SOLIDWORKS | 🟡 | [ ] |
 | Design by systems and configuration management (options, variants of a project) | SkyCAD | 🟡 | [ ] |
-| Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | 🟡 named snapshots, restore with automatic safety snapshot, sheet-by-sheet compare (Project > Snapshots); revision markers on the sheet and a merged revision list are still to build | [ ] |
+| Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | 🟡 named snapshots, restore with automatic safety snapshot, sheet-by-sheet compare (Project > Snapshots); revision cloud and triangle marker (Project > Revision cloud around the selection); the revision table of the project properties feeds the title block | [ ] |
 | Function definitions for symbols (coil, contact, terminal, sensor ...) | EPLAN | 🟡 | [ ] |
-| Potential and signal tracking with voltage per net | EPLAN | 🟡 supply potentials by arrow name on a net; no voltage value per net yet | [ ] |
+| Potential and signal tracking with voltage per net | EPLAN | 🟡 supply potentials by arrow name on a net; a voltage is read from names like +24V, 230VAC; mains phases L1 to L3 carry no number | [ ] |
 | Stacked and multi-level terminals, terminal strip templates, pin-to-pin wiring list | SkyCAD | 🟡 | [ ] |
 | Plug connectors with numbered pins; device, terminal and cable navigators | EPLAN | 🟡 | [ ] |
 | Pre-planning: list devices and functions before drawing them | EPLAN | 🟡 | [ ] |
@@ -186,7 +186,7 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | PDF with bookmarks and clickable cross-references | SkyCAD | 🟡 bookmark per sheet and clickable cross-reference arrows in the project PDF; table-of-contents lines are not clickable yet | [ ] |
 | Symbol wizard and import of other users' symbols | SOLIDWORKS | 🟡 wizard built (pins, mask, rectangle devices); importing other users' symbol files is the existing Blocks > Load block from file |  [ ] |
 | Scripting interface for batch jobs | EPLAN | 🟡 | [ ] |
-| Missing electrical symbols (A1 to A3 done: delay contacts, switches, protection, relay coils; A4 to A8 open): time-delay contacts, disconnectors, RCBO, relay coils, servo and stepper motors, UPS, current transformers, energy meters, temperature / level / flow / encoder sensors, light curtains, safety door switches, fieldbus connectors, fan / heater / thermostat | all three | ⬜ | [ ] |
+| Missing electrical symbols (A1 to A8 done: 81 drawn symbols and the symbol wizard): time-delay contacts, disconnectors, RCBO, relay coils, servo and stepper motors, UPS, current transformers, energy meters, temperature / level / flow / encoder sensors, light curtains, safety door switches, fieldbus connectors, fan / heater / thermostat | all three | ✅ | [ ] |
 
 ## Install (Windows)
 
