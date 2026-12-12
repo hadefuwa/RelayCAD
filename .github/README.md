@@ -120,7 +120,7 @@ free: tick it (change `[ ]` to `[x]`) for the items you want improved or extende
 | Project check (duplicate designations, open pins, contacts without a coil, missing cross-references) | ✅ | [ ] |
 | Automatic device numbering across the whole project (K1, K2, ...) | ✅ | [ ] |
 | Parts catalogue: manufacturer, order number and description per type | ✅ | [ ] |
-| Electrical rule check for short circuits and incompatible voltages | ⬜ | [ ] |
+| Electrical rule check for short circuits and incompatible voltages | 🟡 short circuit between potentials and outputs driving outputs; voltage mismatch and unprotected feeders are still to build | [ ] |
 | Current and cable cross-section calculation | ⬜ | [ ] |
 
 ### Documentation and lists
@@ -178,7 +178,7 @@ Features the three products list that RelayCAD does not have yet. The order and 
 | Design by systems and configuration management (options, variants of a project) | SkyCAD | ⬜ | [ ] |
 | Revision control: snapshots, rollback, compare versions | SkyCAD, EPLAN | ⬜ | [ ] |
 | Function definitions for symbols (coil, contact, terminal, sensor ...) | EPLAN | 🟡 | [ ] |
-| Potential and signal tracking with voltage per net | EPLAN | ⬜ | [ ] |
+| Potential and signal tracking with voltage per net | EPLAN | 🟡 supply potentials by arrow name on a net; no voltage value per net yet | [ ] |
 | Stacked and multi-level terminals, terminal strip templates, pin-to-pin wiring list | SkyCAD | 🟡 | [ ] |
 | Plug connectors with numbered pins; device, terminal and cable navigators | EPLAN | ⬜ | [ ] |
 | Pre-planning: list devices and functions before drawing them | EPLAN | ⬜ | [ ] |

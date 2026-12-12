@@ -3,6 +3,7 @@
 ## 1.8.0 (in progress, not released)
 - New: 30 hand-drawn symbols (Phase A1 to A3, tools/make_symbols_a.py, additive: never overwrites an existing file): 2-pole changeover, load-break switch 1- and 3-pole, key, foot and pull-cord switches (NO and NC), level and flow switches, moulded-case breakers 3- and 4-pole, thermal-magnetic breakers, arc-fault protection, fuse switch-disconnectors 3- and 4-pole, motor protection switch trip contacts, relay coil, latching and impulse relay, solid-state relay, solenoid, brake coil, contactor with auxiliary block and plug-in relay with socket. tests/test_imported_symbols.py puts each into a circuit and net-traces it.
 - New: **macros (B1, window macro).** Edit > Save as macro ... saves the selection as a file, Edit > Insert macro ... places it like a paste, and devices are renumbered (K1 -> K2). One folder for the user and one for the project. Page macros, variants and macro projects follow.
+- New: **net rules in the project check (D1, first two rules).** A net that joins different potentials (L1 and N, +24V and 0V; potentials are cross-reference arrows named after a potential) and several outputs (PLC outputs Q0.0, sensor output OUT) on one net are reported as errors. The rules can be switched off with pruefe(netz_regeln=...); a switch in the check dialog and voltage ratings per device follow with C1 and C3.
 - New: tutorial series 3 (new features): lesson 30 (the new symbols) and lesson 31 (macros), Help > Tutorials: new features series.
 
 ## 1.7.36 (RelayCAD)
