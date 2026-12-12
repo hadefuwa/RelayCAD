@@ -1,5 +1,8 @@
 # Changes
 
+## 1.8.2 (in progress, not released)
+- Removed: the symbol Pilot lamp, a near duplicate of Indicator Lamp. Drawings that already contain it keep it.
+
 ## 1.8.1 (RelayCAD)
 - New: a small jump is drawn where wires cross without being connected (on by default, Electrical menu).
 - New: wire numbers sit centred in the line, which is broken around them, and move along the wire rather than sit on a crossing or jump.

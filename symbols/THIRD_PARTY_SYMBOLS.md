@@ -53,7 +53,6 @@ Copyright (c) 2026 Schematico contributors.
 | 04 Coils and actuators/Bell.relayblock | `src/model/StandardIecSymbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
 | 04 Coils and actuators/Buzzer.relayblock | `src/model/StandardIecSymbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
 | 04 Coils and actuators/Horn.relayblock | `src/model/StandardIecSymbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
-| 04 Coils and actuators/Pilot lamp.relayblock | `src/model/symbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
 | 04 Coils and actuators/Thermal valve actuator.relayblock | `src/model/symbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
 | 05 Motors and drives/Generator DC.relayblock | `src/model/StandardIecSymbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |
 | 06 Passive components/Heating element.relayblock | `src/model/StandardIecSymbols.ts` | Copyright (c) 2026 Schematico contributors | `994201e` |

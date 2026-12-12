@@ -56,17 +56,6 @@
  },
  {
   "source": "Schematico",
-  "source_file": "src/model/symbols.ts",
-  "commit": "994201e",
-  "author": "Copyright (c) 2026 Schematico contributors",
-  "licence": "MIT",
-  "element_uuid": null,
-  "source_id": "pilot_lamp",
-  "changes": "SVG converted to RelayCAD elements, scaled 2.5 mm per 8 units",
-  "symbol": "04 Coils and actuators/Pilot lamp.relayblock"
- },
- {
-  "source": "Schematico",
   "source_file": "src/model/StandardIecSymbols.ts",
   "commit": "994201e",
   "author": "Copyright (c) 2026 Schematico contributors",

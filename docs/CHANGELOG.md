@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.8.2 (in Arbeit, noch nicht veröffentlicht)
+- Entfernt: das Symbol Pilot lamp, fast ein Duplikat von Indicator Lamp. Zeichnungen, die es schon enthalten, behalten es.
+
 ## 1.8.1 (RelayCAD)
 - Neu: Wo sich Leitungen ohne Verbindung kreuzen, wird ein kleiner Sprung gezeichnet (standardmäßig an, Menü Elektro).
 - Neu: Leitungsnummern sitzen mittig in der Linie, die dort unterbrochen ist, und weichen Kreuzungen und Sprüngen entlang der Leitung aus.
