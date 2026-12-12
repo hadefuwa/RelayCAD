@@ -1,4 +1,4 @@
-# Research sources: where to look for each feature
+﻿# Research sources: where to look for each feature
 
 This is the companion of [FEATURE_PLAN.md](FEATURE_PLAN.md). The plan says **what** to build and
 in which order. This document says **where to look** for each item: which open project already
@@ -111,46 +111,71 @@ Schematico has about 68 IEC symbols and 81 installation symbols in TypeScript, w
    function role, pin names and mask. The import script writes the credits entry. Start with one
    folder (contacts), review the result, and only then do the others.
 
-## 3a. The import tool (built)
+## 3a. The import tools (built)
 
-`tools/import_elmt.py` converts QElectroTech / FaseCAD `.elmt` files into `.relayblock` files.
-It writes to a **staging folder, never into `symbols/`**, so nothing reaches the library
-without a person looking at it.
+Two converters turn other projects' symbols into `.relayblock` files. Both write to a **staging
+folder, never into `symbols/`**, so nothing reaches the library without a person looking at it.
+Both write `credits.json` (source file, author, licence, commit, what we changed, and a
+`similar_to` list) and `preview.html` (a contact sheet), and both are covered by tests
+(`tests/test_import_elmt.py`, `tests/test_import_schematico.py`).
 
 ```
-python tools/import_elmt.py <folder or .elmt files> --out import_staging --commit <commit>
-        [--base <folder paths in the credits are relative to>] [--role auto|haupt|hilfs]
-        [--scale 0.25] [--allow-no-pins] [--limit N]
+python tools/import_elmt.py <folder or .elmt files> --out import_staging --commit 7d2d831
+        [--base <folder the credits paths are relative to>] [--role auto|haupt|hilfs] [--scale 0.25]
+        [--allow-no-pins] [--skip-duplicates] [--limit N]
+
+python tools/import_schematico.py <Schematico>/src/model/StandardIecSymbols.ts [more .ts files]
+        --out import_staging --commit 994201e [--skip-categories connections,structure] [--skip-duplicates]
 ```
 
-What it does: lines, polylines, rectangles, circles, ellipses (as polylines), arcs, static text and
-connection points become our elements (`tests/test_import_elmt.py` covers each). The y axis is
-flipped, pin directions are kept, the symbol is centred on its pins, a device mask is added
-(auxiliary device for contacts, main device otherwise, guessed from the element's own "state" and
-name), dashed lines stay dashed and black-filled shapes become solid fills. It writes
-`credits.json` (source file, author line, UUID, licence, commit, changes) and `preview.html`
-(a contact sheet). Parts with no connection points are skipped unless `--allow-no-pins`.
-It flags problems in the credits: "pin off the 2.5 mm grid", "elliptic arc approximated by a
-polyline", fills and line styles we do not have.
+**`import_elmt.py`** (FaseCAD / QElectroTech `.elmt`, XML). Lines, polylines, rectangles, circles,
+ellipses (as polylines), arcs, static text and connection points become our elements; y is flipped,
+pin directions are kept, the symbol is centred on its pins, a device mask is added (auxiliary
+device for contacts, main device otherwise, guessed from the element's own "state" and name).
 
-**Scale.** QElectroTech draws a pole pitch of 20 units. At **0.25 mm per unit** the pole pitch is
-our 5 mm, pins land on our 2.5 mm grid, and a 3-pole breaker is as wide as ours (15 mm). The
-price: imported symbols are about 10 mm between pins where ours are 15 mm, which only shortens
-the wire between devices. At 0.5 they would be 30 mm wide and the pole pitch 10 mm.
+**`import_schematico.py`** (Schematico TypeScript tables). It reads the object literals as text
+(it never runs their code), takes id, German name, category, device-letter prefix, pins and the SVG
+fragment, and converts `line`, `rect`, `circle`, `ellipse`, `polygon`, `polyline`, `text` and
+`path` (M L A Q T Z; a lone circular arc stays an arc) to our elements. The device-letter prefix
+becomes the mask's IND (`-K`, `-F` ...). The block name stays German and the file name comes from
+the id, as in our library. Schematico's `connections` category is skipped by default: it is its
+wire-routing helper set (corners, T-pieces, potential arrows), not IEC symbols. Installation-plan
+symbols have no pins in the source, so one is added at the insertion point and noted in the
+credits. **Only the three hand-coded files** (`StandardIecSymbols.ts`, `symbols.ts`,
+`InstallationSymbols.ts`) are meant to be used; its `catalog/` folder is imported manufacturer
+data of unclear origin.
 
-**First results (12 December 2026, commit `7d2d831`), checked by eye on contact sheets:**
+**Scale.** QElectroTech draws a pole pitch of 20 units: at **0.25 mm per unit** the pole pitch is
+our 5 mm, pins land on our 2.5 mm grid and a 3-pole breaker is as wide as ours. Schematico's
+8-unit grid maps 8 units to 2.5 mm (a 48-unit symbol becomes our usual 15 mm pin distance). The
+QElectroTech symbols are then about 10 mm between pins where ours are 15 mm, which only shortens
+the wire between devices. The origin is the centre of the pins on the 2.5 mm grid, or the pin
+nearest the centre when the pins sit at half-grid positions.
 
-| Source folder | Converted | Skipped | Verdict |
-|---|---|---|---|
-| `10_electric/05_iec_60617_cuadros` | 76 of 76 | 0 | Clean. Contacts, coils, breakers, fuses, motors, meters. Shapes, pin numbers and directions look right; no pin off the grid. **Most of these we already have**, so the gain is the delay contacts and a few variants |
-| `10_electric/10_allpole` | 907 of 941 | 34 (graphics only) | Mixed. 302 have pins off our grid (elements rescaled by other contributors), 106 contain elliptic arcs. Many are manufacturer-style or appliance drawings, cables and chips, not IEC symbols. Needs a per-symbol decision |
-| `10_electric/91_en_60617` (912) | not run | | The standard's building blocks (for example "Contactor function"), almost all **without pins**. Useful as parts to draw with, not as devices |
+**Duplicate check (`tools/symbol_dupes.py`).** Each converted symbol is compared with every
+symbol under `symbols/` by file name, German block name and pin names, and listed as `likely` or
+`maybe` in `similar_to` and in the preview. It is a **name and pin heuristic, not a shape
+comparison**: it still calls a thermostat "likely" a push-button and a varistor a resistor, and it
+misses real duplicates with different names (RCCB against RCD). Read the list; use
+`--skip-duplicates` only after you have.
 
-Nothing from this has been added to `symbols/`. The 76 converted symbols of folder 05 are in
-`C:\Users\Adefu\OneDrive\Documents\ECAD_research\_staging\05_iec_60617_cuadros\` (open
-`preview.html`). Still to build: a `--snap-pins` option for the off-grid elements, a check against
-our existing names so duplicates are listed rather than imported, the same for Schematico's
-TypeScript symbols, and the `THIRD_PARTY_SYMBOLS.md` writer that reads `credits.json`.
+**First results (12 December 2026), shapes checked by eye on contact sheets:**
+
+| Source | Converted | Skipped | New / likely / maybe duplicates | Verdict |
+|---|---|---|---|---|
+| FaseCAD `10_electric/05_iec_60617_cuadros` (commit `7d2d831`) | 76 of 76 | 0 | 29 / 31 / 16 | Clean. Contacts, coils, breakers, fuses, motors, meters. Most we already have, so the gain is the delay contacts, RCCB, surge arrester, a 6-terminal motor, transformers and meters |
+| FaseCAD `10_electric/10_allpole` | 907 of 941 | 34 (graphics only) | not checked | Mixed: 302 with pins off our grid (elements rescaled by other contributors), 106 with elliptic arcs, many appliance, cable and chip drawings. Needs a per-symbol decision |
+| FaseCAD `10_electric/91_en_60617` (912) | not run | | | The standard's building blocks, almost all without pins. Parts to draw with, not devices |
+| Schematico (`994201e`), three hand-coded files | 185 | 17 (routing helpers) | 130 / 31 / 24 | Good: contacts, relays, protection, terminals, controls, motors, sensors, and 81 installation-plan symbols. Their own style differs from ours (round contact dots, rounded corners drawn square), so they need a style pass. 14 have pins off the grid. Names are German with the English name made from the id |
+
+Nothing from this has been added to `symbols/`. The converted sets are in
+`C:\Users\Adefu\OneDrive\Documents\ECAD_research\_staging\` (`05_iec_60617_cuadros` and
+`schematico`; open each `preview.html`).
+
+Still to build: a `--snap-pins` option for the off-grid elements, a style pass (line weight, contact
+dots) for imported symbols, a better duplicate check that compares shapes, and the
+`THIRD_PARTY_SYMBOLS.md` writer that reads `credits.json`. Which symbols to take, and the IEC
+database question (section 2, rule 5), are decisions for you.
 
 ## 4. Features: which source to read for each plan item
 

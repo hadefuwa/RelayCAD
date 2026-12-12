@@ -36,10 +36,12 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from relaycad.model.core import (BlockDefinition, Bogen, ElektroMaske, Kreis, Linie, Polylinie,
                                  Rechteck, Schraffur, Text, Verbindungspunkt, vp_tags_eindeutig)
 from relaycad.model.blocks import block_speichern, vorschlag_dateiname
+import symbol_dupes
 
 STYLE = dict(layer="0", farbe="#c29bff", linientyp="Volllinie (schmal)", eig_farbe=True)
 DASH = dict(STYLE, linientyp="Strichlinie (verdeckt)")
@@ -49,6 +51,17 @@ ORIENT = {"n": 90, "s": 270, "e": 0, "w": 180}      # side of the element the wi
 
 def snap(v, step=2.5):
     return round(v / step) * step
+
+
+def grid_origin(values, step=2.5):
+    """Origin along one axis: the centre of the pins on the grid, or, if that leaves a pin off the
+    grid (pins sit at odd multiples of half a step), the pin coordinate nearest the centre."""
+    lo, hi = min(values), max(values)
+    c = snap((lo + hi) / 2.0, step)
+    if all(abs(round((v - c) / step) * step - (v - c)) < 0.01 for v in values):
+        return c
+    best = min(values, key=lambda v: abs(v - (lo + hi) / 2.0))
+    return best
 
 
 class Skipped(Exception):
@@ -101,6 +114,7 @@ class Converter:
         names = {n.get("lang"): (n.text or "").strip() for n in root.findall("./names/name")}
         name = names.get("en") or names.get("de") or next(iter(names.values()), "") or \
             os.path.splitext(os.path.basename(path))[0]
+        name_de = names.get("de") or name        # the stored block name is German (see blocks.anzeigename)
         info = (root.findtext("informations") or "").strip()
         desc = root.find("description")
         if desc is None:
@@ -203,8 +217,8 @@ class Converter:
                     if hasattr(x, attr):
                         ys.append(getattr(x, attr))
             pts = [(min(xs or [0]), min(ys or [0])), (max(xs or [0]), max(ys or [0]))]
-        ox = snap((min(p[0] for p in pts) + max(p[0] for p in pts)) / 2.0)
-        oy = snap((min(p[1] for p in pts) + max(p[1] for p in pts)) / 2.0)
+        ox = grid_origin([p[0] for p in pts]) if pins else snap((min(p[0] for p in pts) + max(p[0] for p in pts)) / 2.0)
+        oy = grid_origin([p[1] for p in pts]) if pins else snap((min(p[1] for p in pts) + max(p[1] for p in pts)) / 2.0)
         self._shift(el, -ox, -oy)
 
         for (p, pname, ang) in pins:
@@ -228,7 +242,8 @@ class Converter:
             notes.append("pin off the 2.5 mm grid")
         return {
             "name": name,
-            "block": BlockDefinition(name, (0.0, 0.0), el),
+            "name_de": name_de,
+            "block": BlockDefinition(name_de, (0.0, 0.0), el),
             "author": (info.split("\n")[0] if info else "").strip(),
             "info": info,
             "uuid": (root.find("uuid").get("uuid") if root.find("uuid") is not None else ""),
@@ -364,12 +379,16 @@ def main(argv=None):
     ap.add_argument("--commit", default="", help="commit of the source clone, for credits.json")
     ap.add_argument("--source-name", default="QElectroTech elements (via FaseCAD)")
     ap.add_argument("--licence", default="CC BY 3.0 (see ELEMENTS.LICENSE; no machine-learning use)")
+    ap.add_argument("--skip-duplicates", action="store_true",
+                    help="do not write symbols that look like ones already in symbols/ (level 'likely')")
+    ap.add_argument("--existing", default="", help="library folder to compare with (default: symbols/)")
     ap.add_argument("--base", default="", help="folder the source paths in credits are relative to")
     a = ap.parse_args(argv)
 
     conv = Converter(a.scale, a.role, a.allow_no_pins)
     os.makedirs(a.out, exist_ok=True)
     credits, preview, skipped, used = [], [], {}, set()
+    index = symbol_dupes.load_index(a.existing or None)
     base = a.base or (a.sources[0] if os.path.isdir(a.sources[0]) else os.path.dirname(a.sources[0]))
     for f in collect(a.sources):
         rel = os.path.relpath(f, base).replace("\\", "/")
@@ -380,6 +399,10 @@ def main(argv=None):
             continue
         except Exception as ex:                      # a bad file must not stop the run
             skipped.setdefault("error: %s" % ex, []).append(rel)
+            continue
+        similar = symbol_dupes.find_similar(index, [r["name"], r["name_de"]], r["pins"])
+        if a.skip_duplicates and any(lv == "likely" for lv, _p in similar):
+            skipped.setdefault("already in the library (likely)", []).append("%s -> %s" % (rel, similar[0][1]))
             continue
         sub = os.path.dirname(rel).split("/")[-1] or "root"
         folder = os.path.join(a.out, sub)
@@ -393,9 +416,10 @@ def main(argv=None):
         block_speichern(os.path.join(folder, fname), r["block"])
         credits.append({"symbol": "%s/%s" % (sub, fname), "source": a.source_name, "source_file": rel,
                         "commit": a.commit, "author": r["author"], "licence": a.licence,
-                        "element_uuid": r["uuid"], "changes": "converted to RelayCAD format, scaled %.2f mm/unit"
+                        "element_uuid": r["uuid"], "similar_to": ["%s: %s" % x for x in similar], "changes": "converted to RelayCAD format, scaled %.2f mm/unit"
                         % a.scale, "notes": r["notes"]})
-        preview.append({"name": r["name"], "source": rel, "pins": r["pins"], "notes": r["notes"],
+        preview.append({"name": r["name"], "source": rel, "pins": r["pins"],
+                        "notes": r["notes"] + (["similar: " + "; ".join("%s %s" % x for x in similar)] if similar else []),
                         "svg": svg_of(r["block"])})
         if a.limit and len(credits) >= a.limit:
             break
