@@ -514,6 +514,7 @@ def l6(w):
                   "\"Start/Stopp\". Mache erst Lektion 5 oder überspringe den Schritt und kopiere einen "
                   "eigenen Kreis."),
           nur_wenn=lambda: not hat_start(),
+          fertig=hat_start,
           knoepfe=[(_x("Lesson 5: start/stop", "Lektion 5: Start/Stopp"), lambda: t.lektion_starten(5)),
                    (_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.add(titel=_x("Copy the circuit", "Den Kreis kopieren"),
