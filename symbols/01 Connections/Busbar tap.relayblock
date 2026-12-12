@@ -117,6 +117,29 @@
      270
     ],
     "radius": 0.5
+   },
+   {
+    "typ": "maske",
+    "layer": "0",
+    "farbe": "#c29bff",
+    "linientyp": "Volllinie (schmal)",
+    "eig_farbe": true,
+    "staerke": null,
+    "x": -8.0,
+    "y": 0.0,
+    "versatz": {},
+    "werte": {
+     "IND": "-X",
+     "MAN": "MAN",
+     "TYP": "TYP",
+     "PER": "PER"
+    },
+    "ausgeblendet": [],
+    "platzhalter": true,
+    "rolle": "haupt",
+    "spiegel": "liste",
+    "sp_dx": 0.0,
+    "sp_dy": 0.0
    }
   ]
  }

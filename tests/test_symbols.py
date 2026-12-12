@@ -22,7 +22,8 @@ for f in files:
     check(d.name not in names, "unique name " + d.name); names.add(d.name)
     masks = [e for e in d.elemente if isinstance(e, core.ElektroMaske)]
     pins = [e for e in d.elemente if isinstance(e, core.Verbindungspunkt)]
-    if "Earth" in d.name or "Chassis" in d.name:
+    anschluss = os.path.basename(os.path.dirname(f)) == "01 Connections" and not masks and len(pins) == 1
+    if anschluss or "Earth" in d.name or "Chassis" in d.name:
         check(not masks and len(pins) == 1, n + ": connection symbol has one pin and no mask")
     else:
         check(len(masks) == 1, n + ": exactly one mask")

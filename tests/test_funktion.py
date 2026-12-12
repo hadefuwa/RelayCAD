@@ -111,12 +111,14 @@ def modul(name, x, y, ind):
 di = modul("PLC DI 8", 100, 100, "-A1")
 check(DS.sps_art(di) == "DI", "Symbol traegt SPS=DI")
 check(len(DS.kanaele(di)) == 8, "8 Kanaele (ohne Versorgungspin)")
-check("VP1_SYM" in di.attribute and "STATION" in di.attribute and "PLATZ" in di.attribute, "Zusatzfelder als Attribute")
+erster = next(p for p in di.aufgeloest() if isinstance(p, core.Verbindungspunkt) and p.wert == "I0.0")
+tag = erster.tag
+check(tag + "_SYM" in di.attribute and "STATION" in di.attribute and "PLATZ" in di.attribute, "Zusatzfelder als Attribute")
 cpu = modul("PLC CPU", 20, 100, "-A0")
-check(DS.sps_art(cpu) == "CPU" and "VP1_SYM" not in cpu.attribute, "CPU ohne Kanalfelder")
-di.attribute.update({"STATION": "SPS1", "PLATZ": "4", "VP1_SYM": "S_Start", "VP1_KOM": "Taster Start"})
+check(DS.sps_art(cpu) == "CPU" and not any(k.endswith("_SYM") for k in cpu.attribute), "CPU ohne Kanalfelder")
+di.attribute.update({"STATION": "SPS1", "PLATZ": "4", tag + "_SYM": "S_Start", tag + "_KOM": "Taster Start"})
 taster = geraet(100, 130, "S1", "Taster")
-w = core.Leitung(100, 107.5, 100, 125)
+w = core.Leitung(erster.x, erster.y, 100, 125)
 bl2 = [(0, [core.Koordinatenfeld(0, 0, 287, 164, 6, 4), di, cpu, taster, w])]
 L.leitungen_automatisch(bl2[0][1])
 n2 = N.Netz.aufbauen(bl2)
