@@ -684,14 +684,14 @@ class CadApp(TabsMixin, BlockleisteMixin, AendernMixin, Ansicht3DMixin, ToolbarD
                 if el.geraet_maske() is None:
                     continue
                 ind = str(el.attribute.get("IND", "")).strip()
-                typ = str(el.attribute.get("TYP", "") or el.block_name or "").strip()
+                typ = str(el.attribute.get("TYP", "") or anzeigename(el.block_name) or "").strip()
             elif isinstance(el, ElektroMaske):
                 ind = str(el.werte.get("IND", "")).strip()
                 typ = str(el.werte.get("TYP", "")).strip()
             else:
                 continue
             if typ.upper() in ("TYP", "IND"):          # the unfilled template placeholder
-                typ = str(getattr(el, "block_name", "") or "").strip()
+                typ = str(anzeigename(getattr(el, "block_name", "")) or "").strip()
             if ind:
                 out.append((ind, typ, el))
         out.sort(key=lambda t: [int(x) if x.isdigit() else x.lower()
