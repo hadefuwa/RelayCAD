@@ -1,6 +1,6 @@
 # Änderungen
 
-## 1.8.2 (in Arbeit, noch nicht veröffentlicht)
+## 1.8.2 (RelayCAD)
 - Neu: Hilfe > Benutzerhandbuch öffnet das Handbuch (Englisch) in einem eigenen Fenster mit Kapiteln und Suche; es führt jetzt auch die neueren Projektfunktionen auf.
 - Entfernt: das Symbol Pilot lamp, fast ein Duplikat von Indicator Lamp. Zeichnungen, die es schon enthalten, behalten es.
 
