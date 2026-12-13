@@ -145,6 +145,7 @@ a._paste_aktiv = False; a._paste_vorlagen = []; a._paste_vorschau_ids = []
 a._clipboard = [core.Linie(100, 100, 120, 100).to_dict()]
 a._clipboard_basispunkt = (0.0, 0.0); a._clipboard_mit_basis = True
 a._maus_px = (0, 0); a._paste_vorschau_aktualisieren = MagicMock()
+a._zwischenablage_holen = MagicMock()   # not the shared clipboard of a real window
 a.einfuegen()
 check(a._paste_bezug == (0.0, 0.0), f"Einfuegen nutzt Basispunkt (0,0): {a._paste_bezug}")
 shutil.rmtree(tmp, ignore_errors=True)
