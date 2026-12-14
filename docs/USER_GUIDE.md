@@ -85,7 +85,8 @@ Press **F1** for the full list; see [Using the command line](COMMAND_LINE.md).
 2. With the **Select** tool you select objects: click an object or drag a
    rectangle. *Left to right* selects only objects that lie completely inside the
    rectangle. *Right to left* selects everything the rectangle touches. New objects
-   are added to the selection; **ESC** clears it.
+   are added to the selection; a click on the empty background or **ESC** clears it
+   (Shift/Ctrl + click keeps it).
 3. Edit selected objects via the **Edit** menu: copy, cut, paste, duplicate, move,
    copy with base point, rotate, stretch, array, delete (Del).
 4. Drag the yellow grips of a selected object to change it.

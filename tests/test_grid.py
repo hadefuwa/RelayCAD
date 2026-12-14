@@ -80,9 +80,18 @@ rahmen(45, 45, 65, 65)
 check(a.auswahl == [l1, l2], "zweiter Rahmen ergaenzt statt zu ersetzen")
 rahmen(5, 5, 25, 25)
 check(a.auswahl == [l1, l2], "kein Doppeleintrag")
-a._auswahl_rechteck_start = (300, -300, 150, 150); a._drag_modus = "auswahl_rechteck"
-a._finalisiere_auswahl_rechteck(NS(x=300, y=-300))
-check(a.auswahl == [l1, l2], "Klick ins Leere behaelt die Auswahl")
+def klick_leer(state=0):
+    a._auswahl_rechteck_start = (300, -300, 150, 150); a._drag_modus = "auswahl_rechteck"
+    a._finalisiere_auswahl_rechteck(NS(x=300, y=-300, state=state))
+klick_leer(state=0x1)
+check(a.auswahl == [l1, l2], "Umschalt + Klick ins Leere behaelt die Auswahl")
+a._op = {"typ": "move", "stufe": "wahl", "basis": None, "objekte": []}
+klick_leer()
+check(a.auswahl == [l1, l2], "waehrend eines Befehls bleibt die Auswahl")
+a._op = None
+klick_leer()
+check(a.auswahl == [], "Klick ins Leere hebt die Auswahl auf")
+a.auswahl = [l1, l2]
 a.aktives_werkzeug = NS(get=lambda: "auswahl")
 a._werkzeug_gewechselt = MagicMock()
 a._werkzeug_toolbar()

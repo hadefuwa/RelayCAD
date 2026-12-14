@@ -6174,9 +6174,11 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             self._op_hinweis()
             return
         if abs(x1_px - x0_px) < 4 and abs(y1_px - y0_px) < 4:
-            # Additive selection: a click on empty space keeps the selection
-            # (deselect only with ESC or via the "Selection" tool).
-            pass
+            # A plain click on empty space clears the selection. It is kept with
+            # Shift/Ctrl held, and while a command is collecting objects.
+            if self.auswahl and self._op is None and not getattr(event, "state", 0) & 0x5:
+                self.auswahl = []
+                self.status.set(tr("txt.0021", p0=0))
         else:
             bbox = (min(x0_mm, x1_mm), min(y0_mm, y1_mm),
                     max(x0_mm, x1_mm), max(y0_mm, y1_mm))

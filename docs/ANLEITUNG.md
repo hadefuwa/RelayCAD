@@ -83,7 +83,8 @@ Die Befehle gibt es auch auf Englisch.
 2. Mit dem Werkzeug **Auswahl** markierst du Objekte: Klick auf ein Objekt, oder
    ein Rahmen aufziehen. *Von links nach rechts* markiert nur Objekte, die komplett
    im Rahmen liegen. *Von rechts nach links* markiert alles, was den Rahmen berührt.
-   Weitere Objekte kommen zur Auswahl hinzu; **ESC** hebt sie auf.
+   Weitere Objekte kommen zur Auswahl hinzu; ein Klick auf den leeren Hintergrund oder
+   **ESC** hebt sie auf (Umschalt/Strg + Klick behält sie).
 3. Markierte Objekte bearbeitest du über das Menü **Bearbeiten**: Kopieren,
    Ausschneiden, Einfügen, Duplizieren, Verschieben, Kopieren mit Basispunkt,
    Drehen, Strecken, Reihe/Anordnung, Löschen (Entf).
