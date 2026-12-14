@@ -3,6 +3,7 @@
 every lesson builds in all languages, every device sits on the grid and in a column of its own so wires
 only draw where pins really meet, every symbol the lessons use exists, and every interface word the
 texts quote ({menu.xxx}) exists in all four languages."""
+import copy
 import os
 import re
 import sys
@@ -13,6 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401  (installs the tkinter stand-in)
 import relaycad.common.i18n as I
 import relaycad.ui.app as A
+from relaycad.electrical.nummerierung import kopien_umnummerieren
+from relaycad.electrical.pruefung import pruefe
+from relaycad.model.core import BlockReferenz
 from relaycad_skin import lektionen as L
 from relaycad_skin import lektionen_plc as P
 from relaycad_skin import tutorial as T1
@@ -134,13 +138,42 @@ for nr in (4, 5, 7):
 
 # lesson 7 example: breaker -> contactor -> motor pins coincide in x
 l7 = {g.ind: g for g in alle_geraete[7] if g.spalte == 0}
-check(l7["Q1"].x == l7["K1"].x == l7["M1"].x, "Lektion 7: Hauptstrom steht in einer Spalte")
+check(l7["Q1"].x == l7["K71"].x == l7["M1"].x, "Lektion 7: Hauptstrom steht in einer Spalte")
 l10 = [g for g in alle_geraete[9] if g.spalte == 0][3:6]       # the drive of lesson 9
 # VFD power pins L1 L2 L3 (x -5, 0, 5) sit under breaker pins 2, 4, 6 (x 0, 5, 10): the drive is shifted left
 pins = {n: dx for n, dx, _dy, _d in l10[1].pins}
 q1pins = {n: dx for n, dx, _dy, _d in l10[0].pins}
 check(l10[1].x + pins["L1"] == l10[0].x + q1pins["2"], "Lektion 9: L1 liegt unter Pol 2")
 check(l10[1].x + pins["L3"] == l10[0].x + q1pins["6"], "Lektion 9: L3 liegt unter Pol 6")
+
+# the lessons add one sheet each to the same project: built one after the other, the project check has no errors
+# and no contact without a coil (duplicate tags and contacts without a main device were reachable before)
+def symbol(g):
+    d = g.laden(types.SimpleNamespace(_dict_zu_element=_app_klasse._dict_zu_element))
+    ref = BlockReferenz(g.x, g.y, d.name, d.elemente)
+    werte = dict(g.felder)
+    werte[g.ind_tag] = g.ind
+    ref.setze_attribute(werte)
+    return ref
+
+
+blatt = {}
+for nr in range(4, 20):
+    blatt[nr] = [symbol(g) for g in alle_geraete.get(nr, [])]
+    # the copy steps: lesson 6 pastes the whole circuit of lesson 5, lesson 10 the feeder of lesson 7
+    quelle = []
+    if nr == 6:
+        quelle = blatt[5]
+    elif nr == 10:
+        quelle = [e for e, g in zip(blatt[7], alle_geraete[7]) if g.ind in ("Q1", "K71", "M1") and g.spalte == 0
+                  and e.geraet_maske() is not None][:3]
+    if quelle:
+        kopie = copy.deepcopy(quelle)
+        kopien_umnummerieren(kopie, [(n, b) for n, b in blatt.items()])
+        blatt[nr] = kopie + blatt[nr]
+    befunde = pruefe([(n, str(n), b) for n, b in blatt.items()])
+    schlecht = [f for f in befunde if f.stufe == "fehler" or "has no coil" in f.text]
+    check(not schlecht, "Projektpruefung nach Lektion %d: %s" % (nr, schlecht))
 
 # the footprints of the panel layout carry their size and are named through DEV
 for g in alle_geraete[16]:
