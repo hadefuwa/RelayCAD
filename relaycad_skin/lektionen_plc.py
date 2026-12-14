@@ -798,7 +798,19 @@ def l8(w):
             "alle sechs Wicklungsenden, das 3-polige Motorsymbol steht hier stellvertretend: Tausche es "
             "im echten Plan gegen einen Motor mit sechs Anschlüssen."),
            ziel=lambda: t._rect_mm(*st[0].rahmen(), pad=8))
-    w.add(titel=_x("Change the delay with Find and Replace", "Die Zeit mit Suchen und Ersetzen ändern"),
+    w.add(titel=_x("Give K4 its delay", "K4 die Zeit geben"),
+          text=_x("A timer keeps its delay in the Type field of the device. Double-click K4 and type 8 s "
+                  "as the Type, then press OK. Nothing sets it for you: a value only exists on the "
+                  "drawing once it has been typed in.",
+                  "Ein Zeitrelais speichert seine Zeit im Feld Typ des Geräts. Doppelklicke K4 und trage "
+                  "8 s als Typ ein, dann OK. Nichts setzt es für dich: Ein Wert steht erst auf der "
+                  "Zeichnung, wenn er eingetippt wurde."),
+          dialog_text=_x("Type 8 s as the Type, then press OK.", "Trage 8 s als Typ ein, dann OK."),
+          ziel=lambda: t._rect_mm(*st[0].rahmen(), pad=8),
+          nur_wenn=lambda: wert(st[0].finden(t), "TYP") != "8 s",
+          fertig=lambda: wert(st[0].finden(t), "TYP") == "8 s",
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Change the delay with Find and Replace","Die Zeit mit Suchen und Ersetzen ändern"),
           text=_x("The fan is heavy and needs longer in star. Press Ctrl+F ({menu.bearbeiten.suchen}). Find "
                   "8 s, replace it with 12 s and press Replace all. The same window finds a device name "
                   "or a value in the whole project, which saves hunting through sheets.",
