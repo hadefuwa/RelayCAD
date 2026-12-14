@@ -138,7 +138,7 @@ for nr in (4, 5, 7):
 
 # lesson 7 example: breaker -> contactor -> motor pins coincide in x
 l7 = {g.ind: g for g in alle_geraete[7] if g.spalte == 0}
-check(l7["Q1"].x == l7["K71"].x == l7["M1"].x, "Lektion 7: Hauptstrom steht in einer Spalte")
+check(l7["Q2"].x == l7["K4"].x == l7["M1"].x, "Lektion 7: Hauptstrom steht in einer Spalte")
 l10 = [g for g in alle_geraete[9] if g.spalte == 0][3:6]       # the drive of lesson 9
 # VFD power pins L1 L2 L3 (x -5, 0, 5) sit under breaker pins 2, 4, 6 (x 0, 5, 10): the drive is shifted left
 pins = {n: dx for n, dx, _dy, _d in l10[1].pins}
@@ -165,15 +165,105 @@ for nr in range(4, 20):
     if nr == 6:
         quelle = blatt[5]
     elif nr == 10:
-        quelle = [e for e, g in zip(blatt[7], alle_geraete[7]) if g.ind in ("Q1", "K71", "M1") and g.spalte == 0
+        quelle = [e for e, g in zip(blatt[7], alle_geraete[7]) if g.ind in ("Q2", "K4", "M1") and g.spalte == 0
                   and e.geraet_maske() is not None][:3]
     if quelle:
         kopie = copy.deepcopy(quelle)
-        kopien_umnummerieren(kopie, [(n, b) for n, b in blatt.items()])
+        kopien_umnummerieren(kopie, [(n, b) for n, b in blatt.items() if n < nr])     # pasted first, then the rest
         blatt[nr] = kopie + blatt[nr]
     befunde = pruefe([(n, str(n), b) for n, b in blatt.items()])
     schlecht = [f for f in befunde if f.stufe == "fehler" or "has no coil" in f.text]
     check(not schlecht, "Projektpruefung nach Lektion %d: %s" % (nr, schlecht))
+
+# lesson 8 ends with a complete star-delta starter: with its own "for me" buttons every wiring step is
+# satisfied, no two potentials meet and the sheet has nothing for the project check
+I.SPRACHE["aktuell"] = "en"
+w8 = L.Werkbank(fake_tutorial(8))
+liste8 = []
+w8.t._liste = lambda: liste8
+w8.a._snapshot = w8.a.redraw = lambda: None
+w8.a._ziel_liste = lambda: liste8
+w8.a._elektro_layer = lambda name: name
+w8.a._layer_daten_fuer = lambda name: {"layer": name}
+P.LEKTIONEN[8](w8)
+liste8.extend(symbol(g) for g in w8.alle)
+knopf = ("Place them for me", "Draw these wires for me")
+schritte8 = [st for st in w8.s if st.get("knoepfe") and st["knoepfe"][0][0] in knopf
+             and st["titel"] != "Copy precisely"]
+from relaycad.electrical.logic import leitungen_automatisch
+from relaycad_skin import drahtnummern
+geraete8 = list(liste8)
+for automatisch in (False, True):              # the app wires facing pins by itself when that is on
+    liste8[:] = geraete8
+    for st in schritte8:
+        if automatisch:
+            leitungen_automatisch(liste8)
+        st["knoepfe"][0][1]()
+    if automatisch:
+        leitungen_automatisch(liste8)
+    for st in schritte8:
+        check(st["fertig"](), "Lektion 8 (auto=%s), Schritt nicht erfuellt: %s" % (automatisch, st["titel"]))
+    for n in drahtnummern.netze(liste8):
+        check(len(n["pfeile"]) <= 1, "Lektion 8 (auto=%s): Kurzschluss %s %s" % (automatisch, n["pfeile"], n["pins"]))
+        check(len(n["pins"]) + len(n["pfeile"]) >= 2, "Lektion 8: Leitung ins Leere %s" % n["pins"])
+    befunde8 = pruefe([(8, "8", liste8)])
+    check(not befunde8, "Lektion 8 (auto=%s): Projektpruefung %s" % (automatisch, befunde8))
+
+
+from relaycad.electrical.logic import leitungen_einrasten
+# lesson 6: paste lesson 5 anywhere sensible, then its own buttons give a complete circuit
+for versatz in ((0.0, 0.0), (15.0, -10.0)):
+    for automatisch in (False, True):
+        w6 = L.Werkbank(fake_tutorial(6))
+        kopie = [symbol(g) for g in alle_geraete[5]]
+        for e in kopie:
+            e.verschieben(*versatz)
+        kopien_umnummerieren(kopie, [(5, [symbol(g) for g in alle_geraete[5]])])
+        liste6 = list(kopie)
+        leitungen_automatisch(liste6)                     # a real paste brings its wires along
+        w6.t._liste = lambda: liste6
+        w6.a._snapshot = w6.a.redraw = lambda: None
+        w6.a._ziel_liste = lambda: liste6
+        w6.a._elektro_layer = lambda n: n
+        w6.a._layer_daten_fuer = lambda n: {"layer": n}
+        w6.a._dict_zu_element = _app_klasse._dict_zu_element
+        w6.a._block_layer = lambda el: "0"
+        w6.a.block_bibliothek = types.SimpleNamespace(setze=lambda d, persistieren=False: None)
+        w6.a.linientyp = types.SimpleNamespace(get=lambda: "Continuous")
+        w6.a.eigene_farbe = types.SimpleNamespace(get=lambda: False)
+        w6.a.zeichenfarbe, w6.a._staerke_neu = "#000000", lambda: None
+        w6.a._einrasten = lambda neue: leitungen_einrasten(liste6, neue)
+        P.LEKTIONEN[6](w6)
+        liste6.extend(symbol(g) for g in w6.alle)
+        schritte6 = [st for st in w6.s if st["titel"] in ("Let the timer act on motor 2", "The supply",
+                                                          "Connect both branches")]
+        check(len(schritte6) == 3, "Lektion 6 hat die drei Schritte")
+        for st in schritte6:
+            if automatisch:
+                leitungen_automatisch(liste6)
+            st["knoepfe"][0][1]()
+        if automatisch:
+            leitungen_automatisch(liste6)
+        for st in schritte6:
+            check(st["fertig"](), "Lektion 6 (%s, auto=%s): %s" % (versatz, automatisch, st["titel"]))
+        for n in drahtnummern.netze(liste6):
+            check(len(n["pfeile"]) <= 1, "Lektion 6: Kurzschluss %s" % n["pins"])
+        befunde6 = pruefe([(5, "5", [symbol(g) for g in alle_geraete[5]]), (6, "6", liste6)])   # K1 coil is there
+        rest = [f for f in befunde6 if "K3" in f.text or f.stufe == "fehler"]
+        check(not rest, "Lektion 6 (%s, auto=%s): %s" % (versatz, automatisch, rest))
+
+
+# device numbers count up through the series: no letter skips a number (also after the two copy steps)
+nummern = {}
+for elemente in blatt.values():
+    for e in elemente:
+        m = e.geraet_maske()
+        treffer = re.fullmatch(r"([QKSFMHAB])(\d+)", str(e.attribute.get("IND", "")))
+        if m is not None and m.rolle == "haupt" and treffer:
+            nummern.setdefault(treffer.group(1), set()).add(int(treffer.group(2)))
+for buchstabe, n in sorted(nummern.items()):
+    start = 0 if buchstabe == "S" else 1
+    check(sorted(n) == list(range(start, max(n) + 1)), "%s nicht fortlaufend: %s" % (buchstabe, sorted(n)))
 
 # the footprints of the panel layout carry their size and are named through DEV
 for g in alle_geraete[16]:

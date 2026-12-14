@@ -20,7 +20,9 @@ import re
 
 from relaycad.common.i18n import tr
 from relaycad.model.blocks import block_laden, symbol_ordner
-from relaycad.model.core import BlockReferenz, Kabel, Klemme, Koordinatenfeld, Verbindungspunkt
+from relaycad.electrical.logic import E_LINES
+from relaycad.model.core import (BlockReferenz, Kabel, Klemme, Koordinatenfeld, Leitung, Querverweis,
+                                 Verbindung, Verbindungspunkt)
 
 TOL = 0.6
 RASTER = 5.0
@@ -208,6 +210,51 @@ def anordnen(app, geraete, spalten_x, y_start):
                 g.y = _r5(prev.y + low - g.luecke - (o[0] if o else 0.0))
         letzter[g.spalte] = g
     return paare
+
+
+# ------------------------------------------------------------------ wiring
+def netz_ok(elemente, gruppen):
+    """True when every group of pins ("K6:13"; "@L1" is a supply arrow) sits on one net and no two
+    groups share a net. How the wires run does not matter, only what they connect."""
+    from relaycad_skin import drahtnummern
+    netze = [set(n["pins"]) | {"@" + p for p in n["pfeile"]} for n in drahtnummern.netze(elemente)]
+    belegt = set()
+    for gruppe in gruppen:
+        nr = next((i for i, n in enumerate(netze) if set(gruppe) <= n), None)
+        if nr is None or nr in belegt:
+            return False
+        belegt.add(nr)
+    return True
+
+
+def leitungen_ziehen(elemente, wege, **stil):
+    """Draws the paths (lists of points at right angles) as wires. Where a wire ends on the run of
+    another, that one is split there; a junction dot goes where three or more wire ends meet.
+    Wires that only cross stay unconnected."""
+    r = lambda x, y: (round(x, 2), round(y, 2))
+    da = {frozenset((r(l.x1, l.y1), r(l.x2, l.y2))) for l in elemente if isinstance(l, Leitung)}
+    for weg in wege:
+        for (x1, y1), (x2, y2) in zip(weg, weg[1:]):
+            if frozenset((r(x1, y1), r(x2, y2))) not in da:
+                elemente.append(Leitung(x1, y1, x2, y2, **stil))
+    enden = {r(*p) for l in elemente if isinstance(l, Leitung) for p in ((l.x1, l.y1), (l.x2, l.y2))}
+    for x, y in enden:
+        for l in [l for l in elemente if isinstance(l, Leitung)]:
+            quer = abs(l.y1 - l.y2) < 0.05 and abs(y - l.y1) < 0.05 and min(l.x1, l.x2) + 0.05 < x < max(l.x1, l.x2) - 0.05
+            hoch = abs(l.x1 - l.x2) < 0.05 and abs(x - l.x1) < 0.05 and min(l.y1, l.y2) + 0.05 < y < max(l.y1, l.y2) - 0.05
+            if quer or hoch:
+                rest = Leitung(x, y, l.x2, l.y2, **stil)
+                l.x2, l.y2 = x, y
+                elemente.append(rest)
+    punkte = {r(v.x, v.y) for v in elemente if isinstance(v, Verbindung)}
+    arme = {}
+    for l in [l for l in elemente if isinstance(l, Leitung)]:
+        for a, b in (((l.x1, l.y1), (l.x2, l.y2)), ((l.x2, l.y2), (l.x1, l.y1))):
+            richtung = (0 if b[0] > a[0] else 180) if abs(b[0] - a[0]) > abs(b[1] - a[1]) else (90 if b[1] > a[1] else 270)
+            arme.setdefault(r(*a), set()).add(richtung)
+    for (x, y), richtungen in sorted(arme.items()):
+        if len(richtungen) >= 3 and (x, y) not in punkte:
+            elemente.append(Verbindung(x, y, arme=sorted(richtungen), punkt=True, **stil))
 
 
 # ------------------------------------------------------------------ the step collector
@@ -418,6 +465,70 @@ class Werkbank:
                  ziel=lambda: t._rect_mm(*g.rahmen(), pad=4),
                  fertig=lambda: all(wert(g.finden(t), tag) for tag in tags),
                  knoepfe=[(_t("Skip this step", "Schritt überspringen"), "weiter")])
+
+    def pfeile(self, titel, text, liste, dialog):
+        """Supply arrows: liste = [(text, x, y, direction in degrees)], marked as external.  A
+        function instead of the list is asked when needed (None: nothing to do)."""
+        t, a = self.t, self.a
+        if callable(liste):
+            orte, dy = liste, 0.0
+        else:
+            orte, dy = (lambda: liste), self.dy
+
+        def da(name):
+            return any(isinstance(e, Querverweis) and e.text.strip().upper() == name and e.extern
+                       for e in t._liste())
+
+        def setzen():
+            a._snapshot()
+            daten = a._layer_daten_fuer(E_LINES)
+            daten["eig_farbe"], daten["staerke"] = True, None
+            for name, x, y, richtung in orte() or []:
+                if not da(name):
+                    a._ziel_liste().append(Querverweis(x, y + dy, name, "ankommend", richtung,
+                                                       extern=True, **daten))
+            a.redraw()
+
+        self.add(titel=_p(titel), text=_p(text), dialog_text=_p(dialog),
+                 ziel=lambda: t._rect_menue("menu.elektro"),
+                 nur_wenn=lambda: not all(da(n) for n, *_r in orte() or []),
+                 fertig=lambda: all(da(n) for n, *_r in orte() or []),
+                 knoepfe=[(_t("Place them for me", "Für mich platzieren"), setzen),
+                          (_t("Skip this step", "Schritt überspringen"), "weiter")])
+
+    def netz(self, titel, text, gruppen, wege):
+        """A wiring step: done when the pins of every group are connected, however the wires run.
+        gruppen and wege may be functions, for pins whose place the user chose (None: skip)."""
+        t, a = self.t, self.a
+        dy = self.dy
+        if not callable(gruppen):
+            fest_g, gruppen = gruppen, lambda: fest_g
+        if not callable(wege):
+            fest_w, wege = [[(x, y + dy) for x, y in weg] for weg in wege], None
+        orte = wege or (lambda: fest_w)
+
+        def fertig():
+            g = gruppen()
+            return g is not None and netz_ok(t._liste(), g)
+
+        def rahmen():
+            p = [p for weg in orte() or [] for p in weg]
+            if not p:
+                return None
+            return t._rect_mm(min(x for x, _y in p), min(y for _x, y in p),
+                              max(x for x, _y in p), max(y for _x, y in p), pad=4)
+
+        def ziehen():
+            a._snapshot()
+            leitungen_ziehen(a._ziel_liste(), orte() or [], layer=a._elektro_layer(E_LINES))
+            a.redraw()
+
+        self.add(titel=_p(titel), text=_p(text),
+                 ziel=rahmen,
+                 nur_wenn=lambda: gruppen() is not None and not fertig(),
+                 fertig=fertig,
+                 knoepfe=[(_t("Draw these wires for me", "Leitungen für mich ziehen"), ziehen),
+                          (_t("Skip this step", "Schritt überspringen"), "weiter")])
 
     def ende(self, titel, text, naechste=None):
         t = self.t
