@@ -28,7 +28,8 @@ class MehrpoligMixin:
             self.block_bibliothek.setze(d, persistieren=False)
             return d
         tab = MP.tabelle(SYMBOL_DIR)
-        neu, bericht = MP.multi_line_erzeugen(self._ziel_liste(), tab, lade)
+        _b, hoch = self._blatt_groesse()
+        neu, bericht = MP.multi_line_erzeugen(self._ziel_liste(), tab, lade, x0=30.0, y0=hoch - 30.0)
         if not bericht["devices"]:
             messagebox.showinfo(tr("dlg.mehr.titel"), tr("msg.mehr.keine"), parent=self.root)
             return

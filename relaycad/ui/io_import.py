@@ -54,7 +54,8 @@ class IoImportMixin:
                     hoehe = max(hoehe, el.bbox()[3])
                 except Exception:
                     pass
-            refs, fehler = IO.referenzen_bauen(plan, self._plc_block, 0.0, hoehe + 40.0)
+            oben = hoehe + 40.0 if liste else self._blatt_groesse()[1] - 60.0
+            refs, fehler = IO.referenzen_bauen(plan, self._plc_block, 20.0, oben)
             for r in refs:
                 r.layer = self._block_layer(r.elemente)
             liste.extend(refs)

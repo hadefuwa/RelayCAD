@@ -48,11 +48,11 @@ def kabel_text(i_betrieb, laenge_m, spannung_v, phasen=3, cosphi=0.85, verlegear
     """The cable-sizing answer as text."""
     r = KR.berechne(i_betrieb, laenge_m, spannung_v, phasen, cosphi, verlegeart, temperatur, gruppe)
     if r["querschnitt"] is None:
-        return tr("msg.rechnen.kein_querschnitt", i="%.1f" % i_betrieb) + "\n\n" + tr("msg.rechnen.hinweis")
+        return tr("msg.rechnen.kein_querschnitt", i="%.1f" % i_betrieb) + "\n\n" + tr("msg.rechnen.hinweis_kabel")
     grund = tr("msg.rechnen.grund_" + r["grund"])
     return (tr("msg.rechnen.querschnitt", q="%g" % r["querschnitt"], iz="%.1f" % r["strom_zul"], ib="%.1f" % i_betrieb)
             + "\n" + tr("msg.rechnen.dU", v="%.1f" % r["dU_v"], p="%.1f" % r["dU_prozent"], g="%g" % r["grenze"])
-            + "\n" + tr("msg.rechnen.grund", grund=grund) + "\n\n" + tr("msg.rechnen.hinweis"))
+            + "\n" + tr("msg.rechnen.grund", grund=grund) + "\n\n" + tr("msg.rechnen.hinweis_kabel"))
 
 
 class RechnenMixin:

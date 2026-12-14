@@ -58,13 +58,15 @@ class SchaltschrankMixin:
         vorhanden = {str(el.attribute[FP.DEV]): el for el in liste
                      if hasattr(el, "attribute") and str(el.attribute.get(FP.DEV, "")).strip()}
         abgl = FP.abgleichen(geraete, katalog_dict(p.daten.get("bauteile", [])), {k: None for k in vorhanden})
-        hoehe = 0.0
+        breit, hoch = self._blatt_groesse()
+        hoehe = hoch
         for el in liste:
             try:
                 hoehe = min(hoehe, el.bbox()[1])
             except Exception:
                 pass
-        refs, fehlt = FP.platzieren(abgl["neu"], self._footprint_block, 0.0, hoehe - 20.0 if liste else 0.0)
+        refs, fehlt = FP.platzieren(abgl["neu"], self._footprint_block, 20.0, hoehe - 20.0,
+                                     breite=breit - 40.0)
         if refs:
             self._snapshot()
             for r in refs:
