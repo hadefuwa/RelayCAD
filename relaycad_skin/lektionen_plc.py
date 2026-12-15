@@ -1116,12 +1116,15 @@ def l9(w):
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.info(("Single-pole and shared tags", "Einpolig und gleiche Kennung"),
            ("The dialog has a Single-pole representation box: tick it and the cable draws as one stroke "
-            "for all cores, handy on overview drawings. Two cables with the same tag are one physical "
-            "cable drawn twice, for example on two sheets. RelayCAD then fills in the reference between "
-            "them for you.",
+            "for all cores, handy on overview drawings. But the cable plan ignores single-pole cables unless "
+            "you also switch on {menu.projekt} > {menu.projekt.einpolig_mit}, so leave the box unticked "
+            "for this lesson. Two cables with the same tag are one physical cable drawn twice, for "
+            "example on two sheets. RelayCAD then fills in the reference between them for you.",
             "Der Dialog hat das Feld Einpolige Darstellung: Mit Haken zeichnet sich das Kabel als ein "
-            "Strich für alle Adern, praktisch in Übersichtsplänen. Zwei Kabel mit derselben Kennung sind "
-            "ein physisches Kabel, zweimal gezeichnet, etwa auf zwei Blättern. RelayCAD trägt dann den "
+            "Strich für alle Adern, praktisch in Übersichtsplänen. Der Kabelplan übergeht einpolige Kabel "
+            "aber, solange du nicht auch {menu.projekt} > {menu.projekt.einpolig_mit} einschaltest; lass "
+            "das Feld in dieser Lektion also leer. Zwei Kabel mit derselben Kennung sind ein "
+            "physisches Kabel, zweimal gezeichnet, etwa auf zwei Blättern. RelayCAD trägt dann den "
             "Verweis zwischen beiden für dich ein."))
     w.bericht(["kabel"], ("Create the cable plan", "Den Kabelplan erzeugen"))
     w.ende(("Cables done", "Kabel fertig"),
