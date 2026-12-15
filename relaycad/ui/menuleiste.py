@@ -152,6 +152,7 @@ class MenuLeiste(tk.Frame):
         self._offen = i
         self._faerben()
         w, menu = self._eintraege[i]
+        self._neu_fuellen(i, menu)
         if i not in self._cache:
             self._cache[i] = self._pop_bauen(menu, 0)
         p = self._cache[i]
@@ -161,6 +162,25 @@ class MenuLeiste(tk.Frame):
         self._stapel = [p]
         if tastatur:
             self._weiter(+1)
+
+    def _neu_fuellen(self, i, menu):
+        """A menu with a postcommand fills itself when it opens (Format): run it, as Tk would,
+        and drop the windows built from the old entries."""
+        try:
+            befehl = menu.cget("postcommand")
+        except (AttributeError, tk.TclError):
+            return
+        if not str(befehl):
+            return
+        if callable(befehl):
+            befehl()
+        else:
+            menu.tk.call(str(befehl))
+        alt = [self._cache.pop(i, None)] + list(self._subcache.values())
+        self._subcache.clear()
+        for p in alt:
+            if p is not None:
+                p.pop.destroy()
 
     def _anzeigen(self, p, x, y, links_von=None):
         """Shows window p at (x, y); stays on the screen. links_von = x where the window

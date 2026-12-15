@@ -2016,6 +2016,8 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
     def _format_menue_fuellen(self, m):
         """Fills the Format menu each time it opens (layers and the current values change)."""
         m.delete(0, "end")
+        for alt in list(getattr(m, "children", {}).values()):       # sub menus of the last time
+            alt.destroy()
 
         def sub(titel, werte, var, befehl):
             sm = tk.Menu(m, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],

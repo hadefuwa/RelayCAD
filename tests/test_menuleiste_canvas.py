@@ -49,4 +49,20 @@ b._auffrischen(p)
 assert p.cv.items[10]["text"] == "✓"                # check mark of the checkbutton
 b._maus(p, 5); b._markierung_loeschen(p)
 assert p.aktiv is None and p.cv.items[0]["fill"] == "w"
+# a menu that fills itself when opened (Format) must be filled before its window is built
+class Spaet(Menu):
+    def __init__(self):
+        super().__init__([])
+        self.n = 0
+    def cget(self, _o): return self.fuellen
+    def fuellen(self):
+        self.n += 1
+        self.e = [{"t": "command", "label": "Eintrag %d" % k} for k in range(self.n)]
+s = Spaet()
+b._eintraege = [(_W(), s)]
+b._cache = {0: b._pop_bauen(s, 0)}                     # the empty one built in advance
+assert not b._cache[0].zeilen
+for erwartet in (1, 2):                                # filled anew on every opening
+    b._neu_fuellen(0, s)
+    assert 0 not in b._cache and len(b._pop_bauen(s, 0).zeilen) == erwartet
 print("OK     test_menuleiste_canvas - OK")

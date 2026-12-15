@@ -859,7 +859,7 @@ def l8(w):
               "L3 oben untereinander, N unten und PE neben den Platz des Motors. Hake bei jedem Übergabe "
               "/ extern an: Die Einspeisung kommt von außerhalb dieser Zeichnung."),
              [("L1", 20.0, 195.0, 0), ("L2", 20.0, 190.0, 0), ("L3", 20.0, 185.0, 0), ("N", 20.0, 40.0, 0),
-              ("PE", 55.0, 65.0, 180)],
+              ("PE", 65.0, 65.0, 180)],
              ("Type the name, tick Handover / external, then press OK.",
               "Namen eintippen, Übergabe / extern anhaken, OK."))
 
@@ -867,7 +867,7 @@ def l8(w):
     haupt = [G(SCHUTZ, "Circuit breaker 3-pole", "Q3", "C25", x=40.0, y=170.0),
              G(KONT, "NO contact 3-pole", "K6", x=40.0, y=140.0),
              G(ANTR, "Overload relay 3-pole", "F4", x=40.0, y=100.0),
-             G(MOTOR, "Motor 3 phase 6 terminals", "M2", "5.5 kW", x=35.0, y=65.0)]
+             G(MOTOR, "Motor 3 phase 6 terminals", "M2", "5.5 kW", x=45.0, y=65.0)]
     w.geraete(haupt, (40.0,), 170.0, draehte=False)
     k8 = G(KONT, "NO contact 3-pole", "K8", spalte=1, x=70.0, y=105.0)
     k7 = G(KONT, "NO contact 3-pole", "K7", spalte=2, x=100.0, y=105.0)
@@ -923,8 +923,8 @@ def l8(w):
             [(25, 185), (50, 185), (50, 170)],
             [(40, 155), (40, 140)], [(45, 155), (45, 140)], [(50, 155), (50, 140)],
             [(40, 125), (40, 107.5)], [(45, 125), (45, 107.5)], [(50, 125), (50, 107.5)],
-            [(40, 92.5), (40, 86), (30, 86), (30, 72.5)], [(45, 92.5), (45, 82), (32.5, 82), (32.5, 72.5)],
-            [(50, 92.5), (50, 78), (35, 78), (35, 72.5)], [(40, 65), (50, 65)]])
+            [(40, 92.5), (40, 72.5)], [(45, 92.5), (45, 72.5)],
+            [(50, 92.5), (50, 72.5)], [(55, 65), (60, 65)]])
     w.netz(("Wire the delta contactor", "Das Dreieckschütz verdrahten"),
            ("Delta puts each winding between two phases. Feed K8's top pins 1, 3, 5 from K6's outputs 2, "
             "4, 6. Then join K8 to the far ends of the windings: pin 2 to V2, pin 4 to W2, pin 6 to U2. "
@@ -937,8 +937,8 @@ def l8(w):
             {"K8:2", "M2:V2"}, {"K8:4", "M2:W2"}, {"K8:6", "M2:U2"}],
            [[(40, 119), (70, 119), (70, 105)], [(45, 116), (75, 116), (75, 105)],
             [(50, 113), (80, 113), (80, 105)],
-            [(70, 90), (70, 53), (32.5, 53), (32.5, 57.5)], [(75, 90), (75, 49), (35, 49), (35, 57.5)],
-            [(80, 90), (80, 45), (30, 45), (30, 57.5)]])
+            [(70, 90), (70, 53), (45, 53), (45, 57.5)], [(75, 90), (75, 49), (50, 49), (50, 57.5)],
+            [(80, 90), (80, 45), (40, 45), (40, 57.5)]])
     w.netz(("Wire the star contactor", "Das Sternschütz verdrahten"),
            ("Star joins one end of all three windings to a common point. Link K7's top pins 1, 3 and 5 "
             "with each other: that is the star point. Then join its lower pins to the winding ends: 2 to "
