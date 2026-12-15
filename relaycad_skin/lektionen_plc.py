@@ -11,7 +11,7 @@ the one above it, so facing pins line up and the red wires draw themselves.  Wir
 """
 
 from relaycad.electrical.logic import verbindungspunkte
-from relaycad.model.core import BlockReferenz, Kabel, Klemme, Koordinatenfeld
+from relaycad.model.core import BlockReferenz, Kabel, Klemme, Koordinatenfeld, Leitung
 from relaycad_skin.lektionen import Geraet as G, berichte, netz_ok, projekt, sub, wert
 
 # symbol folders
@@ -1126,22 +1126,22 @@ def l9(w):
     w.bericht(["kabel"], ("Create the cable plan", "Den Kabelplan erzeugen"))
     w.ende(("Cables done", "Kabel fertig"),
            ("The cable plan lists every cable with its tag, manufacturer, type and the wires it carries. "
-            "Next: a variable frequency drive, and how to find every part of one device.",
+            "Next: a variable frequency drive, and how wires are drawn where they cross.",
             "Der Kabelplan listet jedes Kabel mit Kennung, Hersteller, Typ und den Leitungen, die es "
-            "trägt. Als Nächstes: ein Frequenzumrichter, und wie du jeden Teil eines Geräts findest."), 10)
+            "trägt. Als Nächstes: ein Frequenzumrichter, und wie Leitungen an Kreuzungen gezeichnet werden."), 10)
 
 
 # ================================================================== 10
 @lektion(10, ("VFD control", "Frequenzumrichter-Steuerung"),
-         ("variable frequency drive and show all uses", "Frequenzumrichter und Verwendungen anzeigen"))
+         ("variable frequency drive, free wires and wire jumps", "Frequenzumrichter, freie Leitungen und Leitungssprünge"))
 def l10(w):
     t = w.t
     a = t.app
     w.intro(("Lesson 10: VFD control", "Lektion 10: Frequenzumrichter-Steuerung"),
             ("You place a variable frequency drive, power part and control terminals, and then use "
-             "Show all uses to find every symbol that belongs to one device. About ten minutes.",
+             "free wires and wire jumps at crossings to keep a drawing readable. About ten minutes.",
              "Du setzt einen Frequenzumrichter, Leistungsteil und Steuerklemmen, und findest mit "
-             "Verwendungen anzeigen jedes Symbol, das zu einem Gerät gehört. Etwa zehn Minuten."))
+             "freie Leitungen und Leitungssprünge an Kreuzungen, damit die Zeichnung lesbar bleibt. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("VFD control", "Frequenzumrichter")
     w.blockleiste()
@@ -1160,32 +1160,42 @@ def l10(w):
             "Steuerklemmen."),
            ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6))
 
-    # ---- the feature: show all uses
-    def verwendungen_offen():
-        d = getattr(a, "_verw_dialog", None)
-        try:
-            return d is not None and bool(d.winfo_exists())
-        except Exception:
-            return False
-
-    w.add(titel=_x("Show all uses of a device", "Alle Verwendungen eines Geräts anzeigen"),
-          text=_x("A device often appears in several places. Right-click the drive's power part U1 and "
-                  "choose Show all uses. RelayCAD lists every symbol of the project with the same name.",
-                  "Ein Gerät kommt oft an mehreren Stellen vor. Klicke den Leistungsteil U1 des Umrichters "
-                  "mit der rechten Maustaste und wähle Alle Verwendungen anzeigen. RelayCAD listet jedes "
-                  "Symbol des Projekts mit demselben Namen."),
-          ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6),
-          fertig=verwendungen_offen,
+    # ---- the feature: free wires and wire jumps
+    z = {"n0": 0, "j0": True}
+    w.add(titel=_x("Draw a free wire", "Eine freie Leitung zeichnen"),
+          text=_x("Not every wire joins pins. Choose {menu.elektro} > {menu.elektro.leitung_frei}: a "
+                  "free wire needs no connection points: you click its corners on the grid. Click twice to draw "
+                  "one straight across the three red wires between the breaker and the drive, then press "
+                  "Esc to end it.",
+                  "Nicht jede Leitung verbindet Anschlüsse. Wähle {menu.elektro} > "
+                  "{menu.elektro.leitung_frei}: Eine freie Leitung braucht keine Anschlusspunkte, du "
+                  "klickst ihre Ecken am Raster an. Klicke zweimal, um eine quer über die drei roten "
+                  "Leitungen zwischen Schalter und Umrichter zu ziehen, und beende sie mit Esc."),
+          ziel=lambda: (t._rect_mm(p2[0].x - 20, p2[1].y + 10, p2[0].x + 30, p2[0].y - 10, pad=6)
+                        if a.aktives_werkzeug.get() == "leitung_frei" else t._rect_werkzeug("leitung_frei")),
+          vorher=lambda: z.update(n0=anzahl(t, Leitung)),
+          fertig=lambda: anzahl(t, Leitung) > z["n0"],
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("Read the list", "Die Liste lesen"),
-           ("The list shows the main device first, then its other parts: here the control terminals. "
-            "Double-click an entry and the drawing jumps to that symbol, even on another sheet. This is "
-            "the quickest way to follow a coil to its contacts, or a drive to its terminals. Close the "
-            "list when you are done.",
-            "Die Liste zeigt zuerst das Hauptgerät, dann seine anderen Teile: hier die Steuerklemmen. "
-            "Ein Doppelklick auf einen Eintrag springt in der Zeichnung zu diesem Symbol, auch auf ein "
-            "anderes Blatt. So folgst du am schnellsten einer Spule zu ihren Kontakten oder einem "
-            "Umrichter zu seinen Klemmen. Schließe die Liste, wenn du fertig bist."))
+    w.auswahl()
+    w.add(titel=_x("Wire jumps at crossings", "Leitungssprünge an Kreuzungen"),
+          text=_x("Where wires cross without connecting, RelayCAD can draw a small hop in one of them so "
+                  "nobody reads the crossing as a junction. Open {menu.elektro} and switch "
+                  "{menu.elektro.spruenge} on or off, and watch the crossing change.",
+                  "Wo sich Leitungen kreuzen, ohne verbunden zu sein, kann RelayCAD in einer einen kleinen "
+                  "Sprung zeichnen, damit niemand die Kreuzung für eine Verbindung hält. Öffne "
+                  "{menu.elektro} und schalte {menu.elektro.spruenge} ein oder aus, und sieh zu, wie sich "
+                  "die Kreuzung ändert."),
+          ziel=lambda: t._rect_menue("menu.elektro"),
+          vorher=lambda: z.update(j0=bool(a.spruenge_var.get())),
+          fertig=lambda: bool(a.spruenge_var.get()) != z["j0"],
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Your choice, per user", "Deine Wahl, je Benutzer"),
+           ("The setting belongs to you, not to the drawing: it is remembered the next time you open "
+            "RelayCAD. Switch it back to the way you prefer. A free wire only joins another wire where its "
+            "end lands on it; a junction dot then appears.",
+            "Die Einstellung gehört dir, nicht der Zeichnung: RelayCAD merkt sie sich beim nächsten "
+            "Start. Stelle sie so ein, wie du es magst. Eine freie Leitung verbindet sich nur dort mit "
+            "einer anderen, wo ihr Ende darauf liegt; dann erscheint ein Verbindungspunkt."))
     w.ende(("VFD done", "Umrichter fertig"),
            ("Next: protecting the motor itself with a thermistor relay.",
             "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 11)
