@@ -133,10 +133,11 @@ from relaycad.electrical.logic import (leitungen_automatisch, kabel_kreuzungen, 
                               naechster_anschluss, anschlusspunkte,
                               naechste_bezeichnung, geraete,
                               geraete_aus_blattdaten, geraete_referenzen,
-                              naechster_leitungspunkt, leitung_teilen, leitung_route,
+                              naechster_leitungspunkt, leitung_teilen,
                               vollstaendige_verbindungen, vollstaendige_leitungen,
                               leitungen_einrasten,
                               verbindungen_bereinigen)
+from relaycad.electrical.verlegen import verlegen, GLEICH
 from types import SimpleNamespace
 
 ICON_ROT = "#ff4d4d"            # icon colour of the electrical tools
@@ -5384,20 +5385,21 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                 # still deselects it, on release
                 self._move_drag = {"objekte": list(self.auswahl), "start_px": (event.x, event.y),
                                    "start_mm": (x_mm, y_mm), "dx": 0.0, "dy": 0.0,
-                                   "aktiv": False, "abwaehlen": el}
+                                   "aktiv": False, "abwaehlen": el, "gegriffen": el}
             else:
                 self.auswahl.append(el)
                 self.redraw()
                 self.status.set((tr("txt.0021", p0=len(self.auswahl))))
                 self._move_drag = {"objekte": [el], "start_px": (event.x, event.y),
                                    "start_mm": (x_mm, y_mm), "dx": 0.0, "dy": 0.0,
-                                   "aktiv": False, "abwaehlen": None}
+                                   "aktiv": False, "abwaehlen": None, "gegriffen": el}
             return
         self.auswahl_rechteck_start(event)
 
     def _move_ziehen(self, event):
         """Mouse drag after pressing on an object: moves the object (the whole selection when
-        it was already selected). Follows the grid snap and Ortho."""
+        it was already selected). Follows the grid snap and Ortho. With the grid snap on,
+        a dragged symbol lands ON the grid, even if it was off it before."""
         d = self._move_drag
         if d is None:
             return
@@ -5409,17 +5411,26 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                 self._move_drag = None
                 return
             d["objekte"], d["aktiv"], d["abwaehlen"] = bewegbar, True, None
+            # the symbol under the mouse (else the first one dragged) sets the grid position
+            symbole = [o for o in [d.get("gegriffen")] + bewegbar if isinstance(o, BlockReferenz)]
+            d["anker"] = (symbole[0].x, symbole[0].y) if symbole else None
             self._snapshot()
         x_mm, y_mm = self.px_to_mm(event.x, event.y)
         dx, dy = x_mm - d["start_mm"][0], y_mm - d["start_mm"][1]
-        if self.grid_snap.get():
-            st = max(0.01, self._zahl(self.fang_mm, 5.0))
-            dx, dy = round(dx / st) * st, round(dy / st) * st
+        frei_x = frei_y = True
         if self.ortho.get():
             if abs(dx) >= abs(dy):
-                dy = 0.0
+                dy, frei_y = 0.0, False
             else:
-                dx = 0.0
+                dx, frei_x = 0.0, False
+        if self.grid_snap.get():
+            st = max(0.01, self._zahl(self.fang_mm, 5.0))
+            # snap the symbol's position, not the distance: whole steps would keep an offset
+            ax, ay = d.get("anker") or (0.0, 0.0)
+            if frei_x:
+                dx = round((ax + dx) / st) * st - ax
+            if frei_y:
+                dy = round((ay + dy) / st) * st - ay
         ddx, ddy = dx - d["dx"], dy - d["dy"]
         if abs(ddx) < 1e-9 and abs(ddy) < 1e-9:
             return
@@ -12809,6 +12820,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
     # ========================================================
     def _leitung_starten(self):
         self._leitung_p1 = None
+        self._leitung_probe = (None, None)
         self._leitung_dialog = VerbindungspunkteDialog(
             self.root, self._leitung_dialog_geschlossen)
         self.status.set(tr("msg.leitung.hinweis"))
@@ -12849,16 +12861,19 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             return
         if dlg is not None:
             dlg.setze(p1.name, ap.name)
-        self._snapshot()
-        self._ziel_liste().extend(
-            leitung_route(p1.x, p1.y, ap.x, ap.y, _raster_von(self),
-                          layer=self._elektro_layer(E_LINES)))
+        probe = list(self._ziel_liste())                 # changes nothing: elements are replaced
+        layer = self._elektro_layer(E_LINES)
+        neu = verlegen(probe, (p1.x, p1.y), (ap.x, ap.y), _raster_von(self),
+                       self._el_sichtbar, layer=layer)
+        if neu != GLEICH:
+            self._snapshot()
+            self._ziel_liste()[:] = probe
         self._leitung_p1 = None
         self._clear_temp()
         self.redraw()
         if dlg is not None:
             dlg.setze(None, None)
-        self.status.set(tr("msg.leitung.erstellt"))
+        self.status.set(tr("msg.leitung.schon" if neu == GLEICH else "msg.leitung.erstellt"))
 
     def _leitung_frei_klick(self, x, y):
         """Manual wire: click points on the grid; every click after the first draws a straight
@@ -12939,7 +12954,12 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
             a1 = self.mm_to_px(p1.x, p1.y)
             b1 = self.mm_to_px(ap.x, ap.y) if ap else (event.x, event.y)
             if ap is not None:                   # preview of the right-angle route
-                for el in leitung_route(p1.x, p1.y, ap.x, ap.y, _raster_von(self)):
+                merker = (p1.x, p1.y, ap.x, ap.y, len(self.elemente))
+                if getattr(self, "_leitung_probe", (None, None))[0] != merker:
+                    neu = verlegen(list(self.elemente), (p1.x, p1.y), (ap.x, ap.y),
+                                   _raster_von(self), self._el_sichtbar)
+                    self._leitung_probe = (merker, [] if neu == GLEICH else neu)
+                for el in self._leitung_probe[1]:
                     for ln in ([el] if isinstance(el, Leitung) else el.aufgeloest()):
                         if hasattr(ln, "x1"):
                             u, v = self.mm_to_px(ln.x1, ln.y1), self.mm_to_px(ln.x2, ln.y2)
