@@ -1,7 +1,7 @@
-"""relaycad_skin/lektionen_neu.py - series 3, the new features series, lessons 30 onward (BSD-3-Clause).
+"""relaycad_skin/lektionen_neu.py - series 3, the new features series, lessons 31 onward (BSD-3-Clause).
 
 One lesson (sometimes two) per feature of docs/FEATURE_PLAN.md, written in the release that adds the
-feature. The lessons register in the same tables as lessons 3 to 29 (lektionen_plc.LEKTIONEN ...);
+feature. The lessons register in the same tables as lessons 3 to 30 (lektionen_plc.LEKTIONEN ...);
 this module adds the numbers and the tracks of the Help menu."""
 import os
 import sys
@@ -25,21 +25,21 @@ def _beispiel_aufruf():
 
 
 SPUREN = (
-    (("Symbols", "Symbole"), (30, 34)),
-    (("Reuse", "Wiederverwenden"), (31, 35, 36, 37, 38)),
-    (("Data and checks", "Daten und Prüfungen"), (32, 39, 40)),
-    (("Panel and terminals", "Schaltschrank und Klemmen"), (41, 42)),
-    (("Exchange", "Austausch"), (43, 44)),
-    (("Automation", "Automatisierung"), (45,)),
-    (("Fluid power", "Fluidtechnik"), (33,)),
+    (("Symbols", "Symbole"), (31, 35)),
+    (("Reuse", "Wiederverwenden"), (32, 36, 37, 38, 39)),
+    (("Data and checks", "Daten und Prüfungen"), (33, 40, 41)),
+    (("Panel and terminals", "Schaltschrank und Klemmen"), (42, 43)),
+    (("Exchange", "Austausch"), (44, 45)),
+    (("Automation", "Automatisierung"), (46,)),
+    (("Fluid power", "Fluidtechnik"), (34,)),
 )
 
 
 # ================================================================== 30
-@lektion(30, ("the new symbols", "Die neuen Symbole"), ("the new symbols", "Die neuen Symbole"))
+@lektion(31, ("the new symbols", "Die neuen Symbole"), ("the new symbols", "Die neuen Symbole"))
 def l30(w):
     t = w.t
-    w.intro(("Lesson 30: the new symbols", "Lektion 30: die neuen Symbole"),
+    w.intro(("Lesson 31: the new symbols", "Lektion 31: die neuen Symbole"),
             ("Release 1.8.0 adds switches, protection devices and relays. You build a small timed-start "
              "circuit with them: a thermal-magnetic breaker, a key switch, a relay coil and a contact that "
              "closes after a delay. About ten minutes.",
@@ -86,11 +86,11 @@ def l30(w):
 
 
 # ================================================================== 31
-@lektion(31, ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"),
+@lektion(32, ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"),
          ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"))
 def l31(w):
     t = w.t
-    w.intro(("Lesson 31: macros", "Lektion 31: Makros"),
+    w.intro(("Lesson 32: macros", "Lektion 32: Makros"),
             ("Motor 2 is built like motor 1. Instead of copying by hand you save the circuit once as a macro "
              "and insert it as often as you like: its devices are renumbered by themselves. About ten "
              "minutes.",
@@ -148,10 +148,10 @@ def l31(w):
 
 
 # ================================================================== 32
-@lektion(32, ("the rule check", "Die Regelprüfung"), ("the rule check", "Die Regelprüfung"))
+@lektion(33, ("the rule check", "Die Regelprüfung"), ("the rule check", "Die Regelprüfung"))
 def l32(w):
     t = w.t
-    w.intro(("Lesson 32: the rule check", "Lektion 32: die Regelprüfung"),
+    w.intro(("Lesson 33: the rule check", "Lektion 33: die Regelprüfung"),
             ("The project check does more than look for open pins. It follows the wires and tells you when a "
              "contact has no coil, when two outputs drive one wire, when a motor has no protective device or "
              "when a part is rated for another voltage than its supply. You draw a circuit with one mistake, "
@@ -213,10 +213,10 @@ def l32(w):
 FLUID = "16 Fluid power"
 
 
-@lektion(33, ("a pneumatic circuit", "Ein Druckluft-Stromkreis"), ("a pneumatic circuit", "Ein Druckluft-Stromkreis"))
+@lektion(34, ("a pneumatic circuit", "Ein Druckluft-Stromkreis"), ("a pneumatic circuit", "Ein Druckluft-Stromkreis"))
 def l33(w):
     t = w.t
-    w.intro(("Lesson 33: a pneumatic circuit", "Lektion 33: ein Druckluft-Stromkreis"),
+    w.intro(("Lesson 34: a pneumatic circuit", "Lektion 34: ein Druckluft-Stromkreis"),
             ("The library now has hydraulic and pneumatic symbols after ISO 1219. You place the parts of a small "
              "pneumatic circuit: a compressed-air supply, a 5/2 valve with solenoid and spring return, and a "
              "double-acting cylinder. About ten minutes.",
@@ -263,11 +263,11 @@ def l33(w):
 
 
 # ================================================================== 34
-@lektion(34, ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"),
+@lektion(35, ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"),
          ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"))
 def l34(w):
     t = w.t
-    w.intro(("Lesson 34: your own symbol with the wizard", "Lektion 34: ein eigenes Symbol mit dem Assistenten"),
+    w.intro(("Lesson 35: your own symbol with the wizard", "Lektion 35: ein eigenes Symbol mit dem Assistenten"),
             ("A part you need is not in the library. The symbol wizard builds it for you: you name the pins, it "
              "draws the body, puts the pins on the grid and adds the device mask. You make a small power supply "
              "with two inputs and two outputs. About ten minutes.",
@@ -334,8 +334,8 @@ def _menue_lektion(nr, kurz, titel, intro, blatt, schritte, ende_titel, ende_tex
 
 
 _menue_lektion(
-    35, ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"),
-    ("Lesson 35: an I/O list becomes a PLC drawing", "Lektion 35: aus einer E/A-Liste wird ein SPS-Plan"),
+    36, ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"),
+    ("Lesson 36: an I/O list becomes a PLC drawing", "Lektion 36: aus einer E/A-Liste wird ein SPS-Plan"),
     ("The PLC programmer sent an I/O list as a CSV or Excel file: address, symbol, comment. Instead of typing "
      "every channel you import it. About ten minutes.",
      "Der SPS-Programmierer hat eine E/A-Liste als CSV- oder Excel-Datei geschickt: Adresse, Symbol, Kommentar. "
@@ -366,8 +366,8 @@ _menue_lektion(
      "Die E/A-Liste bleibt das Original: Importiere sie erneut, statt Kanaltexte von Hand zu ändern."))
 
 _menue_lektion(
-    36, ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"),
-    ("Lesson 36: from single-line to multi-line", "Lektion 36: vom einpoligen zum mehrpoligen Plan"),
+    37, ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"),
+    ("Lesson 37: from single-line to multi-line", "Lektion 37: vom einpoligen zum mehrpoligen Plan"),
     ("You draw the power distribution once, as a single-line overview, and let RelayCAD build the three-phase "
      "power circuit from it. About ten minutes.",
      "Du zeichnest die Energieverteilung einmal als einpolige Übersicht und lässt RelayCAD daraus den "
@@ -396,8 +396,8 @@ _menue_lektion(
      "Die Übersicht ist das Original des Hauptstromkreises: Erst zeichnen, dann den Rest erzeugen."))
 
 _menue_lektion(
-    37, ("plan first, then draw", "Erst planen, dann zeichnen"),
-    ("Lesson 37: plan first, then draw", "Lektion 37: erst planen, dann zeichnen"),
+    38, ("plan first, then draw", "Erst planen, dann zeichnen"),
+    ("Lesson 38: plan first, then draw", "Lektion 38: erst planen, dann zeichnen"),
     ("You list the devices of the machine before you draw a line: name, type, function. The list tells you "
      "what is still missing. About ten minutes.",
      "Du listest die Geräte der Maschine auf, bevor du eine Linie zeichnest: Name, Typ, Funktion. Die Liste "
@@ -426,8 +426,8 @@ _menue_lektion(
      "Plane zuerst die Teile, dann sagt dir die Prüfung, wann die Zeichnung vollständig ist."))
 
 _menue_lektion(
-    38, ("systems and configurations", "Systeme und Konfigurationen"),
-    ("Lesson 38: systems and configurations", "Lektion 38: Systeme und Konfigurationen"),
+    39, ("systems and configurations", "Systeme und Konfigurationen"),
+    ("Lesson 39: systems and configurations", "Lektion 39: Systeme und Konfigurationen"),
     ("A motor feeder looks the same every time. You save it once as a system with parameters, insert it as "
      "often as you need, and switch options of the machine on and off. About ten minutes.",
      "Ein Motorabgang sieht jedes Mal gleich aus. Du speicherst ihn einmal als System mit Parametern, fügst "
@@ -457,8 +457,8 @@ _menue_lektion(
      "Halte deine Systeme in einem Ordner, dann ist eine neue Maschine eine Handvoll Einfügungen."))
 
 _menue_lektion(
-    39, ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"),
-    ("Lesson 39: ratings, snapshots and revisions", "Lektion 39: Kenndaten, Schnappschüsse und Revisionen"),
+    40, ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"),
+    ("Lesson 40: ratings, snapshots and revisions", "Lektion 40: Kenndaten, Schnappschüsse und Revisionen"),
     ("The parts catalogue knows more than order numbers: voltage, current, power and loss. And you can freeze "
      "the project before a change and compare it afterwards. About ten minutes.",
      "Der Bauteilkatalog kennt mehr als Bestellnummern: Spannung, Strom, Leistung und Verlust. Und du kannst "
@@ -491,8 +491,8 @@ _menue_lektion(
      "Mache vor großen Änderungen einen Schnappschuss und kennzeichne jede Revision auf dem Blatt."))
 
 _menue_lektion(
-    40, ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"),
-    ("Lesson 40: cable sizing and heat load", "Lektion 40: Kabelquerschnitt und Wärmelast"),
+    41, ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"),
+    ("Lesson 41: cable sizing and heat load", "Lektion 41: Kabelquerschnitt und Wärmelast"),
     ("Two questions every panel builder asks: which cross-section does this motor cable need, and does the "
      "cabinet get too hot? About ten minutes. Both screens are design aids, not certified calculations.",
      "Zwei Fragen jedes Schaltschrankbauers: Welchen Querschnitt braucht dieses Motorkabel, und wird der Schrank "
@@ -523,8 +523,8 @@ _menue_lektion(
      "Halte die Kenndaten im Katalog, dann benutzt jede Berechnung dieselben Zahlen."))
 
 _menue_lektion(
-    41, ("terminal strips", "Klemmenleisten"),
-    ("Lesson 41: terminal strips", "Lektion 41: Klemmenleisten"),
+    42, ("terminal strips", "Klemmenleisten"),
+    ("Lesson 42: terminal strips", "Lektion 42: Klemmenleisten"),
     ("A terminal strip X1 with PE, L1, L2, L3 and N, a few spare terminals, and one stacked terminal. About ten "
      "minutes.",
      "Eine Klemmenleiste X1 mit PE, L1, L2, L3 und N, ein paar Reserveklemmen und eine Mehrstockklemme. Etwa "
@@ -559,8 +559,8 @@ _menue_lektion(
      "Vorlagen und der Navigator sparen bei Projekten mit hunderten Klemmen die meiste Zeit."))
 
 _menue_lektion(
-    42, ("the panel builds itself", "Der Schaltschrank baut sich selbst"),
-    ("Lesson 42: the panel builds itself", "Lektion 42: der Schaltschrank baut sich selbst"),
+    43, ("the panel builds itself", "Der Schaltschrank baut sich selbst"),
+    ("Lesson 43: the panel builds itself", "Lektion 43: der Schaltschrank baut sich selbst"),
     ("From the circuit diagram you generate the panel layout, let the devices find their place on the mounting "
      "plate and get the wire list with lengths. About ten minutes.",
      "Aus dem Stromlaufplan erzeugst du den Aufbauplan, lässt die Geräte ihren Platz auf der Montageplatte "
@@ -592,8 +592,8 @@ _menue_lektion(
      "Zugabe dazu."))
 
 _menue_lektion(
-    43, ("one project in two languages", "Ein Projekt in zwei Sprachen"),
-    ("Lesson 43: one project in two languages", "Lektion 43: ein Projekt in zwei Sprachen"),
+    44, ("one project in two languages", "Ein Projekt in zwei Sprachen"),
+    ("Lesson 44: one project in two languages", "Lektion 44: ein Projekt in zwei Sprachen"),
     ("The customer wants the documents in Spanish. You keep one drawing and translate its texts. About ten "
      "minutes.",
      "Der Kunde will die Unterlagen auf Spanisch. Du behältst eine Zeichnung und übersetzt ihre Texte. Etwa "
@@ -623,8 +623,8 @@ _menue_lektion(
      "übersetzt werden."))
 
 _menue_lektion(
-    44, ("catalogues, exchange and teamwork", "Kataloge, Austausch und Teamarbeit"),
-    ("Lesson 44: catalogues, exchange and teamwork", "Lektion 44: Kataloge, Austausch und Teamarbeit"),
+    45, ("catalogues, exchange and teamwork", "Kataloge, Austausch und Teamarbeit"),
+    ("Lesson 45: catalogues, exchange and teamwork", "Lektion 45: Kataloge, Austausch und Teamarbeit"),
     ("Manufacturer data in, a neutral netlist out, and two people on one project without stepping on each "
      "other. About ten minutes.",
      "Herstellerdaten hinein, eine neutrale Netzliste hinaus, und zwei Personen an einem Projekt, ohne sich "
@@ -659,8 +659,8 @@ _menue_lektion(
 
 
 _menue_lektion(
-    45, ("scripting: a batch job", "Skripte: ein Stapelauftrag"),
-    ("Lesson 45: scripting", "Lektion 45: Skripte"),
+    46, ("scripting: a batch job", "Skripte: ein Stapelauftrag"),
+    ("Lesson 46: scripting", "Lektion 46: Skripte"),
     ("A Python script drives the open RelayCAD window: it numbers the wires of every sheet and exports one PDF per "
      "sheet. About ten minutes; you need Python on your computer.",
      "Ein Python-Skript steuert das geöffnete RelayCAD-Fenster: Es nummeriert die Leitungen jedes Blatts und "

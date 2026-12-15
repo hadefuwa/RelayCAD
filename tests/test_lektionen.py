@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PLC-controls tutorial series (relaycad_skin/lektionen.py + lektionen_plc.py, lessons 3 to 20):
+"""PLC-controls tutorial series (relaycad_skin/lektionen.py + lektionen_plc.py, lessons 3 to 21):
 every lesson builds in all languages, every device sits on the grid and in a column of its own so wires
 only draw where pins really meet, every symbol the lessons use exists, and every interface word the
 texts quote ({menu.xxx}) exists in all four languages."""
@@ -58,24 +58,25 @@ def text_von(st, key):
     return v() if callable(v) else v
 
 
-NUMMERN = tuple(range(3, 46))
-SPS_NUMMERN = tuple(range(3, 21))
+NUMMERN = tuple(range(3, 47))
+SPS_NUMMERN = tuple(range(3, 22))
 check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 31 sind alle da")
 check(sorted(P.KURZNAMEN) == list(NUMMERN) and sorted(P.MENUE) == list(NUMMERN), "Namen und Menuetexte")
 from relaycad_skin import lektionen_cad as CAD
 in_spuren = [n for _t, nrn in P.SPUREN for n in nrn]
 check(sorted(in_spuren) == list(SPS_NUMMERN), "jede SPS-Lektion steht in genau einer Spur")
 in_spuren2 = [n for _t, nrn in CAD.SPUREN for n in nrn]
-check(sorted(in_spuren2) == list(range(21, 30)), "jede CAD-Lektion steht in genau einer Spur")
+check(sorted(in_spuren2) == list(range(22, 31)), "jede CAD-Lektion steht in genau einer Spur")
 from relaycad_skin import lektionen_neu as NEU
-check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == list(range(30, 46)), "jede Lektion der Reihe 3 steht in genau einer Spur")
+check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == list(range(31, 47)), "jede Lektion der Reihe 3 steht in genau einer Spur")
 
 # every interface word a text quotes exists in all four languages
 platzhalter = set()
 quelle = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                            "relaycad_skin", "lektionen_plc.py"), encoding="utf-8").read()
 platzhalter |= set(re.findall(r"\{(menu\.[a-z_0-9.]+)\}", quelle))
-quelle_neu = open(os.path.join(os.path.dirname(quelle_pfad := os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "relaycad_skin", "lektionen_neu.py")), "lektionen_neu.py"), encoding="utf-8").read()
+quelle_neu = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "relaycad_skin", "lektionen_neu.py"), encoding="utf-8").read()
 platzhalter |= set(re.findall(r"\{(menu\.[a-z_0-9.]+)\}", quelle_neu))
 platzhalter |= {"menu.projekt.doku", "dlg.doku.erzeugen"} | {"rep." + k for k in (
     "potenziale", "sps", "klemmen", "kabel", "verbindungen", "etiketten", "stueckliste", "deckblatt",
@@ -117,7 +118,7 @@ I.SPRACHE["aktuell"] = "en"
 
 # devices: the symbol file exists, position is set and on the 5 mm grid, no two devices share a spot
 for nr, geraete in alle_geraete.items():
-    check(geraete or nr in (3, 17, 18, 20, 34) + tuple(range(21, 30)) + tuple(range(35, 46)), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project
+    check(geraete or nr in (3, 18, 19, 21, 35) + tuple(range(22, 31)) + tuple(range(36, 47)), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project
     orte = set()
     for g in geraete:
         check(os.path.isfile(g.pfad()), "Lektion %d: Symbol %s/%s existiert" % (nr, g.ordner, g.symbol))
@@ -139,12 +140,12 @@ for nr in (4, 5, 7):
 # lesson 7 example: breaker -> contactor -> motor pins coincide in x
 l7 = {g.ind: g for g in alle_geraete[7] if g.spalte == 0}
 check(l7["Q2"].x == l7["K4"].x == l7["M1"].x, "Lektion 7: Hauptstrom steht in einer Spalte")
-l10 = [g for g in alle_geraete[9] if g.spalte == 0][3:6]       # the drive of lesson 9
+l10 = [g for g in alle_geraete[10] if g.spalte == 0][0:3]      # the drive of lesson 10
 # VFD power pins L1 L2 L3 (x -5, 0, 5) sit under breaker pins 2, 4, 6 (x 0, 5, 10): the drive is shifted left
 pins = {n: dx for n, dx, _dy, _d in l10[1].pins}
 q1pins = {n: dx for n, dx, _dy, _d in l10[0].pins}
-check(l10[1].x + pins["L1"] == l10[0].x + q1pins["2"], "Lektion 9: L1 liegt unter Pol 2")
-check(l10[1].x + pins["L3"] == l10[0].x + q1pins["6"], "Lektion 9: L3 liegt unter Pol 6")
+check(l10[1].x + pins["L1"] == l10[0].x + q1pins["2"], "Lektion 10: L1 liegt unter Pol 2")
+check(l10[1].x + pins["L3"] == l10[0].x + q1pins["6"], "Lektion 10: L3 liegt unter Pol 6")
 
 # the lessons add one sheet each to the same project: built one after the other, the project check has no errors
 # and no contact without a coil (duplicate tags and contacts without a main device were reachable before)
@@ -158,13 +159,13 @@ def symbol(g):
 
 
 blatt = {}
-for nr in range(4, 20):
+for nr in range(4, 21):
     blatt[nr] = [symbol(g) for g in alle_geraete.get(nr, [])]
-    # the copy steps: lesson 6 pastes the whole circuit of lesson 5, lesson 10 the feeder of lesson 7
+    # the copy steps: lesson 6 pastes the whole circuit of lesson 5, lesson 11 the feeder of lesson 7
     quelle = []
     if nr == 6:
         quelle = blatt[5]
-    elif nr == 10:
+    elif nr == 11:
         quelle = [e for e, g in zip(blatt[7], alle_geraete[7]) if g.ind in ("Q2", "K4", "M1") and g.spalte == 0
                   and e.geraet_maske() is not None][:3]
     if quelle:
@@ -266,7 +267,7 @@ for buchstabe, n in sorted(nummern.items()):
     check(sorted(n) == list(range(start, max(n) + 1)), "%s nicht fortlaufend: %s" % (buchstabe, sorted(n)))
 
 # the footprints of the panel layout carry their size and are named through DEV
-for g in alle_geraete[16]:
-    check(g.ind_tag == "DEV" and g.groesse, "Lektion 16: %s ist ein Fussabdruck" % g.ind)
+for g in alle_geraete[17]:
+    check(g.ind_tag == "DEV" and g.groesse, "Lektion 17: %s ist ein Fussabdruck" % g.ind)
 
 print("OK     test_lektionen - OK (%d Pruefungen)" % ok)

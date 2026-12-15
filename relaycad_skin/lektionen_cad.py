@@ -1,21 +1,21 @@
-"""relaycad_skin/lektionen_cad.py - the CAD tools series, lessons 21 to 29 (BSD-3-Clause).
+"""relaycad_skin/lektionen_cad.py - the CAD tools series, lessons 22 to 30 (BSD-3-Clause).
 
-Lessons for everything the program does besides the PLC-controls circuits of lessons 3 to 20:
+Lessons for everything the program does besides the PLC-controls circuits of lessons 3 to 21:
 the drawing and editing tools, layers and blocks, your own symbols, single-pole drawings,
 function texts and bridges, file import and export, title block templates, installation and
 floor plans, and the AI assistant bridge. They continue the same project, one sheet each.
 
-The lessons are registered in the same tables as lessons 3 to 20 (lektionen_plc.LEKTIONEN ...);
+The lessons are registered in the same tables as lessons 3 to 21 (lektionen_plc.LEKTIONEN ...);
 this module only adds the new numbers and the list of tracks for the Help menu."""
 from relaycad.model.core import (Bemassung, BlockReferenz, Kreis, Linie, Polylinie, Rechteck,
                                  Schraffur, Text)
 from relaycad_skin.lektionen_plc import _x, lektion
 
 SPUREN = (
-    (("Drawing and editing", "Zeichnen und Bearbeiten"), (21, 22)),
-    (("Symbols and drawing types", "Symbole und Zeichnungsarten"), (23, 24, 25)),
-    (("Files and templates", "Dateien und Vorlagen"), (26, 27)),
-    (("Installation and AI", "Installation und KI"), (28, 29)),
+    (("Drawing and editing", "Zeichnen und Bearbeiten"), (22, 23)),
+    (("Symbols and drawing types", "Symbole und Zeichnungsarten"), (24, 25, 26)),
+    (("Files and templates", "Dateien und Vorlagen"), (27, 28)),
+    (("Installation and AI", "Installation und KI"), (29, 30)),
 )
 
 
@@ -49,11 +49,11 @@ def _tun(w, titel, text, ziel=None):
 
 
 # ================================================================== 21
-@lektion(21, ("drawing and editing tools", "Zeichen- und Bearbeitungswerkzeuge"),
+@lektion(22, ("drawing and editing tools", "Zeichen- und Bearbeitungswerkzeuge"),
          ("drawing and editing tools", "Zeichen- und Bearbeitungswerkzeuge"))
 def l21(w):
     t = w.t
-    w.intro(("Lesson 21: drawing and editing tools", "Lektion 21: Zeichen- und Bearbeitungswerkzeuge"),
+    w.intro(("Lesson 22: drawing and editing tools", "Lektion 22: Zeichen- und Bearbeitungswerkzeuge"),
             ("A schematic needs more than symbols: frames, notes, outlines of a panel, dimensions. This "
              "lesson uses the 2D drawing tools on a practice sheet, then the editing tools that change what "
              "you drew. About twenty minutes.",
@@ -121,15 +121,15 @@ def l21(w):
     w.ende(("Drawing tools done", "Zeichenwerkzeuge geschafft"),
            ("You have drawn, hatched, dimensioned and edited. Next: layers, blocks and attributes.",
             "Du hast gezeichnet, schraffiert, bemaßt und bearbeitet. Als Nächstes: Ebenen, Blöcke und "
-            "Attribute."), 22)
+            "Attribute."), 23)
 
 
 # ================================================================== 22
-@lektion(22, ("layers and blocks", "Ebenen und Blöcke"), ("layers, blocks and attributes",
+@lektion(23, ("layers and blocks", "Ebenen und Blöcke"), ("layers, blocks and attributes",
                                                           "Ebenen, Blöcke und Attribute"))
 def l22(w):
     t = w.t
-    w.intro(("Lesson 22: layers, blocks and attributes", "Lektion 22: Ebenen, Blöcke und Attribute"),
+    w.intro(("Lesson 23: layers, blocks and attributes", "Lektion 23: Ebenen, Blöcke und Attribute"),
             ("Layers sort a drawing so you can hide, colour and print parts of it separately. Blocks turn "
              "a group of objects into one reusable object, and attributes are text fields in it that "
              "differ per copy. You also reference a second drawing without copying it. About fifteen "
@@ -197,15 +197,15 @@ def l22(w):
     w.ende(("Layers and blocks done", "Ebenen und Blöcke geschafft"),
            ("Next: turning a drawing into a real electrical device with pins and a mask.",
             "Als Nächstes: aus einer Zeichnung ein echtes elektrisches Gerät mit Anschlüssen und Maske "
-            "machen."), 23)
+            "machen."), 24)
 
 
 # ================================================================== 23
-@lektion(23, ("your own symbol", "Dein eigenes Symbol"), ("your own device symbol",
+@lektion(24, ("your own symbol", "Dein eigenes Symbol"), ("your own device symbol",
                                                            "Dein eigenes Gerätesymbol"))
 def l23(w):
     t = w.t
-    w.intro(("Lesson 23: your own symbol", "Lektion 23: dein eigenes Symbol"),
+    w.intro(("Lesson 24: your own symbol", "Lektion 24: dein eigenes Symbol"),
             ("The library cannot hold every part. You draw a signal tower, give it pins and a mask, turn it "
              "into a device and place it in the project with a name, so it appears in the lists. About "
              "fifteen minutes.",
@@ -273,15 +273,15 @@ def l23(w):
             "etwa eine Steckdose in vier Ausrichtungen."))
     w.ende(("Your own device", "Dein eigenes Gerät"),
            ("Next: single-pole drawings, the short way to draw a distribution.",
-            "Als Nächstes: einpolige Darstellung, die kurze Art, eine Verteilung zu zeichnen."), 24)
+            "Als Nächstes: einpolige Darstellung, die kurze Art, eine Verteilung zu zeichnen."), 25)
 
 
 # ================================================================== 24
-@lektion(24, ("single-pole drawings", "Einpolige Darstellung"), ("single-pole drawings and poles",
+@lektion(25, ("single-pole drawings", "Einpolige Darstellung"), ("single-pole drawings and poles",
                                                                   "Einpolige Darstellung und Polzahl"))
 def l24(w):
     t = w.t
-    w.intro(("Lesson 24: single-pole drawings", "Lektion 24: einpolige Darstellung"),
+    w.intro(("Lesson 25: single-pole drawings", "Lektion 25: einpolige Darstellung"),
             ("A distribution board overview draws a three-phase feeder as one line. You use the single-pole "
              "library, learn what the single-pole tick does to the lists, and set the number of poles. "
              "About ten minutes.",
@@ -321,15 +321,15 @@ def l24(w):
             "nutzen stattdessen das Attribut POLE (ein Strich mit der Zahl)."))
     w.ende(("Single-pole done", "Einpolig geschafft"),
            ("Next: function texts, terminal bridges and protective earth.",
-            "Als Nächstes: Funktionstexte, Klemmenbrücken und Schutzleiter."), 25)
+            "Als Nächstes: Funktionstexte, Klemmenbrücken und Schutzleiter."), 26)
 
 
 # ================================================================== 25
-@lektion(25, ("function texts and PE", "Funktionstexte und PE"), ("function texts, bridges and PE nets",
+@lektion(26, ("function texts and PE", "Funktionstexte und PE"), ("function texts, bridges and PE nets",
                                                                   "Funktionstexte, Brücken und PE-Netze"))
 def l25(w):
     t = w.t
-    w.intro(("Lesson 25: function texts, bridges and PE", "Lektion 25: Funktionstexte, Brücken und PE"),
+    w.intro(("Lesson 26: function texts, bridges and PE", "Lektion 26: Funktionstexte, Brücken und PE"),
             ("Three small things that make a drawing read well: a text that says what a group of devices "
              "does, terminals joined by bridges, and protective earth drawn dashed. About ten minutes.",
              "Drei Kleinigkeiten, die eine Zeichnung lesbar machen: ein Text, der sagt, was eine "
@@ -369,15 +369,15 @@ def l25(w):
             "Potentials."))
     w.ende(("Small things, big difference", "Kleinigkeiten, große Wirkung"),
            ("Next: moving drawings in and out of RelayCAD.",
-            "Als Nächstes: Zeichnungen in RelayCAD hinein- und herausbringen."), 26)
+            "Als Nächstes: Zeichnungen in RelayCAD hinein- und herausbringen."), 27)
 
 
 # ================================================================== 26
-@lektion(26, ("import and export", "Import und Export"), ("import, export and backups",
+@lektion(27, ("import and export", "Import und Export"), ("import, export and backups",
                                                           "Import, Export und Sicherungen"))
 def l26(w):
     t = w.t
-    w.intro(("Lesson 26: import and export", "Lektion 26: Import und Export"),
+    w.intro(("Lesson 27: import and export", "Lektion 27: Import und Export"),
             ("Customers send DXF and PDF files and want DWG back. You bring a foreign drawing in, take "
              "the whole project out as one file, and set up autosave and backups so work is not lost. "
              "About ten minutes.",
@@ -419,15 +419,15 @@ def l26(w):
          ziel=lambda: t._rect_menue("menu.datei"))
     w.ende(("Files in and out", "Dateien hinein und heraus"),
            ("Next: your own title block, so every sheet carries your company's frame.",
-            "Als Nächstes: dein eigener Schriftkopf, damit jedes Blatt den Rahmen deiner Firma trägt."), 27)
+            "Als Nächstes: dein eigener Schriftkopf, damit jedes Blatt den Rahmen deiner Firma trägt."), 28)
 
 
 # ================================================================== 27
-@lektion(27, ("title block templates", "Schriftkopf-Vorlagen"), ("title block templates",
+@lektion(28, ("title block templates", "Schriftkopf-Vorlagen"), ("title block templates",
                                                                    "Schriftkopf-Vorlagen"))
 def l27(w):
     t = w.t
-    w.intro(("Lesson 27: title block templates", "Lektion 27: Schriftkopf-Vorlagen"),
+    w.intro(("Lesson 28: title block templates", "Lektion 28: Schriftkopf-Vorlagen"),
             ("Every company has its own frame and title block. You place one on a layout, learn which "
              "fields fill themselves in, save your own as a template and check that no field was "
              "forgotten. About ten minutes.",
@@ -474,15 +474,15 @@ def l27(w):
          ziel=lambda: t._rect_menue(1))
     w.ende(("Your frame on every sheet", "Dein Rahmen auf jedem Blatt"),
            ("Next: installation and floor plan drawings.",
-            "Als Nächstes: Installations- und Grundrisszeichnungen."), 28)
+            "Als Nächstes: Installations- und Grundrisszeichnungen."), 29)
 
 
 # ================================================================== 28
-@lektion(28, ("installation and floor plan", "Installation und Grundriss"),
+@lektion(29, ("installation and floor plan", "Installation und Grundriss"),
          ("installation and floor plan drawings", "Installations- und Grundrisszeichnungen"))
 def l28(w):
     t = w.t
-    w.intro(("Lesson 28: installation and floor plan", "Lektion 28: Installation und Grundriss"),
+    w.intro(("Lesson 29: installation and floor plan", "Lektion 29: Installation und Grundriss"),
             ("Building installation is drawn on a floor plan with sockets, switches and luminaires. You "
              "build a small room, place installation symbols in it and put the floor plan underneath as a "
              "reference. About fifteen minutes.",
@@ -521,15 +521,15 @@ def l28(w):
          ziel=lambda: t._rect_menue("menu.bloecke"))
     w.ende(("Installation drawn", "Installation gezeichnet"),
            ("Last in this series: the AI assistant bridge.",
-            "Zuletzt in dieser Reihe: die Brücke zu KI-Assistenten."), 29)
+            "Zuletzt in dieser Reihe: die Brücke zu KI-Assistenten."), 30)
 
 
 # ================================================================== 29
-@lektion(29, ("AI assistants (MCP)", "KI-Assistenten (MCP)"), ("AI drawing assistants (MCP bridge)",
+@lektion(30, ("AI assistants (MCP)", "KI-Assistenten (MCP)"), ("AI drawing assistants (MCP bridge)",
                                                                 "KI-Zeichenassistenten (MCP-Brücke)"))
 def l29(w):
     t = w.t
-    w.intro(("Lesson 29: AI assistants", "Lektion 29: KI-Assistenten"),
+    w.intro(("Lesson 30: AI assistants", "Lektion 30: KI-Assistenten"),
             ("RelayCAD can be driven by an AI assistant that draws in the open window. You learn what the "
              "bridge does, how to switch it on and what to ask for. About five minutes.",
              "RelayCAD kann von einem KI-Assistenten gesteuert werden, der im offenen Fenster zeichnet. "

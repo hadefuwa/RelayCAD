@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-relaycad_skin/lektionen_plc.py - tutorials 3 to 20: the PLC-controls series (BSD-3-Clause).
+relaycad_skin/lektionen_plc.py - tutorials 3 to 21: the PLC-controls series (BSD-3-Clause).
 
 The plan is in docs/TUTORIAL_PLAN.md.  Each lesson is a short function that fills a Werkbank
 (relaycad_skin/lektionen.py) with steps.  Texts are given as (English, German) pairs.
@@ -1047,21 +1047,20 @@ def l8(w):
 
 
 # ================================================================== 9
-@lektion(9, ("soft starter and drive", "Sanftstarter und Umrichter"),
-         ("soft starter and variable frequency drive", "Sanftstarter und Frequenzumrichter"))
+@lektion(9, ("soft starter and cables", "Sanftstarter und Kabel"),
+         ("soft starter and the cable tool", "Sanftstarter und das Kabel-Werkzeug"))
 def l9(w):
     t = w.t
-    w.intro(("Lesson 9: soft starter and drive", "Lektion 9: Sanftstarter und Umrichter"),
-            ("Two ways to start a motor gently. A soft starter ramps the voltage for the pump M3; a "
-             "variable frequency drive also controls the speed of the conveyor M4. You draw the soft "
-             "starter on one sheet and the drive on a second one and compare them, including the shielded motor cable of the drive. About "
-             "twenty minutes.",
-             "Zwei Arten, einen Motor sanft zu starten. Ein Sanftstarter fährt die Spannung für die Pumpe "
-             "M3 hoch; ein Frequenzumrichter regelt auch die Drehzahl des Förderers M4. Du zeichnest "
-             "den Sanftstarter auf einem Blatt und den Umrichter auf einem zweiten und vergleichst sie, samt geschirmtem Motorkabel des "
-             "Umrichters. Etwa zwanzig Minuten."))
+    a = t.app
+    w.intro(("Lesson 9: soft starter and cables", "Lektion 9: Sanftstarter und Kabel"),
+            ("You place a soft starter, power part and control terminals, and then learn the cable tool: "
+             "placing a cable across wires, filling in its details, the core marks, and the cable plan "
+             "RelayCAD writes from it. About fifteen minutes.",
+             "Du setzt einen Sanftstarter, Leistungsteil und Steuerklemmen, und lernst dann das "
+             "Kabel-Werkzeug: ein Kabel quer über Leitungen setzen, seine Angaben eintragen, die "
+             "Aderstriche und den Kabelplan, den RelayCAD daraus schreibt. Etwa fünfzehn Minuten."))
     w.projekt()
-    w.blatt("Soft starter and drive", "Sanftstarter und Umrichter")
+    w.blatt("Soft starter", "Sanftstarter")
     w.blockleiste()
     p = [G(SCHUTZ, "Circuit breaker 3-pole", "Q4", "C20"), G(ANTR, "Soft starter power", "T1", "15 kW"),
          G(MOTOR, "Motor 3 phase", "M3", "11 kW")]
@@ -1075,87 +1074,129 @@ def l9(w):
     w.info(("One device, two symbols", "Ein Gerät, zwei Symbole"),
            ("The power part and the control terminals are both called T1. RelayCAD treats them as one "
             "device: the power part is the main device and the terminals are an auxiliary device, so "
-            "the parts list shows one soft starter, not two. Start and stop go to START and STOP, 24 V "
-            "from the supply to A1, and 0 V to A2. Real soft starters bypass themselves after the ramp "
-            "with K10, a bypass contactor, to avoid heat in the thyristors.",
+            "the parts list shows one soft starter, not two.",
             "Leistungsteil und Steuerklemmen heißen beide T1. RelayCAD behandelt sie als ein Gerät: Das "
             "Leistungsteil ist das Hauptgerät, die Klemmen ein Hilfsgerät, die Stückliste zeigt also "
-            "einen Sanftstarter, nicht zwei. Start und Stopp gehen an START und STOP, 24 V von der "
-            "Versorgung an A1 und 0 V an A2. Echte Sanftstarter überbrücken sich nach der Rampe mit K10, "
-            "einem Bypass-Schütz, um Wärme in den Thyristoren zu vermeiden."),
+            "einen Sanftstarter, nicht zwei."),
            ziel=lambda: t._rect_mm(*st.rahmen(), pad=6))
-    w.info(("Cross-reference the bypass", "Den Bypass querverweisen"),
-           ("The soft starter's bypass contactor K10 closes after the ramp. Choose {menu.elektro} > "
-            "{menu.elektro.querverweis} and click its contact, then the soft starter: RelayCAD writes the "
-            "sheet and column of each next to the other, so the electrician finds both halves of the "
-            "function in seconds. Use it wherever a device appears on two sheets.",
-            "Der Bypass-Schütz K10 des Sanftstarters schließt nach der Rampe. Wähle {menu.elektro} > "
-            "{menu.elektro.querverweis} und klicke seinen Kontakt, dann den Sanftstarter: RelayCAD "
-            "schreibt Blatt und Spalte des jeweils anderen daneben, der Elektriker findet beide Hälften "
-            "der Funktion in Sekunden. Nutze es überall, wo ein Gerät auf zwei Blättern steht."),
-           ziel=lambda: t._rect_menue("menu.elektro"))
-    w.info(("Now the drive", "Jetzt der Umrichter"),
-           ("The same job, a different device. The drive replaces breaker, contactor and soft starter "
-            "with one box that also makes the speed. Compare the two: the soft starter only shapes the "
-            "start, the drive controls speed at all times. The drive gets a sheet of its own.",
-            "Dieselbe Aufgabe, ein anderes Gerät. Der Umrichter ersetzt Schalter, Schütz und "
-            "Sanftstarter durch eine Box, die auch die Drehzahl macht. Vergleiche beide: Der "
-            "Sanftstarter formt nur den Anlauf, der Umrichter regelt die Drehzahl dauerhaft. Der "
-            "Umrichter bekommt ein eigenes Blatt."))
-    w.neues_blatt("Variable frequency drive", "Frequenzumrichter")
+
+    # ---- the feature: cables
+    w.zaehlen(("Place a cable", "Ein Kabel setzen"),
+              ("A cable is not a wire: it is a marker that says these wires run together in one cable. "
+               "Choose {menu.elektro} > {menu.elektro.kabel} and click across the three wires between "
+               "the soft starter and the motor.",
+               "Ein Kabel ist keine Leitung: Es ist eine Markierung, die sagt, dass diese Leitungen in "
+               "einem Kabel laufen. Wähle {menu.elektro} > {menu.elektro.kabel} und klicke quer über die "
+               "drei Leitungen zwischen Sanftstarter und Motor."),
+              Kabel, 1, key="kabel",
+              ziel=lambda: t._rect_mm(p[1].x - 8, p[1].y - 24, p[1].x + 22, p[2].y + 4, pad=8),
+              dialog=("Enter a cable tag such as W1, then press OK.",
+                      "Trage eine Kabelkennung wie W1 ein und bestätige mit OK."))
+    w.info(("Core marks appear by themselves", "Die Aderstriche entstehen von selbst"),
+           ("Look at the cable: a small stroke appears where each wire crosses it, and the cable tag "
+            "sits beside it. The strokes are the cores. Move a wire and the strokes follow, because the "
+            "cable is recalculated from the wires.",
+            "Sieh dir das Kabel an: Wo eine Leitung es kreuzt, erscheint ein kleiner Strich, daneben "
+            "steht die Kabelkennung. Die Striche sind die Adern. Verschiebst du eine Leitung, folgen "
+            "die Striche, denn das Kabel wird aus den Leitungen berechnet."),
+           ziel=lambda: t._rect_mm(p[1].x - 8, p[1].y - 24, p[1].x + 22, p[2].y + 4, pad=8))
+
+    def kabel_mit_typ():
+        return any(str(e.werte.get("TYP", "")).strip() for e in t._liste() if isinstance(e, Kabel))
+
+    w.add(titel=_x("Fill in the cable details", "Die Kabelangaben eintragen"),
+          text=_x("Double-click the cable to reopen its dialog. Add a manufacturer and a type, for example "
+                  "Lapp and Oelflex 4G2.5, then press OK. The type is what the cable plan and the parts "
+                  "list use.",
+                  "Doppelklicke das Kabel, um seinen Dialog erneut zu öffnen. Trage Hersteller und Typ "
+                  "ein, zum Beispiel Lapp und Oelflex 4G2.5, und bestätige mit OK. Der Typ ist, was "
+                  "Kabelplan und Stückliste verwenden."),
+          ziel=lambda: t._rect_mm(p[1].x - 8, p[1].y - 24, p[1].x + 22, p[2].y + 4, pad=8),
+          fertig=kabel_mit_typ,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Single-pole and shared tags", "Einpolig und gleiche Kennung"),
+           ("The dialog has a Single-pole representation box: tick it and the cable draws as one stroke "
+            "for all cores, handy on overview drawings. Two cables with the same tag are one physical "
+            "cable drawn twice, for example on two sheets. RelayCAD then fills in the reference between "
+            "them for you.",
+            "Der Dialog hat das Feld Einpolige Darstellung: Mit Haken zeichnet sich das Kabel als ein "
+            "Strich für alle Adern, praktisch in Übersichtsplänen. Zwei Kabel mit derselben Kennung sind "
+            "ein physisches Kabel, zweimal gezeichnet, etwa auf zwei Blättern. RelayCAD trägt dann den "
+            "Verweis zwischen beiden für dich ein."))
+    w.bericht(["kabel"], ("Create the cable plan", "Den Kabelplan erzeugen"))
+    w.ende(("Cables done", "Kabel fertig"),
+           ("The cable plan lists every cable with its tag, manufacturer, type and the wires it carries. "
+            "Next: a variable frequency drive, and how to find every part of one device.",
+            "Der Kabelplan listet jedes Kabel mit Kennung, Hersteller, Typ und den Leitungen, die es "
+            "trägt. Als Nächstes: ein Frequenzumrichter, und wie du jeden Teil eines Geräts findest."), 10)
+
+
+# ================================================================== 10
+@lektion(10, ("VFD control", "Frequenzumrichter-Steuerung"),
+         ("variable frequency drive and show all uses", "Frequenzumrichter und Verwendungen anzeigen"))
+def l10(w):
+    t = w.t
+    a = t.app
+    w.intro(("Lesson 10: VFD control", "Lektion 10: Frequenzumrichter-Steuerung"),
+            ("You place a variable frequency drive, power part and control terminals, and then use "
+             "Show all uses to find every symbol that belongs to one device. About ten minutes.",
+             "Du setzt einen Frequenzumrichter, Leistungsteil und Steuerklemmen, und findest mit "
+             "Verwendungen anzeigen jedes Symbol, das zu einem Gerät gehört. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("VFD control", "Frequenzumrichter")
+    w.blockleiste()
     p2 = [G(SCHUTZ, "Circuit breaker 3-pole", "Q5", "C10"), G(ANTR, "VFD power", "U1", "2.2 kW"),
-         G(MOTOR, "Motor 3 phase with ground", "M4", "1.5 kW")]
+          G(MOTOR, "Motor 3 phase with ground", "M4", "1.5 kW")]
     w.geraete(p2, (60.0,), 170.0)
     ctl = G(ANTR, "VFD control terminals", "U1", spalte=1, x=130.0, y=165.0)
     v1 = G(KONT, "NO push-button switch", "S10", spalte=2, x=170.0, y=170.0)
     w.geraete([ctl, v1], (60.0, 130.0, 170.0), 170.0, draehte=False)
-    mid = (p2[1].y + p2[2].y) / 2
-    w.zaehlen(("Draw the motor cable", "Das Motorkabel zeichnen"),
-              ("Choose {menu.elektro} > {menu.elektro.kabel} and place it across the three wires between the drive and the "
-               "motor. Give it a cable tag such as W1 and a type such as the 4-core shielded cable.",
-               "Wähle {menu.elektro} > {menu.elektro.kabel} und setze es quer über die drei Leitungen zwischen Umrichter und "
-               "Motor. Gib ihm eine Kabelkennung wie W1 und einen Typ, zum Beispiel das 4-adrige "
-               "geschirmte Kabel."),
-              Kabel, 1, key="kabel",
-              ziel=lambda: t._rect_mm(p2[1].x - 8, p2[1].y - 24, p2[1].x + 22, p2[2].y + 4, pad=8),
-              dialog=("Enter a cable tag such as W1, then press OK.",
-                      "Trage eine Kabelkennung wie W1 ein und bestätige mit OK."))
-    w.info(("Why a shielded cable", "Warum ein geschirmtes Kabel"),
-           ("A drive switches fast, so its motor cable radiates noise. A shielded cable, with the shield "
-            "earthed at both ends through large-area clamps, keeps it from disturbing the PLC and the "
-            "sensors. Keep this cable away from signal wiring. Speed reference and start go to the "
-            "control terminals: DI1 for start, AI1 for 0-10 V speed (from the PLC, lesson 13).",
-            "Ein Umrichter schaltet schnell, sein Motorkabel strahlt deshalb Störungen ab. Ein "
-            "geschirmtes Kabel, dessen Schirm beidseitig großflächig aufgelegt ist, hält sie von SPS und "
-            "Sensoren fern. Führe es getrennt von Signalleitungen. Drehzahlsollwert und Start gehen an "
-            "die Steuerklemmen: DI1 für Start, AI1 für 0-10 V Drehzahl (von der SPS, Lektion 13)."))
-    w.add(titel=_x("Edit a device", "Ein Gerät bearbeiten"),
-          text=_x("The drive turned out too small. Double-click the drive U1 to open its dialog, "
-                  "change its type from 2.2 kW to 4 kW and press OK. You can reopen a device this way "
-                  "at any time to change its fields.",
-                  "Der Umrichter ist zu klein geraten. Doppelklicke den Umrichter U1, um seinen Dialog "
-                  "zu öffnen, ändere den Typ von 2.2 kW auf 4 kW und bestätige mit OK. So kannst du "
-                  "ein Gerät jederzeit erneut öffnen und seine Felder ändern."),
+    w.info(("A drive replaces a lot", "Ein Umrichter ersetzt vieles"),
+           ("The drive replaces contactor and soft starter with one box that also makes the speed. Like "
+            "the soft starter it has two symbols with one name, U1: the power part and the control "
+            "terminals.",
+            "Der Umrichter ersetzt Schütz und Sanftstarter durch eine Box, die auch die Drehzahl macht. "
+            "Wie der Sanftstarter hat er zwei Symbole mit einem Namen, U1: Leistungsteil und "
+            "Steuerklemmen."),
+           ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6))
+
+    # ---- the feature: show all uses
+    def verwendungen_offen():
+        d = getattr(a, "_verw_dialog", None)
+        try:
+            return d is not None and bool(d.winfo_exists())
+        except Exception:
+            return False
+
+    w.add(titel=_x("Show all uses of a device", "Alle Verwendungen eines Geräts anzeigen"),
+          text=_x("A device often appears in several places. Right-click the drive's power part U1 and "
+                  "choose Show all uses. RelayCAD lists every symbol of the project with the same name.",
+                  "Ein Gerät kommt oft an mehreren Stellen vor. Klicke den Leistungsteil U1 des Umrichters "
+                  "mit der rechten Maustaste und wähle Alle Verwendungen anzeigen. RelayCAD listet jedes "
+                  "Symbol des Projekts mit demselben Namen."),
           ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6),
-          fertig=lambda: wert(p2[1].finden(t), "TYP") == "4 kW",
+          fertig=verwendungen_offen,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("Number the wires", "Die Leitungen nummerieren"),
-           ("Choose {menu.elektro} > Number wires. With several circuits in one project it matters: the numbers tell "
-            "you at a glance which wire belongs to which circuit.",
-            "Wähle {menu.elektro} > Drahtnummern vergeben. Bei mehreren Stromkreisen in einem Projekt ist das "
-            "wichtig: Die Nummern zeigen auf einen Blick, welche Leitung zu welchem Stromkreis gehört."),
-           ziel=lambda: t._rect_menue("menu.elektro"))
-    w.ende(("Soft starter and drive done", "Sanftstarter und Umrichter fertig"),
+    w.info(("Read the list", "Die Liste lesen"),
+           ("The list shows the main device first, then its other parts: here the control terminals. "
+            "Double-click an entry and the drawing jumps to that symbol, even on another sheet. This is "
+            "the quickest way to follow a coil to its contacts, or a drive to its terminals. Close the "
+            "list when you are done.",
+            "Die Liste zeigt zuerst das Hauptgerät, dann seine anderen Teile: hier die Steuerklemmen. "
+            "Ein Doppelklick auf einen Eintrag springt in der Zeichnung zu diesem Symbol, auch auf ein "
+            "anderes Blatt. So folgst du am schnellsten einer Spule zu ihren Kontakten oder einem "
+            "Umrichter zu seinen Klemmen. Schließe die Liste, wenn du fertig bist."))
+    w.ende(("VFD done", "Umrichter fertig"),
            ("Next: protecting the motor itself with a thermistor relay.",
-            "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 10)
+            "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 11)
 
 
 # ================================================================== 10
-@lektion(10, ("motor protection", "Motorschutz"), ("motor protection with a thermistor relay",
+@lektion(11, ("motor protection", "Motorschutz"), ("motor protection with a thermistor relay",
                                                     "Motorschutz mit Thermistor-Relais"))
 def l10(w):
     t = w.t
-    w.intro(("Lesson 10: motor protection", "Lektion 10: Motorschutz"),
+    w.intro(("Lesson 11: motor protection", "Lektion 11: Motorschutz"),
             ("The hydraulic pump has a motor protection breaker, a contactor and a PTC thermistor "
              "in its windings, read by a thermistor relay. About ten minutes.",
              "Die Hydraulikpumpe hat einen Motorschutzschalter, ein Schütz und einen PTC-Kaltleiter "
@@ -1208,11 +1249,11 @@ def l10(w):
     w.add(titel=_x("Make the breaker a motor protection switch", "Den Schalter zum Motorschutzschalter machen"),
           text=_x("A pump needs a breaker that follows its motor current. Double-click the breaker and "
                   "set its type to 6-10 A: the setting range of a motor protection switch, adjusted to "
-                  "the motor's rated current. The parts list in lesson 19 will pick the type up.",
+                  "the motor's rated current. The parts list in lesson 20 will pick the type up.",
                   "Eine Pumpe braucht einen Schalter, der ihrem Motorstrom folgt. Doppelklicke den "
                   "Schalter und setze den Typ auf 6-10 A: den Einstellbereich eines "
                   "Motorschutzschalters, angepasst an den Nennstrom des Motors. Die Stückliste in "
-                  "Lektion 19 übernimmt den Typ."),
+                  "Lektion 20 übernimmt den Typ."),
           dialog_text=_x("Set Type to 6-10 A, then press OK.", "Typ auf 6-10 A setzen, dann OK."),
           fertig=lambda: any(wert(e, "TYP") == "6-10 A" for e in _bloecke(t)),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
@@ -1239,14 +1280,14 @@ def l10(w):
            ziel=lambda: t._rect_mm(*rel.rahmen(), pad=8))
     w.ende(("Motor protection done", "Motorschutz fertig"),
            ("Next: the PLC itself, with its power and I/O modules.",
-            "Als Nächstes: die SPS selbst, mit Spannungsversorgung und Ein-/Ausgangsmodulen."), 11)
+            "Als Nächstes: die SPS selbst, mit Spannungsversorgung und Ein-/Ausgangsmodulen."), 12)
 
 
 # ================================================================== 11
-@lektion(11, ("PLC layout", "SPS-Aufbau"), ("PLC power and I/O layout", "SPS-Versorgung und E/A-Aufbau"))
+@lektion(12, ("PLC layout", "SPS-Aufbau"), ("PLC power and I/O layout", "SPS-Versorgung und E/A-Aufbau"))
 def l11(w):
     t = w.t
-    w.intro(("Lesson 11: PLC power and I/O layout", "Lektion 11: SPS-Versorgung und E/A-Aufbau"),
+    w.intro(("Lesson 12: PLC power and I/O layout", "Lektion 12: SPS-Versorgung und E/A-Aufbau"),
             ("A PLC is a CPU plus modules: digital inputs, digital outputs, analog. You place them, give "
              "channels their addresses and let RelayCAD write the PLC list. About ten minutes.",
              "Eine SPS ist eine CPU plus Module: digitale Eingänge, digitale Ausgänge, analog. Du setzt "
@@ -1297,14 +1338,14 @@ def l11(w):
            ziel=lambda: t._rect_menue(1))
     w.ende(("The PLC is on the sheet", "Die SPS steht auf dem Blatt"),
            ("Next: wiring digital inputs, the buttons and sensors.",
-            "Als Nächstes: digitale Eingänge verdrahten, Taster und Sensoren."), 12)
+            "Als Nächstes: digitale Eingänge verdrahten, Taster und Sensoren."), 13)
 
 
 # ================================================================== 12
-@lektion(12, ("digital I/O", "Digitale E/A"), ("digital inputs and outputs", "Digitale Ein- und Ausgänge"))
+@lektion(13, ("digital I/O", "Digitale E/A"), ("digital inputs and outputs", "Digitale Ein- und Ausgänge"))
 def l12(w):
     t = w.t
-    w.intro(("Lesson 12: digital inputs and outputs", "Lektion 12: Digitale Ein- und Ausgänge"),
+    w.intro(("Lesson 13: digital inputs and outputs", "Lektion 13: Digitale Ein- und Ausgänge"),
             ("The PLC listens to buttons and sensors and switches relays, valves and lamps. You draw the "
              "input side with its terminals, then the output side with a fuse per output and a diode "
              "across each coil. About twenty-five minutes.",
@@ -1362,14 +1403,14 @@ def l12(w):
            ziel=lambda: t._rect_mm(*a[2].rahmen(), pad=8))
     w.ende(("Outputs drawn", "Ausgänge gezeichnet"),
            ("Next: analog signals, 4-20 mA and 0-10 V.",
-            "Als Nächstes: analoge Signale, 4-20 mA und 0-10 V."), 13)
+            "Als Nächstes: analoge Signale, 4-20 mA und 0-10 V."), 14)
 
 
 # ================================================================== 13
-@lektion(13, ("analog I/O", "Analoge E/A"), ("analog I/O", "Analoge E/A"))
+@lektion(14, ("analog I/O", "Analoge E/A"), ("analog I/O", "Analoge E/A"))
 def l13(w):
     t = w.t
-    w.intro(("Lesson 13: analog I/O", "Lektion 13: Analoge E/A"),
+    w.intro(("Lesson 14: analog I/O", "Lektion 14: Analoge E/A"),
             ("A pressure transmitter reports 4-20 mA, and the PLC sends the VFD a 0-10 V speed. You draw "
              "both and a screened cable for each. About ten minutes.",
              "Ein Drucktransmitter meldet 4-20 mA, und die SPS schickt dem Umrichter 0-10 V als Drehzahl. "
@@ -1403,15 +1444,15 @@ def l13(w):
                       "Trage eine Kabelkennung wie W2 ein und bestätige mit OK."))
     w.ende(("Analog signals done", "Analogsignale fertig"),
            ("Next: safety, an emergency stop with a two-channel safety relay.",
-            "Als Nächstes: Sicherheit, ein Not-Aus mit zweikanaligem Sicherheitsrelais."), 14)
+            "Als Nächstes: Sicherheit, ein Not-Aus mit zweikanaligem Sicherheitsrelais."), 15)
 
 
 # ================================================================== 14
-@lektion(14, ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"),
+@lektion(15, ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"),
          ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"))
 def l14(w):
     t = w.t
-    w.intro(("Lesson 14: E-stop and safety relay", "Lektion 14: Not-Aus und Sicherheitsrelais"),
+    w.intro(("Lesson 15: E-stop and safety relay", "Lektion 15: Not-Aus und Sicherheitsrelais"),
             ("A two-channel emergency stop feeds a safety relay, whose release contact enables the motor "
              "contactor. The safety function stays out of the PLC. About fifteen minutes.",
              "Ein zweikanaliger Not-Aus speist ein Sicherheitsrelais, dessen Freigabekontakt das "
@@ -1450,15 +1491,15 @@ def l14(w):
            ziel=lambda: t._rect_mm(*ct.rahmen(), pad=8))
     w.ende(("Safety circuit drawn", "Sicherheitskreis gezeichnet"),
            ("Next: terminal management, strips and numbering.",
-            "Als Nächstes: Klemmenverwaltung, Leisten und Nummerierung."), 15)
+            "Als Nächstes: Klemmenverwaltung, Leisten und Nummerierung."), 16)
 
 
 # ================================================================== 15
-@lektion(15, ("terminals and cables", "Klemmen und Kabel"),
+@lektion(16, ("terminals and cables", "Klemmen und Kabel"),
          ("terminals, cables and connection lists", "Klemmen, Kabel und Verbindungslisten"))
 def l15(w):
     t = w.t
-    w.intro(("Lesson 15: terminals and cables", "Lektion 15: Klemmen und Kabel"),
+    w.intro(("Lesson 16: terminals and cables", "Lektion 16: Klemmen und Kabel"),
             ("Everything that leaves the panel goes through terminals, and electricians build from lists. "
              "You place terminal strips, a motor cable, and let RelayCAD write the terminal diagram, the "
              "cable plan, the connection list and the labels. About thirty minutes.",
@@ -1521,14 +1562,14 @@ def l15(w):
             "list gives the electrician every label to print. Next: the panel layout.",
             "Der Kabelplan sagt, was zu ziehen ist, die Verbindungsliste, was wohin geht, und die "
             "Etikettenliste liefert dem Elektriker alle Beschriftungen zum Drucken. Als Nächstes: der "
-            "Schrankaufbau."), 16)
+            "Schrankaufbau."), 17)
 
 
 # ================================================================== 16
-@lektion(16, ("panel layout", "Schrankaufbau"), ("panel layout", "Schrankaufbau"))
+@lektion(17, ("panel layout", "Schrankaufbau"), ("panel layout", "Schrankaufbau"))
 def l16(w):
     t = w.t
-    w.intro(("Lesson 16: panel layout", "Lektion 16: Schrankaufbau"),
+    w.intro(("Lesson 17: panel layout", "Lektion 17: Schrankaufbau"),
             ("A circuit diagram says how things connect; a panel layout says where they sit. You place a "
              "DIN rail and the real footprints of the devices on it, in millimetres. About ten minutes.",
              "Ein Stromlaufplan sagt, wie verbunden wird; ein Schrankaufbau sagt, wo etwas sitzt. Du setzt "
@@ -1600,19 +1641,19 @@ def l16(w):
            ziel=lambda: t._rect_menue("menu.3d") or t._rect_tab("3d"))
     w.ende(("The panel is laid out", "Der Schrank ist aufgebaut"),
            ("Next: the real cabinet in 3D, to check that all of this fits.",
-            "Als Nächstes: der echte Schrank in 3D, um zu prüfen, ob das alles passt."), 17)
+            "Als Nächstes: der echte Schrank in 3D, um zu prüfen, ob das alles passt."), 18)
 
 
 # ================================================================== 17
-@lektion(17, ("3D cabinet", "3D-Schaltschrank"), ("the control cabinet in 3D", "Der Schaltschrank in 3D"))
+@lektion(18, ("3D cabinet", "3D-Schaltschrank"), ("the control cabinet in 3D", "Der Schaltschrank in 3D"))
 def l17(w):
     t = w.t
     a = t.app
-    w.intro(("Lesson 17: the control cabinet in 3D", "Lektion 17: der Schaltschrank in 3D"),
-            ("Lesson 16 laid the devices out on a plate. Now you build the cabinet around that plate in "
+    w.intro(("Lesson 18: the control cabinet in 3D", "Lektion 18: der Schaltschrank in 3D"),
+            ("Lesson 17 laid the devices out on a plate. Now you build the cabinet around that plate in "
              "3D and check three things: the plate fits, the plate is big enough for your rails, and "
              "there is depth for the deepest device. About fifteen minutes.",
-             "Lektion 16 hat die Geräte auf einer Platte angeordnet. Jetzt baust du den Schrank um diese "
+             "Lektion 17 hat die Geräte auf einer Platte angeordnet. Jetzt baust du den Schrank um diese "
              "Platte in 3D und prüfst drei Dinge: Die Platte passt, sie ist für deine Schienen groß "
              "genug, und die Tiefe reicht für das tiefste Gerät. Etwa fünfzehn Minuten."))
     w.projekt()
@@ -1627,11 +1668,11 @@ def l17(w):
         return [e for e in t._liste() if isinstance(e, Gruppe3D)]
 
     w.add(titel=_x("Size the cabinet from the layout", "Den Schrank aus dem Aufbau bemessen"),
-          text=_x("Look back at lesson 16: the rail is 500 mm, the drive 190 mm tall, and you want 40 mm of "
+          text=_x("Look back at lesson 17: the rail is 500 mm, the drive 190 mm tall, and you want 40 mm of "
                   "duct above and below plus 20 percent spare. So the mounting plate needs about 600 mm "
                   "of width and 300 mm of height or more. The standard 800 x 1800 x 300 cabinet has a "
                   "plate of 699 x 1696 mm: plenty. A 600 x 1800 cabinet (plate 499) would be too narrow.",
-                  "Sieh zurück auf Lektion 16: Die Schiene ist 500 mm, der Umrichter 190 mm hoch, dazu "
+                  "Sieh zurück auf Lektion 17: Die Schiene ist 500 mm, der Umrichter 190 mm hoch, dazu "
                   "40 mm Kanal oben und unten und 20 Prozent Reserve. Die Montageplatte braucht also etwa "
                   "600 mm Breite und mindestens 300 mm Höhe. Der Standardschrank 800 x 1800 x 300 hat eine "
                   "Platte von 699 x 1696 mm: reichlich. Ein Schrank 600 x 1800 (Platte 499) wäre zu "
@@ -1678,15 +1719,15 @@ def l17(w):
             "und für Kabeleinführung von unten. Wähle sie passend zum Schrank, den du bestellst."))
     w.ende(("The cabinet fits", "Der Schrank passt"),
            ("Next: cable ducts, and a printed layout sheet at a proper scale.",
-            "Als Nächstes: Kabelkanäle und ein gedrucktes Layoutblatt im richtigen Maßstab."), 18)
+            "Als Nächstes: Kabelkanäle und ein gedrucktes Layoutblatt im richtigen Maßstab."), 19)
 
 
 # ================================================================== 18
-@lektion(18, ("ducts and layout sheet", "Kanäle und Layoutblatt"),
+@lektion(19, ("ducts and layout sheet", "Kanäle und Layoutblatt"),
          ("cable ducts and a scaled layout sheet", "Kabelkanäle und maßstäbliches Layoutblatt"))
 def l18(w):
     t = w.t
-    w.intro(("Lesson 18: ducts and a layout sheet", "Lektion 18: Kanäle und Layoutblatt"),
+    w.intro(("Lesson 19: ducts and a layout sheet", "Lektion 19: Kanäle und Layoutblatt"),
             ("Wires need ducts, and the workshop needs a drawing at a known scale. You draw cable ducts "
              "round the plate, join them, and put the plate on a layout sheet at 1:5. About fifteen "
              "minutes.",
@@ -1696,10 +1737,10 @@ def l18(w):
     w.projekt()
     w.blatt("Plate and ducts", "Platte und Kanäle")
     w.add(titel=_x("Copy the plate layout", "Den Plattenaufbau kopieren"),
-          text=_x("Open the sheet \"Panel layout\" from lesson 16, select the DIN rail and all footprints, "
+          text=_x("Open the sheet \"Panel layout\" from lesson 17, select the DIN rail and all footprints, "
                   "press Ctrl+C, open this sheet and press Ctrl+V. This is the plate you will put ducts "
                   "round.",
-                  "Öffne das Blatt \"Schrankaufbau\" aus Lektion 16, wähle Hutschiene und alle Grundrisse, "
+                  "Öffne das Blatt \"Schrankaufbau\" aus Lektion 17, wähle Hutschiene und alle Grundrisse, "
                   "drücke Strg+C, öffne dieses Blatt und drücke Strg+V. Das ist die Platte, um die du "
                   "Kanäle legst."),
           ziel=lambda: t._rect_baum(),
@@ -1751,16 +1792,16 @@ def l18(w):
            ziel=lambda: t._rect_menue(1))
     w.ende(("Layout sheet done", "Layoutblatt fertig"),
            ("Next: specify the parts and create the bill of materials.",
-            "Als Nächstes: Bauteile festlegen und die Stückliste erzeugen."), 19)
+            "Als Nächstes: Bauteile festlegen und die Stückliste erzeugen."), 20)
 
 
 # ================================================================== 19
-@lektion(19, ("parts and bill of materials", "Bauteile und Stückliste"),
+@lektion(20, ("parts and bill of materials", "Bauteile und Stückliste"),
          ("specify parts and create the bill of materials", "Bauteile festlegen und Stückliste erzeugen"))
 def l19(w):
     t = w.t
     a = t.app
-    w.intro(("Lesson 19: parts and bill of materials", "Lektion 19: Bauteile und Stückliste"),
+    w.intro(("Lesson 20: parts and bill of materials", "Lektion 20: Bauteile und Stückliste"),
             ("A drawing says what is needed; the bill of materials says what to buy. You give two identical "
              "motors the same type, record the manufacturer and order number once in the parts catalogue, "
              "and let RelayCAD count them. About fifteen minutes.",
@@ -1818,14 +1859,14 @@ def l19(w):
            ziel=lambda: t._rect_menue(1))
     w.ende(("Parts specified", "Bauteile festgelegt"),
            ("Last lesson: check, document and export the whole project.",
-            "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 20)
+            "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 21)
 
 
 # ================================================================== 20
-@lektion(20, ("finish the project", "Projekt abschließen"), ("finish the project", "Projekt abschließen"))
+@lektion(21, ("finish the project", "Projekt abschließen"), ("finish the project", "Projekt abschließen"))
 def l20(w):
     t = w.t
-    w.intro(("Lesson 20: finish the project", "Lektion 20: das Projekt abschließen"),
+    w.intro(("Lesson 21: finish the project", "Lektion 21: das Projekt abschließen"),
             ("A drawing set is done when it is checked, numbered, documented and exported. You run the "
              "checks and produce every list in one go. About ten minutes.",
              "Ein Plansatz ist fertig, wenn er geprüft, nummeriert, dokumentiert und exportiert ist. Du "
@@ -1881,16 +1922,16 @@ def l20(w):
 # ================================================================== menu structure
 SPUREN = (
     (("Foundations", "Grundlagen"), (3, 4)),
-    (("Motor circuits", "Motorstromkreise"), (5, 6, 7, 8, 9, 10)),
-    (("PLC", "SPS"), (11, 12, 13)),
-    (("Safety", "Sicherheit"), (14,)),
-    (("Terminals and cables", "Klemmen und Kabel"), (15,)),
-    (("Panel design", "Schrankbau"), (16, 17, 18)),
-    (("Parts and finishing", "Bauteile und Abschluss"), (19, 20)),
+    (("Motor circuits", "Motorstromkreise"), (5, 6, 7, 8, 9, 10, 11)),
+    (("PLC", "SPS"), (12, 13, 14)),
+    (("Safety", "Sicherheit"), (15,)),
+    (("Terminals and cables", "Klemmen und Kabel"), (16,)),
+    (("Panel design", "Schrankbau"), (17, 18, 19)),
+    (("Parts and finishing", "Bauteile und Abschluss"), (20, 21)),
 )
 
 
-# the CAD tools series (lessons 21 to 29) registers itself in the tables above
+# the CAD tools series (lessons 22 to 30) registers itself in the tables above
 from relaycad_skin import lektionen_cad  # noqa: E402,F401
-# series 3, the new features series (lessons 30 onward)
+# series 3, the new features series (lessons 31 onward)
 from relaycad_skin import lektionen_neu  # noqa: E402,F401

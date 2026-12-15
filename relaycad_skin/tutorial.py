@@ -803,7 +803,7 @@ def _menue_text(nr):
 
 def _serie_menue(app, hilfe, index, serie=1):
     """Help > Tutorials: one sub-menu per track. Series 1 is the PLC controls series (tutorials 3
-    to 20, with tutorials 1 and 2 in front), series 2 the CAD tools series (tutorials 21 to 29)."""
+    to 21, with tutorials 1 and 2 in front), series 2 the CAD tools series (tutorials 22 to 30)."""
     from relaycad_skin import lektionen_plc as L
     from relaycad_skin import lektionen_cad as C
     from relaycad_skin import lektionen_neu as N

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-relaycad_skin/lektionen.py - building blocks for tutorials 3 to 20 (BSD-3-Clause).
+relaycad_skin/lektionen.py - building blocks for tutorials 3 to 21 (BSD-3-Clause).
 
 Lessons 1 and 2 (tutorial.py, tutorial2.py) are written step by step.  The PLC-controls series
-(lessons 3 to 20, relaycad_skin/lektionen_plc.py) is built from the pieces in this module:
+(lessons 3 to 21, relaycad_skin/lektionen_plc.py) is built from the pieces in this module:
 
   * Geraet     one symbol on the sheet: where it goes, how to pick it, how to detect it.  The devices
                of a lesson are laid out in columns; inside a column every device is aligned to the
@@ -263,8 +263,7 @@ class Werkbank:
         self.t = t
         self.a = t.app
         self.s = []
-        self.alle = []                      # every device of the current sheet of the lesson
-        self.vorige = []                    # devices of earlier sheets of the lesson
+        self.alle = []                      # every device of the lesson
         self._ansicht = None                # (y_min, y_max, x_mitte) once devices are laid out
         # the lessons are laid out for A4; on a taller sheet everything moves up by the difference
         groesse = getattr(self.a, "_blatt_groesse", None)
@@ -353,13 +352,6 @@ class Werkbank:
                  vorher=lambda: z.update(n0=n_blaetter()),
                  fertig=lambda: aktiv_ok() and n_blaetter() > z["n0"],
                  knoepfe=[(_t("Skip this step", "Schritt überspringen"), "weiter")])
-
-    def neues_blatt(self, name_en, name_de):
-        """The lesson continues on a second sheet: the devices placed so far stay where they are, the
-        view is refitted to the devices that follow."""
-        self.vorige.extend(self.alle)
-        self.alle = []
-        self.blatt(name_en, name_de)
 
     def reiter(self, ws="elektro", text=None):
         """Click the workspace tab that holds the tools of the lesson (skipped when it is already
@@ -641,10 +633,10 @@ class Werkbank:
 
 
 def schritte_fuer(t, nr):
-    """The steps of lesson nr (3..20)."""
+    """The steps of lesson nr (3..46)."""
     from relaycad_skin import lektionen_plc
     w = Werkbank(t)
     lektionen_plc.LEKTIONEN[nr](w)
-    for g in w.vorige + w.alle:
+    for g in w.alle:
         g.y += w.dy
     return w.s
