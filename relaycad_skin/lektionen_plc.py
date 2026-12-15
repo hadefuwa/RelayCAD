@@ -1053,12 +1053,12 @@ def l9(w):
     t = w.t
     w.intro(("Lesson 9: soft starter and drive", "Lektion 9: Sanftstarter und Umrichter"),
             ("Two ways to start a motor gently. A soft starter ramps the voltage for the pump M3; a "
-             "variable frequency drive also controls the speed of the conveyor M4. You draw both side by "
-             "side on one sheet and compare them, including the shielded motor cable of the drive. About "
+             "variable frequency drive also controls the speed of the conveyor M4. You draw the soft "
+             "starter on one sheet and the drive on a second one and compare them, including the shielded motor cable of the drive. About "
              "twenty minutes.",
              "Zwei Arten, einen Motor sanft zu starten. Ein Sanftstarter fährt die Spannung für die Pumpe "
              "M3 hoch; ein Frequenzumrichter regelt auch die Drehzahl des Förderers M4. Du zeichnest "
-             "beide nebeneinander auf einem Blatt und vergleichst sie, samt geschirmtem Motorkabel des "
+             "den Sanftstarter auf einem Blatt und den Umrichter auf einem zweiten und vergleichst sie, samt geschirmtem Motorkabel des "
              "Umrichters. Etwa zwanzig Minuten."))
     w.projekt()
     w.blatt("Soft starter and drive", "Sanftstarter und Umrichter")
@@ -1084,20 +1084,31 @@ def l9(w):
             "Versorgung an A1 und 0 V an A2. Echte Sanftstarter überbrücken sich nach der Rampe mit K10, "
             "einem Bypass-Schütz, um Wärme in den Thyristoren zu vermeiden."),
            ziel=lambda: t._rect_mm(*st.rahmen(), pad=6))
+    w.info(("Cross-reference the bypass", "Den Bypass querverweisen"),
+           ("The soft starter's bypass contactor K10 closes after the ramp. Choose {menu.elektro} > "
+            "{menu.elektro.querverweis} and click its contact, then the soft starter: RelayCAD writes the "
+            "sheet and column of each next to the other, so the electrician finds both halves of the "
+            "function in seconds. Use it wherever a device appears on two sheets.",
+            "Der Bypass-Schütz K10 des Sanftstarters schließt nach der Rampe. Wähle {menu.elektro} > "
+            "{menu.elektro.querverweis} und klicke seinen Kontakt, dann den Sanftstarter: RelayCAD "
+            "schreibt Blatt und Spalte des jeweils anderen daneben, der Elektriker findet beide Hälften "
+            "der Funktion in Sekunden. Nutze es überall, wo ein Gerät auf zwei Blättern steht."),
+           ziel=lambda: t._rect_menue("menu.elektro"))
     w.info(("Now the drive", "Jetzt der Umrichter"),
-           ("The same job, a different device. The drive on the right replaces breaker, contactor and "
-            "soft starter with one box that also makes the speed. Compare the two: the soft starter "
-            "only shapes the start, the drive controls speed at all times.",
-            "Dieselbe Aufgabe, ein anderes Gerät. Der Umrichter rechts ersetzt Schalter, Schütz und "
+           ("The same job, a different device. The drive replaces breaker, contactor and soft starter "
+            "with one box that also makes the speed. Compare the two: the soft starter only shapes the "
+            "start, the drive controls speed at all times. The drive gets a sheet of its own.",
+            "Dieselbe Aufgabe, ein anderes Gerät. Der Umrichter ersetzt Schalter, Schütz und "
             "Sanftstarter durch eine Box, die auch die Drehzahl macht. Vergleiche beide: Der "
-            "Sanftstarter formt nur den Anlauf, der Umrichter regelt die Drehzahl dauerhaft."),
-           ziel=lambda: t._rect_mm(225, 100 + w.dy, 380, 200 + w.dy, pad=6))
+            "Sanftstarter formt nur den Anlauf, der Umrichter regelt die Drehzahl dauerhaft. Der "
+            "Umrichter bekommt ein eigenes Blatt."))
+    w.neues_blatt("Variable frequency drive", "Frequenzumrichter")
     p2 = [G(SCHUTZ, "Circuit breaker 3-pole", "Q5", "C10"), G(ANTR, "VFD power", "U1", "2.2 kW"),
          G(MOTOR, "Motor 3 phase with ground", "M4", "1.5 kW")]
-    w.geraete(p2, (230.0,), 170.0)
-    ctl = G(ANTR, "VFD control terminals", "U1", spalte=1, x=300.0, y=165.0)
-    v1 = G(KONT, "NO push-button switch", "S10", spalte=2, x=340.0, y=170.0)
-    w.geraete([ctl, v1], (230.0, 300.0, 340.0), 170.0, draehte=False)
+    w.geraete(p2, (60.0,), 170.0)
+    ctl = G(ANTR, "VFD control terminals", "U1", spalte=1, x=130.0, y=165.0)
+    v1 = G(KONT, "NO push-button switch", "S10", spalte=2, x=170.0, y=170.0)
+    w.geraete([ctl, v1], (60.0, 130.0, 170.0), 170.0, draehte=False)
     mid = (p2[1].y + p2[2].y) / 2
     w.zaehlen(("Draw the motor cable", "Das Motorkabel zeichnen"),
               ("Choose {menu.elektro} > {menu.elektro.kabel} and place it across the three wires between the drive and the "
@@ -1130,20 +1141,10 @@ def l9(w):
           ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6),
           fertig=lambda: wert(p2[1].finden(t), "TYP") == "4 kW",
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("Cross-reference the bypass", "Den Bypass querverweisen"),
-           ("The soft starter's bypass contactor K10 closes after the ramp. Choose {menu.elektro} > "
-            "{menu.elektro.querverweis} and click its contact, then the soft starter: RelayCAD writes the "
-            "sheet and column of each next to the other, so the electrician finds both halves of the "
-            "function in seconds. Use it wherever a device appears on two sheets.",
-            "Der Bypass-Schütz K10 des Sanftstarters schließt nach der Rampe. Wähle {menu.elektro} > "
-            "{menu.elektro.querverweis} und klicke seinen Kontakt, dann den Sanftstarter: RelayCAD "
-            "schreibt Blatt und Spalte des jeweils anderen daneben, der Elektriker findet beide Hälften "
-            "der Funktion in Sekunden. Nutze es überall, wo ein Gerät auf zwei Blättern steht."),
-           ziel=lambda: t._rect_menue("menu.elektro"))
     w.info(("Number the wires", "Die Leitungen nummerieren"),
-           ("Choose {menu.elektro} > Number wires. With two motors on one sheet it matters: the numbers tell "
+           ("Choose {menu.elektro} > Number wires. With several circuits in one project it matters: the numbers tell "
             "you at a glance which wire belongs to which circuit.",
-            "Wähle {menu.elektro} > Drahtnummern vergeben. Bei zwei Motoren auf einem Blatt ist das "
+            "Wähle {menu.elektro} > Drahtnummern vergeben. Bei mehreren Stromkreisen in einem Projekt ist das "
             "wichtig: Die Nummern zeigen auf einen Blick, welche Leitung zu welchem Stromkreis gehört."),
            ziel=lambda: t._rect_menue("menu.elektro"))
     w.ende(("Soft starter and drive done", "Sanftstarter und Umrichter fertig"),
