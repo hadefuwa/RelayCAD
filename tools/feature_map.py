@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Generates docs/FEATURES.md: every menu item of RelayCAD and the tutorials that teach it.
 
     python tools/feature_map.py
@@ -112,7 +112,7 @@ def lesson_sources():
 
 def clean(label):
     label = re.sub(r"\s*\([^)]*\)", "", label)          # (Ctrl+Z), (OFFSET) ...
-    return label.replace("...", "").replace("…", "").strip(" .").lower()
+    return label.replace("...", "").replace("â€¦", "").strip(" .").lower()
 
 
 def main():
@@ -154,7 +154,7 @@ def main():
         "",
         "**%d of %d menu items are taught by at least one tutorial.**" % (taught, total),
         "",
-        "Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-46 new features series.",
+        "Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.",
         "Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.",
         "",
     ]
@@ -164,13 +164,13 @@ def main():
         lines += ["## %s" % SECTIONS.get(top, top), "", "| Menu item | Tutorials |", "|---|---|"]
         for k in ks:
             ls = ", ".join(str(n) for n in cover[k]) or "-"
-            lines.append("| %s | %s |" % (en[k].replace("|", "/").replace("�", "..."), ls))
+            lines.append("| %s | %s |" % (en[k].replace("|", "/").replace("ï¿½", "..."), ls))
         lines.append("")
     gaps = [k for k in keys if not cover[k]]
     lines += ["## Not taught yet", ""]
     gruppen = collections.OrderedDict()
     for k in gaps:
-        gruppen.setdefault(SECTIONS.get(k.split(".")[1], k.split(".")[1]), []).append(en[k].replace("�", "..."))
+        gruppen.setdefault(SECTIONS.get(k.split(".")[1], k.split(".")[1]), []).append(en[k].replace("ï¿½", "..."))
     for g, items in gruppen.items():
         lines.append("- **%s:** %s" % (g, "; ".join(items)))
     lines.append("")

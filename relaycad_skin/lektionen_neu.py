@@ -32,6 +32,7 @@ SPUREN = (
     (("Exchange", "Austausch"), (44, 45)),
     (("Automation", "Automatisierung"), (46,)),
     (("Fluid power", "Fluidtechnik"), (34,)),
+    (("Editing", "Bearbeiten"), (47, 48, 49)),
 )
 
 
@@ -686,3 +687,128 @@ _menue_lektion(
     ("Batch jobs", "Stapelaufträge"),
     ("Anything you do the same way on every sheet is a candidate for a script.",
      "Alles, was du auf jedem Blatt gleich machst, ist ein Kandidat für ein Skript."))
+
+
+# ================================================================== 47 - 49: editing lessons
+_menue_lektion(
+    47, ("tidy a drawing quickly", "Eine Zeichnung schnell aufräumen"),
+    ("Lesson 47: tidy a drawing quickly", "Lektion 47: eine Zeichnung schnell aufräumen"),
+    ("Selecting, lining up and stacking many objects at once, instead of one by one. About ten minutes.",
+     "Viele Objekte auf einmal auswählen, ausrichten und stapeln, statt eines nach dem anderen. Etwa zehn "
+     "Minuten."),
+    ("Tidy up", "Aufräumen"),
+    [(("Select by kind", "Nach Art auswählen"),
+      ("Choose {menu.bearbeiten} > {menu.bearbeiten.schnellauswahl}. It selects every object of one type, "
+       "layer, colour or line type. Several criteria apply together, and you can select everything except the "
+       "matches or add to the current selection. Try it on the layer of your devices.",
+       "Wähle {menu.bearbeiten} > {menu.bearbeiten.schnellauswahl}. Sie wählt jedes Objekt einer Art, Ebene, "
+       "Farbe oder Linienart. Mehrere Kriterien gelten zusammen, und du kannst alles außer den Treffern "
+       "auswählen oder zur aktuellen Auswahl hinzufügen. Probiere es mit der Ebene deiner Geräte."),
+      "menu.bearbeiten"),
+     (("Line things up", "Objekte ausrichten"),
+      ("Select at least two objects and open {menu.bearbeiten} > {menu.bearbeiten.ausrichten}. Align left, "
+       "right, top or bottom moves them to that edge of the whole selection; the centre entries line them up "
+       "on the middle of the selection.",
+       "Wähle mindestens zwei Objekte und öffne {menu.bearbeiten} > {menu.bearbeiten.ausrichten}. Links, "
+       "rechts, oben oder unten bündig verschiebt sie an diesen Rand der ganzen Auswahl; die Mitte-Einträge "
+       "richten sie an der Mitte der Auswahl aus."),
+      "menu.bearbeiten"),
+     (("Align at two points", "An zwei Punkten ausrichten"),
+      ("{menu.ausrichten.zwei_punkte} works like AutoCAD: select objects, then give a first source point and "
+       "its destination, and a second pair. With one pair the objects simply move; with two they also rotate "
+       "so the source line points along the destination line.",
+       "{menu.ausrichten.zwei_punkte} arbeitet wie in AutoCAD: Wähle Objekte, dann einen ersten Quellpunkt und "
+       "sein Ziel, und ein zweites Paar. Mit einem Paar werden die Objekte nur verschoben; mit zwei werden sie "
+       "auch gedreht, sodass die Quelllinie entlang der Ziellinie zeigt."),
+      "menu.bearbeiten"),
+     (("Draw order", "Zeichenreihenfolge"),
+      ("What lies on top follows the order of drawing: the last object drawn is on top. Select objects and "
+       "choose {menu.bearbeiten} > {menu.bearbeiten.reihenfolge}: bring to front, bring forward, send backward "
+       "or send to back. The order among the selected objects is kept.",
+       "Was oben liegt, folgt der Zeichenreihenfolge: Das zuletzt gezeichnete Objekt liegt oben. Wähle Objekte "
+       "und {menu.bearbeiten} > {menu.bearbeiten.reihenfolge}: ganz nach vorn, nach vorn, nach hinten oder "
+       "ganz nach hinten. Die Reihenfolge unter den gewählten Objekten bleibt erhalten."),
+      "menu.bearbeiten"),
+     (("The manipulator", "Der Manipulator"),
+      ("{menu.bearbeiten.manip} puts an axis cross on the selection. Click the red X arrow or the green Y "
+       "arrow and the object moves only along that axis, even if the snap hits a point beside it; or type the "
+       "distance. The yellow square moves it freely. Esc cancels.",
+       "{menu.bearbeiten.manip} setzt ein Achsenkreuz auf die Auswahl. Klicke den roten X-Pfeil oder den "
+       "grünen Y-Pfeil, und das Objekt bewegt sich nur entlang dieser Achse, auch wenn der Fang einen Punkt "
+       "daneben trifft; oder tippe den Abstand. Das gelbe Quadrat verschiebt frei. Esc bricht ab."),
+      "menu.bearbeiten")],
+    ("Tidy in bulk", "Aufräumen im Ganzen"),
+    ("Select by kind, line up, stack and nudge along one axis: the four moves that save most clicks.",
+     "Nach Art wählen, ausrichten, stapeln und entlang einer Achse schieben: die vier Griffe, die am meisten "
+     "Klicks sparen."))
+
+_menue_lektion(
+    48, ("take control of labels and numbers", "Beschriftungen und Nummern in die Hand nehmen"),
+    ("Lesson 48: take control of labels and numbers",
+     "Lektion 48: Beschriftungen und Nummern in die Hand nehmen"),
+    ("RelayCAD places device texts and wire numbers automatically; here you move them where you want and keep "
+     "them there. About ten minutes.",
+     "RelayCAD setzt Gerätetexte und Drahtnummern automatisch; hier verschiebst du sie, wohin du willst, und "
+     "lässt sie dort. Etwa zehn Minuten."),
+    ("Labels and numbers", "Beschriftungen und Nummern"),
+    [(("Move a text", "Einen Text verschieben"),
+      ("The labels of terminals, masks, cables, pins and device blocks can be moved on their own. Select the "
+       "object and drag the yellow grip at the text. For an inserted device the move applies to that one "
+       "instance only.",
+       "Die Beschriftungen von Klemmen, Masken, Kabeln, Anschlüssen und Geräteblöcken lassen sich einzeln "
+       "verschieben. Wähle das Objekt und ziehe den gelben Griff am Text. Bei einem eingefügten Gerät gilt die "
+       "Verschiebung nur für diese eine Instanz."), "menu.bearbeiten"),
+     (("Put texts back", "Texte zurücksetzen"),
+      ("Right-click the object and choose {menu.bearbeiten.texte_zuruecksetzen}: its texts return to their "
+       "default position. Use it when you moved a label too far and want to start over.",
+       "Klicke das Objekt mit der rechten Maustaste an und wähle {menu.bearbeiten.texte_zuruecksetzen}: Seine "
+       "Texte kehren an die Standardposition zurück. Nutze es, wenn du eine Beschriftung zu weit "
+       "verschoben hast und von vorn beginnen willst."), "menu.bearbeiten"),
+     (("Number the wires", "Die Leitungen nummerieren"),
+      ("Choose {menu.elektro} > Number wires. One number is given "
+       "per potential, and running it again keeps the numbers.",
+       "Wähle {menu.elektro} > Drahtnummern vergeben. Je Potential wird "
+       "eine Nummer vergeben, und ein erneuter Lauf behält die Nummern."), "menu.elektro"),
+     (("Lock a wire number", "Eine Drahtnummer sperren"),
+      ("Edit a wire number text, then right-click it and choose {menu.elektro.nummer_sperren}: the edited "
+       "number is applied to the whole wire and stays when you number the wires again. Right-click a locked "
+       "number and choose {menu.elektro.nummer_entsperren} to give it back to the automatic numbering.",
+       "Ändere den Text einer Drahtnummer, klicke ihn mit der rechten Maustaste an und wähle "
+       "{menu.elektro.nummer_sperren}: Die geänderte Nummer gilt für die ganze Leitung und bleibt beim "
+       "erneuten Nummerieren erhalten. Klicke eine gesperrte Nummer mit der rechten Maustaste an und wähle "
+       "{menu.elektro.nummer_entsperren}, um sie wieder der automatischen Nummerierung zu überlassen."),
+      "menu.elektro")],
+    ("Labels stay where you put them", "Beschriftungen bleiben, wo du sie hinsetzt"),
+    ("Move what is in the way, reset what you overdid, and lock the numbers a customer has already approved.",
+     "Verschiebe, was im Weg ist, setze zurück, was du übertrieben hast, und sperre die Nummern, die ein Kunde "
+     "schon freigegeben hat."))
+
+_menue_lektion(
+    49, ("edit like a draftsperson", "Bearbeiten wie ein Zeichner"),
+    ("Lesson 49: edit like a draftsperson", "Lektion 49: bearbeiten wie ein Zeichner"),
+    ("The 2D edit tools that reshape lines: change a length, round or cut a corner, and read a distance. About "
+     "ten minutes.",
+     "Die 2D-Werkzeuge, die Linien umformen: eine Länge ändern, eine Ecke abrunden oder abschrägen und einen "
+     "Abstand ablesen. Etwa zehn Minuten."),
+    ("Edit tools", "Bearbeitungswerkzeuge"),
+    [(("Change a length", "Eine Länge ändern"),
+      ("Choose {menu.bearbeiten} > {menu.bearbeiten.laenge}, click the line near the end that should change, "
+       "then click the new end or type +5 to lengthen by 5, -5 to shorten by 5 or =50 to set the length to 50.",
+       "Wähle {menu.bearbeiten} > {menu.bearbeiten.laenge}, klicke die Linie nahe dem Ende, das sich ändern "
+       "soll, und klicke dann das neue Ende oder tippe +5 zum Verlängern um 5, -5 zum Verkürzen um 5 oder =50, "
+       "um die Länge auf 50 zu setzen."), "menu.bearbeiten"),
+     (("Round or cut a corner", "Eine Ecke abrunden oder abschrägen"),
+      ("{menu.bearbeiten.abrunden} rounds the corner between two lines with an arc; "
+       "{menu.bearbeiten.fase} cuts it with a straight bevel instead. Both are 2D tools and are greyed out "
+       "in the 3D view.",
+       "{menu.bearbeiten.abrunden} rundet die Ecke zwischen zwei Linien mit einem Bogen; "
+       "{menu.bearbeiten.fase} schneidet sie stattdessen mit einer geraden Fase. Beide sind 2D-Werkzeuge und "
+       "in der 3D-Ansicht grau."), "menu.bearbeiten"),
+     (("Read a distance", "Einen Abstand ablesen"),
+      ("{menu.bearbeiten.messen} gives the distance between two points without creating a dimension. In "
+       "the 3D view it also shows dX, dY and dZ in the status bar.",
+       "{menu.bearbeiten.messen} gibt den Abstand zweier Punkte an, ohne eine Bemaßung zu erzeugen. In der "
+       "3D-Ansicht zeigt es zusätzlich dX, dY und dZ in der Statusleiste."), "menu.bearbeiten")],
+    ("Reshape lines", "Linien umformen"),
+    ("Length, corner and distance: the three small tools you reach for every day.",
+     "Länge, Ecke und Abstand: die drei kleinen Werkzeuge, nach denen du jeden Tag greifst."))

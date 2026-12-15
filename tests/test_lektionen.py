@@ -58,7 +58,7 @@ def text_von(st, key):
     return v() if callable(v) else v
 
 
-NUMMERN = tuple(range(3, 47))
+NUMMERN = tuple(range(3, 50))
 SPS_NUMMERN = tuple(range(3, 22))
 check(sorted(P.LEKTIONEN) == list(NUMMERN), "Lektionen 3 bis 31 sind alle da")
 check(sorted(P.KURZNAMEN) == list(NUMMERN) and sorted(P.MENUE) == list(NUMMERN), "Namen und Menuetexte")
@@ -68,7 +68,7 @@ check(sorted(in_spuren) == list(SPS_NUMMERN), "jede SPS-Lektion steht in genau e
 in_spuren2 = [n for _t, nrn in CAD.SPUREN for n in nrn]
 check(sorted(in_spuren2) == list(range(22, 31)), "jede CAD-Lektion steht in genau einer Spur")
 from relaycad_skin import lektionen_neu as NEU
-check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == list(range(31, 47)), "jede Lektion der Reihe 3 steht in genau einer Spur")
+check(sorted(n for _t, nrn in NEU.SPUREN for n in nrn) == list(range(31, 50)), "jede Lektion der Reihe 3 steht in genau einer Spur")
 
 # every interface word a text quotes exists in all four languages
 platzhalter = set()
@@ -118,7 +118,7 @@ I.SPRACHE["aktuell"] = "en"
 
 # devices: the symbol file exists, position is set and on the 5 mm grid, no two devices share a spot
 for nr, geraete in alle_geraete.items():
-    check(geraete or nr in (3, 18, 19, 21, 35) + tuple(range(22, 31)) + tuple(range(36, 47)), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project
+    check(geraete or nr in (3, 18, 19, 21, 35) + tuple(range(22, 31)) + tuple(range(36, 50)), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project
     orte = set()
     for g in geraete:
         check(os.path.isfile(g.pfad()), "Lektion %d: Symbol %s/%s existiert" % (nr, g.ordner, g.symbol))

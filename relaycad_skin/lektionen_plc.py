@@ -11,7 +11,7 @@ the one above it, so facing pins line up and the red wires draw themselves.  Wir
 """
 
 from relaycad.electrical.logic import verbindungspunkte
-from relaycad.model.core import BlockReferenz, Kabel, Klemme, Koordinatenfeld, Leitung
+from relaycad.model.core import BlockReferenz, Kabel, Klemme, Koordinatenfeld
 from relaycad_skin.lektionen import Geraet as G, berichte, netz_ok, projekt, sub, wert
 
 # symbol folders
@@ -1126,22 +1126,22 @@ def l9(w):
     w.bericht(["kabel"], ("Create the cable plan", "Den Kabelplan erzeugen"))
     w.ende(("Cables done", "Kabel fertig"),
            ("The cable plan lists every cable with its tag, manufacturer, type and the wires it carries. "
-            "Next: a variable frequency drive, and how wires are drawn where they cross.",
+            "Next: a variable frequency drive, and two sheets in one window.",
             "Der Kabelplan listet jedes Kabel mit Kennung, Hersteller, Typ und den Leitungen, die es "
-            "trägt. Als Nächstes: ein Frequenzumrichter, und wie Leitungen an Kreuzungen gezeichnet werden."), 10)
+            "trägt. Als Nächstes: ein Frequenzumrichter, und zwei Blätter in einem Fenster."), 10)
 
 
 # ================================================================== 10
 @lektion(10, ("VFD control", "Frequenzumrichter-Steuerung"),
-         ("variable frequency drive, free wires and wire jumps", "Frequenzumrichter, freie Leitungen und Leitungssprünge"))
+         ("variable frequency drive and sheets side by side", "Frequenzumrichter und Blätter nebeneinander"))
 def l10(w):
     t = w.t
     a = t.app
     w.intro(("Lesson 10: VFD control", "Lektion 10: Frequenzumrichter-Steuerung"),
             ("You place a variable frequency drive, power part and control terminals, and then use "
-             "free wires and wire jumps at crossings to keep a drawing readable. About ten minutes.",
+             "then compare it with the soft starter by showing both sheets side by side. About ten minutes.",
              "Du setzt einen Frequenzumrichter, Leistungsteil und Steuerklemmen, und findest mit "
-             "freie Leitungen und Leitungssprünge an Kreuzungen, damit die Zeichnung lesbar bleibt. Etwa zehn Minuten."))
+             "und vergleichst ihn dann mit dem Sanftstarter, indem du beide Blätter nebeneinander zeigst. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("VFD control", "Frequenzumrichter")
     w.blockleiste()
@@ -1160,42 +1160,78 @@ def l10(w):
             "Steuerklemmen."),
            ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6))
 
-    # ---- the feature: free wires and wire jumps
-    z = {"n0": 0, "j0": True}
-    w.add(titel=_x("Draw a free wire", "Eine freie Leitung zeichnen"),
-          text=_x("Not every wire joins pins. Choose {menu.elektro} > {menu.elektro.leitung_frei}: a "
-                  "free wire needs no connection points: you click its corners on the grid. Click twice to draw "
-                  "one straight across the three red wires between the breaker and the drive, then press "
-                  "Esc to end it.",
-                  "Nicht jede Leitung verbindet Anschlüsse. Wähle {menu.elektro} > "
-                  "{menu.elektro.leitung_frei}: Eine freie Leitung braucht keine Anschlusspunkte, du "
-                  "klickst ihre Ecken am Raster an. Klicke zweimal, um eine quer über die drei roten "
-                  "Leitungen zwischen Schalter und Umrichter zu ziehen, und beende sie mit Esc."),
-          ziel=lambda: (t._rect_mm(p2[0].x - 20, p2[1].y + 10, p2[0].x + 30, p2[0].y - 10, pad=6)
-                        if a.aktives_werkzeug.get() == "leitung_frei" else t._rect_werkzeug("leitung_frei")),
-          vorher=lambda: z.update(n0=anzahl(t, Leitung)),
-          fertig=lambda: anzahl(t, Leitung) > z["n0"],
+    # ---- the feature: two sheets side by side
+    def blatt_offen():
+        return len(getattr(a, "_dokumente", ())) >= 2
+
+    def nebeneinander():
+        try:
+            return bool(a.kacheln_aktiv())
+        except Exception:
+            return False
+
+    def leiste_sichtbar():
+        try:
+            return bool(a.seitenleiste.ist_sichtbar())
+        except Exception:
+            return True
+
+    w.info(("Two sheets, one window", "Zwei Blätter, ein Fenster"),
+           ("The soft starter and the drive do the same job, so you will want to see them together. Every "
+            "sheet of a project can be open in a tab of its own, and the tabs can be shown side by side.",
+            "Sanftstarter und Umrichter erfüllen dieselbe Aufgabe, also willst du sie zusammen sehen. Jedes "
+            "Blatt eines Projekts kann in einem eigenen Reiter offen sein, und die Reiter lassen sich "
+            "nebeneinander zeigen."))
+    w.add(titel=_x("Open a sheet in a new tab", "Ein Blatt in einem neuen Reiter öffnen"),
+          text=_x("Right-click the sheet \"Soft starter\" in the sheet list and choose Open in new tab. "
+                  "If you skipped lesson 9, use any other sheet of the project. A tab bar appears above the "
+                  "drawing.",
+                  "Klicke in der Blattliste mit der rechten Maustaste auf das Blatt \"Sanftstarter\" und "
+                  "wähle In neuem Tab öffnen. Hast du Lektion 9 übersprungen, nimm ein anderes Blatt des "
+                  "Projekts. Über der Zeichnung erscheint eine Reiterleiste."),
+          ziel=lambda: t._rect_baum(),
+          fertig=blatt_offen,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.auswahl()
-    w.add(titel=_x("Wire jumps at crossings", "Leitungssprünge an Kreuzungen"),
-          text=_x("Where wires cross without connecting, RelayCAD can draw a small hop in one of them so "
-                  "nobody reads the crossing as a junction. Open {menu.elektro} and switch "
-                  "{menu.elektro.spruenge} on or off, and watch the crossing change.",
-                  "Wo sich Leitungen kreuzen, ohne verbunden zu sein, kann RelayCAD in einer einen kleinen "
-                  "Sprung zeichnen, damit niemand die Kreuzung für eine Verbindung hält. Öffne "
-                  "{menu.elektro} und schalte {menu.elektro.spruenge} ein oder aus, und sieh zu, wie sich "
-                  "die Kreuzung ändert."),
-          ziel=lambda: t._rect_menue("menu.elektro"),
-          vorher=lambda: z.update(j0=bool(a.spruenge_var.get())),
-          fertig=lambda: bool(a.spruenge_var.get()) != z["j0"],
+    w.add(titel=_x("Show them side by side", "Nebeneinander anzeigen"),
+          text=_x("Open the {menu.ansicht} menu and switch on {menu.ansicht.kacheln}. Both sheets now sit "
+                  "in tiles of one window, each with its own header.",
+                  "Öffne das Menü {menu.ansicht} und schalte {menu.ansicht.kacheln} ein. Beide Blätter "
+                  "liegen jetzt in Kacheln eines Fensters, jede mit eigener Kopfzeile."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          fertig=nebeneinander,
+          hinweis=lambda: (_x("Side by side needs two open sheets. Open the other sheet in a new tab first.",
+                              "Nebeneinander braucht zwei offene Blätter. Öffne zuerst das andere Blatt "
+                              "in einem neuen Reiter.") if not blatt_offen() else ""),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("Your choice, per user", "Deine Wahl, je Benutzer"),
-           ("The setting belongs to you, not to the drawing: it is remembered the next time you open "
-            "RelayCAD. Switch it back to the way you prefer. A free wire only joins another wire where its "
-            "end lands on it; a junction dot then appears.",
-            "Die Einstellung gehört dir, nicht der Zeichnung: RelayCAD merkt sie sich beim nächsten "
-            "Start. Stelle sie so ein, wie du es magst. Eine freie Leitung verbindet sich nur dort mit "
-            "einer anderen, wo ihr Ende darauf liegt; dann erscheint ein Verbindungspunkt."))
+    w.info(("Work in either tile", "In jeder Kachel arbeiten"),
+           ("Click a tile to make it the active one: that is where your tools work. Drag the thin separator "
+            "to change the widths, or choose {menu.ansicht} > {menu.ansicht.kacheln_gleich} to make the "
+            "tiles equally wide. Drag a tile header to swap their places. Up to four tiles fit.",
+            "Klicke eine Kachel an, damit sie die aktive wird: Dort arbeiten deine Werkzeuge. Ziehe den "
+            "dünnen Trenner, um die Breiten zu ändern, oder wähle {menu.ansicht} > "
+            "{menu.ansicht.kacheln_gleich}, damit alle Kacheln gleich breit sind. Ziehe eine Kopfzeile, "
+            "um die Plätze zu tauschen. Bis zu vier Kacheln passen."),
+           ziel=lambda: t._rect_menue("menu.ansicht"))
+    w.add(titel=_x("Make room: hide the side bar", "Platz schaffen: die Seitenleiste ausblenden"),
+          text=_x("Press F4 to hide the side bar. The tiles take the freed space. A small button at the "
+                  "bottom left of the status bar brings the bar back.",
+                  "Drücke F4, um die Seitenleiste auszublenden. Die Kacheln nehmen den frei gewordenen Platz "
+                  "ein. Ein kleiner Knopf links unten in der Statusleiste holt die Leiste zurück."),
+          fertig=lambda: not leiste_sichtbar(),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Bring the side bar back", "Die Seitenleiste zurückholen"),
+          text=_x("Press F4 again. The sheet list is where you open further sheets.",
+                  "Drücke noch einmal F4. In der Blattliste öffnest du weitere Blätter."),
+          fertig=leiste_sichtbar,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Back to one drawing", "Zurück zu einer Zeichnung"),
+          text=_x("Switch {menu.ansicht.kacheln} off again. The tabs stay open: click a tab to show that "
+                  "sheet, and close it with the x on the tab.",
+                  "Schalte {menu.ansicht.kacheln} wieder aus. Die Reiter bleiben offen: Klicke einen "
+                  "Reiter, um dieses Blatt zu zeigen, und schließe ihn mit dem x am Reiter."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          fertig=lambda: not nebeneinander(),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.ende(("VFD done", "Umrichter fertig"),
            ("Next: protecting the motor itself with a thermistor relay.",
             "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 11)

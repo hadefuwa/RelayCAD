@@ -1,4 +1,4 @@
-# CLAUDE.md
+﻿# CLAUDE.md
 
 RelayCAD: an electrical CAD program (Python, Tk/Kivy) for circuit diagrams, multi-sheet projects and
 automatic documentation. It began as a fork of KatieCAD (BSD 3-Clause; keep `LICENSE` and
@@ -21,7 +21,7 @@ layer and compatibility with KatieCAD. This file is the short version for workin
 | Path | What |
 |---|---|
 | `relaycad/` | the program: `model/` (elements, blocks), `electrical/` (logic, checks, numbering), `reports/`, `ui/app.py` (the main window, very large), `common/i18n.py` + `i18n_neu.py` (all UI text) |
-| `relaycad_skin/` | the look and the tutorials: `tutorial.py` (engine), `tutorial2.py` (lesson 2), `lektionen.py` (lesson building blocks), `lektionen_plc.py` / `lektionen_cad.py` / `lektionen_neu.py` (lessons 3 to 46) |
+| `relaycad_skin/` | the look and the tutorials: `tutorial.py` (engine), `tutorial2.py` (lesson 2), `lektionen.py` (lesson building blocks), `lektionen_plc.py` / `lektionen_cad.py` / `lektionen_neu.py` (lessons 3 to 49) |
 | `symbols/` | symbol library (`*.relayblock`) |
 | `mcp_server/` | MCP server that talks to the running program |
 | `docs/` | user guide, command line, scripting, changelogs, plans, `FEATURES.md` |

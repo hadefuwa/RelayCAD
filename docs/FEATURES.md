@@ -11,9 +11,9 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**110 of 241 menu items are taught by at least one tutorial.**
+**127 of 241 menu items are taught by at least one tutorial.**
 
-Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-46 new features series.
+Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 
 ## File
@@ -37,45 +37,45 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 
 | Menu item | Tutorials |
 |---|---|
-| Fillet (FILLET / F) | - |
+| Fillet (FILLET / F) | 49 |
 | Delete all | - |
 | Select all (Ctrl+A) | - |
 | Align | - |
 | Cut (Ctrl+X) | - |
 | Delete selection (Del) | - |
-| Rotate... | 22 |
-| Rotate (base point) | 22 |
+| Rotate... | 22, 47 |
+| Rotate (base point) | 22, 47 |
 | Duplicate (Ctrl+D, with offset) | 7, 21, 39 |
 | Match properties (MA) | 22 |
-| Properties… (Ctrl+1) | 3, 22, 28, 40 |
+| Properties… (Ctrl+1) | - |
 | Paste (Ctrl+V, interactive) | - |
-| Chamfer (CHAMFER) | - |
+| Chamfer (CHAMFER) | 49 |
 | Copy (Ctrl+C) | - |
 | Copy with base point (Ctrl+Shift+C) | 11 |
 | Copy | - |
 | Copy precisely (base point, multiple) | 8 |
-| Change length (LAENGE) | - |
+| Change length (LAENGE) | 49 |
 | Insert macro ... | 32 |
 | Save as macro ... | 32 |
-| Manipulator on/off (MANIP) | - |
+| Manipulator on/off (MANIP) | 47 |
 | Move manipulator | - |
 | Centre manipulator | - |
-| Manipulator | - |
+| Manipulator | 47 |
 | Change dimension text... | - |
-| Measure (MEASURE / DI) | 19 |
+| Measure (MEASURE / DI) | 19, 49 |
 | Redo (Ctrl+Y) | - |
 | Array... | 22 |
-| Draw order | - |
-| Send to back | - |
-| Bring forward | - |
-| Bring to front | - |
-| Send backward | - |
-| Quick select (QSELECT) | - |
+| Draw order | 47 |
+| Send to back | 47 |
+| Bring forward | 47 |
+| Bring to front | 47 |
+| Send backward | 47 |
+| Quick select (QSELECT) | 47 |
 | Scale (base point, factor) | 22 |
 | Mirror (axis) | 5, 7, 22 |
 | Stretch (STRETCH) | 22 |
-| Find and replace… (Ctrl+F) | 8, 12 |
-| Reset text positions | - |
+| Find and replace… (Ctrl+F) | 8 |
+| Reset text positions | 48 |
 | Undo (Ctrl+Z) | - |
 | Offset (OFFSET / O) | 22 |
 | Move (base point) | - |
@@ -87,16 +87,16 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 |---|---|
 | Layout background... | - |
 | Model background... | - |
-| Block browser bar | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 |
+| Block browser bar | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Off | - |
 | Dock left | - |
-| Dock right | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 |
+| Dock right | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Storey | - |
 | All | - |
 | Colour scheme | - |
 | Collapse / expand the bottom bars | - |
-| Drawings side by side | - |
-| Drawings: equal widths | - |
+| Drawings side by side | 10 |
+| Drawings: equal widths | 10 |
 | Layout | 3, 12, 16, 17, 18, 19, 27, 28, 32, 43, 44 |
 | Page (model) | - |
 | Model | - |
@@ -110,12 +110,12 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Show all toolbars | - |
 | Show | - |
 | Building | 5, 21, 29, 30, 39 |
-| Electrical | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 |
+| Electrical | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Left (next to the sidebar) | - |
 | Top | - |
 | Right | - |
 | Restore the default layout | - |
-| Bottom | 3, 5, 7, 8, 19, 24, 35 |
+| Bottom | 3, 5, 7, 8, 10, 19, 24, 35, 47 |
 | Tools | - |
 | Zoom extents (G, middle double-click) | - |
 
@@ -133,8 +133,8 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 
 | Menu item | Tutorials |
 |---|---|
-| Select | 3, 4, 5, 6, 7, 10, 11, 13, 15, 19, 22, 23, 24, 32, 35, 38, 40, 42, 45 |
-| Dimension | 19, 22 |
+| Select | 3, 4, 5, 6, 7, 11, 13, 15, 19, 22, 23, 24, 32, 35, 38, 40, 42, 45, 47, 48 |
+| Dimension | 19, 22, 49 |
 | Linear dimension | - |
 | Explode block (X) | 23 |
 | Insert block/device... (I) | 1, 23, 24 |
@@ -193,8 +193,8 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Draw wire | 1, 5, 8, 30 |
 | Draw free wire (no connection points, snaps to grid) | 10 |
 | Place device mask | 24 |
-| Unlock wire number | - |
-| Lock wire number | - |
+| Unlock wire number | 48 |
+| Lock wire number | 48 |
 | Place cross-reference | 2, 6, 8 |
 | Wire jumps at crossings | 10 |
 | Place junction | 2 |
@@ -207,7 +207,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Parts catalogue... | 2, 20, 33, 40, 43, 45 |
 | Duplicate sheet... | - |
 | Delete sheet | - |
-| New sheet | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 |
+| New sheet | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Rename sheet... | - |
 | Sheet properties... (F2) | 3 |
 | Create / update documentation... | 2, 4, 9, 12, 16, 20, 21, 24, 31 |
@@ -217,7 +217,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Print project... | 19, 21, 27, 44 |
 | Project properties... | 3, 28, 40 |
 | Evaluate single-pole representation too | 25 |
-| Create project... | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 |
+| Create project... | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Import I/O list ... | 36 |
 | Calculate cable cross-section ... | 41 |
 | Catalogue part for selection ... | 45 |
@@ -273,13 +273,13 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 
 | Menu item | Tutorials |
 |---|---|
-| Align left | - |
+| Align left | 47 |
 | Centre horizontally | - |
 | Centre vertically | - |
 | Align top | - |
 | Align right | - |
 | Align bottom | - |
-| Align at two points (ALIGN) | - |
+| Align at two points (ALIGN) | 47 |
 
 ## Walls (building)
 
@@ -350,15 +350,14 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 ## Not taught yet
 
 - **3D:** Round edges… (3DABRUNDEN); Dissolve 3D block (3DAUFLOESEN); Make 3D block (3DBLOCK); Rotate about axis… (3DDREHEN); Extrude selection (EXTRUDE); Cone (CONE); Sphere (SPHERE); Hole / bore (HOLE); Change size (3DMASS); Move manipulator (3DPIVOT); Centre manipulator; Pyramid (PYRAMID); Box (BOX); Merge 3D bodies (3DVERSCHMELZEN)
-- **View:** Layout background...; Model background...; Off; Dock left; Storey; All; Colour scheme; Collapse / expand the bottom bars; Drawings side by side; Drawings: equal widths; Page (model); Model; Grid colour...; Reset grid colour (default); Reset view; Manage fonts…; Show/hide side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Zoom extents (G, middle double-click)
-- **Align:** Align left; Centre horizontally; Centre vertically; Align top; Align right; Align bottom; Align at two points (ALIGN)
-- **Edit:** Fillet (FILLET / F); Delete all; Select all (Ctrl+A); Align; Cut (Ctrl+X); Delete selection (Del); Paste (Ctrl+V, interactive); Chamfer (CHAMFER); Copy (Ctrl+C); Copy; Change length (LAENGE); Manipulator on/off (MANIP); Move manipulator; Centre manipulator; Manipulator; Change dimension text...; Redo (Ctrl+Y); Draw order; Send to back; Bring forward; Bring to front; Send backward; Quick select (QSELECT); Reset text positions; Undo (Ctrl+Z); Move (base point)
+- **View:** Layout background...; Model background...; Off; Dock left; Storey; All; Colour scheme; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Reset view; Manage fonts…; Show/hide side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Zoom extents (G, middle double-click)
+- **Align:** Centre horizontally; Centre vertically; Align top; Align right; Align bottom
+- **Edit:** Delete all; Select all (Ctrl+A); Align; Cut (Ctrl+X); Delete selection (Del); Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy; Move manipulator; Centre manipulator; Change dimension text...; Redo (Ctrl+Y); Undo (Ctrl+Z); Move (base point)
 - **Dimensions:** Decimal places
 - **Blocks:** Load block/device from file...; Save block/device to file...; Add variant to block...; Attach reference...
 - **File:** Quit; Print... (Ctrl+P); New; Open...; Save; Close tab
 - **Insert:** Linear dimension; Arc; Roof (slope, height)…; Floor / ceiling (thickness, height)…; Wall opening; Diameter dimension (DD); Ellipse; Chain dimension (KETTE); Line; Polyline; Radius dimension (DR); Spline; Stairs (straight, L, U, spiral)…; Angle dimension (3 points); Angle dimension (2 lines)
 - **Settings:** DXF export of the ISO font; As lines (looks the same everywhere); As text (ISO text style); Show drawing speed (measurement)
-- **Electrical:** Unlock wire number; Lock wire number
 - **Colour scheme:** Light; Black; Violet (default)
 - **Format:** Show line weights
 - **Help:** User guide; Using the command line (online guide); About
