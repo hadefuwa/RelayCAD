@@ -1112,14 +1112,14 @@ def l9(w):
     mid = (p2[1].y + p2[2].y) / 2
     w.zaehlen(("Draw the motor cable", "Das Motorkabel zeichnen"),
               ("Choose {menu.elektro} > {menu.elektro.kabel} and place it across the three wires between the drive and the "
-               "motor. Give it a CAB name such as W1 and a type such as the 4-core shielded cable.",
+               "motor. Give it a cable tag such as W1 and a type such as the 4-core shielded cable.",
                "Wähle {menu.elektro} > {menu.elektro.kabel} und setze es quer über die drei Leitungen zwischen Umrichter und "
-               "Motor. Gib ihm ein CAB-Kennzeichen wie W1 und einen Typ, zum Beispiel das 4-adrige "
+               "Motor. Gib ihm eine Kabelkennung wie W1 und einen Typ, zum Beispiel das 4-adrige "
                "geschirmte Kabel."),
               Kabel, 1, key="kabel",
               ziel=lambda: t._rect_mm(p2[1].x - 8, p2[1].y - 24, p2[1].x + 22, p2[2].y + 4, pad=8),
-              dialog=("Enter a CAB name such as W1, then press OK.",
-                      "Trage ein CAB-Kennzeichen wie W1 ein und bestätige mit OK."))
+              dialog=("Enter a cable tag such as W1, then press OK.",
+                      "Trage eine Kabelkennung wie W1 ein und bestätige mit OK."))
     w.info(("Why a shielded cable", "Warum ein geschirmtes Kabel"),
            ("A drive switches fast, so its motor cable radiates noise. A shielded cable, with the shield "
             "earthed at both ends through large-area clamps, keeps it from disturbing the PLC and the "
@@ -1401,8 +1401,8 @@ def l13(w):
                "Wähle {menu.elektro} > {menu.elektro.kabel} und setze ein Kabel zwischen Messumformer und Analogeingang. Nenne "
                "es W2."),
               Kabel, 1, key="kabel",
-              dialog=("Enter a CAB name such as W2, then press OK.",
-                      "Trage ein CAB-Kennzeichen wie W2 ein und bestätige mit OK."))
+              dialog=("Enter a cable tag such as W2, then press OK.",
+                      "Trage eine Kabelkennung wie W2 ein und bestätige mit OK."))
     w.ende(("Analog signals done", "Analogsignale fertig"),
            ("Next: safety, an emergency stop with a two-channel safety relay.",
             "Als Nächstes: Sicherheit, ein Not-Aus mit zweikanaligem Sicherheitsrelais."), 14)
@@ -1509,8 +1509,8 @@ def l15(w):
                "es W3. Die Aderstriche entstehen von selbst, wo Leitungen es kreuzen."),
               Kabel, 1, key="kabel",
               ziel=lambda: t._rect_mm(dev2[1].x - 6, dev2[2].y, dev2[1].x + 22, dev2[1].y - 15, pad=10),
-              dialog=("Enter a CAB name such as W3, then press OK.",
-                      "Trage ein CAB-Kennzeichen wie W3 ein und bestätige mit OK."))
+              dialog=("Enter a cable tag such as W3, then press OK.",
+                      "Trage eine Kabelkennung wie W3 ein und bestätige mit OK."))
     w.info(("Number the devices", "Geräte nummerieren"),
            ("Names matter for the lists. {menu.projekt} > {menu.projekt.nummerieren} gives every device a "
             "unique name in your scheme. Run it before generating lists.",
