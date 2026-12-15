@@ -1129,15 +1129,13 @@ def l9(w):
             "geschirmtes Kabel, dessen Schirm beidseitig großflächig aufgelegt ist, hält sie von SPS und "
             "Sensoren fern. Führe es getrennt von Signalleitungen. Drehzahlsollwert und Start gehen an "
             "die Steuerklemmen: DI1 für Start, AI1 für 0-10 V Drehzahl (von der SPS, Lektion 13)."))
-    w.add(titel=_x("Edit with the Properties palette", "Mit der Eigenschaftenpalette ändern"),
-          text=_x("The drive turned out too small. Select the drive U1 and press Ctrl+1 "
-                  "({menu.bearbeiten.eigenschaften}). The palette shows every field of the device in one "
-                  "place. Change its type from 2.2 kW to 4 kW. Faster than a dialog when you change "
-                  "several devices in turn.",
-                  "Der Umrichter ist zu klein geraten. Wähle den Umrichter U1 und drücke Strg+1 "
-                  "({menu.bearbeiten.eigenschaften}). Die Palette zeigt jedes Feld des Geräts an einer "
-                  "Stelle. Ändere den Typ von 2.2 kW auf 4 kW. Schneller als ein Dialog, wenn du "
-                  "nacheinander mehrere Geräte änderst."),
+    w.add(titel=_x("Edit a device", "Ein Gerät bearbeiten"),
+          text=_x("The drive turned out too small. Double-click the drive U1 to open its dialog, "
+                  "change its type from 2.2 kW to 4 kW and press OK. You can reopen a device this way "
+                  "at any time to change its fields.",
+                  "Der Umrichter ist zu klein geraten. Doppelklicke den Umrichter U1, um seinen Dialog "
+                  "zu öffnen, ändere den Typ von 2.2 kW auf 4 kW und bestätige mit OK. So kannst du "
+                  "ein Gerät jederzeit erneut öffnen und seine Felder ändern."),
           ziel=lambda: t._rect_mm(*p2[1].rahmen(), pad=6),
           fertig=lambda: wert(p2[1].finden(t), "TYP") == "4 kW",
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
