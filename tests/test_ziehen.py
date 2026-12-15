@@ -3,7 +3,7 @@ import os, sys, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stub  # noqa: F401
-from relaycad.model.core import Linie
+from relaycad.model.core import BlockReferenz, Linie
 from relaycad.ui.app import CadApp
 
 ok = 0
@@ -108,5 +108,27 @@ d._move_drag = {"objekte": [l], "start_px": (0, 0), "start_mm": (0.0, 0.0), "dx"
                 "aktiv": False, "abwaehlen": None}
 d._move_ziehen(ev(60, 20))                   # 30 mm right, 10 mm up
 check(abs(l.x1 - 30.0) < 1e-9 and abs(l.y1) < 1e-9, "Ortho: nur die staerkere Achse")
+
+# an off-grid symbol lands on the grid when dragged; lines dragged with it keep their distance to it
+def ziehe(a, objekte, gegriffen, x, y):
+    a.auswahl = list(objekte)
+    a._move_drag = {"objekte": list(objekte), "start_px": (0, 0), "start_mm": (0.0, 0.0), "dx": 0.0, "dy": 0.0,
+                    "aktiv": False, "abwaehlen": None, "gegriffen": gegriffen}
+    a._move_ziehen(ev(x, y))
+    a._move_loslassen()
+
+e = neu(); m = BlockReferenz(44.0, 65.0, "Motor", []); l = linie()
+ziehe(e, [l, m], m, 10, 0)                   # 5 mm right
+check((m.x, m.y) == (50.0, 65.0), "Symbol neben dem Raster rastet beim Ziehen ein")
+check(abs(l.x1 - 6.0) < 1e-9 and abs(l.y1) < 1e-9, "die Auswahl bleibt zueinander gleich")
+e2 = neu(); m = BlockReferenz(44.0, 65.0, "Motor", [])
+ziehe(e2, [m], m, 6, 0)                      # a small drag of 3 mm
+check((m.x, m.y) == (45.0, 65.0), "schon ein kleiner Zug bringt das Symbol aufs Raster")
+e3 = neu(); e3.ortho.set(True); m = BlockReferenz(44.0, 64.0, "Motor", [])
+ziehe(e3, [m], m, 10, 0)
+check((m.x, m.y) == (50.0, 64.0), "Ortho: die gesperrte Achse bleibt, wie sie ist")
+e4 = neu(snap=False); m = BlockReferenz(44.0, 65.0, "Motor", [])
+ziehe(e4, [m], m, 10, 0)
+check((m.x, m.y) == (49.0, 65.0), "ohne Rasterfang wird nichts eingerastet")
 
 print("OK     test_ziehen - OK (%d Pruefungen)" % ok)

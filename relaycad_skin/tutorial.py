@@ -128,7 +128,8 @@ class Tutorial:
         liste = self._liste()
         leit = [e for e in liste if isinstance(e, Leitung)]
         ecken = [e for e in liste if isinstance(e, Verbindung) and not e.punkt and len(e.arme) == 2]
-        if not ecken:
+        abzweige = [e for e in liste if isinstance(e, Verbindung) and e.punkt and len(e.arme) == 3]
+        if not ecken and not abzweige:
             return len(leit)
         n = len(leit)
         eltern = list(range(n + len(ecken)))
@@ -151,6 +152,15 @@ class Tutorial:
             if ecke_idx:                       # only corners join pieces (two wires meeting at a pin stay two)
                 for k in knoten:
                     eltern[finde(k)] = finde(ecke_idx[0])
+        for v in abzweige:                             # a T-piece: two of its three pieces are one wire
+            punkte = [(v.x, v.y)] + [(x, y) for x, y, _d in v.anschluesse()]
+            hier = [i for i, l in enumerate(leit)
+                    if any(abs(x - px) < 1e-3 and abs(y - py) < 1e-3
+                           for x, y in ((l.x1, l.y1), (l.x2, l.y2)) for px, py in punkte)]
+            for i in hier[1:]:
+                if finde(i) != finde(hier[0]):
+                    eltern[finde(i)] = finde(hier[0])
+                    break
         return len({finde(i) for i in range(n)})
 
     def _wartet_auf(self, name):
