@@ -1240,20 +1240,24 @@ def l10(w):
             "Als Nächstes: den Motor selbst mit einem Thermistor-Relais schützen."), 11)
 
 
-# ================================================================== 10
-@lektion(11, ("motor protection", "Motorschutz"), ("motor protection with a thermistor relay",
-                                                    "Motorschutz mit Thermistor-Relais"))
+# ================================================================== 11
+@lektion(11, ("motor protection and sheets", "Motorschutz und Blätter"),
+         ("motor feeder, copy with base point, duplicate, rename and delete sheets",
+          "Motorabgang, Kopieren mit Basispunkt, Blätter duplizieren, umbenennen und löschen"))
 def l10(w):
     t = w.t
-    w.intro(("Lesson 11: motor protection", "Lektion 11: Motorschutz"),
-            ("The hydraulic pump has a motor protection breaker, a contactor and a PTC thermistor "
-             "in its windings, read by a thermistor relay. About ten minutes.",
-             "Die Hydraulikpumpe hat einen Motorschutzschalter, ein Schütz und einen PTC-Kaltleiter "
-             "in den Wicklungen, ausgelesen von einem Thermistor-Relais. Etwa zehn Minuten."))
+    w.intro(("Lesson 11: motor protection and sheets", "Lektion 11: Motorschutz und Blätter"),
+            ("The hydraulic pump gets a motor feeder and a thermistor relay. Electrically that is quick: "
+             "the lesson is about handling drawings. You copy a feeder with a base point, then duplicate, "
+             "rename and delete a sheet. About ten minutes.",
+             "Die Hydraulikpumpe bekommt einen Motorabgang und ein Thermistor-Relais. Elektrisch ist das "
+             "schnell erledigt: In der Lektion geht es um den Umgang mit Zeichnungen. Du kopierst einen "
+             "Abgang mit Basispunkt und duplizierst, benennst und löschst dann ein Blatt. Etwa zehn "
+             "Minuten."))
     w.projekt()
     w.blatt("Motor protection", "Motorschutz")
     w.blockleiste()
-    z = {"c0": None}
+    z = {"c0": None, "n0": 0, "orig": None, "kopie": None, "name0": ""}
     a = t.app
 
     def hat_wendestarter():
@@ -1269,15 +1273,15 @@ def l10(w):
           nur_wenn=lambda: not hat_wendestarter(),
           knoepfe=[(_x("Lesson 7: forward/reverse", "Lektion 7: Rechts/Links"), lambda: t.lektion_starten(7)),
                    (_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("Copy the feeder from lesson 7", "Den Abgang aus Lektion 7 kopieren"),
+    w.add(titel=_x("Copy the feeder with a base point", "Den Abgang mit Basispunkt kopieren"),
           text=_x("Click the sheet \"Forward/reverse\" in the sheet list. Drag a window from left to right "
-                  "around the breaker, the contactor K4 and the motor, and press Ctrl+C. Ctrl+Shift+C "
-                  "(copy with base point) lets you choose the point that will hang on the mouse when you "
-                  "paste; take the breaker's top pin.",
+                  "around the breaker, the contactor K4 and the motor, and press Ctrl+Shift+C (copy with "
+                  "base point). Then click the point that will hang on the mouse when you paste: take the "
+                  "breaker's top pin. Plain Ctrl+C copies too, but without that choice.",
                   "Klicke in der Blattliste auf das Blatt \"Rechts/Links\". Ziehe ein Fenster von links "
-                  "nach rechts um Schalter, Schütz K4 und Motor und drücke Strg+C. Mit Strg+Umschalt+C "
-                  "(Kopieren mit Basispunkt) wählst du den Punkt, an dem die Kopie beim Einfügen an der "
-                  "Maus hängt; nimm den oberen Anschluss des Schalters."),
+                  "nach rechts um Schalter, Schütz K4 und Motor und drücke Strg+Umschalt+C (Kopieren mit "
+                  "Basispunkt). Klicke dann den Punkt, an dem die Kopie beim Einfügen an der Maus hängt: "
+                  "nimm den oberen Anschluss des Schalters. Strg+C kopiert auch, aber ohne diese Wahl."),
           ziel=lambda: t._rect_baum(),
           nur_wenn=hat_wendestarter,
           vorher=lambda: z.update(c0=getattr(a, "_clipboard", None)),
@@ -1295,52 +1299,127 @@ def l10(w):
           nur_wenn=hat_wendestarter,
           fertig=lambda: len(_bloecke(t)) >= 3,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("Make the breaker a motor protection switch", "Den Schalter zum Motorschutzschalter machen"),
-          text=_x("A pump needs a breaker that follows its motor current. Double-click the breaker and "
-                  "set its type to 6-10 A: the setting range of a motor protection switch, adjusted to "
-                  "the motor's rated current. The parts list in lesson 20 will pick the type up.",
-                  "Eine Pumpe braucht einen Schalter, der ihrem Motorstrom folgt. Doppelklicke den "
-                  "Schalter und setze den Typ auf 6-10 A: den Einstellbereich eines "
-                  "Motorschutzschalters, angepasst an den Nennstrom des Motors. Die Stückliste in "
-                  "Lektion 20 übernimmt den Typ."),
-          dialog_text=_x("Set Type to 6-10 A, then press OK.", "Typ auf 6-10 A setzen, dann OK."),
-          fertig=lambda: any(wert(e, "TYP") == "6-10 A" for e in _bloecke(t)),
-          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     rel = G(REL, "Thermistor relay (PTC)", "F6", spalte=1, x=100.0, y=165.0)
     ptc = G(SENS, "PTC thermistor", "R1", spalte=2, x=140.0, y=165.0)
     kont = G(REL, "Thermistor relay contact", "F6", spalte=3, x=170.0, y=170.0)
     lamp = G(SPULE, "Indicator Lamp", "H2", "24 V", spalte=3)
     w.geraete([rel, ptc, kont, lamp], (30.0, 100.0, 140.0, 170.0), 170.0)
-    w.drahtschritt(("Wire the sensor", "Den Fühler anschließen"),
-                   ("The PTC thermistor sits in the motor windings and goes to the relay's T1 and T2. "
-                    "Click the Wire tool and join T1 to T1 and T2 to T2.",
-                    "Der PTC-Kaltleiter sitzt in den Motorwicklungen und geht an T1 und T2 des Relais. "
-                    "Klicke das Leitungs-Werkzeug und verbinde T1 mit T1 und T2 mit T2."),
-                   2, (rel.x, rel.y - 10, ptc.x + 4, ptc.y + 10), "leitung")
-    w.auswahl()
     w.info(("Two layers of protection", "Zwei Schutzebenen"),
-           ("The motor protection breaker reacts to current: overload and short circuit. The PTC reacts to "
-            "temperature: blocked cooling, high ambient heat or a long start. Its changeover contact "
-            "opens the contactor's control circuit and lights a fault lamp, or goes to a PLC input.",
-            "Der Motorschutzschalter reagiert auf Strom: Überlast und Kurzschluss. Der PTC reagiert auf "
-            "Temperatur: blockierte Kühlung, hohe Umgebungswärme oder ein langer Anlauf. Sein "
-            "Wechsler öffnet den Steuerkreis des Schützes und schaltet eine Störleuchte, oder geht an "
-            "einen SPS-Eingang."),
+           ("The breaker reacts to current, the PTC thermistor in the motor windings to temperature. Its "
+            "contact would stop the contactor and light the lamp. Wiring it is the Wire tool again, so "
+            "this lesson leaves it out.",
+            "Der Schalter reagiert auf Strom, der PTC-Kaltleiter in den Motorwicklungen auf Temperatur. "
+            "Sein Kontakt würde das Schütz stoppen und die Leuchte schalten. Das Anschließen ist wieder "
+            "das Leitungs-Werkzeug und bleibt in dieser Lektion weg."),
            ziel=lambda: t._rect_mm(*rel.rahmen(), pad=8))
+
+    # ---- the feature: duplicate, rename and delete a sheet
+    def blaetter():
+        p = projekt(t)
+        return [b for b in p.blaetter if not getattr(b, "bericht", False)] if p is not None else []
+
+    def aktives_blatt():
+        p = projekt(t)
+        if p is None or not (0 <= p.aktiv < len(p.blaetter)):
+            return None
+        return p.blaetter[p.aktiv]
+
+    def im_projekt(b):
+        return b is not None and any(x is b for x in blaetter())
+
+    def kopie_da():
+        b = aktives_blatt()
+        if b is None or z["orig"] is None or b is z["orig"] or len(blaetter()) != z["n0"] + 1:
+            return False
+        z["kopie"] = b
+        return True
+
+    w.info(("Sheets are the unit of a project", "Blätter sind die Einheit eines Projekts"),
+           ("A project is a set of sheets. {menu.projekt} has the commands to duplicate, rename and delete "
+            "them. You practise on a copy of this sheet, which you delete again at the end.",
+            "Ein Projekt ist eine Menge von Blättern. {menu.projekt} hat die Befehle, sie zu duplizieren, "
+            "umzubenennen und zu löschen. Du übst an einer Kopie dieses Blatts, die du am Ende wieder "
+            "löschst."),
+           ziel=lambda: t._rect_menue("menu.projekt"))
+    w.add(titel=_x("Duplicate the sheet", "Das Blatt duplizieren"),
+          text=_x("Open this lesson's sheet, then choose {menu.projekt} > {menu.projekt.blatt_duplizieren}. "
+                  "A dialog suggests a name for the copy. Press OK: the copy appears in the sheet list "
+                  "right after the original, and it opens at once.",
+                  "Öffne das Blatt dieser Lektion und wähle {menu.projekt} > "
+                  "{menu.projekt.blatt_duplizieren}. Ein Dialog schlägt einen Namen für die Kopie vor. "
+                  "Bestätige mit OK: Die Kopie erscheint in der Blattliste direkt hinter dem Original und "
+                  "wird gleich geöffnet."),
+          dialog_text=_x("Keep the suggested name or type another, then press OK.",
+                         "Behalte den vorgeschlagenen Namen oder tippe einen anderen und bestätige mit OK."),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          vorher=lambda: z.update(orig=aktives_blatt(), n0=len(blaetter()), kopie=None),
+          fertig=kopie_da,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Rename the copy", "Die Kopie umbenennen"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.blatt_umbenennen_f2} (or press F2). The dialog "
+                  "holds the sheet name and its further properties. Give the copy a new name, for example "
+                  "\"Spare pump\", and press OK. The sheet list shows the new name.",
+                  "Wähle {menu.projekt} > {menu.projekt.blatt_umbenennen_f2} (oder drücke F2). Der Dialog "
+                  "enthält den Blattnamen und weitere Eigenschaften. Gib der Kopie einen neuen Namen, "
+                  "zum Beispiel \"Reservepumpe\", und bestätige mit OK. Die Blattliste zeigt den neuen "
+                  "Namen."),
+          dialog_text=_x("Change the sheet name, then press OK.", "Ändere den Blattnamen und bestätige mit OK."),
+          nur_wenn=lambda: z["kopie"] is not None and im_projekt(z["kopie"]),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          vorher=lambda: z.update(name0=z["kopie"].name if z["kopie"] is not None else ""),
+          fertig=lambda: z["kopie"] is not None and z["kopie"].name != z["name0"],
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    def delete_hinweis():
+        k = z["kopie"]
+        if k is None or not im_projekt(k):
+            return ""
+        if aktives_blatt() is not k:
+            return _x("The copy is not the open sheet. Click it in the sheet list first: the command acts "
+                      "on the sheet that is selected there.",
+                      "Die Kopie ist nicht das geöffnete Blatt. Klicke sie zuerst in der Blattliste an: Der "
+                      "Befehl wirkt auf das Blatt, das dort ausgewählt ist.")
+        return ""
+
+    w.add(titel=_x("Delete the copy", "Die Kopie löschen"),
+          text=_x("The copy has the same device names as the original, so it is only for practice. With the "
+                  "copy open, choose {menu.projekt} > {menu.projekt.blatt_loeschen}. RelayCAD asks first and "
+                  "names the sheet: read the name, it must be the copy. Confirm with Yes.",
+                  "Die Kopie hat dieselben Gerätenamen wie das Original, sie ist also nur zum Üben. "
+                  "Wähle bei geöffneter Kopie {menu.projekt} > {menu.projekt.blatt_loeschen}. RelayCAD "
+                  "fragt vorher nach und nennt das Blatt: Lies den Namen, es muss die Kopie sein. "
+                  "Bestätige mit Ja."),
+          nur_wenn=lambda: z["kopie"] is not None and im_projekt(z["kopie"]),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          hinweis=delete_hinweis,
+          fertig=lambda: z["kopie"] is not None and not im_projekt(z["kopie"]),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.info(("Back on your sheet", "Zurück auf deinem Blatt"),
+           ("After a delete another sheet opens. Click the sheet of this lesson in the sheet list to carry on "
+            "with it.",
+            "Nach dem Löschen öffnet sich ein anderes Blatt. Klicke in der Blattliste das Blatt dieser "
+            "Lektion an, um damit weiterzumachen."),
+           ziel=lambda: t._rect_baum())
     w.ende(("Motor protection done", "Motorschutz fertig"),
-           ("Next: the PLC itself, with its power and I/O modules.",
-            "Als Nächstes: die SPS selbst, mit Spannungsversorgung und Ein-/Ausgangsmodulen."), 12)
+           ("Next: the PLC, and the view settings that change how the drawing looks on your screen.",
+            "Als Nächstes: die SPS, und die Ansichtseinstellungen, die ändern, wie die Zeichnung auf "
+            "deinem Bildschirm aussieht."), 12)
 
 
-# ================================================================== 11
-@lektion(12, ("PLC layout", "SPS-Aufbau"), ("PLC power and I/O layout", "SPS-Versorgung und E/A-Aufbau"))
+# ================================================================== 12
+@lektion(12, ("PLC layout and view", "SPS-Aufbau und Ansicht"),
+         ("PLC layout; line weights, colour scheme, reset view and zoom extents",
+          "SPS-Aufbau; Linienstärken, Farbschema, Ansicht zurücksetzen und Zoom Grenzen"))
 def l11(w):
     t = w.t
-    w.intro(("Lesson 12: PLC power and I/O layout", "Lektion 12: SPS-Versorgung und E/A-Aufbau"),
-            ("A PLC is a CPU plus modules: digital inputs, digital outputs, analog. You place them, give "
-             "channels their addresses and let RelayCAD write the PLC list. About ten minutes.",
-             "Eine SPS ist eine CPU plus Module: digitale Eingänge, digitale Ausgänge, analog. Du setzt "
-             "sie, gibst den Kanälen Adressen und lässt die SPS-Liste schreiben. Etwa zehn Minuten."))
+    a = t.app
+    w.intro(("Lesson 12: PLC layout and view settings", "Lektion 12: SPS-Aufbau und Ansichtseinstellungen"),
+            ("You place a PLC with its modules, then learn the settings that change how the drawing looks "
+             "on your screen: line weights, the colour scheme, reset view and zoom extents. About ten "
+             "minutes.",
+             "Du setzt eine SPS mit ihren Modulen und lernst dann die Einstellungen, die ändern, wie die "
+             "Zeichnung auf deinem Bildschirm aussieht: Linienstärken, Farbschema, Ansicht zurücksetzen "
+             "und Zoom Grenzen. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("PLC", "SPS")
     w.blockleiste()
@@ -1349,58 +1428,129 @@ def l11(w):
             G(SPS, "PLC DO 8", "A3", "DO 8", spalte=2, x=160.0, y=150.0),
             G(SPS, "PLC AI4", "A4", "AI 4", spalte=3, x=225.0, y=150.0)]
     w.geraete(mods, (40.0, 95.0, 160.0, 225.0), 150.0, draehte=False)
-    w.info(("Power and signals", "Spannung und Signale"),
-           ("The CPU's L1 and M take 24 V and 0 V from the supply of lesson 4. Each module has its own "
-            "power connection M (0 V) and its channels: I0.0 to I0.7 are inputs, Q0.0 to Q0.7 are "
-            "outputs, AI0 to AI3 are analog inputs. Draw each module once, then wire its channels.",
-            "L1 und M der CPU nehmen 24 V und 0 V von der Versorgung aus Lektion 4. Jedes Modul hat "
-            "einen eigenen Anschluss M (0 V) und seine Kanäle: I0.0 bis I0.7 sind Eingänge, Q0.0 bis "
-            "Q0.7 Ausgänge, AI0 bis AI3 analoge Eingänge. Zeichne jedes Modul einmal und verdrahte dann "
-            "seine Kanäle."),
-           ziel=lambda: t._rect_mm(*mods[0].rahmen(), pad=6))
     ch = [G(SPS, "PLC channel DI", "S11", spalte=0, x=60.0, y=80.0, felder={"SPS": "I0.0"}),
           G(SPS, "PLC channel DO", "K11", spalte=1, x=130.0, y=80.0, felder={"SPS": "Q0.0"})]
     w.geraete(ch, (60.0, 130.0), 80.0, draehte=False)
-    w.felder(ch[0], ["SPS"], ("Give the channel its address", "Dem Kanal seine Adresse geben"),
-             ("Double-click the input channel S11 and enter its address in the SPS field, for example "
-              "I0.0. The PLC list collects every channel and address.",
-              "Doppelklicke den Eingangskanal S11 und trage seine Adresse im Feld SPS ein, zum Beispiel "
-              "I0.0. Die SPS-Liste sammelt alle Kanäle und Adressen."))
-    w.bericht(["sps"], ("Write the PLC list", "Die SPS-Liste schreiben"))
-    w.add(titel=_x("Move an address block with Find and Replace", "Einen Adressblock mit Suchen und Ersetzen verschieben"),
-          text=_x("Your second input module will start at I1.0. Press Ctrl+F, find I0. and replace it with "
-                  "I1. on the channels of that module, then write the PLC list again: the addresses in "
-                  "the list follow the drawing.",
-                  "Dein zweites Eingangsmodul beginnt bei E1.0. Drücke Strg+F, suche I0. und ersetze es "
-                  "bei den Kanälen dieses Moduls durch I1., und schreibe die SPS-Liste dann neu: Die "
-                  "Adressen in der Liste folgen der Zeichnung."),
-          ziel=lambda: t._rect_menue("menu.bearbeiten"),
-          fertig=lambda: wert(ch[0].finden(t), "SPS").startswith("I1."),
+    w.info(("A PLC is a CPU plus modules", "Eine SPS ist eine CPU plus Module"),
+           ("The CPU takes 24 V from the supply of lesson 4, and the modules carry the channels: inputs "
+            "I0.0 and up, outputs Q0.0 and up. The two channel symbols below carry their address in the "
+            "SPS field. That is all the electrics you need here.",
+            "Die CPU nimmt 24 V von der Versorgung aus Lektion 4, und die Module tragen die Kanäle: "
+            "Eingänge ab I0.0, Ausgänge ab Q0.0. Die beiden Kanalsymbole unten tragen ihre Adresse im "
+            "Feld SPS. Mehr Elektrik brauchst du hier nicht."),
+           ziel=lambda: t._rect_mm(*mods[0].rahmen(), pad=6))
+
+    # ---- helpers that read real app state (safe where the app has no such attribute)
+    def lw_an():
+        try:
+            return bool(a.lw_anzeigen.get())
+        except Exception:
+            return True
+
+    def schema():
+        from relaycad.model.core import FARBSCHEMA
+        return FARBSCHEMA["aktuell"]
+
+    def ansicht():
+        try:
+            v = a.view
+            return (float(v["zoom"]), float(v["ox"]), float(v["oy"]))
+        except Exception:
+            return (0.0, 0.0, 0.0)
+
+    def ansicht_standard():
+        zoom, ox, _oy = ansicht()
+        return abs(zoom - 1.5) < 1e-9 and abs(ox - 100.0) < 1e-9
+
+    def anders_als(v0):
+        return any(abs(x - y) > 1e-6 for x, y in zip(ansicht(), v0))
+
+    z = {"schema0": "", "ansicht0": (0.0, 0.0, 0.0)}
+
+    # ---- the features: line weights, colour scheme, reset view, zoom extents
+    w.add(titel=_x("Switch line weights off", "Linienstärken ausschalten"),
+          text=_x("Every line has a weight (thickness), and the screen shows it. Choose {menu.format} > "
+                  "{menu.format.lst} to switch that off: all lines on the screen are then drawn equally "
+                  "thin. In the Classic interface style the same switch is the {sb.lst} button at the "
+                  "bottom of the window.",
+                  "Jede Linie hat eine Stärke, und der Bildschirm zeigt sie. Wähle {menu.format} > "
+                  "{menu.format.lst}, um das auszuschalten: Alle Linien erscheinen auf dem Bildschirm "
+                  "gleich dünn. Im klassischen Oberflächenstil ist derselbe Schalter der Knopf {sb.lst} "
+                  "unten im Fenster."),
+          ziel=lambda: t._rect_menue("menu.format"),
+          nur_wenn=lw_an,
+          fertig=lambda: not lw_an(),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("Check the project", "Das Projekt prüfen"),
-           ("Choose {menu.projekt} > {menu.projekt.pruefen}. For a PLC the check is how you find an "
-            "address used twice: two channels with the same address would drive one input from two "
-            "devices.",
-            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Bei einer SPS findest du so eine doppelt "
-            "vergebene Adresse: Zwei Kanäle mit derselben Adresse würden einen Eingang aus zwei Geräten "
-            "treiben."),
-           ziel=lambda: t._rect_menue(1))
-    w.ende(("The PLC is on the sheet", "Die SPS steht auf dem Blatt"),
-           ("Next: wiring digital inputs, the buttons and sensors.",
-            "Als Nächstes: digitale Eingänge verdrahten, Taster und Sensoren."), 13)
+    w.add(titel=_x("Switch them on again", "Wieder einschalten"),
+          text=_x("Switch {menu.format.lst} on again. Heavy lines such as a frame are thick again.",
+                  "Schalte {menu.format.lst} wieder ein. Kräftige Linien wie ein Rahmen sind wieder dick."),
+          ziel=lambda: t._rect_menue("menu.format"),
+          nur_wenn=lambda: not lw_an(),
+          fertig=lw_an,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Try another colour scheme", "Ein anderes Farbschema ausprobieren"),
+          text=_x("Choose {menu.einstellungen} > {menu.ansicht.farbschema} and pick a scheme other than the "
+                  "current one, for example {menu.farbschema.hell}. Menus, side bars and dialogs change "
+                  "colour at once; the drawing background does not. RelayCAD remembers the choice.",
+                  "Wähle {menu.einstellungen} > {menu.ansicht.farbschema} und nimm ein anderes Schema als "
+                  "das aktuelle, zum Beispiel {menu.farbschema.hell}. Menüs, Seitenleisten und Dialoge "
+                  "wechseln sofort die Farbe, der Zeichnungshintergrund nicht. RelayCAD merkt sich die "
+                  "Wahl."),
+          ziel=lambda: t._rect_menue("menu.einstellungen"),
+          vorher=lambda: z.update(schema0=schema()),
+          fertig=lambda: schema() != z["schema0"],
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("And back again", "Und wieder zurück"),
+          text=_x("Open {menu.einstellungen} > {menu.ansicht.farbschema} once more and pick the scheme you "
+                  "had before ({menu.farbschema.violett} unless you changed it).",
+                  "Öffne {menu.einstellungen} > {menu.ansicht.farbschema} noch einmal und nimm das Schema "
+                  "von vorher ({menu.farbschema.violett}, wenn du es nicht geändert hattest)."),
+          ziel=lambda: t._rect_menue("menu.einstellungen"),
+          nur_wenn=lambda: bool(z["schema0"]) and schema() != z["schema0"],
+          fertig=lambda: schema() == z["schema0"],
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Reset the view", "Die Ansicht zurücksetzen"),
+          text=_x("Zoom and pan the drawing any way you like with the mouse wheel and the middle button. "
+                  "Then choose {menu.ansicht} > {menu.ansicht.reset}: zoom and position return to the "
+                  "standard view.",
+                  "Zoome und verschiebe die Zeichnung beliebig mit Mausrad und mittlerer Taste. Wähle "
+                  "dann {menu.ansicht} > {menu.ansicht.reset}: Zoom und Lage kehren zur Standardansicht "
+                  "zurück."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          nur_wenn=lambda: not ansicht_standard(),
+          fertig=ansicht_standard,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Zoom to the extents", "Auf die Zeichnung zoomen"),
+          text=_x("Choose {menu.ansicht} > {menu.ansicht.zoom_grenzen}, or press G, or double-click the "
+                  "middle mouse button. The view jumps to fit everything on the sheet. This is the "
+                  "quickest way back when you are lost in a big drawing.",
+                  "Wähle {menu.ansicht} > {menu.ansicht.zoom_grenzen}, drücke G oder doppelklicke die "
+                  "mittlere Maustaste. Die Ansicht springt so, dass alles auf dem Blatt hineinpasst. Das "
+                  "ist der schnellste Weg zurück, wenn du dich in einer großen Zeichnung verlaufen hast."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          vorher=lambda: z.update(ansicht0=ansicht()),
+          fertig=lambda: anders_als(z["ansicht0"]),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.ende(("View settings done", "Ansichtseinstellungen fertig"),
+           ("Next: digital inputs and outputs, and the drawing shapes of the Insert menu.",
+            "Als Nächstes: digitale Ein- und Ausgänge, und die Zeichenformen des Menüs Einfügen."), 13)
 
 
-# ================================================================== 12
-@lektion(13, ("digital I/O", "Digitale E/A"), ("digital inputs and outputs", "Digitale Ein- und Ausgänge"))
+# ================================================================== 13
+@lektion(13, ("digital I/O and shapes", "Digitale E/A und Formen"),
+         ("digital I/O; line, polyline, ellipse, arc, undo and redo",
+          "Digitale E/A; Linie, Polylinie, Ellipse, Bogen, Rückgängig und Wiederholen"))
 def l12(w):
     t = w.t
-    w.intro(("Lesson 13: digital inputs and outputs", "Lektion 13: Digitale Ein- und Ausgänge"),
-            ("The PLC listens to buttons and sensors and switches relays, valves and lamps. You draw the "
-             "input side with its terminals, then the output side with a fuse per output and a diode "
-             "across each coil. About twenty-five minutes.",
-             "Die SPS hört auf Taster und Sensoren und schaltet Relais, Ventile und Leuchten. Du zeichnest "
-             "die Eingangsseite mit ihren Klemmen, dann die Ausgangsseite mit einer Sicherung je Ausgang "
-             "und einer Diode über jeder Spule. Etwa fünfundzwanzig Minuten."))
+    from relaycad.model.core import Bogen, Ellipse, Linie, Polylinie
+    w.intro(("Lesson 13: digital I/O and drawing shapes", "Lektion 13: Digitale E/A und Zeichenformen"),
+            ("You place the buttons and sensors of the input side and the fuses, coils and diode of the "
+             "output side, then mark up the sheet with the shapes of the Insert menu (line, polyline, "
+             "ellipse, arc) and take them back with undo and redo. About fifteen minutes.",
+             "Du setzt Taster und Sensoren der Eingangsseite und Sicherungen, Spulen und Diode der "
+             "Ausgangsseite und beschriftest das Blatt dann mit den Formen des Menüs Einfügen (Linie, "
+             "Polylinie, Ellipse, Bogen). Mit Rückgängig und Wiederholen nimmst du sie zurück und holst "
+             "sie wieder. Etwa fünfzehn Minuten."))
     w.projekt()
     w.blatt("Digital I/O", "Digitale E/A")
     w.blockleiste()
@@ -1410,46 +1560,84 @@ def l12(w):
            G(SENS, "Photoelectric sensor PNP", "B2", spalte=3, x=170.0, y=150.0),
            G(SENS, "Selector switch 3-position", "S14", spalte=4, x=215.0, y=150.0)]
     w.geraete(dev, (40.0, 80.0, 125.0, 170.0, 215.0), 150.0, draehte=False)
-    w.info(("Wiring a 3-wire sensor", "Einen 3-Draht-Sensor anschließen"),
-           ("A PNP sensor has three wires: BN (brown) to +24 V, BU (blue) to 0 V and BK (black) is the "
-            "signal that goes to a PLC input. A button or limit switch is just a contact between +24 V "
-            "and the input. Always use normally closed contacts for safety-relevant limits so a broken "
-            "wire is noticed.",
-            "Ein PNP-Sensor hat drei Adern: BN (braun) an +24 V, BU (blau) an 0 V und BK (schwarz) ist "
-            "das Signal, das an einen SPS-Eingang geht. Ein Taster oder Endschalter ist nur ein "
-            "Kontakt zwischen +24 V und dem Eingang. Nimm für sicherheitsrelevante Grenzen immer "
-            "Öffner, damit ein Drahtbruch auffällt."),
-           ziel=lambda: t._rect_mm(*dev[2].rahmen(), pad=8))
-    w.zaehlen(("Terminals for the field wiring", "Klemmen für die Feldverdrahtung"),
-              ("Field devices connect through terminals, not straight into the PLC. Choose "
-               "{menu.elektro} > {menu.elektro.klemme} and place three terminals under the sensors; give them the strip X2 and the "
-               "numbers 1, 2 and 3.",
-               "Feldgeräte gehen über Klemmen, nicht direkt in die SPS. Wähle {menu.elektro} > {menu.elektro.klemme} und setze "
-               "drei Klemmen unter die Sensoren; gib ihnen die Leiste X2 und die Nummern 1, 2 und 3."),
-              Klemme, 3, key="klemme",
-              dialog=("Enter the strip X2 and the number, then press OK.",
-                      "Trage die Leiste X2 und die Nummer ein und bestätige mit OK."))
-    w.info(("Now the outputs", "Jetzt die Ausgänge"),
-           ("The outputs sit to the right of the inputs. Inputs bring a signal in; outputs send power out, "
-            "and that power needs protecting.",
-            "Die Ausgänge stehen rechts neben den Eingängen. Eingänge bringen ein Signal herein; Ausgänge "
-            "schicken Leistung hinaus, und diese Leistung muss geschützt werden."),
-           ziel=lambda: t._rect_mm(250, 60 + w.dy, 420, 190 + w.dy, pad=6))
     a = [G(SCHUTZ, "Fuse 1-pole", "F7", "2 A"), G(SPULE, "Coil", "K12"), G(HALBL, "Diode", "V1")]
     b = [G(SCHUTZ, "Fuse 1-pole", "F8", "2 A", spalte=1), G(SPULE, "Soelnoid valve coil", "Y1", "24 V")]
     c = [G(SCHUTZ, "Fuse 1-pole", "F9", "1 A", spalte=2), G(SPULE, "Indicator Lamp", "H3", "24 V")]
     w.geraete(a + b + c, (260.0, 310.0, 360.0), 160.0)
-    w.info(("Why a diode", "Warum eine Diode"),
-           ("When a coil is switched off, it fires a voltage spike that can damage a PLC output. A "
-            "diode across the coil (cathode to +24 V) absorbs it. K12 is an interface relay: the PLC "
-            "output only drives this small coil, and its contacts then switch the heavier load, such as "
-            "a 230 V contactor. Y1 and H3 are driven directly because they draw little.",
-            "Beim Abschalten erzeugt eine Spule eine Spannungsspitze, die einen SPS-Ausgang zerstören "
-            "kann. Eine Diode parallel zur Spule (Kathode an +24 V) nimmt sie auf. K12 ist ein "
-            "Koppelrelais: Der SPS-Ausgang treibt nur diese kleine Spule, ihre Kontakte schalten dann "
-            "die schwerere Last, etwa ein 230-V-Schütz. Y1 und H3 werden direkt getrieben, weil sie "
-            "wenig ziehen."),
+    w.info(("Inputs left, outputs right", "Eingänge links, Ausgänge rechts"),
+           ("Sensors and buttons bring a signal in; each output sends power out through a fuse. The diode "
+            "across coil K12 absorbs the voltage spike when the coil switches off. That is the electrics "
+            "of this lesson; the rest is drawing.",
+            "Sensoren und Taster bringen ein Signal herein; jeder Ausgang schickt Leistung über eine "
+            "Sicherung hinaus. Die Diode über der Spule K12 nimmt die Spannungsspitze beim Abschalten auf. "
+            "Das ist die Elektrik dieser Lektion; der Rest ist Zeichnen."),
            ziel=lambda: t._rect_mm(*a[2].rahmen(), pad=8))
+
+    # ---- the features: the shapes of the Insert menu, then undo and redo
+    def anzahl_form(klasse):
+        return sum(1 for e in t._liste() if type(e) is klasse)
+
+    def formen():
+        return sum(anzahl_form(k) for k in (Linie, Polylinie, Ellipse, Bogen))
+
+    z = {}
+
+    def form(titel, text, klasse, ziel=None):
+        w.add(titel=_x(*titel), text=_x(*text),
+              ziel=ziel or (lambda: t._rect_menue("menu.einfuegen")),
+              vorher=lambda: z.update(**{klasse.__name__: anzahl_form(klasse)}),
+              fertig=lambda: anzahl_form(klasse) > z.get(klasse.__name__, 0),
+              knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    form(("Draw a line", "Eine Linie zeichnen"),
+         ("Choose {menu.einfuegen} > {menu.einfuegen.linie}, click a start point and then an end point: a "
+          "plain line, not a wire. Draw a divider between the input side on the left and the output "
+          "side on the right.",
+          "Wähle {menu.einfuegen} > {menu.einfuegen.linie}, klicke einen Anfangs- und dann einen "
+          "Endpunkt: eine einfache Linie, keine Leitung. Zeichne eine Trennlinie zwischen die "
+          "Eingangsseite links und die Ausgangsseite rechts."),
+         Linie, ziel=lambda: t._rect_mm(238, 40 + w.dy, 252, 200 + w.dy, pad=4))
+    form(("Draw a polyline", "Eine Polylinie zeichnen"),
+         ("Choose {menu.einfuegen} > {menu.einfuegen.polylinie} and click the corners of an outline around "
+          "the three output columns. Finish with a right-click (or Enter). All segments are one object "
+          "that you can select in one click.",
+          "Wähle {menu.einfuegen} > {menu.einfuegen.polylinie} und klicke die Ecken eines Umrisses um die "
+          "drei Ausgangsspalten. Beende mit einem Rechtsklick (oder Enter). Alle Teilstücke sind ein "
+          "Objekt, das du mit einem Klick wählst."),
+         Polylinie, ziel=lambda: t._rect_mm(255, 40 + w.dy, 420, 200 + w.dy, pad=4))
+    form(("Draw an ellipse", "Eine Ellipse zeichnen"),
+         ("Choose {menu.einfuegen} > {menu.einfuegen.ellipse}. Click the centre, then the end of the first "
+          "axis, then a point for the length of the second semi-axis. Put it around the diode V1.",
+          "Wähle {menu.einfuegen} > {menu.einfuegen.ellipse}. Klicke den Mittelpunkt, dann das Ende der "
+          "ersten Achse und dann einen Punkt für die Länge der zweiten Halbachse. Lege sie um die Diode "
+          "V1."),
+         Ellipse, ziel=lambda: t._rect_mm(*a[2].rahmen(), pad=10))
+    form(("Draw an arc", "Einen Bogen zeichnen"),
+         ("Choose {menu.einfuegen} > {menu.einfuegen.bogen} and click three points. The status line at the "
+          "bottom tells you what each click means. Draw it anywhere free, for example as a curved "
+          "arrow above the sensors.",
+          "Wähle {menu.einfuegen} > {menu.einfuegen.bogen} und klicke drei Punkte. Die Statuszeile unten "
+          "sagt dir, was jeder Klick bedeutet. Zeichne ihn an eine freie Stelle, zum Beispiel als "
+          "gebogenen Pfeil über den Sensoren."),
+         Bogen)
+    w.add(titel=_x("Take the last shape back", "Die letzte Form zurücknehmen"),
+          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.undo}, or press Ctrl+Z. The arc disappears. "
+                  "Every drawing step has its own undo step.",
+                  "Wähle {menu.bearbeiten} > {menu.bearbeiten.undo} oder drücke Strg+Z. Der Bogen "
+                  "verschwindet. Jeder Zeichenschritt hat seinen eigenen Rückgängig-Schritt."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          vorher=lambda: z.update(n_undo=formen()),
+          fertig=lambda: formen() < z.get("n_undo", 0),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("And bring it back", "Und wieder zurückholen"),
+          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.redo}, or press Ctrl+Y. The arc is back.",
+                  "Wähle {menu.bearbeiten} > {menu.bearbeiten.redo} oder drücke Strg+Y. Der Bogen ist "
+                  "wieder da."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          nur_wenn=lambda: z.get("n_undo") is not None and formen() < z["n_undo"],
+          vorher=lambda: z.update(n_redo=formen()),
+          fertig=lambda: formen() > z.get("n_redo", 0),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.ende(("Outputs drawn", "Ausgänge gezeichnet"),
            ("Next: analog signals, 4-20 mA and 0-10 V.",
             "Als Nächstes: analoge Signale, 4-20 mA und 0-10 V."), 14)
