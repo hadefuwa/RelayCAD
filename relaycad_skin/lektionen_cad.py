@@ -325,153 +325,592 @@ def l24(w):
 
 
 # ================================================================== 25
-@lektion(26, ("function texts and PE", "Funktionstexte und PE"), ("function texts, bridges and PE nets",
-                                                                  "Funktionstexte, Brücken und PE-Netze"))
+@lektion(26, ("function texts, free wires and PE", "Funktionstexte, freie Leitungen und PE"),
+         ("function texts, terminals, free wires and PE",
+          "Funktionstexte, Klemmen, freie Leitungen und PE"))
 def l25(w):
     t = w.t
-    w.intro(("Lesson 26: function texts, bridges and PE", "Lektion 26: Funktionstexte, Brücken und PE"),
-            ("Three small things that make a drawing read well: a text that says what a group of devices "
-             "does, terminals joined by bridges, and protective earth drawn dashed. About ten minutes.",
-             "Drei Kleinigkeiten, die eine Zeichnung lesbar machen: ein Text, der sagt, was eine "
-             "Gerätegruppe tut, durch Brücken verbundene Klemmen und gestrichelt gezeichneter "
-             "Schutzleiter. Etwa zehn Minuten."))
+    a = t.app
+    dy = w.dy
+    w.intro(("Lesson 26: function texts, free wires and PE",
+             "Lektion 26: Funktionstexte, freie Leitungen und PE"),
+            ("Five small tools that make a drawing read well: a function text, terminal bridges, "
+             "protective earth drawn dashed, free wires and the little jumps where wires cross. Every "
+             "step checks what you drew. About fifteen minutes.",
+             "Fünf kleine Werkzeuge, die eine Zeichnung lesbar machen: ein Funktionstext, "
+             "Klemmenbrücken, gestrichelt gezeichneter Schutzleiter, freie Leitungen und die kleinen "
+             "Sprünge, wo sich Leitungen kreuzen. Jeder Schritt prüft, was du gezeichnet hast. Etwa "
+             "fünfzehn Minuten."))
     w.projekt()
     w.blatt("Texts, bridges and PE", "Texte, Brücken und PE")
-    _zeichnen(w, ("A function text", "Ein Funktionstext"),
-              ("Type FTEXT in the command line (or use the Function text tool) and click above a group of "
-               "devices; write what they do, for example \"Conveyor motor\". It goes on layer F-Text. "
-               "Every device and terminal to the right of the insertion point, on the same sheet, takes "
-               "it as its Function in the device list and terminal plan. The nearest text wins.",
-               "Tippe FTEXT in die Befehlszeile (oder nimm das Werkzeug Funktionstext) und klicke über "
-               "eine Gerätegruppe; schreibe, was sie tut, zum Beispiel \"Förderermotor\". Er liegt auf "
-               "Ebene F-Text. Jedes Gerät und jede Klemme rechts vom Einfügepunkt auf demselben Blatt "
-               "übernimmt ihn als Funktion in Geräteliste und Klemmenplan. Der nächste Text gewinnt."),
-              (Text,), ziel=lambda: t._rect(t.app.frame_eingabe))
-    _tun(w, ("Terminal bridges", "Klemmenbrücken"),
-         ("Place three terminals in a row ({menu.elektro} > {menu.elektro.klemme}), strip X3, numbers 1 "
-          "to 3, and wire two of them together on the top side. In the terminal plan, terminals of one "
-          "strip that you wired together count as a bridge: the Bridge column shows a line with dots "
-          "at the joined terminals.",
-          "Setze drei Klemmen in eine Reihe ({menu.elektro} > {menu.elektro.klemme}), Leiste X3, "
-          "Nummern 1 bis 3, und verbinde zwei davon oben miteinander. Im Klemmenplan zählen Klemmen "
-          "einer Leiste, die du zusammenverdrahtet hast, als Brücke: Die Spalte Brücke zeigt eine Linie "
-          "mit Punkten an den verbundenen Klemmen."),
-         ziel=lambda: t._rect_menue("menu.elektro"))
-    w.info(("Protective earth is dashed", "Schutzleiter ist gestrichelt"),
-           ("Label a pin, terminal number or cross-reference of a net PE (or PEN). RelayCAD then draws "
-            "every automatic wire of that net dashed for PE and dash-dot for PEN, with no setting to "
-            "change. Case does not matter. Terminals sitting on a potential rail show only the "
-            "potential's name in the terminal plan.",
-            "Beschrifte einen Anschluss, eine Klemmennummer oder einen Querverweis eines Netzes mit PE "
-            "(oder PEN). RelayCAD zeichnet dann jede automatische Leitung dieses Netzes gestrichelt für "
-            "PE und strichpunktiert für PEN, ohne dass du etwas einstellst. Groß- und Kleinschreibung "
-            "ist egal. Klemmen an einer Potentialschiene zeigen im Klemmenplan nur den Namen des "
-            "Potentials."))
+    w.reiter("elektro",
+             ("Click the {tb.ws.elektro} tab. The {menu.elektro} menu with every tool of this lesson "
+              "belongs to it.",
+              "Klicke den Reiter {tb.ws.elektro}. Das Menü {menu.elektro} mit allen Werkzeugen dieser "
+              "Lektion gehört dazu."))
+
+    def ansicht():
+        _k_ansicht(a, 20.0, 90.0 + dy, 200.0, 175.0 + dy)
+
+    # ---- 1 terminals
+    _k_zaehl(w, ("Place three terminals", "Drei Klemmen setzen"),
+             ("Choose {menu.elektro} > {menu.elektro.klemme} and click three times in a row inside the "
+              "marked area, 10 mm apart. In the dialog give the first terminal the strip X3 and the number "
+              "1; RelayCAD counts the number up for the next click. All three need the same strip, or "
+              "they cannot form a bridge later.",
+              "Wähle {menu.elektro} > {menu.elektro.klemme} und klicke dreimal nebeneinander in den "
+              "markierten Bereich, je 10 mm Abstand. Gib im Dialog der ersten Klemme die Leiste X3 und die "
+              "Nummer 1; RelayCAD zählt die Nummer für den nächsten Klick hoch. Alle drei brauchen "
+              "dieselbe Leiste, sonst bilden sie später keine Brücke."),
+             lambda: _k_n(t, Klemme), mehr=3, extra=ansicht,
+             ziel=lambda: t._rect_mm(35, 143 + dy, 65, 157 + dy, pad=6))
+
+    # ---- 2 function text
+    def mit_funktion():
+        return any(z.get("funktion") for z in _k_klemmenplan(t))
+
+    def hinweis_ftext():
+        n = sum(1 for e in t._liste() if isinstance(e, Text) and getattr(e, "layer", None) == FTEXT_LAYER)
+        if n and not mit_funktion():
+            return _x("The text is there, but no terminal takes it yet. A function text applies to what "
+                      "lies to its right (or directly under it), so click at or left of the first "
+                      "terminal.",
+                      "Der Text ist da, aber noch keine Klemme übernimmt ihn. Ein Funktionstext gilt für "
+                      "das, was rechts von ihm (oder direkt darunter) liegt; klicke also auf Höhe der "
+                      "ersten Klemme oder links davon.")
+        return ""
+
+    _k_pruef(w, ("A function text", "Ein Funktionstext"),
+             ("Choose {menu.elektro} > {menu.elektro.ftext}, click above the first terminal and write "
+              "what the group does, for example Conveyor. The text goes on its own layer F-Text. Every "
+              "device and terminal to its right on the same sheet takes it as its Function in the device "
+              "list and the terminal plan; the nearest text wins.",
+              "Wähle {menu.elektro} > {menu.elektro.ftext}, klicke über die erste Klemme und schreibe, "
+              "was die Gruppe tut, zum Beispiel Förderband. Der Text liegt auf der eigenen Ebene F-Text. "
+              "Jedes Gerät und jede Klemme rechts davon auf demselben Blatt übernimmt ihn als Funktion in "
+              "Geräteliste und Klemmenplan; der nächste Text gewinnt."),
+             mit_funktion, hinweis=hinweis_ftext,
+             ziel=lambda: t._rect_mm(28, 156 + dy, 70, 166 + dy, pad=4))
+
+    # ---- 3 bridge
+    def bruecke():
+        return any(z.get("_bruecke") for z in _k_klemmenplan(t))
+
+    _k_pruef(w, ("Join two terminals with a bridge", "Zwei Klemmen mit einer Brücke verbinden"),
+             ("Choose {menu.elektro} > {menu.elektro.leitung} and draw a wire from the top connection of "
+              "the first terminal to the top connection of the second. Terminals of one strip that you "
+              "wire together on the same side count as a bridge.",
+              "Wähle {menu.elektro} > {menu.elektro.leitung} und ziehe eine Leitung vom oberen Anschluss "
+              "der ersten Klemme zum oberen Anschluss der zweiten. Klemmen einer Leiste, die du auf "
+              "derselben Seite zusammenverdrahtest, zählen als Brücke."),
+             bruecke,
+             hinweis=lambda: (_x("No bridge found yet. Both ends must sit on terminals of the same strip, "
+                                 "on the same side (both top or both bottom).",
+                                 "Noch keine Brücke gefunden. Beide Enden müssen an Klemmen derselben "
+                                 "Leiste liegen, auf derselben Seite (beide oben oder beide unten).")
+                              if t._anzahl_leitungen() else ""),
+             ziel=lambda: t._rect_mm(35, 143 + dy, 65, 157 + dy, pad=6))
+    w.bericht(["klemmen"], ("See it in the terminal plan", "Im Klemmenplan ansehen"),
+              ("the Function column shows your text, the Bridge column a line with dots",
+               "die Spalte Funktion zeigt deinen Text, die Spalte Brücke eine Linie mit Punkten"))
+
+    # ---- 4 PE
+    def pe_strich():
+        return any(isinstance(e, Leitung) and e.auto and e.linientyp == PE_LINIENTYP for e in t._liste())
+
+    _k_pruef(w, ("Protective earth is dashed", "Schutzleiter ist gestrichelt"),
+             ("Place two more terminals one above the other, 15 mm apart, inside the marked area: strip X4, "
+              "the upper one with the number PE, the lower one with 1. Their connections line up, so the "
+              "wire between them appears by itself, and because the net carries the label PE it is "
+              "drawn dashed (PEN would be dash-dot). Case does not matter, and no setting is needed.",
+              "Setze zwei weitere Klemmen übereinander, 15 mm Abstand, in den markierten Bereich: Leiste "
+              "X4, die obere mit der Nummer PE, die untere mit 1. Ihre Anschlüsse fluchten, die Leitung "
+              "dazwischen entsteht also von selbst, und weil das Netz die Bezeichnung PE trägt, wird sie "
+              "gestrichelt gezeichnet (PEN wäre strichpunktiert). Groß- und Kleinschreibung ist egal, "
+              "eine Einstellung gibt es nicht."),
+             pe_strich,
+             ziel=lambda: t._rect_mm(94, 128 + dy, 106, 156 + dy, pad=4))
+
+    # ---- 5 free wires and wire jumps
+    def spruenge_an():
+        try:
+            return bool(a.spruenge_var.get())
+        except Exception:
+            return True
+
+    _k_pruef(w, ("Switch wire jumps on", "Leitungssprünge einschalten"),
+             ("Open the {menu.elektro} menu and tick {menu.elektro.spruenge}. With it on, a small arc is "
+              "drawn where two wires cross without being connected. The setting is remembered by the "
+              "program.",
+              "Öffne das Menü {menu.elektro} und hake {menu.elektro.spruenge} an. Eingeschaltet wird dort "
+              "ein kleiner Bogen gezeichnet, wo sich zwei Leitungen kreuzen, ohne verbunden zu sein. Das "
+              "Programm merkt sich die Einstellung."),
+             spruenge_an, nur_wenn=lambda: not spruenge_an(),
+             ziel=lambda: t._rect_menue("menu.elektro"))
+
+    def waagrecht():
+        return sum(1 for e in t._liste() if isinstance(e, Leitung) and not e.auto
+                   and abs(e.y1 - e.y2) < 0.01 and abs(e.x1 - e.x2) >= 15.0)
+
+    def senkrecht():
+        return sum(1 for e in t._liste() if isinstance(e, Leitung) and not e.auto
+                   and abs(e.x1 - e.x2) < 0.01 and abs(e.y1 - e.y2) >= 15.0)
+
+    z = {}
+    _k_pruef(w, ("Draw a free wire", "Eine freie Leitung zeichnen"),
+             ("Choose {menu.elektro} > {menu.elektro.leitung_frei}. Unlike the normal wire it needs no "
+              "connection points: click a start point and an end point on the grid, here a horizontal wire "
+              "of about 40 mm in the marked area, then press Esc to end the chain. Every click after the "
+              "first draws a straight wire from the previous point.",
+              "Wähle {menu.elektro} > {menu.elektro.leitung_frei}. Anders als die normale Leitung braucht "
+              "sie keine Anschlusspunkte: Klicke einen Start- und einen Endpunkt am Raster, hier eine "
+              "waagrechte Leitung von etwa 40 mm im markierten Bereich, und drücke dann Esc, um den "
+              "Linienzug zu beenden. Jeder Klick nach dem ersten zeichnet eine gerade Leitung vom "
+              "vorigen Punkt."),
+             lambda: waagrecht() > z.get("h", 0), vorher=lambda: z.update(h=waagrecht(), v=senkrecht()),
+             ziel=lambda: t._rect_mm(148, 105 + dy, 192, 115 + dy, pad=4))
+
+    def sprung():
+        return any(isinstance(e, Leitung) and e.spruenge for e in t._liste())
+
+    _k_pruef(w, ("Cross it: a wire jump appears", "Kreuzen: ein Leitungssprung entsteht"),
+             ("Draw a second free wire straight across the first one, from below to above, so that the "
+              "two cross in the middle and neither ends on the other. Where they cross without a "
+              "junction dot, the horizontal wire gets a small arc: they are not connected. A junction dot "
+              "at a crossing would mean connected.",
+              "Zeichne eine zweite freie Leitung quer über die erste, von unten nach oben, sodass sich "
+              "beide in der Mitte kreuzen und keine auf der anderen endet. Wo sie sich ohne "
+              "Verbindungspunkt kreuzen, bekommt die waagrechte Leitung einen kleinen Bogen: Sie sind "
+              "nicht verbunden. Ein Punkt an der Kreuzung bedeutete verbunden."),
+             sprung,
+             hinweis=lambda: (_x("The second wire is there, but no arc yet. It has to cross the first wire "
+                                 "inside its length, not touch its end.",
+                                 "Die zweite Leitung ist da, aber noch kein Bogen. Sie muss die erste "
+                                 "innerhalb ihrer Länge kreuzen, nicht an ihrem Ende berühren.")
+                              if senkrecht() > z.get("v", 0) else ""),
+             ziel=lambda: t._rect_mm(160, 92 + dy, 180, 128 + dy, pad=4))
+    _k_pruef(w, ("Switch the jumps off", "Die Sprünge ausschalten"),
+             ("Untick {menu.elektro.spruenge} in the {menu.elektro} menu. The arc disappears and the two "
+              "wires simply cross, as in drawings that avoid jumps.",
+              "Nimm den Haken bei {menu.elektro.spruenge} im Menü {menu.elektro} weg. Der Bogen "
+              "verschwindet, die beiden Leitungen kreuzen sich einfach, wie in Zeichnungen ohne "
+              "Sprünge."),
+             lambda: not spruenge_an(), ziel=lambda: t._rect_menue("menu.elektro"))
+    _k_pruef(w, ("Switch them back on", "Wieder einschalten"),
+             ("Tick {menu.elektro.spruenge} again. The jumps are the default and make a crowded sheet "
+              "easier to read.",
+              "Hake {menu.elektro.spruenge} wieder an. Die Sprünge sind die Voreinstellung und machen "
+              "ein volles Blatt leichter lesbar."),
+             spruenge_an, ziel=lambda: t._rect_menue("menu.elektro"))
     w.ende(("Small things, big difference", "Kleinigkeiten, große Wirkung"),
            ("Next: moving drawings in and out of RelayCAD.",
             "Als Nächstes: Zeichnungen in RelayCAD hinein- und herausbringen."), 27)
 
 
 # ================================================================== 26
-@lektion(27, ("import and export", "Import und Export"), ("import, export and backups",
-                                                          "Import, Export und Sicherungen"))
+@lektion(27, ("import and export", "Import und Export"), ("files, import, export and backups",
+                                                          "Dateien, Import, Export und Sicherungen"))
 def l26(w):
     t = w.t
-    w.intro(("Lesson 27: import and export", "Lektion 27: Import und Export"),
-            ("Customers send DXF and PDF files and want DWG back. You bring a foreign drawing in, take "
-             "the whole project out as one file, and set up autosave and backups so work is not lost. "
-             "About ten minutes.",
-             "Kunden schicken DXF- und PDF-Dateien und wollen DWG zurück. Du holst eine fremde Zeichnung "
-             "herein, gibst das ganze Projekt als eine Datei heraus und richtest automatisches Speichern "
-             "und Sicherungen ein, damit nichts verloren geht. Etwa zehn Minuten."))
+    a = t.app
+    w.intro(("Lesson 27: files, import and export", "Lektion 27: Dateien, Import und Export"),
+            ("Every item of the File menu in one go: export the project, open a new drawing, import and "
+             "export DXF, save with a backup, set autosave, print, close a tab and open the file again. "
+             "Every step checks the result. About fifteen minutes.",
+             "Jeder Eintrag des Datei-Menüs in einem Zug: das Projekt exportieren, eine neue Zeichnung "
+             "öffnen, DXF importieren und exportieren, mit Sicherung speichern, Autosave einstellen, "
+             "drucken, einen Reiter schließen und die Datei wieder öffnen. Jeder Schritt prüft das "
+             "Ergebnis. Etwa fünfzehn Minuten."))
     w.projekt()
     w.blatt("Import and export", "Import und Export")
-    _tun(w, ("Import a drawing", "Eine Zeichnung importieren"),
-         ("Choose File > Import ({menu.datei.import}) and pick a DXF, DWG, PDF or image. The program "
-          "recognises the format by the extension. A PDF is read as vector lines, one page at a time; "
-          "enter a scale factor (1 is paper size, 50 for a 1:50 plot). An image (PNG, JPG, BMP, GIF, "
-          "TIFF) is stored inside the drawing, so the original file is not needed afterwards.",
-          "Wähle Datei > Import ({menu.datei.import}) und wähle eine DXF-, DWG-, PDF- oder "
-          "Bilddatei. Das Programm erkennt das Format an der Endung. Ein PDF wird als Vektorlinien "
-          "gelesen, eine Seite nach der anderen; gib einen Maßstabsfaktor ein (1 ist Papiergröße, 50 für "
-          "einen Plot 1:50). Ein Bild (PNG, JPG, BMP, GIF, TIFF) wird in der Zeichnung gespeichert, die "
-          "Originaldatei wird danach nicht mehr gebraucht."),
-         ziel=lambda: t._rect_menue("menu.datei"))
-    _tun(w, ("Export a drawing or the whole project", "Eine Zeichnung oder das ganze Projekt exportieren"),
-         ("File > Export ({menu.datei.export}) writes the open drawing as DXF or DWG: from the model "
-          "area the model, from a layout the sheet with frame and viewports. {menu.datei.export_projekt} "
-          "puts every sheet side by side in one file, four per row, as printing would show them. "
-          "Project > Print project makes one PDF; layers become PDF layers.",
-          "Datei > Export ({menu.datei.export}) schreibt die offene Zeichnung als DXF oder DWG: "
-          "aus dem Modellbereich das Modell, aus einem Layout das Blatt mit Rahmen und Ansichtsfenstern. "
-          "{menu.datei.export_projekt} legt jedes Blatt nebeneinander in eine Datei, vier je Reihe, "
-          "wie der Druck sie zeigt. Projekt > Projekt drucken erzeugt ein PDF; Ebenen werden zu "
-          "PDF-Ebenen."),
-         ziel=lambda: t._rect_menue("menu.datei"))
-    _tun(w, ("Autosave and backups", "Automatisches Speichern und Sicherungen"),
-         ("Choose {menu.datei.autosave} and set an interval. {menu.datei.bak} (on by default) keeps the "
-          "previous version next to the file as filename.bak whenever you save: one generation. To get "
-          "it back, copy the .bak file and remove the .bak from its name.",
-          "Wähle {menu.datei.autosave} und stelle ein Intervall ein. {menu.datei.bak} (standardmäßig "
-          "an) behält beim Speichern die vorige Fassung neben der Datei als Dateiname.bak: eine "
-          "Generation. Um sie zurückzuholen, kopiere die .bak-Datei und entferne das .bak aus dem "
-          "Namen."),
-         ziel=lambda: t._rect_menue("menu.datei"))
+    z = {}
+
+    def docs():
+        return len(getattr(a, "_dokumente", ()))
+
+    def pfad():
+        p = getattr(a, "_datei_pfad", None)
+        return os.path.abspath(p) if p else None
+
+    # ---- 1 export the whole project
+    def projekt_export():
+        p = a.projekt
+        if p is None:
+            return False
+        try:
+            return any(f.lower().endswith((".dxf", ".dwg")) and
+                       os.path.getmtime(os.path.join(p.ordner, f)) >= z.get("t0", 0.0)
+                       for f in os.listdir(p.ordner))
+        except OSError:
+            return False
+
+    _k_pruef(w, ("Export the whole project", "Das ganze Projekt exportieren"),
+             ("While your project is open, choose {menu.projekt} > {menu.datei.export_projekt}. It puts "
+              "every sheet side by side in one DXF or DWG file, four per row, as printing would show them. "
+              "Keep the suggested folder (the project folder) and name, and pick DXF as the file type. "
+              "Checked: a new DXF or DWG file in the project folder.",
+              "Wähle bei geöffnetem Projekt {menu.projekt} > {menu.datei.export_projekt}. Es legt jedes "
+              "Blatt nebeneinander in eine DXF- oder DWG-Datei, vier je Reihe, wie der Druck sie zeigt. "
+              "Behalte den vorgeschlagenen Ordner (den Projektordner) und Namen und wähle DXF als "
+              "Dateityp. Geprüft wird: eine neue DXF- oder DWG-Datei im Projektordner."),
+             projekt_export, vorher=lambda: z.update(t0=time.time()),
+             ziel=lambda: t._rect_menue("menu.projekt"))
+
+    # ---- 2 File > New
+    _k_pruef(w, ("New: a second drawing", "Neu: eine zweite Zeichnung"),
+             ("Choose {menu.datei} > {menu.datei.neu}. Your project stays open in its own tab and an empty "
+              "single drawing opens in a new tab beside it; a tab bar appears above the drawing.",
+              "Wähle {menu.datei} > {menu.datei.neu}. Dein Projekt bleibt in seinem Reiter offen und eine "
+              "leere Einzelzeichnung öffnet sich in einem neuen Reiter daneben; über der Zeichnung "
+              "erscheint eine Reiterleiste."),
+             lambda: docs() > z.get("d0", 0) and a.projekt is None,
+             vorher=lambda: z.update(d0=docs()), ziel=lambda: t._rect_menue("menu.datei"))
+    _k_zaehl(w, ("Draw something to export", "Etwas zum Exportieren zeichnen"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.rechteck} and draw a rectangle.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.rechteck} und zeichne ein Rechteck."),
+             lambda: _k_n(t, Rechteck), ziel=lambda: t._rect_menue("menu.einfuegen"))
+
+    # ---- 3 export and import a DXF
+    def exportiert():
+        p = getattr(a, "_export_ziel", None)
+        try:
+            return bool(p) and os.path.isfile(p) and os.path.getmtime(p) >= z.get("t1", 0.0)
+        except OSError:
+            return False
+
+    _k_pruef(w, ("Export the drawing", "Die Zeichnung exportieren"),
+             ("Choose {menu.datei} > {menu.datei.export}. It writes the open drawing as DXF or DWG: from "
+              "the model area the model, from a layout the sheet with frame and viewports. Pick the type "
+              "DXF, a name and a folder you can find again.",
+              "Wähle {menu.datei} > {menu.datei.export}. Es schreibt die offene Zeichnung als DXF oder "
+              "DWG: aus dem Modellbereich das Modell, aus einem Layout das Blatt mit Rahmen und "
+              "Ansichtsfenstern. Wähle den Typ DXF, einen Namen und einen Ordner, den du wiederfindest."),
+             exportiert, vorher=lambda: z.update(t1=time.time()), ziel=lambda: t._rect_menue("menu.datei"))
+    _k_pruef(w, ("Import it again", "Wieder importieren"),
+             ("Choose {menu.datei} > {menu.datei.import} and pick the DXF you just wrote. DXF, DWG, PDF and "
+              "images are recognised by the extension. The drawing is not empty, so RelayCAD asks how to "
+              "open the file: choose {dlg.importziel.einfuegen}. (A PDF is read as vector lines, one page "
+              "at a time, with a scale factor where 1 is paper size; an image is stored inside the "
+              "drawing.)",
+              "Wähle {menu.datei} > {menu.datei.import} und wähle das eben geschriebene DXF. DXF, DWG, "
+              "PDF und Bilder erkennt das Programm an der Endung. Die Zeichnung ist nicht leer, daher "
+              "fragt RelayCAD, wie die Datei geöffnet werden soll: Wähle {dlg.importziel.einfuegen}. (Ein "
+              "PDF wird als Vektorlinien gelesen, eine Seite nach der anderen, mit einem "
+              "Maßstabsfaktor, wobei 1 Papiergröße ist; ein Bild wird in der Zeichnung gespeichert.)"),
+             lambda: len(t._liste()) > z.get("e0", 0) or docs() > z.get("d1", 0),
+             vorher=lambda: z.update(e0=len(t._liste()), d1=docs()), ziel=lambda: t._rect_menue("menu.datei"))
+
+    # ---- 4 save as, keep backup, save
+    _k_pruef(w, ("Keep a backup file", "Eine Sicherungsdatei behalten"),
+             ("Make sure {menu.datei.bak} in the File menu is ticked. It is on by default; every save then "
+              "keeps the previous version next to the file as filename.bak.",
+              "Stelle sicher, dass {menu.datei.bak} im Datei-Menü angehakt ist. Es ist standardmäßig an; "
+              "jedes Speichern behält dann die vorige Fassung neben der Datei als Dateiname.bak."),
+             lambda: bool(a.bak_var.get()), nur_wenn=lambda: not a.bak_var.get(),
+             ziel=lambda: t._rect_menue("menu.datei"))
+
+    def gespeichert():
+        p = pfad()
+        if p and os.path.isfile(p) and a.projekt is None:
+            z["datei"] = p
+            return True
+        return False
+
+    _k_pruef(w, ("Save as", "Speichern unter"),
+             ("Choose {menu.datei} > {menu.datei.speichern_unter} and save the drawing as a RelayCAD file "
+              "(.cadjson) in a folder you can find again. A project saves its sheets itself, which is why "
+              "this works in the new single drawing.",
+              "Wähle {menu.datei} > {menu.datei.speichern_unter} und speichere die Zeichnung als "
+              "RelayCAD-Datei (.cadjson) in einem Ordner, den du wiederfindest. Ein Projekt speichert "
+              "seine Blätter selbst, deshalb geht das in der neuen Einzelzeichnung."),
+             gespeichert, ziel=lambda: t._rect_menue("menu.datei"))
+    _k_zaehl(w, ("Change the drawing", "Die Zeichnung ändern"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.kreis} and draw a circle. The drawing now has "
+              "unsaved changes.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.kreis} und zeichne einen Kreis. Die Zeichnung hat "
+              "jetzt ungespeicherte Änderungen."),
+             lambda: _k_n(t, Kreis), ziel=lambda: t._rect_menue("menu.einfuegen"))
+
+    def mit_bak():
+        p = pfad()
+        try:
+            return bool(p) and (not a._dirty) and os.path.getmtime(p + ".bak") >= z.get("t2", 0.0)
+        except OSError:
+            return False
+
+    _k_pruef(w, ("Save: the backup appears", "Speichern: die Sicherung entsteht"),
+             ("Choose {menu.datei} > {menu.datei.speichern}. The file is written and the previous "
+              "version is kept next to it as filename.bak, one generation. To get it back, copy the .bak "
+              "file and remove the .bak from its name. Checked: a fresh .bak next to the file and no "
+              "unsaved changes.",
+              "Wähle {menu.datei} > {menu.datei.speichern}. Die Datei wird geschrieben und die vorige "
+              "Fassung bleibt daneben als Dateiname.bak erhalten, eine Generation. Um sie zurückzuholen, "
+              "kopiere die .bak-Datei und entferne das .bak aus dem Namen. Geprüft wird: eine frische "
+              ".bak neben der Datei und keine ungespeicherten Änderungen."),
+             mit_bak, vorher=lambda: z.update(t2=time.time()), ziel=lambda: t._rect_menue("menu.datei"))
+
+    # ---- 5 autosave
+    def autosave_min():
+        try:
+            from relaycad.common.config import lade_konfiguration
+            return lade_konfiguration().get("autosave_min")
+        except Exception:
+            return None
+
+    _k_pruef(w, ("Set the autosave interval", "Das Autosave-Intervall einstellen"),
+             ("Choose {menu.datei} > {menu.datei.autosave} and enter a number of minutes different from the "
+              "one shown (0 switches it off). Every 30 seconds RelayCAD checks for unsaved changes and, "
+              "once the interval has passed, writes a copy into its own folder, never over your file. After "
+              "a crash it offers that copy at the next start.",
+              "Wähle {menu.datei} > {menu.datei.autosave} und gib eine Minutenzahl ein, die sich von der "
+              "angezeigten unterscheidet (0 schaltet es aus). Alle 30 Sekunden prüft RelayCAD auf "
+              "ungespeicherte Änderungen und schreibt nach Ablauf des Intervalls eine Kopie in seinen "
+              "eigenen Ordner, nie über deine Datei. Nach einem Absturz bietet es diese Kopie beim "
+              "nächsten Start an."),
+             lambda: autosave_min() != z.get("a0"), vorher=lambda: z.update(a0=autosave_min()),
+             ziel=lambda: t._rect_menue("menu.datei"))
+
+    # ---- 6 print
+    def pdf_neu():
+        try:
+            return any(os.path.getmtime(f) >= z.get("t3", 0.0)
+                       for f in glob.glob(os.path.join(tempfile.gettempdir(), "relaycad_*.pdf")))
+        except OSError:
+            return False
+
+    _k_pruef(w, ("Print or preview", "Drucken oder Vorschau"),
+             ("Choose {menu.datei} > {menu.datei.drucken}. The window asks what to print (the model or "
+              "a layout), the paper format, black and white or colour, and whether to add a frame. Then "
+              "{dlg.druck.pdf} writes a PDF, {dlg.druck.drucken} sends it to the printer, and "
+              "{dlg.druck.vorschau} opens it in your PDF viewer. Press {dlg.druck.vorschau}. Checked: a "
+              "new preview PDF in the temporary folder.",
+              "Wähle {menu.datei} > {menu.datei.drucken}. Das Fenster fragt, was gedruckt wird (das Modell "
+              "oder ein Layout), das Papierformat, Schwarzweiß oder Farbe und ob ein Rahmen dazukommt. "
+              "Dann schreibt {dlg.druck.pdf} ein PDF, {dlg.druck.drucken} schickt es an den Drucker und "
+              "{dlg.druck.vorschau} öffnet es in deinem PDF-Programm. Drücke {dlg.druck.vorschau}. "
+              "Geprüft wird: ein neues Vorschau-PDF im temporären Ordner."),
+             pdf_neu, vorher=lambda: z.update(t3=time.time()), ziel=lambda: t._rect_menue("menu.datei"))
+
+    # ---- 7 close the tab, open the file again
+    _k_pruef(w, ("Close the tab", "Den Reiter schließen"),
+             ("Choose {menu.datei} > {menu.datei.tab_schliessen}. The drawing is saved, so nothing is "
+              "asked. Your project's tab comes to the front again.",
+              "Wähle {menu.datei} > {menu.datei.tab_schliessen}. Die Zeichnung ist gespeichert, es wird "
+              "also nichts gefragt. Der Reiter deines Projekts kommt wieder nach vorn."),
+             lambda: docs() < z.get("d2", 99), vorher=lambda: z.update(d2=docs()),
+             ziel=lambda: t._rect_menue("menu.datei"))
+    _k_pruef(w, ("Open the file again", "Die Datei wieder öffnen"),
+             ("Choose {menu.datei} > {menu.datei.oeffnen} and pick the file you saved. It opens in a "
+              "tab of its own, with your rectangle and circle.",
+              "Wähle {menu.datei} > {menu.datei.oeffnen} und wähle die Datei, die du gespeichert hast. "
+              "Sie öffnet sich in einem eigenen Reiter, mit Rechteck und Kreis."),
+             lambda: bool(z.get("datei")) and pfad() == z["datei"], ziel=lambda: t._rect_menue("menu.datei"))
+    _k_pruef(w, ("Back to the project", "Zurück zum Projekt"),
+             ("Close this tab too with {menu.datei} > {menu.datei.tab_schliessen}, so you are back in "
+              "your project.",
+              "Schließe auch diesen Reiter mit {menu.datei} > {menu.datei.tab_schliessen}, damit du wieder "
+              "in deinem Projekt bist."),
+             lambda: a.projekt is not None, ziel=lambda: t._rect_menue("menu.datei"))
     w.ende(("Files in and out", "Dateien hinein und heraus"),
            ("Next: your own title block, so every sheet carries your company's frame.",
             "Als Nächstes: dein eigener Schriftkopf, damit jedes Blatt den Rahmen deiner Firma trägt."), 28)
 
 
 # ================================================================== 27
-@lektion(28, ("title block templates", "Schriftkopf-Vorlagen"), ("title block templates",
-                                                                   "Schriftkopf-Vorlagen"))
+@lektion(28, ("title block templates", "Schriftkopf-Vorlagen"), ("title blocks, templates and backgrounds",
+                                                                   "Schriftköpfe, Vorlagen und Hintergründe"))
 def l27(w):
     t = w.t
+    a = t.app
     w.intro(("Lesson 28: title block templates", "Lektion 28: Schriftkopf-Vorlagen"),
-            ("Every company has its own frame and title block. You place one on a layout, learn which "
-             "fields fill themselves in, save your own as a template and check that no field was "
-             "forgotten. About ten minutes.",
-             "Jede Firma hat ihren eigenen Rahmen und Schriftkopf. Du setzt einen auf ein Layout, lernst, "
-             "welche Felder sich selbst füllen, speicherst deinen als Vorlage und prüfst, dass kein "
-             "Feld vergessen wurde. Etwa zehn Minuten."))
+            ("Every company has its own frame and title block. You place the frame alone and with a "
+             "template, build your own template from an existing one, see its company field fill itself "
+             "from the project data, and change the colours of the drawing area. Every step checks the "
+             "result. About twenty minutes.",
+             "Jede Firma hat ihren eigenen Rahmen und Schriftkopf. Du setzt den Rahmen allein und mit "
+             "einer Vorlage, baust aus einer vorhandenen eine eigene Vorlage, siehst, wie sich ihr "
+             "Firmenfeld aus den Projektdaten füllt, und änderst die Farben der Zeichenfläche. Jeder "
+             "Schritt prüft das Ergebnis. Etwa zwanzig Minuten."))
     w.projekt()
     w.blatt("Title block", "Schriftkopf")
-    _tun(w, ("Place a frame and title block", "Rahmen und Schriftkopf setzen"),
-         ("Choose {menu.einfuegen} > {menu.einfuegen.rahmen}. Pick a template; the sheet margin and the "
-          "title block are placed at once. The fields PAGE, PAGES, SHEET, PROJECT, DATE, SCALE and FORMAT "
-          "fill themselves in. The paper format follows the layout format.",
-          "Wähle {menu.einfuegen} > {menu.einfuegen.rahmen}. Wähle eine Vorlage; Blattrand und "
-          "Schriftkopf werden sofort gesetzt. Die Felder PAGE, PAGES, SHEET, PROJECT, DATE, SCALE und "
-          "FORMAT füllen sich selbst. Das Papierformat folgt dem Layoutformat."),
-         ziel=lambda: t._rect_menue("menu.einfuegen"))
-    _tun(w, ("Project data once", "Projektdaten einmal eintragen"),
-         ("Choose {menu.projekt} > {menu.projekt.eigenschaften} and enter customer, drawn by, checked by, "
-          "drawing number and the revision table (index, change, name, date). They appear in the title "
-          "blocks of all sheets, so you type them once. The title is customer, project name and sheet "
-          "name.",
-          "Wähle {menu.projekt} > {menu.projekt.eigenschaften} und trage Kunde, gezeichnet, geprüft, "
-          "Zeichnungsnummer und die Revisionstabelle (Index, Änderung, Name, Datum) ein. Sie erscheinen "
-          "in den Schriftköpfen aller Blätter, du tippst sie also nur einmal. Der Titel besteht aus "
-          "Kunde, Projektname und Blattname."),
-         ziel=lambda: t._rect_menue(1))
-    _tun(w, ("Save your own template", "Eine eigene Vorlage speichern"),
-         ("Draw your frame and title block as an ordinary drawing, with text fields named like the "
-          "automatic ones (PROJECT, DATE ...). Its origin is the lower right corner of the frame. "
-          "Choose {menu.einfuegen} > {menu.einfuegen.schriftkopf_speichern}: it becomes a template in the "
-          "title_blocks folder that you pick in the frame dialog and in the documentation dialog.",
-          "Zeichne Rahmen und Schriftkopf als gewöhnliche Zeichnung, mit Textfeldern, die wie die "
-          "automatischen heißen (PROJECT, DATE ...). Ihr Ursprung ist die untere rechte Ecke des "
-          "Rahmens. Wähle {menu.einfuegen} > {menu.einfuegen.schriftkopf_speichern}: Sie wird zu einer "
-          "Vorlage im Ordner title_blocks, die du im Rahmendialog und im Dokumentationsdialog "
-          "wählst."),
-         ziel=lambda: t._rect_menue("menu.einfuegen"))
-    _tun(w, ("Check the fields", "Die Felder prüfen"),
-         ("Choose Help > {menu.hilfe.felder}. It lists the title block fields that are empty or do "
-          "not exist in your template, so you find the forgotten ones before the drawing goes out.",
-          "Wähle Hilfe > {menu.hilfe.felder}. Es listet die Schriftkopffelder, die leer sind oder in "
-          "deiner Vorlage nicht vorkommen, du findest also die vergessenen, bevor die Zeichnung "
-          "hinausgeht."),
-         ziel=lambda: t._rect_menue(1))
+    z = {}
+
+    def kopf():
+        return [e for e in a.layout_elemente if TB.is_title_block(e)]
+
+    def rahmen_da():
+        try:
+            b, h = ZEICHNUNGSFORMATE[a.layout_format]
+            _aussen, innen = TB.frame_rects(b, h)
+            return any(isinstance(e, Rechteck) and all(abs(p - q) < 1e-6 for p, q in
+                                                       zip((e.x1, e.y1, e.x2, e.y2), innen))
+                       for e in a.layout_elemente)
+        except Exception:
+            return False
+
+    # ---- 1 frame only, 2 frame with a template, 3 the fields
+    _k_pruef(w, ("Frame only", "Nur der Rahmen"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.rahmen}. The dialog lists the title block "
+              "templates. Pick {dlg.tb.ohne}: you get the sheet margin (5 mm all round, 20 mm at the left "
+              "from A3 up, on A4 a 15 mm top margin for punching) without a title block. An existing "
+              "title block on the sheet is replaced.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.rahmen}. Der Dialog listet die "
+              "Schriftkopf-Vorlagen. Wähle {dlg.tb.ohne}: Du bekommst den Blattrand (5 mm ringsum, ab A3 "
+              "20 mm links, bei A4 oben 15 mm zum Lochen) ohne Schriftkopf. Ein vorhandener Schriftkopf "
+              "des Blatts wird ersetzt."),
+             lambda: rahmen_da() and not kopf(), nur_wenn=lambda: not (rahmen_da() and not kopf()),
+             ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_pruef(w, ("Frame with a title block", "Rahmen mit Schriftkopf"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.rahmen} again and pick a template of your "
+              "paper format. The title block lands in the lower right corner and replaces the old one; "
+              "the paper format follows the layout format. The fields PAGE, PAGES, SHEET, PROJECT, DATE, "
+              "SCALE and FORMAT fill themselves in.",
+              "Wähle noch einmal {menu.einfuegen} > {menu.einfuegen.rahmen} und wähle eine Vorlage deines "
+              "Papierformats. Der Schriftkopf landet unten rechts und ersetzt den alten; das "
+              "Papierformat folgt dem Layoutformat. Die Felder PAGE, PAGES, SHEET, PROJECT, DATE, SCALE "
+              "und FORMAT füllen sich selbst."),
+             lambda: bool(kopf()), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_pruef(w, ("Which fields fill themselves?", "Welche Felder füllen sich selbst?"),
+             ("Choose Help > {menu.hilfe.felder}. A window lists every field of the title block on this "
+              "sheet and whether RelayCAD fills it in. The ones marked as not automatic you type by "
+              "hand; your own templates should use the automatic names. The window leaves no trace in the "
+              "program, so press Done when you have read it.",
+              "Wähle Hilfe > {menu.hilfe.felder}. Ein Fenster listet jedes Feld des Schriftkopfs dieses "
+              "Blatts und ob RelayCAD es ausfüllt. Die als nicht automatisch markierten tippst du von "
+              "Hand; deine eigenen Vorlagen sollten die automatischen Namen verwenden. Das Fenster "
+              "hinterlässt keine Spur im Programm, drücke also Fertig, wenn du es gelesen hast."),
+             None, knoepfe=_k_fertig(), ziel=lambda: t._rect_menue("menu.hilfe"))
+
+    # ---- 4 open an existing template, 5 add a field, 6 save as template, 7 back
+    def ordner_geoeffnet():
+        p = getattr(a, "_datei_pfad", None)
+        if not p:
+            return False
+        return os.path.normcase(os.path.dirname(os.path.abspath(p))) == \
+            os.path.normcase(os.path.abspath(TB.program_folder()))
+
+    _k_pruef(w, ("Open a template as a drawing", "Eine Vorlage als Zeichnung öffnen"),
+             ("A template is an ordinary drawing, so the easiest start is a copy of one that exists. "
+              "Choose {menu.datei} > {menu.datei.oeffnen}, go to the title_blocks folder in the RelayCAD "
+              "program folder and open one A4 template (the file name ends in _en or _de). It opens in a "
+              "new tab. Its origin, the point 0,0, is the lower right corner of the frame.",
+              "Eine Vorlage ist eine gewöhnliche Zeichnung, am einfachsten beginnst du also mit der Kopie "
+              "einer vorhandenen. Wähle {menu.datei} > {menu.datei.oeffnen}, gehe in den Ordner "
+              "title_blocks im RelayCAD-Programmordner und öffne eine A4-Vorlage (der Dateiname endet auf "
+              "_en oder _de). Sie öffnet sich in einem neuen Reiter. Ihr Ursprung, der Punkt 0,0, ist die "
+              "untere rechte Ecke des Rahmens."),
+             ordner_geoeffnet, ziel=lambda: t._rect_menue("menu.datei"))
+
+    def firmenfelder():
+        return sum(1 for e in t._liste() if isinstance(e, AttributDefinition)
+                   and norm_tag(e.tag) in _K_FIRMA)
+
+    _k_zaehl(w, ("Add a field named like an automatic one", "Ein Feld mit automatischem Namen hinzufügen"),
+             ("Choose {menu.bloecke} > {menu.bloecke.attdef}, give the tag COMPANY and place the field in "
+              "the title block, in an empty spot. A field whose tag is one of the automatic names is "
+              "filled in from the project data; COMPANY comes from the field {dlg.pe.f.firma} of the "
+              "project properties.",
+              "Wähle {menu.bloecke} > {menu.bloecke.attdef}, gib die Kennung COMPANY ein und setze das "
+              "Feld an eine freie Stelle im Schriftkopf. Ein Feld, dessen Kennung einer der automatischen "
+              "Namen ist, wird aus den Projektdaten gefüllt; COMPANY kommt aus dem Feld {dlg.pe.f.firma} "
+              "der Projekteigenschaften."),
+             firmenfelder, ziel=lambda: t._rect_menue("menu.bloecke"))
+
+    def neue_vorlage():
+        try:
+            ordner = TB.program_folder()
+            neu = [f for f in os.listdir(ordner) if f.lower().endswith(".cadjson")
+                   and os.path.getmtime(os.path.join(ordner, f)) >= z.get("t0", 0.0)]
+        except OSError:
+            return False
+        if neu:
+            z["neu"] = sorted(neu)[0]
+        return bool(neu)
+
+    _k_pruef(w, ("Save it as a template", "Als Vorlage speichern"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.schriftkopf_speichern}. The folder offered is the "
+              "title_blocks folder; give the file a new name, for example My company, and save. Do not "
+              "use Save here: that would overwrite the original template. Checked: a new file in the "
+              "title_blocks folder.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.schriftkopf_speichern}. Angeboten wird der Ordner "
+              "title_blocks; gib der Datei einen neuen Namen, zum Beispiel Meine Firma, und speichere. "
+              "Nimm hier nicht Speichern: Das würde die Originalvorlage überschreiben. Geprüft wird: "
+              "eine neue Datei im Ordner title_blocks."),
+             neue_vorlage, vorher=lambda: z.update(t0=time.time()), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_pruef(w, ("Back to your sheet", "Zurück zu deinem Blatt"),
+             ("Click the tab of your project sheet in the tab bar above the drawing. The template tab can "
+              "stay open; close it later and answer No if it asks to save.",
+              "Klicke in der Reiterleiste über der Zeichnung auf den Reiter deines Projektblatts. Der "
+              "Vorlagen-Reiter darf offen bleiben; schließe ihn später und antworte Nein, wenn er "
+              "nach dem Speichern fragt."),
+             lambda: a.projekt is not None)
+
+    # ---- 8 use the template, 9 project data fills it
+    def eigener_kopf():
+        n = z.get("neu")
+        if not n:
+            return False
+        name = os.path.splitext(n)[0]
+        return any(str(e.block_name) == TB.PREFIX + name for e in kopf())
+
+    _k_pruef(w, ("Use your template", "Deine Vorlage verwenden"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.rahmen} and pick the template you just saved. "
+              "Your title block replaces the one on the sheet. Templates in a title_blocks folder inside "
+              "the project folder show up in the list as well, for one project only.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.rahmen} und wähle die eben gespeicherte Vorlage. "
+              "Dein Schriftkopf ersetzt den auf dem Blatt. Vorlagen in einem Ordner title_blocks im "
+              "Projektordner erscheinen ebenfalls in der Liste, nur für dieses eine Projekt."),
+             eigener_kopf, ziel=lambda: t._rect_menue("menu.einfuegen"))
+
+    def firma_im_kopf():
+        for e in kopf():
+            for tag, wert in e.attribute.items():
+                if norm_tag(tag) in _K_FIRMA and str(wert).strip():
+                    return True
+        return False
+
+    _k_pruef(w, ("Project data fills your field", "Projektdaten füllen dein Feld"),
+             ("Choose {menu.projekt} > {menu.projekt.eigenschaften}, type your company into "
+              "{dlg.pe.f.firma} and press OK. The COMPANY field of your title block fills itself, and so "
+              "do the fields of every other sheet: you type project data once. The title is customer, "
+              "project name and sheet name.",
+              "Wähle {menu.projekt} > {menu.projekt.eigenschaften}, trage deine Firma bei "
+              "{dlg.pe.f.firma} ein und bestätige mit OK. Das Feld COMPANY deines Schriftkopfs füllt sich "
+              "selbst, ebenso die Felder aller anderen Blätter: Projektdaten tippst du nur einmal. Der "
+              "Titel besteht aus Kunde, Projektname und Blattname."),
+             firma_im_kopf, ziel=lambda: t._rect_menue("menu.projekt"))
+
+    # ---- 10 backgrounds
+    def hintergrund(name, titel, text):
+        def vorher():
+            z[name] = getattr(a, name)
+            z[name + "_anders"] = False
+
+        def fertig():
+            aktuell = getattr(a, name)
+            if aktuell != z.get(name, aktuell):
+                z[name + "_anders"] = True
+            return bool(z.get(name + "_anders")) and aktuell == z.get(name)
+
+        _k_pruef(w, titel, text, fertig, vorher=vorher, ziel=lambda: t._rect_menue("menu.einstellungen"))
+
+    hintergrund("bg_modell", ("Model background", "Hintergrund Modell"),
+                ("Choose {menu.einstellungen} > {menu.ansicht.bg_modell}, pick another colour and confirm. "
+                 "This is the colour behind the drawing in the model area. It is a program setting, not "
+                 "part of the file. Then open the same entry again and pick your old colour, so it is "
+                 "back as it was; the step is done when you have changed it and restored it.",
+                 "Wähle {menu.einstellungen} > {menu.ansicht.bg_modell}, wähle eine andere Farbe und "
+                 "bestätige. Das ist die Farbe hinter der Zeichnung im Modellbereich. Sie ist eine "
+                 "Programmeinstellung und gehört nicht zur Datei. Öffne den Eintrag danach noch einmal "
+                 "und wähle deine alte Farbe, damit alles wieder wie vorher ist; der Schritt ist fertig, "
+                 "wenn du sie geändert und wiederhergestellt hast."))
+    hintergrund("bg_layout", ("Layout background", "Hintergrund Layout"),
+                ("Choose {menu.einstellungen} > {menu.ansicht.bg_layout}, pick another colour and "
+                 "confirm, then restore your old colour the same way. This is the colour behind a layout "
+                 "sheet; model and layout keep separate colours.",
+                 "Wähle {menu.einstellungen} > {menu.ansicht.bg_layout}, wähle eine andere Farbe und "
+                 "bestätige, und stelle dann deine alte Farbe auf dieselbe Weise wieder her. Das ist die "
+                 "Farbe hinter einem Layoutblatt; Modell und Layout behalten getrennte Farben."))
     w.ende(("Your frame on every sheet", "Dein Rahmen auf jedem Blatt"),
            ("Next: installation and floor plan drawings.",
             "Als Nächstes: Installations- und Grundrisszeichnungen."), 29)
@@ -479,46 +918,205 @@ def l27(w):
 
 # ================================================================== 28
 @lektion(29, ("installation and floor plan", "Installation und Grundriss"),
-         ("installation and floor plan drawings", "Installations- und Grundrisszeichnungen"))
+         ("the Building tools: walls, rooms, storeys and installation",
+          "Die Bauwerkzeuge: Wände, Räume, Etagen und Installation"))
 def l28(w):
     t = w.t
+    a = t.app
     w.intro(("Lesson 29: installation and floor plan", "Lektion 29: Installation und Grundriss"),
-            ("Building installation is drawn on a floor plan with sockets, switches and luminaires. You "
-             "build a small room, place installation symbols in it and put the floor plan underneath as a "
-             "reference. About fifteen minutes.",
-             "Gebäudeinstallation wird auf einem Grundriss mit Steckdosen, Schaltern und Leuchten "
-             "gezeichnet. Du baust einen kleinen Raum, setzt Installationssymbole hinein und legst den "
-             "Grundriss als Referenz darunter. Etwa fünfzehn Minuten."))
+            ("Building installation is drawn on a floor plan. You use the whole Building toolbar: walls, "
+             "doors, windows, a wall opening, a room, a ceiling, a roof and stairs, look at one storey "
+             "alone, then place installation symbols and attach a plan as a reference. Every step checks "
+             "what you built. About thirty minutes.",
+             "Gebäudeinstallation wird auf einem Grundriss gezeichnet. Du nutzt die ganze Werkzeugleiste "
+             "Gebäude: Wände, Türen, Fenster, einen Wanddurchbruch, einen Raum, eine Decke, ein Dach und "
+             "eine Treppe, siehst dir eine Etage allein an, setzt dann Installationssymbole und hängst "
+             "einen Plan als Referenz an. Jeder Schritt prüft, was du gebaut hast. Etwa dreißig "
+             "Minuten."))
     w.projekt()
     w.blatt("Installation plan", "Installationsplan")
+    w.reiter("bau",
+             ("Click the {tb.ws.bau} tab. The Building toolbar and the building entries of the "
+              "{menu.einfuegen} menu belong to it. Building parts are measured in millimetres: a room of "
+              "4 by 3 m is 4000 by 3000 units, so zoom out with the mouse wheel first.",
+              "Klicke den Reiter {tb.ws.bau}. Die Werkzeugleiste Gebäude und die Gebäude-Einträge im Menü "
+              "{menu.einfuegen} gehören dazu. Bauteile werden in Millimetern gemessen: Ein Raum von 4 mal "
+              "3 m sind 4000 mal 3000 Einheiten, zoome also zuerst mit dem Mausrad heraus."))
+    z = {}
+
+    def waende():
+        return [e for e in t._liste() if isinstance(e, Wand)]
+
+    def oeffnungen(art):
+        return sum(1 for e in t._liste() if isinstance(e, Oeffnung) and e.art == art)
+
+    # ---- walls
+    _k_pruef(w, ("Walls round a room", "Wände um einen Raum"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.wand}. The tool first asks for the wall thickness "
+              "and the position of the drawn line (centre, left or right face). Then click four corners "
+              "of a room about 4 by 3 m and click the start point again to close it. The wall appears with "
+              "both faces and mitred corners on its own layer.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.wand}. Das Werkzeug fragt zuerst nach Wandstärke "
+              "und Lage der gezeichneten Linie (Mitte, linke oder rechte Fläche). Klicke dann vier Ecken "
+              "eines Raums von etwa 4 mal 3 m und klicke noch einmal den Startpunkt an, um ihn zu "
+              "schließen. Die Wand erscheint mit beiden Flächen und Gehrungsecken auf einer eigenen "
+              "Ebene."),
+             lambda: len(waende()) > z.get("w0", 0) and any(
+                 e.geschlossen or len(e.punkte) >= 4 for e in waende()[z.get("w0", 0):]),
+             vorher=lambda: z.update(w0=len(waende())), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_pruef(w, ("Hatch the wall", "Die Wand schraffieren"),
+             ("Click the wall to select it, then choose {menu.einfuegen} > {menu.wand.schraffur}. The "
+              "hatch fills the wall body only and leaves door and window openings free. The same entry "
+              "switches it off again.",
+              "Klicke die Wand an, um sie zu wählen, und wähle dann {menu.einfuegen} > "
+              "{menu.wand.schraffur}. Die Schraffur füllt nur den Wandkörper und lässt Tür- und "
+              "Fensteröffnungen frei. Derselbe Eintrag schaltet sie wieder aus."),
+             lambda: any(e.schraffur for e in waende()), nur_wenn=lambda: bool(waende()),
+             ziel=lambda: t._rect_menue("menu.einfuegen"))
+
+    # ---- door, hinge, window, opening
+    _k_zaehl(w, ("A door in the wall", "Eine Tür in der Wand"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.tuer}. A properties window comes first: pick "
+              "the model (single leaf, double door, roller shutter ...) and the size, then click on a "
+              "wall. The door sits there, follows the wall and cuts the gap into it.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.tuer}. Zuerst kommt ein Eigenschaftenfenster: "
+              "Wähle das Modell (einflügelig, zweiflügelig, Rolltor ...) und die Größe und klicke dann "
+              "auf eine Wand. Die Tür sitzt dort, folgt der Wand und schneidet die Lücke hinein."),
+             lambda: oeffnungen("tuer"), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_pruef(w, ("Turn the door", "Die Tür wenden"),
+             ("Click the door to select it, right-click it and choose {menu.wand.spiegeln} or "
+              "{menu.wand.umkehren}. The first moves the hinge to the other end, the second lets the door "
+              "swing to the other side of the wall. {menu.wand.tuer_bearbeiten} in the same menu (or a "
+              "double click) opens width and height.",
+              "Klicke die Tür an, um sie zu wählen, klicke sie mit der rechten Maustaste an und wähle "
+              "{menu.wand.spiegeln} oder {menu.wand.umkehren}. Das erste setzt das Band ans andere Ende, "
+              "das zweite lässt die Tür zur anderen Wandseite aufschlagen. {menu.wand.tuer_bearbeiten} im "
+              "selben Menü (oder ein Doppelklick) öffnet Breite und Höhe."),
+             lambda: any(isinstance(e, Oeffnung) and e.art == "tuer" and (e.spiegeln or e.umkehren)
+                         for e in t._liste()),
+             nur_wenn=lambda: oeffnungen("tuer") > 0)
+    _k_zaehl(w, ("A window in the wall", "Ein Fenster in der Wand"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.fenster}, check the size and the height above "
+              "the floor in the properties window, and click on another wall.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.fenster}, prüfe im Eigenschaftenfenster Größe und "
+              "Höhe über dem Boden und klicke auf eine andere Wand."),
+             lambda: oeffnungen("fenster"), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_zaehl(w, ("A wall opening", "Ein Wanddurchbruch"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.durchbruch} and click on a wall. It is a gap "
+              "in the wall with only the reveals, with no door leaf and no glazing, for ducts and "
+              "pass-throughs.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.durchbruch} und klicke auf eine Wand. Das ist "
+              "eine Lücke in der Wand nur mit den Laibungen, ohne Türblatt und ohne Verglasung, für "
+              "Kanäle und Durchführungen."),
+             lambda: oeffnungen("durchbruch"), ziel=lambda: t._rect_menue("menu.einfuegen"))
+
+    # ---- room
+    def raeume():
+        return [e for e in t._liste() if isinstance(e, Raum)]
+
+    _k_zaehl(w, ("A room with number and name", "Ein Raum mit Nummer und Namen"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.raum}, enter a number and a name such as Workshop, "
+              "then click the corners of the room. The frame stays invisible; the label shows number, name "
+              "and the area in square metres, which is calculated for you.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.raum}, gib eine Nummer und einen Namen wie Werkstatt "
+              "ein und klicke dann die Ecken des Raums. Der Rahmen bleibt unsichtbar; das Etikett zeigt "
+              "Nummer, Namen und die Fläche in Quadratmetern, die für dich berechnet wird."),
+             lambda: len(raeume()), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_pruef(w, ("Edit the room", "Den Raum bearbeiten"),
+             ("Click the room label to select the room, right-click it and choose "
+              "{menu.raum.bearbeiten}. Change the name, for example to Workshop 2, and confirm. The area "
+              "follows the corners; pull a corner grip and the label updates.",
+              "Klicke das Raumetikett an, um den Raum zu wählen, klicke es mit der rechten Maustaste an "
+              "und wähle {menu.raum.bearbeiten}. Ändere den Namen, zum Beispiel in Werkstatt 2, und "
+              "bestätige. Die Fläche folgt den Ecken; ziehst du an einem Eckgriff, aktualisiert sich das "
+              "Etikett."),
+             lambda: [(r.nummer, r.bezeichnung) for r in raeume()] != z.get("r0"),
+             vorher=lambda: z.update(r0=[(r.nummer, r.bezeichnung) for r in raeume()]),
+             nur_wenn=lambda: bool(raeume()))
+
+    # ---- ceiling, roof, stairs
+    _k_zaehl(w, ("A ceiling", "Eine Decke"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.decke}. Pick the kind (floor or ceiling), the "
+              "thickness and the height, then click the corners of the room and click the first corner "
+              "again. A floor's height is its top edge, a ceiling's its underside, for example the wall "
+              "height. In 2D it shows as a dashed outline.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.decke}. Wähle die Art (Boden oder Decke), die "
+              "Dicke und die Höhe, klicke dann die Ecken des Raums und klicke die erste Ecke noch einmal. "
+              "Bei einem Boden ist die Höhe seine Oberkante, bei einer Decke ihre Unterseite, zum "
+              "Beispiel die Wandhöhe. In 2D erscheint sie als gestrichelter Umriss."),
+             lambda: _k_n(t, Decke), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_zaehl(w, ("A roof", "Ein Dach"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.dach}. Enter the slope in degrees, pointed roof "
+              "or a roof height, and the eaves height, then click the corners of the outline and the first "
+              "corner again. A rectangle becomes a hip roof; the plan shows outline, ridges and hips.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.dach}. Gib die Neigung in Grad ein, Spitzdach oder "
+              "eine Dachhöhe und die Traufhöhe, klicke dann die Ecken des Umrisses und noch einmal die "
+              "erste Ecke. Ein Rechteck wird zum Walmdach; der Plan zeigt Umriss, Firste und Grate."),
+             lambda: _k_n(t, Dach), ziel=lambda: t._rect_menue("menu.einfuegen"))
+    _k_zaehl(w, ("A staircase", "Eine Treppe"),
+             ("Choose {menu.einfuegen} > {menu.einfuegen.treppe}. Pick the kind (straight, L, U or "
+              "spiral), the width and the floor-to-floor height, then click the start point and the "
+              "running direction. The plan shows the steps with walking line and arrow, and the status "
+              "bar shows riser and tread.",
+              "Wähle {menu.einfuegen} > {menu.einfuegen.treppe}. Wähle die Art (gerade, L, U oder "
+              "Wendel), die Breite und die Geschosshöhe, klicke dann den Startpunkt und die Laufrichtung. "
+              "Der Plan zeigt die Stufen mit Lauflinie und Pfeil, die Statusleiste zeigt Steigung und "
+              "Auftritt."),
+             lambda: _k_n(t, Treppe), ziel=lambda: t._rect_menue("menu.einfuegen"))
+
+    # ---- storeys
+    _k_pruef(w, ("Look at one storey", "Eine Etage ansehen"),
+             ("Choose {menu.ansicht} > {menu.ansicht.etage}. The window lists the storeys that hold "
+              "building parts (0 is the ground floor); pick Storey 0. Everything of other storeys is "
+              "hidden, for drawing, snapping and selecting, and new parts are created on this storey. "
+              "Walls, doors, windows, openings and ceilings also have a Storey field in their dialogs; "
+              "storey 1 sits on the ceiling over storey 0.",
+              "Wähle {menu.ansicht} > {menu.ansicht.etage}. Das Fenster listet die Etagen, die Bauteile "
+              "enthalten (0 ist das Erdgeschoss); wähle Etage 0. Alles von anderen Etagen ist "
+              "ausgeblendet, beim Zeichnen, Fangen und Wählen, und neue Teile entstehen auf dieser "
+              "Etage. Wände, Türen, Fenster, Durchbrüche und Decken haben auch ein Feld Etage in ihren "
+              "Dialogen; Etage 1 sitzt auf der Decke über Etage 0."),
+             lambda: getattr(a, "_etage_filter", None) == 0, ziel=lambda: t._rect_menue("menu.ansicht"))
+    _k_pruef(w, ("Show all storeys again", "Wieder alle Etagen zeigen"),
+             ("Choose {menu.ansicht} > {menu.ansicht.etage} again and pick {menu.ansicht.etage_gesamt}. "
+              "The choice is a view only and is not saved with the drawing.",
+              "Wähle noch einmal {menu.ansicht} > {menu.ansicht.etage} und wähle "
+              "{menu.ansicht.etage_gesamt}. Die Wahl ist nur eine Ansicht und wird nicht mit der "
+              "Zeichnung gespeichert."),
+             lambda: getattr(a, "_etage_filter", None) is None, ziel=lambda: t._rect_menue("menu.ansicht"))
+
+    # ---- installation symbols
     w.blockleiste()
-    _tun(w, ("A room to work in", "Ein Raum zum Arbeiten"),
-         ("Choose {menu.einfuegen} > {menu.einfuegen.wand} and draw four walls round a room. Add a door "
-          "({menu.einfuegen.tuer}) and a window ({menu.einfuegen.fenster}) in them, then a room "
-          "({menu.einfuegen.raum}) with a number and a name; its area is calculated for you. "
-          "Building tools sit on the Building tab.",
-          "Wähle {menu.einfuegen} > {menu.einfuegen.wand} und zeichne vier Wände um einen Raum. Setze "
-          "eine Tür ({menu.einfuegen.tuer}) und ein Fenster ({menu.einfuegen.fenster}) hinein, dann "
-          "einen Raum ({menu.einfuegen.raum}) mit Nummer und Namen; seine Fläche wird berechnet. Die "
-          "Bauwerkzeuge liegen im Reiter Gebäude."),
-         ziel=lambda: t._rect_menue("menu.einfuegen"))
-    _tun(w, ("Installation symbols", "Installationssymbole"),
-         ("In the block browser open \"11 Installation\" and place sockets (1 and 2 pole, CEE) and a "
-          "luminaire in the room. Open \"Floor plan\" for the electrical installation and fire "
-          "protection symbols. Wire them like any device: where pins line up, wires appear.",
-          "Öffne im Blockbrowser \"11 Installation\" und setze Steckdosen (1- und 2-polig, CEE) und eine "
-          "Leuchte in den Raum. Öffne \"Floor plan\" für die Symbole der elektrischen Installation und "
-          "des Brandschutzes. Verdrahte sie wie jedes Gerät: Wo Anschlüsse fluchten, entstehen "
-          "Leitungen."),
-         ziel=lambda: t._rect_blockleiste())
-    _tun(w, ("Floor plan as a reference", "Der Grundriss als Referenz"),
-         ("Architects send the floor plan as a drawing. Attach it with {menu.bloecke} > "
-          "{menu.bloecke.xref}: it lies underneath the installation sheet, snappable but never "
-          "edited. When the architect changes the plan, the reference updates itself.",
-          "Architekten schicken den Grundriss als Zeichnung. Hänge ihn mit {menu.bloecke} > "
-          "{menu.bloecke.xref} an: Er liegt unter dem Installationsblatt, fangbar, aber nie "
-          "bearbeitbar. Ändert der Architekt den Plan, aktualisiert sich die Referenz selbst."),
-         ziel=lambda: t._rect_menue("menu.bloecke"))
+
+    def installation():
+        namen = _k_inst_namen(a)
+        return sum(1 for e in t._liste() if isinstance(e, BlockReferenz)
+                   and (not namen or e.block_name in namen))
+
+    _k_pruef(w, ("Installation symbols in the room", "Installationssymbole im Raum"),
+             ("In the block browser open 11 Installation and place a socket and a luminaire in the room. "
+              "The folder Floor plan holds the symbols for the electrical installation and fire "
+              "protection. Wire them like any device: where pins line up, wires appear.",
+              "Öffne im Blockbrowser 11 Installation und setze eine Steckdose und eine Leuchte in den "
+              "Raum. Der Ordner Floor plan enthält die Symbole der elektrischen Installation und des "
+              "Brandschutzes. Verdrahte sie wie jedes Gerät: Wo Anschlüsse fluchten, entstehen "
+              "Leitungen."),
+             lambda: installation() >= z.get("i0", 0) + 2, vorher=lambda: z.update(i0=installation()),
+             ziel=lambda: t._rect_blockleiste())
+
+    # ---- reference
+    _k_zaehl(w, ("The floor plan as a reference", "Der Grundriss als Referenz"),
+             ("Architects send the floor plan as a drawing. Choose {menu.bloecke} > "
+              "{menu.bloecke.xref_hinzu}, pick a drawing file (the one you saved in lesson 27 will do, or "
+              "a DXF) and click where it goes. It is snappable but never edited here, and when its file "
+              "changes the reference updates itself. {menu.bloecke.xref} lists and manages all "
+              "references.",
+              "Architekten schicken den Grundriss als Zeichnung. Wähle {menu.bloecke} > "
+              "{menu.bloecke.xref_hinzu}, wähle eine Zeichnungsdatei (die aus Lektion 27 genügt, oder "
+              "ein DXF) und klicke dorthin, wo sie hin soll. Sie ist fangbar, wird hier aber nie "
+              "bearbeitet, und ändert sich ihre Datei, aktualisiert sich die Referenz selbst. "
+              "{menu.bloecke.xref} listet und verwaltet alle Referenzen."),
+             lambda: _k_n(t, XrefElement), ziel=lambda: t._rect_menue("menu.bloecke"))
     w.ende(("Installation drawn", "Installation gezeichnet"),
            ("Last in this series: the AI assistant bridge.",
             "Zuletzt in dieser Reihe: die Brücke zu KI-Assistenten."), 30)
@@ -529,40 +1127,185 @@ def l28(w):
                                                                 "KI-Zeichenassistenten (MCP-Brücke)"))
 def l29(w):
     t = w.t
+    a = t.app
     w.intro(("Lesson 30: AI assistants", "Lektion 30: KI-Assistenten"),
-            ("RelayCAD can be driven by an AI assistant that draws in the open window. You learn what the "
-             "bridge does, how to switch it on and what to ask for. About five minutes.",
+            ("RelayCAD can be driven by an AI assistant that draws in the open window. You check that "
+             "the bridge is on, let an assistant draw, undo what you do not want and save. About ten "
+             "minutes, and you need an MCP client such as Claude Code for the middle steps.",
              "RelayCAD kann von einem KI-Assistenten gesteuert werden, der im offenen Fenster zeichnet. "
-             "Du lernst, was die Brücke tut, wie du sie einschaltest und worum du bitten kannst. Etwa "
-             "fünf Minuten."))
+             "Du prüfst, dass die Brücke an ist, lässt einen Assistenten zeichnen, nimmst zurück, was "
+             "du nicht willst, und speicherst. Etwa zehn Minuten, und für die mittleren Schritte "
+             "brauchst du einen MCP-Client wie Claude Code."))
     w.projekt()
     w.info(("What the bridge is", "Was die Brücke ist"),
            ("The MCP bridge is a small local server inside RelayCAD. An MCP client such as Claude Code "
             "connects to it and can open and save projects, add sheets, place symbols, draw wires, "
-            "number wires, list nets and elements and export PDF, all in the window you are looking at. It "
-            "works on your machine only.",
+            "number wires, list nets and elements and export PDF, all in the window you are looking at. "
+            "It listens on 127.0.0.1 only, so it works on your machine only, and it never moves your "
+            "mouse or keyboard focus.",
             "Die MCP-Brücke ist ein kleiner lokaler Server in RelayCAD. Ein MCP-Client wie Claude Code "
             "verbindet sich mit ihr und kann Projekte öffnen und speichern, Blätter hinzufügen, Symbole "
-            "setzen, Leitungen zeichnen, Leitungen nummerieren, Netze und Elemente auflisten und PDF exportieren, "
-            "alles in dem Fenster, das du ansiehst. Sie arbeitet nur auf deinem Rechner."))
-    w.info(("Switch it on", "Einschalten"),
-           ("Tick \"Allow AI drawing assistants\" in the installer, or start RelayCAD with the "
-            "--bridge option (start_relaycad.bat does). The .mcp.json file registers the server for "
-            "your MCP client; the README section AI drawing (MCP) has the exact steps.",
-            "Hake im Installer \"KI-Zeichenassistenten erlauben\" an oder starte RelayCAD mit der Option "
-            "--bridge (start_relaycad.bat macht das). Die Datei .mcp.json meldet den Server bei "
-            "deinem MCP-Client an; der README-Abschnitt AI drawing (MCP) beschreibt die genauen Schritte."))
-    w.info(("What to ask for", "Worum du bitten kannst"),
-           ("Be specific and check the result. Good requests: \"Add a sheet called Pump and draw a "
-            "direct-on-line starter with breaker Q5, contactor K5 and motor M5\", \"number the wires on "
-            "this sheet\", \"list the potentials\". You keep control: look at the drawing, press Undo "
-            "for anything you do not want, and save when you are happy.",
-            "Sei konkret und prüfe das Ergebnis. Gute Anfragen: \"Füge ein Blatt Pumpe hinzu und zeichne "
-            "einen Direktstarter mit Schalter Q5, Schütz K5 und Motor M5\", \"nummeriere die Leitungen "
-            "dieses Blatts\", \"liste die Potentiale auf\". Du behältst die Kontrolle: Sieh dir die "
-            "Zeichnung an, drücke Rückgängig für alles, was du nicht willst, und speichere, wenn du "
-            "zufrieden bist."))
+            "setzen, Leitungen zeichnen, Leitungen nummerieren, Netze und Elemente auflisten und PDF "
+            "exportieren, alles in dem Fenster, das du ansiehst. Sie hört nur auf 127.0.0.1 und "
+            "arbeitet daher nur auf deinem Rechner; deine Maus und den Tastaturfokus bewegt sie nie."))
+
+    # ---- is the bridge on? RelayCAD starts it under exactly this condition (main(): option or variable)
+    def bruecke_an():
+        return "--bridge" in sys.argv or os.environ.get("RELAYCAD_BRIDGE") == "1"
+
+    w.add(titel=_x("Is the bridge on?", "Ist die Brücke an?"),
+          text=lambda: (_x("This RelayCAD was started with the bridge on. Press Next.",
+                           "Dieses RelayCAD wurde mit eingeschalteter Brücke gestartet. Drücke Weiter.")
+                        if bruecke_an() else
+                        _x("The bridge is off. Tick Allow AI drawing assistants in the installer, or start "
+                           "RelayCAD with the --bridge option; start_relaycad.bat does that. The .mcp.json "
+                           "file registers the server with your MCP client, and the README section AI "
+                           "drawing (MCP) has the exact steps. RelayCAD checks this from here: the step "
+                           "turns green once it was started with the bridge on.",
+                           "Die Brücke ist aus. Hake im Installer KI-Zeichenassistenten erlauben an oder "
+                           "starte RelayCAD mit der Option --bridge; start_relaycad.bat macht das. Die "
+                           "Datei .mcp.json meldet den Server bei deinem MCP-Client an, und der "
+                           "README-Abschnitt AI drawing (MCP) beschreibt die genauen Schritte. RelayCAD "
+                           "prüft das von hier aus: Der Schritt wird grün, sobald es mit eingeschalteter "
+                           "Brücke gestartet wurde.")),
+          fertig=bruecke_an, warte_auf_knopf=True,
+          knoepfe=[(_x("Next", "Weiter"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    # ---- let an assistant draw
+    z = {}
+
+    def stand():
+        p = getattr(a, "projekt", None)
+        return (len(p.blaetter) if p is not None else 0, len(t._liste()))
+
+    _k_pruef(w, ("Ask your assistant to draw", "Bitte deinen Assistenten zu zeichnen"),
+             ("Be specific and check the result. A good request: Add a sheet called Pump and draw a "
+              "direct-on-line starter with breaker Q5, contactor K5 and motor M5. Others: number the "
+              "wires on this sheet, list the potentials. This step is done when the number of sheets or "
+              "of elements on the open sheet changes. Without an assistant, skip it.",
+              "Sei konkret und prüfe das Ergebnis. Eine gute Anfrage: Füge ein Blatt Pumpe hinzu und "
+              "zeichne einen Direktstarter mit Schalter Q5, Schütz K5 und Motor M5. Weitere: nummeriere "
+              "die Leitungen dieses Blatts, liste die Potentiale auf. Der Schritt ist fertig, sobald sich "
+              "die Zahl der Blätter oder der Elemente auf dem offenen Blatt ändert. Ohne Assistenten "
+              "überspringe ihn."),
+             lambda: stand() != z.get("s0"), vorher=lambda: z.update(s0=stand()))
+
+    # ---- you keep control
+    _k_pruef(w, ("Take back what you do not want", "Zurücknehmen, was du nicht willst"),
+             ("Everything the assistant draws goes through the normal undo history, so you stay in "
+              "control. Press Ctrl+Z (or use Edit > Undo) to take back the last change.",
+              "Alles, was der Assistent zeichnet, läuft durch den normalen Rückgängig-Verlauf, du "
+              "behältst also die Kontrolle. Drücke Strg+Z (oder Bearbeiten > Rückgängig), um die letzte "
+              "Änderung zurückzunehmen."),
+             lambda: len(getattr(a, "_redo_stack", ())) > z.get("u0", 0),
+             vorher=lambda: z.update(u0=len(getattr(a, "_redo_stack", ()))))
+    _k_pruef(w, ("Save when you are happy", "Speichern, wenn du zufrieden bist"),
+             ("Look at the drawing and save the project with {menu.projekt} > {menu.projekt.speichern}, or "
+              "Ctrl+S. Nothing is saved without you.",
+              "Sieh dir die Zeichnung an und speichere das Projekt mit {menu.projekt} > "
+              "{menu.projekt.speichern} oder Strg+S. Ohne dich wird nichts gespeichert."),
+             lambda: not a._dirty, nur_wenn=lambda: bool(a._dirty), ziel=lambda: t._rect_menue("menu.projekt"))
     w.add(titel=_x("The series is done", "Die Reihe ist geschafft"),
           text=_x("You have now seen every tool of RelayCAD. Thank you for building with it.",
                   "Du hast jetzt jedes Werkzeug von RelayCAD gesehen. Danke, dass du damit gebaut hast."),
           knoepfe=w.fertig_knopf())
+
+
+# ================================================================== helpers of lessons 26 to 30
+import glob
+import os
+import sys
+import tempfile
+import time
+
+from relaycad.electrical.logic import PE_LINIENTYP
+from relaycad.model import titleblock as TB
+from relaycad.model.titleblock import norm_tag
+from relaycad.model.core import (AttributDefinition, BlockReferenz, Dach, Decke, FTEXT_LAYER, Klemme,
+                                 Leitung, Oeffnung, Raum, Treppe, Wand, XrefElement, ZEICHNUNGSFORMATE)
+
+_K_FIRMA = ("FIRMA", "COMPANY", "EMPRESA")          # tags the project data fills (titleblock.DATA_TAGS)
+
+
+def _k_skip():
+    return [(_x("Skip this step", "Schritt überspringen"), "weiter")]
+
+
+def _k_fertig():
+    return [(_x("Done", "Fertig"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")]
+
+
+def _k_pruef(w, titel, text, fertig, ziel=None, vorher=None, hinweis=None, nur_wenn=None, knoepfe=None):
+    """A step that waits until `fertig()` reads the real state of the program; a Skip button is
+    always there. Without `fertig` it is a read step with the given buttons."""
+    st = dict(titel=_x(*titel), text=_x(*text), ziel=ziel, knoepfe=knoepfe or _k_skip())
+    if fertig is not None:
+        st["fertig"] = fertig
+    if vorher is not None:
+        st["vorher"] = vorher
+    if hinweis is not None:
+        st["hinweis"] = hinweis
+    if nur_wenn is not None:
+        st["nur_wenn"] = nur_wenn
+    w.add(**st)
+
+
+def _k_zaehl(w, titel, text, zaehler, mehr=1, extra=None, **kw):
+    """A step done when `zaehler()` has grown by `mehr` since the step began."""
+    z = {}
+
+    def vorher():
+        z["n"] = zaehler()
+        if extra is not None:
+            extra()
+
+    _k_pruef(w, titel, text, lambda: zaehler() >= z.get("n", 0) + mehr, vorher=vorher, **kw)
+
+
+def _k_n(t, *klassen):
+    return sum(1 for e in t._liste() if isinstance(e, klassen))
+
+
+def _k_ansicht(a, x1, y1, x2, y2):
+    """Shows the mm rectangle x1..x2, y1..y2 in the drawing area."""
+    try:
+        a.canvas.update_idletasks()
+        cw = a.canvas.winfo_width() or 900
+        ch = a.canvas.winfo_height() or 600
+        zoom = min(ch * 0.8 / max(y2 - y1, 20.0), cw * 0.85 / max(x2 - x1, 20.0), 8.0)
+        a.view["zoom"] = zoom
+        a.view["ox"] = cw * 0.5 - (x1 + x2) / 2 * zoom
+        a.view["oy"] = ch * 0.1 + y2 * zoom
+        a.redraw()
+    except Exception as ex:
+        print(f"[RelayCAD] Lektion: Ansicht: {ex}")
+
+
+def _k_klemmenplan(t):
+    """The terminal rows RelayCAD would list for the open sheet (function text and bridges included)."""
+    try:
+        from relaycad.reports import netz as N, daten as D
+        el = list(t._liste())
+        return D.klemmenplan(N.Netz.aufbauen([(0, el)]), [(0, el)], lambda i: i + 1)
+    except Exception:
+        return []
+
+
+_K_INST = set()
+
+
+def _k_inst_namen(a):
+    """Internal names of the installation and floor plan symbols (read once from the library)."""
+    if not _K_INST:
+        try:
+            from relaycad.model.blocks import block_laden, symbol_ordner
+            wurzel = symbol_ordner()
+            for ordner in ("11 Installation", os.path.join("Floor plan", "01 Electrical installation"),
+                           os.path.join("Floor plan", "02 Fire protection")):
+                pfad = os.path.join(wurzel, ordner)
+                for f in sorted(os.listdir(pfad)):
+                    if f.endswith(".relayblock"):
+                        _K_INST.add(block_laden(os.path.join(pfad, f), a._dict_zu_element).name)
+        except Exception as ex:
+            print(f"[RelayCAD] Lektion: Symbole: {ex}")
+    return _K_INST
