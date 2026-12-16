@@ -28,8 +28,8 @@ from relaycad_skin import tutorial as T1  # noqa: E402
 # items that tutorials teach without the matcher seeing them: key -> lessons
 TEACHES = {
     "menu.bearbeiten.verwendungen": [7],
-    "menu.elektro.leitung_frei": [10],
-    "menu.elektro.spruenge": [10],
+    "menu.elektro.leitung_frei": [26],
+    "menu.elektro.spruenge": [26],
     "menu.einfuegen.block_einfuegen": [23, 24],
     "menu.elektro.ftext": [26],
     "menu.elektro.leitung": [5, 8],
