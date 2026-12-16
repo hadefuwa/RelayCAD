@@ -36,20 +36,79 @@ SPUREN = (
 )
 
 
+# ---- helpers of lessons 31 to 35: they read the real state of the program (dialogs, sheet, settings)
+def _n3_fenster(t, titel):
+    """The open dialog window with this title, or None."""
+    try:
+        for wdg in t.app.root.winfo_children():
+            if wdg.winfo_class() == "Toplevel" and wdg.winfo_viewable() and wdg.title() == titel:
+                return wdg
+    except Exception:
+        pass
+    return None
+
+
+def _n3_befunde(t):
+    """The findings the open project check window shows now (None: the window is not open)."""
+    from relaycad.common.i18n import tr
+    d = _n3_fenster(t, tr("dlg.pr.titel"))
+    return None if d is None else list(getattr(d, "_befunde", []))
+
+
+def _n3_befund_da(t, *teile):
+    """True when the project check window lists a finding whose text holds all of these parts."""
+    b = _n3_befunde(t)
+    return b is not None and any(all(x in f.text for x in teile) for f in b)
+
+
+def _n3_regel_da(t, regel):
+    """True when the net rule finds something on the open sheet (the same function the project check uses)."""
+    from relaycad.electrical import potentiale
+    try:
+        return bool(potentiale.netz_befunde(t._liste(), (regel,)))
+    except Exception:
+        return False
+
+
+def _n3_ind(g, t):
+    """The device name of a placed lesson device, upper case, without a leading minus."""
+    from relaycad_skin.lektionen import wert
+    return wert(g.finden(t), "IND").strip().upper().lstrip("-")
+
+
+def _n3_suche(t):
+    """What is typed into the search field of the symbol bar."""
+    try:
+        return t.app._blockleiste.suche_var.get().strip().lower()
+    except Exception:
+        return ""
+
+
 # ================================================================== 30
 @lektion(31, ("the new symbols", "Die neuen Symbole"), ("the new symbols", "Die neuen Symbole"))
 def l30(w):
     t = w.t
+    a = t.app
     w.intro(("Lesson 31: the new symbols", "Lektion 31: die neuen Symbole"),
-            ("Release 1.8.0 adds switches, protection devices and relays. You build a small timed-start "
-             "circuit with them: a thermal-magnetic breaker, a key switch, a relay coil and a contact that "
-             "closes after a delay. About ten minutes.",
-             "Version 1.8.0 bringt Schalter, Schutzgeräte und Relais. Du baust damit einen kleinen "
-             "Zeitstart-Stromkreis: Leitungsschutzschalter, Schlüsselschalter, Relaisspule und einen "
-             "Kontakt, der verzögert schließt. Etwa zehn Minuten."))
+            ("The library grew by switches, protection devices and relays. You learn to find a symbol "
+             "fast (search, Recent row, preview) and build a small timed-start circuit with the new parts. "
+             "About ten minutes.",
+             "Die Bibliothek ist um Schalter, Schutzgeräte und Relais gewachsen. Du lernst, ein Symbol schnell "
+             "zu finden (Suche, Zeile Zuletzt benutzt, Vorschau), und baust mit den neuen Teilen einen kleinen "
+             "Zeitstart-Stromkreis. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("New symbols", "Neue Symbole")
     w.blockleiste()
+    w.add(titel=_x("Search the library", "Die Bibliothek durchsuchen"),
+          text=_x("In the symbol bar click the field Search blocks and type: key switch. The list shows "
+                  "every symbol whose name or folder holds all the words, from all folders at once. "
+                  "Click an entry to see its preview.",
+                  "Klicke in der Symbolleiste in das Feld Blöcke suchen und tippe: key switch. Die Liste zeigt "
+                  "jedes Symbol, in dessen Name oder Ordner alle Wörter vorkommen, aus allen Ordnern auf einmal. "
+                  "Klicke einen Eintrag an, um seine Vorschau zu sehen."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: "key" in _n3_suche(t) and "switch" in _n3_suche(t),
+          knoepfe=_ueberspringen())
     spalte = [G(SCHUTZ, "Thermal-magnetic breaker 1-pole", "F30", "B10"),
               G(KONT, "Key switch NO", "S30"),
               G("04 Coils and actuators", "Relay coil", "K30")]
@@ -57,47 +116,77 @@ def l30(w):
     lampe = [G(KONT, "NO contact on-delay", "K30", spalte=1, neben=True),
              G(SPULE, "Indicator Lamp", "H30", "24 V", spalte=1)]
     w.geraete(lampe, (110.0,), 160.0)
-    w.info(("What the new symbols are", "Was die neuen Symbole sind"),
-           ("The thermal-magnetic breaker (F30) protects against overload and short circuit with one "
-            "device. The key switch (S30) lets only authorised people start the circuit. The relay coil "
-            "(K30) and its on-delay contact share the name K30: the contact closes a set time after the "
-            "coil is energised. More new symbols are in the folders Contacts and switches, Protection, "
-            "Coils and actuators and Relays and monitoring: foot, pull-cord, level and flow switches, "
-            "moulded-case and arc-fault breakers, fuse switch-disconnectors, latching and solid-state "
-            "relays, brake coil and a plug-in relay with its socket.",
-            "Der Leitungsschutzschalter thermisch-magnetisch (F30) schützt mit einem Gerät vor Überlast "
-            "und Kurzschluss. Der Schlüsselschalter (S30) lässt nur befugte Personen den Stromkreis "
-            "starten. Relaisspule (K30) und ihr anzugsverzögerter Kontakt tragen denselben Namen K30: Der "
-            "Kontakt schließt eine eingestellte Zeit nach dem Einschalten der Spule. Weitere neue Symbole "
-            "liegen in den Ordnern Schalter, Schutz, Spulen und Relais: Fuß-, Zug-, Füllstands- und "
-            "Strömungsschalter, Kompakt- und Brandschutzschalter, Sicherungslasttrennschalter, "
-            "Stromstoß- und Halbleiterrelais, Bremsspule und ein Steckrelais mit Sockel."),
-           ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6))
+
+    def modus():
+        try:
+            return a._blockleiste.schnell_modus.get()
+        except Exception:
+            return ""
+
+    w.add(titel=_x("The Recent row", "Die Zeile Zuletzt benutzt"),
+          text=_x("Above the search field a row of small buttons shows the symbols you placed last: one "
+                  "click starts placing that symbol again. Switch the row to Most used to see your favourites "
+                  "instead.",
+                  "Über dem Suchfeld zeigt eine Reihe kleiner Knöpfe die zuletzt gesetzten Symbole: Ein Klick "
+                  "startet das Setzen dieses Symbols erneut. Schalte die Zeile auf Am häufigsten, um stattdessen "
+                  "deine Favoriten zu sehen."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: modus() == "haeufig",
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Back to Recent", "Zurück zu Zuletzt benutzt"),
+          text=_x("Switch the row back to Recent.", "Schalte die Zeile zurück auf Zuletzt benutzt."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: modus() == "zuletzt",
+          knoepfe=_ueberspringen())
     w.felder(lampe[0], ("TYP",), ("Set the delay", "Die Verzögerung eintragen"),
-             ("Double-click the contact K30 and enter 5 s as TYP: the delay lives in the device data, so "
-              "it shows in the parts list.",
-              "Doppelklicke den Kontakt K30 und trage 5 s als TYP ein: Die Verzögerung steht in den "
-              "Gerätedaten und erscheint in der Stückliste."))
+             ("Double-click the contact K30 and enter 5 s as the type: the delay lives in the device data. "
+              "The contact and the relay coil share the name K30, so the contact closes 5 s after the coil "
+              "is energised.",
+              "Doppelklicke den Kontakt K30 und trage 5 s als Typ ein: Die Verzögerung steht in den "
+              "Gerätedaten. Kontakt und Relaisspule tragen denselben Namen K30, der Kontakt schließt also "
+              "5 s nach dem Einschalten der Spule."))
+    w.add(titel=_x("Find more new symbols", "Weitere neue Symbole finden"),
+          text=_x("Empty the search field and search for another new symbol: pull-cord, foot, level, flow, "
+                  "fuse-switch, latching or plug-in. Click a hit to see its preview. The new symbols sit in "
+                  "the folders Contacts and switches, Protection, Coils and actuators and Relays and "
+                  "monitoring.",
+                  "Leere das Suchfeld und suche ein weiteres neues Symbol: pull-cord, foot, level, flow, "
+                  "fuse-switch, latching oder plug-in. Klicke einen Treffer an, um die Vorschau zu sehen. Die "
+                  "neuen Symbole liegen in den Ordnern Schalter, Schutz, Spulen und Relais."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: bool(_n3_suche(t)) and "key" not in _n3_suche(t) and _n3_treffer(t),
+          knoepfe=_ueberspringen())
     w.bericht(["stueckliste"], ("List the parts", "Teile auflisten"))
     w.ende(("The new symbols work", "Die neuen Symbole funktionieren"),
-           ("The new symbols are devices like any other: they appear in the lists and take part in the "
-            "net list. The lessons that follow come with the features they teach.",
-            "Die neuen Symbole sind Geräte wie alle anderen: Sie erscheinen in den Listen und nehmen am "
-            "Netz teil. Die folgenden Lektionen kommen mit den Funktionen, die sie lehren."))
+           ("The new symbols are devices like any other: they appear in the lists and take part in the net "
+            "list. The search and the Recent row get you to any symbol in seconds.",
+            "Die neuen Symbole sind Geräte wie alle anderen: Sie erscheinen in den Listen und nehmen am Netz "
+            "teil. Mit Suche und Zeile Zuletzt benutzt bist du in Sekunden bei jedem Symbol."))
+
+
+def _n3_treffer(t):
+    """True when a hit of the symbol search is selected in the list of the symbol bar."""
+    try:
+        return bool(t.app._blockleiste.liste.selection())
+    except Exception:
+        return False
 
 
 # ================================================================== 31
 @lektion(32, ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"),
          ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"))
 def l31(w):
+    import os
+    import time
     t = w.t
+    a = t.app
     w.intro(("Lesson 32: macros", "Lektion 32: Makros"),
-            ("Motor 2 is built like motor 1. Instead of copying by hand you save the circuit once as a macro "
-             "and insert it as often as you like: its devices are renumbered by themselves. About ten "
-             "minutes.",
-             "Motor 2 ist wie Motor 1 gebaut. Statt von Hand zu kopieren, speicherst du den Stromkreis einmal "
-             "als Makro und fügst ihn so oft ein, wie du willst: Seine Geräte werden von selbst umnummeriert. "
-             "Etwa zehn Minuten."))
+            ("A macro is a piece of a drawing saved as a file and inserted anywhere, with its devices renumbered. "
+             "You save a circuit as a macro for the user and for the project, insert it, and delete a macro. "
+             "About ten minutes.",
+             "Ein Makro ist ein Zeichnungsausschnitt, als Datei gespeichert und überall einfügbar, mit "
+             "umnummerierten Geräten. Du speicherst einen Stromkreis als Makro für den Benutzer und für das "
+             "Projekt, fügst ihn ein und löschst ein Makro. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("Macros", "Makros")
     w.blockleiste()
@@ -106,108 +195,305 @@ def l31(w):
               G(SPULE, "Coil", "K31")]
     w.geraete(spalte, (60.0,), 160.0)
     n0 = {}
+
+    def makros():
+        from relaycad.model import macros as MK
+        try:
+            return MK.auflisten(*a._makro_ordner())
+        except Exception:
+            return []
+
+    def neu_gespeichert(name, quelle):
+        """A macro of this name and place written since the step began."""
+        for m in makros():
+            try:
+                if (m["name"].strip().lower() == name and m["quelle"] == quelle
+                        and os.path.getmtime(m["pfad"]) >= n0.get("zeit", 0.0) - 1.0):
+                    return True
+            except OSError:
+                pass
+        return False
+
+    def vorhanden(name, quelle):
+        return any(m["name"].strip().lower() == name and m["quelle"] == quelle for m in makros())
+
+    def namen():
+        out = []
+        for e in t._liste():
+            if isinstance(e, BlockReferenz):
+                ind = str(e.attribute.get("IND", "")).strip()
+                if ind:
+                    out.append(ind)
+        return out
+
     w.add(titel=_x("Select the circuit", "Den Stromkreis wählen"),
           text=_x("Drag a selection window around the push button, the contact and the coil, wires "
-                   "included.",
-                   "Ziehe ein Auswahlfenster um Taster, Kontakt und Spule, Leitungen eingeschlossen."),
+                  "included. A macro holds what is selected.",
+                  "Ziehe ein Auswahlfenster um Taster, Kontakt und Spule, Leitungen eingeschlossen. Ein Makro "
+                  "enthält, was gewählt ist."),
           ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6),
-          fertig=lambda: len(getattr(t.app, "auswahl", []) or []) >= 3,
+          fertig=lambda: sum(1 for e in (getattr(a, "auswahl", []) or []) if isinstance(e, BlockReferenz)) >= 3,
           knoepfe=_ueberspringen())
-    w.add(titel=_x("Save it as a macro", "Als Makro speichern"),
-          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, name it Motor start/stop and "
-                   "answer No to the project folder question (macros for everyone on this PC go to the user "
-                   "folder; macros for one project go to the project folder).",
-                   "Wähle {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, nenne es Motor Start/Stopp "
-                   "und antworte Nein auf die Frage nach dem Projektordner (Makros für alle an diesem PC "
-                   "liegen im Benutzerordner, Makros für ein Projekt im Projektordner)."),
+    w.add(titel=_x("Save it for the user", "Für den Benutzer speichern"),
+          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, name it Start stop and answer "
+                  "No to the question about the project folder. The macro goes to the folder of your user "
+                  "account and is there in every project.",
+                  "Wähle {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, nenne es Start stop und "
+                  "antworte Nein auf die Frage nach dem Projektordner. Das Makro liegt im Ordner deines "
+                  "Benutzerkontos und steht in jedem Projekt bereit."),
+          dialog_text=_x("Type the name, press OK, then answer No to the project folder question.",
+                         "Namen eintippen, mit OK bestätigen, dann die Frage nach dem Projektordner mit Nein "
+                         "beantworten."),
           ziel=lambda: t._rect_menue("menu.bearbeiten"),
-          knoepfe=_fertig())
+          vorher=lambda: n0.update(zeit=time.time()),
+          fertig=lambda: neu_gespeichert("start stop", "benutzer"),
+          hinweis=lambda: (_x("The macro must stay selected and the name must be Start stop. If a macro of "
+                              "that name exists, answer Yes to replace it.",
+                              "Das Makro braucht eine Auswahl und den Namen Start stop. Gibt es schon "
+                              "eines mit dem Namen, antworte Ja zum Ersetzen.")
+                           if not neu_gespeichert("start stop", "benutzer") else ""),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Save it for the project", "Für das Projekt speichern"),
+          text=_x("Save the same selection once more as {menu.bearbeiten} > {menu.bearbeiten.makro_speichern}, "
+                  "name it Start stop project and answer Yes to the project folder question. That macro goes "
+                  "to the folder macros next to the project, so a project folder can be handed on with its "
+                  "own macros.",
+                  "Speichere dieselbe Auswahl noch einmal mit {menu.bearbeiten} > "
+                  "{menu.bearbeiten.makro_speichern}, nenne es Start stop Projekt und antworte Ja auf die "
+                  "Frage nach dem Projektordner. Dieses Makro liegt im Ordner makros neben dem Projekt, ein "
+                  "Projektordner lässt sich also mit seinen eigenen Makros weitergeben."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          vorher=lambda: n0.update(zeit=time.time()),
+          fertig=lambda: neu_gespeichert("start stop project", "projekt")
+          or neu_gespeichert("start stop projekt", "projekt"),
+          hinweis=lambda: (_x("Answer Yes to the question about the project folder.",
+                              "Beantworte die Frage nach dem Projektordner mit Ja.")
+                           if not neu_gespeichert("start stop project", "projekt")
+                           and not neu_gespeichert("start stop projekt", "projekt") else ""),
+          knoepfe=_ueberspringen())
     w.add(titel=_x("Insert it again", "Erneut einfügen"),
-          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen}, pick Motor start/stop and "
-                   "click a free spot to the right of the circuit.",
-                   "Wähle {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen}, wähle Motor Start/Stopp "
-                   "und klicke rechts neben den Stromkreis auf eine freie Stelle."),
+          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen}. The list shows the macros of "
+                  "the user and of the project. Double-click Start stop: the circuit hangs on the mouse like a "
+                  "paste. Click a free spot to the right of the original.",
+                  "Wähle {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen}. Die Liste zeigt die Makros des "
+                  "Benutzers und des Projekts. Doppelklicke Start stop: Der Stromkreis hängt wie beim Einfügen "
+                  "an der Maus. Klicke rechts neben dem Original auf eine freie Stelle."),
           ziel=lambda: t._rect_menue("menu.bearbeiten"),
           vorher=lambda: n0.update(n=_anz(t, BlockReferenz)),
-          fertig=lambda: _anz(t, BlockReferenz) >= n0.get("n", 0) + 3,
+          fertig=lambda: _anz(t, BlockReferenz) >= n0.get("n", 0) + 3 and not getattr(a, "_paste_aktiv", False),
           knoepfe=_ueberspringen())
-    w.info(("Devices renumber", "Geräte werden umnummeriert"),
-           ("Look at the inserted contact and coil: they are called K32, not K31, and the contact still "
-            "belongs to its coil. A macro keeps the wires and the layout; only the device numbers change. "
-            "Macros can hold several sheets' worth of parts, but this version saves what is selected on one "
-            "sheet. Page macros and variants follow in a later release.",
-            "Sieh dir den eingefügten Kontakt und die Spule an: Sie heißen K32, nicht K31, und der Kontakt "
-            "gehört weiter zu seiner Spule. Ein Makro behält die Leitungen und die Anordnung; nur die "
-            "Gerätenummern ändern sich. Diese Version speichert, was auf einem Blatt gewählt ist. "
-            "Seitenmakros und Varianten folgen in einer späteren Version."),
+
+    def renummeriert():
+        n = namen()
+        return "Devices now on the sheet: %s." % ", ".join(sorted(n)) if n else ""
+
+    w.info(("The devices renumber themselves", "Die Geräte nummerieren sich um"),
+           lambda: _x("Look at the inserted circuit: the coil got the next free number, and the contact "
+                      "follows its coil. %s A macro keeps wires and layout; only the numbers change."
+                      % (renummeriert()),
+                      "Sieh dir den eingefügten Stromkreis an: Die Spule hat die nächste freie Nummer "
+                      "bekommen, und der Kontakt folgt seiner Spule. %s Ein Makro behält Leitungen und "
+                      "Anordnung; nur die Nummern ändern sich."
+                      % (renummeriert().replace("Devices now on the sheet", "Geräte auf dem Blatt"))),
            ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6))
+    w.add(titel=_x("Delete a macro", "Ein Makro löschen"),
+          text=_x("Open {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen} again, select Start stop (User) "
+                  "and press Delete. The file is removed; the project macro stays, so you can still insert "
+                  "it later.",
+                  "Öffne {menu.bearbeiten} > {menu.bearbeiten.makro_einfuegen} erneut, wähle Start stop "
+                  "(Benutzer) und drücke Löschen. Die Datei wird entfernt; das Projektmakro bleibt, du kannst "
+                  "es also später noch einfügen."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          fertig=lambda: not vorhanden("start stop", "benutzer"),
+          knoepfe=_ueberspringen())
     w.ende(("Reuse is one click", "Wiederverwenden mit einem Klick"),
-           ("Keep a folder of macros for the circuits you draw again and again; copying the folder shares "
-            "it with colleagues.",
-            "Halte einen Ordner mit Makros für die Stromkreise, die du immer wieder zeichnest; wer den "
-            "Ordner kopiert, teilt ihn mit Kollegen."))
+           ("Macros are plain files: copy a macro folder to a colleague to share your circuits.",
+            "Makros sind einfache Dateien: Kopiere einen Makroordner zu einem Kollegen, um deine Stromkreise "
+            "zu teilen."))
 
 
 # ================================================================== 32
 @lektion(33, ("the rule check", "Die Regelprüfung"), ("the rule check", "Die Regelprüfung"))
 def l32(w):
+    from relaycad.electrical import potentiale as POT
+    from relaycad_skin.lektionen import anordnen
+    from relaycad_skin.lektionen_plc import MOTOR
     t = w.t
+    a = t.app
     w.intro(("Lesson 33: the rule check", "Lektion 33: die Regelprüfung"),
-            ("The project check does more than look for open pins. It follows the wires and tells you when a "
-             "contact has no coil, when two outputs drive one wire, when a motor has no protective device or "
-             "when a part is rated for another voltage than its supply. You draw a circuit with one mistake, "
-             "find it and fix it. About ten minutes.",
-             "Die Projektprüfung sucht mehr als offene Anschlüsse. Sie folgt den Leitungen und meldet, wenn ein "
-             "Kontakt keine Spule hat, zwei Ausgänge eine Leitung treiben, ein Motor kein Schutzgerät hat oder "
-             "ein Teil für eine andere Spannung gebaut ist als seine Versorgung. Du zeichnest einen "
-             "Stromkreis mit einem Fehler, findest ihn und behebst ihn. Etwa zehn Minuten."))
+            ("The project check follows the wires and reports mistakes by rule: coil and contact that do not "
+             "pair, a motor without protective device, two supplies on one wire, two outputs on one wire. You "
+             "draw each mistake, find it in the check window and fix it. About fifteen minutes.",
+             "Die Projektprüfung folgt den Leitungen und meldet Fehler nach Regeln: Spule und Kontakt, die "
+             "nicht zusammenpassen, ein Motor ohne Schutzgerät, zwei Versorgungen auf einer Leitung, zwei "
+             "Ausgänge auf einer Leitung. Du zeichnest jeden Fehler, findest ihn im Prüffenster und "
+             "behebst ihn. Etwa fünfzehn Minuten."))
     w.projekt()
     w.blatt("Rule check", "Regelprüfung")
     w.blockleiste()
-    spalte = [G(KONT, "NO push-button switch", "S32"),
-              G(KONT, "NO contact", "K33"),
-              G(SPULE, "Coil", "K32")]
-    w.geraete(spalte, (60.0,), 160.0)
+    spalte = [G(KONT, "NO push-button switch", "S60"),
+              G(KONT, "NO contact", "K61"),
+              G(SPULE, "Coil", "K60")]
+    w.geraete(spalte, (40.0,), 160.0)
     w.info(("A circuit with one mistake", "Ein Stromkreis mit einem Fehler"),
-           ("The coil is called K32, but the contact above it is called K33: it belongs to a coil that does "
-            "not exist. In a real drawing such a slip often comes from copying a circuit and forgetting one "
-            "name.",
-            "Die Spule heißt K32, der Kontakt darüber aber K33: Er gehört zu einer Spule, die es nicht gibt. In "
-            "einer echten Zeichnung entsteht so ein Fehler oft beim Kopieren eines Stromkreises, wenn ein "
-            "Name vergessen wird."),
+           ("The coil is K60, but the contact above it is K61, a coil that does not exist. That is the "
+            "rule Coil and contact.",
+            "Die Spule ist K60, der Kontakt darüber aber K61, eine Spule, die es nicht gibt. Das ist die "
+            "Regel Spule und Kontakt."),
            ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6))
-    w.info(("Run the project check", "Die Projektprüfung starten"),
-           ("Choose {menu.projekt} > {menu.projekt.pruefen}. Under the warnings you find: Contact K33 has no "
-            "coil or driving device with the same identifier, and Coil K32 has no contact. Double-click an "
-            "entry to jump to the part.",
-            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Unter den Warnungen steht: Kontakt K33 hat keine "
-            "Spule oder kein Antriebsgerät mit gleicher Kennzeichnung, und Spule K32 hat keinen Kontakt. Ein "
-            "Doppelklick auf einen Eintrag springt zum Teil."),
-           ziel=lambda: t._rect_menue(1))
-    w.felder(spalte[1], ("IND",), ("Fix the name", "Den Namen berichtigen"),
-             ("Double-click the contact and change its name to K32 so it belongs to the coil. Run the check "
-              "again: both warnings are gone.",
-              "Doppelklicke den Kontakt und ändere seinen Namen in K32, damit er zur Spule gehört. Starte die "
-              "Prüfung erneut: Beide Warnungen sind weg."))
-    w.info(("The rules", "Die Regeln"),
-           ("The check dialog lists the net rules with a switch each: two supply potentials joined on one "
-            "net (L1 with N, +24V with 0V), two outputs on one wire, a motor or load with no protective "
-            "device in its feeder, a part whose rated voltage in the parts catalogue differs from the supply "
-            "it sits on, and coils and contacts that do not pair. Mark a supply with a cross reference arrow "
-            "named like the potential (+24V, 0V, L1, PE). Switch a rule off when a finding does not apply to "
-            "your plant.",
-            "Der Prüfdialog zeigt die Netzregeln mit je einem Schalter: zwei Versorgungspotentiale auf einem "
-            "Netz (L1 mit N, +24V mit 0V), zwei Ausgänge auf einer Leitung, ein Motor oder Verbraucher ohne "
-            "Schutzgerät im Abgang, ein Teil, dessen Nennspannung im Bauteilkatalog von der Versorgung "
-            "abweicht, und Spulen und Kontakte, die nicht zusammenpassen. Eine Versorgung kennzeichnest du "
-            "mit einem Querverweispfeil, der wie das Potential heißt (+24V, 0V, L1, PE). Schalte eine Regel "
-            "aus, wenn ein Befund für deine Anlage nicht gilt."),
-           ziel=lambda: t._rect_menue(1))
+    w.add(titel=_x("Run the project check", "Die Projektprüfung starten"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.pruefen}. The window lists the findings of the whole "
+                  "project by level: errors, warnings, notes. Find the findings for K61 and K60.",
+                  "Wähle {menu.projekt} > {menu.projekt.pruefen}. Das Fenster listet die Befunde des ganzen "
+                  "Projekts nach Stufe: Fehler, Warnungen, Hinweise. Finde die Befunde zu K61 und K60."),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          fertig=lambda: _n3_befunde(t) is not None,
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Jump to a finding", "Zu einem Befund springen"),
+          text=_x("Double-click the finding about contact K61. The sheet opens at the part and the finding "
+                  "shows in the status bar.",
+                  "Doppelklicke den Befund zum Kontakt K61. Das Blatt öffnet sich an dem Teil, und der Befund "
+                  "steht in der Statusleiste."),
+          ziel=lambda: t._rect_mm(*spalte[1].rahmen(), pad=6),
+          fertig=lambda: "K61" in str(a.status.get()),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Fix the name", "Den Namen berichtigen"),
+          text=_x("Double-click the contact and change its name to K60 so it belongs to the coil. Leave the "
+                  "check window open.",
+                  "Doppelklicke den Kontakt und ändere seinen Namen in K60, damit er zur Spule gehört. Lass "
+                  "das Prüffenster offen."),
+          dialog_text=_x("Change the device tag to K60, then press OK.",
+                         "Ändere das Gerätekennzeichen in K60 und bestätige mit OK."),
+          ziel=lambda: t._rect_mm(*spalte[1].rahmen(), pad=4),
+          fertig=lambda: _n3_ind(spalte[1], t) == "K60",
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Check again", "Erneut prüfen"),
+          text=_x("In the check window press Check again. The findings about K61 and K60 are gone.",
+                  "Drücke im Prüffenster Erneut prüfen. Die Befunde zu K61 und K60 sind weg."),
+          ziel=lambda: t._rect_mm(*spalte[1].rahmen(), pad=6),
+          fertig=lambda: _n3_befunde(t) is not None and not _n3_befund_da(t, "K61")
+          and not _n3_befund_da(t, "K60"),
+          hinweis=lambda: (_x("Open the check window with the project menu first.",
+                              "Öffne zuerst das Prüffenster über das Projektmenü.")
+                           if _n3_befunde(t) is None else ""),
+          knoepfe=_ueberspringen())
+
+    # ---- rule: protective device (Q60 breaker above S61 main switch above motor M60)
+    schutz = [G(SCHUTZ, "Circuit breaker 3-pole", "Q60"),
+              G(KONT, "Main switch 3-pole", "S61"),
+              G(MOTOR, "Motor 3 phase", "M60")]
+    anordnen(a, schutz, [130.0], 170.0)
+    w.info(("Rule: protective device", "Regel: Schutzgerät"),
+           ("Every motor needs a protective device in its feeder. Place a main switch and a motor: the wires "
+            "between them draw themselves.",
+            "Jeder Motor braucht ein Schutzgerät in seinem Abgang. Setze einen Hauptschalter und einen Motor: "
+            "Die Leitungen dazwischen zeichnen sich selbst."))
+    w.geraete(schutz[1:], (130.0,), 170.0)
+    w.add(titel=_x("Find the missing protection", "Den fehlenden Schutz finden"),
+          text=_x("In the check window press Check again. A new warning says there is no protective device in "
+                  "the feeder of M60.",
+                  "Drücke im Prüffenster Erneut prüfen. Eine neue Warnung sagt, dass im Abgang von M60 kein "
+                  "Schutzgerät ist."),
+          ziel=lambda: t._rect_mm(*schutz[2].rahmen(), pad=6),
+          fertig=lambda: _n3_befund_da(t, "M60"),
+          knoepfe=_ueberspringen())
+    w.info(("Add the protection", "Den Schutz ergänzen"),
+           ("Place the circuit breaker above the main switch: the wires follow.",
+            "Setze den Leitungsschutzschalter über den Hauptschalter: Die Leitungen folgen."))
+    w.geraete(schutz[:1], (130.0,), 170.0)
+    w.add(titel=_x("The warning is gone", "Die Warnung ist weg"),
+          text=_x("Press Check again: M60 is no longer reported. The check follows the feeder through switches "
+                  "and terminals until it meets a protective device.",
+                  "Drücke Erneut prüfen: M60 wird nicht mehr gemeldet. Die Prüfung folgt dem Abgang durch "
+                  "Schalter und Klemmen, bis sie ein Schutzgerät findet."),
+          ziel=lambda: t._rect_mm(*schutz[0].rahmen(), pad=6),
+          fertig=lambda: _n3_befunde(t) is not None and not _n3_befund_da(t, "M60"),
+          knoepfe=_ueberspringen())
+
+    # ---- rule: short circuit between supplies (two arrows on the wire between S60 and K61)
+    s_unten = spalte[0].unten()
+    k_oben = spalte[1].oben()
+    w.pfeile(("Rule: two supplies on one wire", "Regel: zwei Versorgungen auf einer Leitung"),
+             ("Mark the supplies the way real drawings do: with cross reference arrows named like the "
+              "potential. Choose {menu.elektro} > {menu.elektro.querverweis} and place an arrow L1 at the "
+              "bottom end of the push button S60 and an arrow N at the top end of the contact, both pointing "
+              "left. Both touch the same wire. Tick Handover / external on each.",
+              "Kennzeichne die Versorgungen wie echte Zeichnungen: mit Querverweispfeilen, die wie das "
+              "Potential heißen. Wähle {menu.elektro} > {menu.elektro.querverweis} und setze einen Pfeil L1 "
+              "an das untere Ende des Tasters S60 und einen Pfeil N an das obere Ende des Kontakts, beide "
+              "nach links zeigend. Beide berühren dieselbe Leitung. Hake bei beiden Übergabe / extern an."),
+             [("L1", spalte[0].x + s_unten[1][0], spalte[0].y + s_unten[0], 180),
+              ("N", spalte[1].x + k_oben[1][0], spalte[1].y + k_oben[0], 180)],
+             ("Type the name, tick Handover / external, then press OK.",
+              "Namen eintippen, Übergabe / extern anhaken, OK."))
+    w.add(titel=_x("Find the short circuit", "Den Kurzschluss finden"),
+          text=_x("Press Check again. An error says one net joins different potentials: L1, N. Supplies are "
+                  "recognised by their arrow text: L1, L2, L3, N, PE, +24V, 0V and similar.",
+                  "Drücke Erneut prüfen. Ein Fehler sagt, dass ein Netz verschiedene Potentiale verbindet: "
+                  "L1, N. Versorgungen erkennt die Prüfung am Pfeiltext: L1, L2, L3, N, PE, +24V, 0V und "
+                  "ähnlich."),
+          ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6),
+          fertig=lambda: _n3_befund_da(t, "L1, N"),
+          hinweis=lambda: (_x("Not found. Both arrows must touch the wire between S60 and the contact: one at "
+                              "its bottom end, one at its top end.",
+                              "Nicht gefunden. Beide Pfeile müssen die Leitung zwischen S60 und dem Kontakt "
+                              "berühren: einer am unteren, einer am oberen Ende.")
+                           if _n3_regel_da(t, POT.REGEL_KURZSCHLUSS) is False
+                           and _n3_befunde(t) is not None else ""),
+          knoepfe=_ueberspringen())
+
+    # ---- rule: output to output (two outputs of one PLC module joined by a wire)
+    modul = G("10 PLC", "PLC DO 8", "A60", spalte=2, x=200.0, y=120.0)
+    w.info(("Rule: output to output", "Regel: Ausgang an Ausgang"),
+           ("Two outputs must never drive the same wire. Place an eight-channel output module.",
+            "Zwei Ausgänge dürfen nie dieselbe Leitung treiben. Setze ein Ausgangsmodul mit acht Kanälen."))
+    w.geraete([modul], (200.0,), 120.0)
+    w.add(titel=_x("Join two outputs", "Zwei Ausgänge verbinden"),
+          text=_x("Choose the Wire tool and join the pins Q0.0 and Q0.1 at the top of the module with one "
+                  "short wire. Then press Check again: an error lists the two outputs.",
+                  "Wähle das Leitungswerkzeug und verbinde die Anschlüsse Q0.0 und Q0.1 oben am Modul mit "
+                  "einer kurzen Leitung. Drücke dann Erneut prüfen: Ein Fehler nennt die beiden Ausgänge."),
+          ziel=lambda: t._rect_mm(modul.x - 2, modul.y - 2, modul.x + 7, modul.y + 2, pad=12),
+          fertig=lambda: _n3_befund_da(t, "A60:Q0.0"),
+          hinweis=lambda: (_x("Not found. The wire must join the pins Q0.0 and Q0.1 of A60.",
+                              "Nicht gefunden. Die Leitung muss die Anschlüsse Q0.0 und Q0.1 von A60 "
+                              "verbinden.")
+                           if _n3_regel_da(t, POT.REGEL_AUSGANG) is False
+                           and _n3_befunde(t) is not None and a.aktives_werkzeug.get() == "leitung" else ""),
+          knoepfe=_ueberspringen())
+
+    # ---- switching rules off and on
+    def aktive():
+        return tuple(getattr(a, "_netz_regeln", POT.ALLE_REGELN))
+
+    w.add(titel=_x("Switch a rule off", "Eine Regel ausschalten"),
+          text=_x("Under the list the check window has a tick box for each net rule. Untick Output to output: "
+                  "the finding disappears. Switch a rule off when a finding does not apply to your plant.",
+                  "Unter der Liste hat das Prüffenster für jede Netzregel ein Kästchen. Entferne den Haken bei "
+                  "Ausgang an Ausgang: Der Befund verschwindet. Schalte eine Regel aus, wenn ein Befund für "
+                  "deine Anlage nicht gilt."),
+          fertig=lambda: _n3_befunde(t) is not None and POT.REGEL_AUSGANG not in aktive(),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Switch it on again", "Wieder einschalten"),
+          text=_x("Tick Output to output again: the finding is back. The rule Voltage compares a part's rated "
+                  "voltage in the {menu.projekt.bauteile} with the supply arrow it sits on.",
+                  "Setze den Haken bei Ausgang an Ausgang wieder: Der Befund ist zurück. Die Regel Spannung "
+                  "vergleicht die Nennspannung eines Teils im {menu.projekt.bauteile} mit dem Versorgungspfeil, "
+                  "an dem es hängt."),
+          fertig=lambda: _n3_befunde(t) is not None and POT.REGEL_AUSGANG in aktive(),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Clean up the test faults", "Die Testfehler aufräumen"),
+          text=_x("Delete the N arrow and the short wire between Q0.0 and Q0.1 (select, press Delete) so the "
+                  "sheet is clean again.",
+                  "Lösche den Pfeil N und die kurze Leitung zwischen Q0.0 und Q0.1 (wählen, Entf drücken), "
+                  "damit das Blatt wieder sauber ist."),
+          fertig=lambda: not _n3_regel_da(t, POT.REGEL_KURZSCHLUSS) and not _n3_regel_da(t, POT.REGEL_AUSGANG),
+          knoepfe=_ueberspringen())
     w.ende(("Catch it before the panel builder does", "Vor dem Schaltschrankbauer finden"),
-           ("Run the check before you print or hand a project over; it is much cheaper to find a missing "
-            "coil on screen than in the cabinet.",
-            "Starte die Prüfung, bevor du ein Projekt ausdruckst oder übergibst; eine fehlende Spule findet "
-            "man am Bildschirm viel billiger als im Schaltschrank."))
+           ("Run the check before you print or hand a project over; it is much cheaper to find a mistake on "
+            "screen than in the cabinet.",
+            "Starte die Prüfung, bevor du ein Projekt ausdruckst oder übergibst; einen Fehler findet man am "
+            "Bildschirm viel billiger als im Schaltschrank."))
 
 
 # ================================================================== 33
@@ -216,99 +502,274 @@ FLUID = "16 Fluid power"
 
 @lektion(34, ("a pneumatic circuit", "Ein Druckluft-Stromkreis"), ("a pneumatic circuit", "Ein Druckluft-Stromkreis"))
 def l33(w):
+    from relaycad_skin import drahtnummern
+    from relaycad_skin.lektionen import netz_ok
     t = w.t
+    a = t.app
     w.intro(("Lesson 34: a pneumatic circuit", "Lektion 34: ein Druckluft-Stromkreis"),
-            ("The library now has hydraulic and pneumatic symbols after ISO 1219. You place the parts of a small "
-             "pneumatic circuit: a compressed-air supply, a 5/2 valve with solenoid and spring return, and a "
-             "double-acting cylinder. About ten minutes.",
-             "Die Bibliothek enthält jetzt hydraulische und pneumatische Symbole nach ISO 1219. Du setzt die Teile "
-             "eines kleinen Druckluft-Stromkreises: eine Druckluftquelle, ein 5/2-Wegeventil mit Magnet und "
-             "Federrückstellung und einen doppeltwirkenden Zylinder. Etwa zehn Minuten."))
+            ("The folder Fluid power holds hydraulic and pneumatic symbols after ISO 1219. You place a "
+             "compressed-air supply, a 5/2 valve and a cylinder, join them with lines, enter their sizes and see "
+             "how the project check and the parts list treat air parts. About ten minutes.",
+             "Der Ordner Fluidtechnik enthält hydraulische und pneumatische Symbole nach ISO 1219. Du setzt "
+             "eine Druckluftquelle, ein 5/2-Wegeventil und einen Zylinder, verbindest sie mit Leitungen, "
+             "trägst ihre Größen ein und siehst, wie Projektprüfung und Stückliste Druckluftteile "
+             "behandeln. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("Pneumatics", "Pneumatik")
     w.blockleiste()
-    reihe = [G(FLUID, "Pneumatic supply", "Q33"),
-             G(FLUID, "Valve 5_2 solenoid spring", "Y33", spalte=1, neben=True),
-             G(FLUID, "Double-acting cylinder", "M33", "32 x 100", spalte=2, neben=True)]
+    reihe = [G(FLUID, "Pneumatic supply", "Q34"),
+             G(FLUID, "Valve 5_2 solenoid spring", "Y34", spalte=1, neben=True),
+             G(FLUID, "Double-acting cylinder", "M34", spalte=2, neben=True)]
     w.geraete(reihe, (40.0, 100.0, 160.0), 120.0, draehte=False)
-    w.info(("How to read the valve", "Das Ventil lesen"),
-           ("A valve is a row of boxes, one per position. The box that touches the port lines is the rest "
-            "position: here P goes to B and A vents through R, so the cylinder is retracted. When the solenoid "
-            "(the box with the diagonal on the left) is energised the left box takes over: P goes to A and B "
-            "vents through S. The zig-zag on the right is the return spring.",
-            "Ein Ventil ist eine Reihe von Kästchen, eines je Schaltstellung. Das Kästchen, an dem die "
-            "Anschlussleitungen sitzen, ist die Ruhestellung: Hier geht P nach B und A entlüftet über R, der "
-            "Zylinder ist also eingefahren. Wird der Magnet (das Kästchen mit der Diagonalen links) erregt, "
-            "übernimmt das linke Kästchen: P geht nach A und B entlüftet über S. Die Zickzacklinie rechts ist "
-            "die Rückstellfeder."),
-           ziel=lambda: t._rect_mm(*reihe[1].rahmen(), pad=6))
-    w.info(("Connect the parts", "Die Teile verbinden"),
-           ("Draw the lines with the wire tool: supply P to valve P, valve A to the cylinder port A (cap side), "
-            "valve B to cylinder port B (rod side). Pneumatic lines connect pin to pin like wires. The project check leaves fluid parts out of its electrical rules, "
-            "so a valve without a coil on the sheet is no mistake.",
-            "Zeichne die Leitungen mit dem Leitungswerkzeug: Quelle P an Ventil P, Ventil A an Zylinderanschluss A "
-            "(Kolbenseite), Ventil B an Zylinderanschluss B (Stangenseite). Druckluftleitungen verbinden Anschluss "
-            "mit Anschluss wie Leitungen. Die Projektprüfung lässt "
-            "Fluidteile bei ihren elektrischen Regeln aus; ein Ventil ohne Spule auf dem Blatt ist also kein Fehler."),
-           ziel=lambda: t._rect_mm(*reihe[0].rahmen(), pad=6))
+    w.werkzeug(("Pick the Wire tool", "Das Leitungswerkzeug wählen"),
+               ("Air lines are drawn like wires. Pick the Wire tool in the Electrical toolbar.",
+                "Druckluftleitungen zeichnest du wie Leitungen. Wähle das Leitungswerkzeug in der "
+                "Elektro-Werkzeugleiste."), "leitung")
+    w.add(titel=_x("Connect the supply", "Die Quelle verbinden"),
+          text=_x("Draw a line from the supply pin P to the valve pin P (the middle pin at the bottom of the "
+                  "valve). Pins join pin to pin like electrical ones.",
+                  "Zeichne eine Leitung vom Anschluss P der Quelle zum Anschluss P des Ventils (der mittlere "
+                  "Anschluss unten am Ventil). Anschlüsse verbinden sich wie elektrische."),
+          ziel=lambda: t._rect_mm(reihe[0].x - 8, reihe[0].y - 10, reihe[1].x + 12, reihe[1].y + 12, pad=6),
+          fertig=lambda: netz_ok(t._liste(), [("Q34:P", "Y34:P")]),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Connect the cylinder", "Den Zylinder verbinden"),
+          text=_x("Draw two lines: valve pin A to cylinder pin A, and valve pin B to cylinder pin B. Which "
+                  "port feeds which side of the piston decides the direction of travel.",
+                  "Zeichne zwei Leitungen: Ventilanschluss A zu Zylinderanschluss A und Ventilanschluss B zu "
+                  "Zylinderanschluss B. Welcher Anschluss welche Kolbenseite speist, bestimmt die "
+                  "Bewegungsrichtung."),
+          ziel=lambda: t._rect_mm(reihe[1].x - 2, reihe[2].y - 10, reihe[2].x + 8, reihe[2].y + 12, pad=6),
+          fertig=lambda: netz_ok(t._liste(), [("Y34:A", "M34:A"), ("Y34:B", "M34:B")]),
+          knoepfe=_ueberspringen())
+
+    def luftnetze():
+        try:
+            return sum(1 for n in drahtnummern.netze(t._liste()) if n.get("fluid"))
+        except Exception:
+            return 0
+
+    w.info(("Air lines are a net type of their own", "Druckluftleitungen sind eine eigene Netzart"),
+           lambda: _x("A line with only air or oil symbols on it is a fluid net and gets no wire number. "
+                      "RelayCAD recognises %d fluid net(s) on this sheet." % luftnetze(),
+                      "Eine Leitung, an der nur Luft- oder Ölsymbole hängen, ist ein Fluidnetz und bekommt "
+                      "keine Drahtnummer. RelayCAD erkennt auf diesem Blatt %d Fluidnetz(e)." % luftnetze()),
+           ziel=lambda: t._rect_mm(reihe[0].x - 8, reihe[0].y - 10, reihe[2].x + 8, reihe[2].y + 12, pad=6))
     w.felder(reihe[2], ("TYP",), ("Enter the size", "Die Größe eintragen"),
-             ("Double-click the cylinder and enter its bore and stroke as TYP, for example 32 x 100. The size "
-              "shows in the parts list like the type of any other device.",
-              "Doppelklicke den Zylinder und trage Bohrung und Hub als TYP ein, zum Beispiel 32 x 100. Die Größe "
-              "erscheint wie der Typ jedes anderen Geräts in der Stückliste."))
-    w.ende(("Air and electricity on one sheet", "Luft und Strom auf einem Blatt"),
-           ("Draw the solenoid Y33 as a coil in the electrical circuit with the same name: the valve and its "
-            "coil belong together, just like a relay and its contacts.",
-            "Zeichne den Magneten Y33 als Spule im Stromlaufplan mit demselben Namen: Ventil und Spule gehören "
-            "zusammen, wie ein Relais und seine Kontakte."))
+             ("Double-click the cylinder and enter its bore and stroke as the type, for example 32 x 100.",
+              "Doppelklicke den Zylinder und trage Bohrung und Hub als Typ ein, zum Beispiel 32 x 100."))
+    w.felder(reihe[0], ("PER",), ("Enter the pressure", "Den Druck eintragen"),
+             ("Double-click the supply and enter the pressure as the rating, for example 6 bar.",
+              "Doppelklicke die Quelle und trage den Druck als Leistung ein, zum Beispiel 6 bar."))
+    w.add(titel=_x("Air parts and the project check", "Druckluftteile und Projektprüfung"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.pruefen}. The check leaves fluid parts out of its "
+                  "electrical rules: none of Q34, Y34 and M34 is reported, although the valve has no coil on "
+                  "the sheet.",
+                  "Wähle {menu.projekt} > {menu.projekt.pruefen}. Die Prüfung lässt Fluidteile bei ihren "
+                  "elektrischen Regeln aus: Weder Q34 noch Y34 noch M34 wird gemeldet, obwohl das Ventil keine "
+                  "Spule auf dem Blatt hat."),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          fertig=lambda: _n3_befunde(t) is not None and not any(
+              _n3_befund_da(t, k) for k in ("Q34", "Y34", "M34")),
+          knoepfe=_ueberspringen())
+    w.bericht(["stueckliste"], ("The parts list", "Die Stückliste"))
+    w.ende(("Air and electricity in one project", "Luft und Strom in einem Projekt"),
+           ("Air parts are devices like any other: they carry a name, a type and a rating and appear in the "
+            "parts list. The project check treats them as fluid parts and leaves them out of its electrical "
+            "rules.",
+            "Druckluftteile sind Geräte wie alle anderen: Sie tragen Namen, Typ und Leistung und erscheinen in "
+            "der Stückliste. Die Projektprüfung behandelt sie als Fluidteile und lässt sie bei ihren "
+            "elektrischen Regeln aus."))
 
 
 # ================================================================== 34
+_N3_PINS = ("L", "N", "+", "-")
+_N3_BIB = {}
+
+
+def _n3_in_bibliothek(name):
+    """True when a symbol of this block name ships with the program (cached: the folder is large)."""
+    if name not in _N3_BIB:
+        import os
+        from relaycad.model.blocks import symbol_ordner, vorschlag_dateiname
+        ziel = vorschlag_dateiname(name)
+        _N3_BIB[name] = any(ziel in dateien for _p, _d, dateien in os.walk(symbol_ordner()))
+    return _N3_BIB[name]
+
+
+def _n3_eigene(t):
+    """The placed devices made with the wizard: blocks with the pins L, N, + and - that are not library symbols."""
+    from relaycad.electrical.logic import verbindungspunkte
+    out = []
+    for e in t._liste():
+        if isinstance(e, BlockReferenz):
+            try:
+                if (set(_N3_PINS) <= {str(v.wert) for v in verbindungspunkte([e])}
+                        and not _n3_in_bibliothek(e.block_name)):
+                    out.append(e)
+            except Exception:
+                pass
+    return out
+
+
+def _n3_blockdatei(t, name):
+    """The block file of a saved symbol in one of the user's block folders, or None."""
+    import os
+    from relaycad.model.blocks import symbol_ordner, vorschlag_dateiname
+    ziel = vorschlag_dateiname(name)
+    try:
+        for _bez, ordner in t.app._block_wurzeln():
+            if os.path.normpath(ordner) == os.path.normpath(symbol_ordner()):
+                continue
+            for pfad, _d, dateien in os.walk(ordner):
+                if ziel in dateien:
+                    return os.path.join(pfad, ziel)
+    except Exception:
+        pass
+    return None
+
+
+def _n3_stifte(t):
+    """The named connection points lying loose on the sheet (before the wizard's body is made a block)."""
+    from relaycad.model.core import Verbindungspunkt
+    return {str(e.wert) for e in t._liste() if isinstance(e, Verbindungspunkt)}
+
+
 @lektion(35, ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"),
          ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"))
 def l34(w):
+    import re
+    from relaycad.common.i18n import tr
+    from relaycad.model.core import Rechteck
+    from relaycad_skin import drahtnummern
     t = w.t
+    a = t.app
     w.intro(("Lesson 35: your own symbol with the wizard", "Lektion 35: ein eigenes Symbol mit dem Assistenten"),
-            ("A part you need is not in the library. The symbol wizard builds it for you: you name the pins, it "
-             "draws the body, puts the pins on the grid and adds the device mask. You make a small power supply "
-             "with two inputs and two outputs. About ten minutes.",
-             "Ein Teil, das du brauchst, fehlt in der Bibliothek. Der Symbol-Assistent baut es für dich: Du "
-             "nennst die Anschlüsse, er zeichnet den Körper, setzt die Anschlüsse aufs Raster und fügt die "
-             "Geräte-Maske hinzu. Du machst ein kleines Netzteil mit zwei Eingängen und zwei Ausgängen. "
+            ("A part you need is not in the library. The symbol wizard builds it from a list of pin names: it "
+             "draws the body, puts the pins on the grid and adds the device mask. You make a small power supply, "
+             "save it as a block file and use it. About ten minutes.",
+             "Ein Teil, das du brauchst, fehlt in der Bibliothek. Der Symbol-Assistent baut es aus einer Liste "
+             "von Anschlussnamen: Er zeichnet den Körper, setzt die Anschlüsse aufs Raster und fügt die "
+             "Geräte-Maske hinzu. Du machst ein kleines Netzteil, speicherst es als Blockdatei und benutzt es. "
              "Etwa zehn Minuten."))
     w.projekt()
     w.blatt("Own symbol", "Eigenes Symbol")
     w.blockleiste()
-    w.info(("Start the wizard", "Den Assistenten starten"),
-           ("Choose {menu.bloecke} > {menu.bloecke.symass}. With nothing selected the wizard draws a new "
-            "rectangle device from your pin lists.",
-            "Wähle {menu.bloecke} > {menu.bloecke.symass}. Ist nichts gewählt, zeichnet der Assistent ein neues "
-            "Rechteck-Gerät aus deinen Anschlusslisten."),
-           ziel=lambda: t._rect_menue("menu.bloecke"))
-    w.info(("Name the pins", "Die Anschlüsse nennen"),
-           ("Enter L, N at the top and +, - at the bottom, separated by commas. Leave left and right empty. Type "
-            "-G as the designation letter, keep the role Main device and give the label 24 V. Press OK.",
-            "Trage oben L, N und unten +, - ein, durch Kommas getrennt. Links und rechts bleiben leer. Als "
-            "Kennbuchstabe gibst du -G ein, die Rolle bleibt Hauptgerät, die Beschriftung ist 24 V. Bestätige "
-            "mit OK."),
-           ziel=lambda: t._rect_menue("menu.bloecke"))
-    w.info(("Save it as a block", "Als Block speichern"),
-           ("The wizard has drawn the body with its four pins and the mask and asks for the base point: click the "
-            "middle of the box. Name the symbol Power supply 24 V and pick a folder; it is saved as a block file "
-            "like every library symbol and appears in the block list.",
-            "Der Assistent hat den Körper mit den vier Anschlüssen und der Maske gezeichnet und fragt nach dem "
-            "Basispunkt: Klicke auf die Mitte des Kastens. Nenne das Symbol Netzteil 24 V und wähle einen "
-            "Ordner; es wird wie jedes Bibliothekssymbol als Blockdatei gespeichert und erscheint in der "
-            "Blockliste."),
-           ziel=lambda: t._rect_menue("menu.bloecke"))
-    w.info(("Your own drawing as the body", "Die eigene Zeichnung als Körper"),
-           ("The wizard also works around a drawing: draw the outline you want with lines and arcs, select it and "
-            "start the wizard again. Only the pins and the mask are added, and they land on the 2.5 mm grid so "
-            "wires snap to them like to any other symbol.",
-            "Der Assistent arbeitet auch um eine Zeichnung herum: Zeichne die gewünschte Form mit Linien und "
-            "Bögen, wähle sie und starte den Assistenten erneut. Es kommen nur die Anschlüsse und die Maske "
-            "hinzu, und sie liegen auf dem 2,5-mm-Raster, damit Leitungen wie bei jedem Symbol einrasten."),
-           ziel=lambda: t._rect_menue("menu.bloecke"))
+    w.add(titel=_x("Start the wizard", "Den Assistenten starten"),
+          text=_x("Choose {menu.bloecke} > {menu.bloecke.symass}. With nothing selected the wizard draws a new "
+                  "rectangle device from your pin lists.",
+                  "Wähle {menu.bloecke} > {menu.bloecke.symass}. Ist nichts gewählt, zeichnet der Assistent "
+                  "ein neues Rechteck-Gerät aus deinen Anschlusslisten."),
+          ziel=lambda: t._rect_menue("menu.bloecke"),
+          fertig=lambda: _n3_fenster(t, tr("dlg.symass.titel")) is not None or bool(_n3_stifte(t)),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Name the pins", "Die Anschlüsse nennen"),
+          text=_x("Enter L, N in the field Top and +, - in the field Bottom, separated by commas. Leave Left and "
+                  "Right empty. Give the designation letter -G, keep the role Main, give the label 24 V and "
+                  "choose Draw a new rectangle device. Press OK.",
+                  "Trage im Feld Oben L, N und im Feld Unten +, - ein, durch Kommas getrennt. Links und "
+                  "Rechts bleiben leer. Als Kennbuchstabe gibst du -G ein, die Rolle bleibt Haupt, die "
+                  "Beschriftung ist 24 V, und wähle Neues Rechteck-Gerät zeichnen. Bestätige mit OK."),
+          dialog_text=_x("Top: L, N. Bottom: +, -. Designation letter: -G. Label: 24 V. Press OK.",
+                         "Oben: L, N. Unten: +, -. Kennbuchstabe: -G. Beschriftung: 24 V. Mit OK bestätigen."),
+          fertig=lambda: set(_N3_PINS) <= _n3_stifte(t) or bool(_n3_eigene(t)),
+          hinweis=lambda: (_x("The wizard has not put the four pins on the sheet yet. Check the pin lists.",
+                              "Der Assistent hat die vier Anschlüsse noch nicht auf das Blatt gesetzt. "
+                              "Prüfe die Anschlusslisten.")
+                           if _n3_fenster(t, tr("dlg.symass.titel")) is None
+                           and not (set(_N3_PINS) <= _n3_stifte(t)) else ""),
+          knoepfe=_ueberspringen())
+
+    def mitte():
+        for e in t._liste():
+            if isinstance(e, Rechteck):
+                return t._rect_mm((e.x1 + e.x2) / 2 - 3, (e.y1 + e.y2) / 2 - 3, (e.x1 + e.x2) / 2 + 3,
+                                  (e.y1 + e.y2) / 2 + 3, pad=8)
+        return None
+
+    w.add(titel=_x("Click the base point", "Den Basispunkt klicken"),
+          text=_x("The wizard drew the body with its four pins and the mask. Now it asks for the base point, "
+                  "the spot by which the symbol is held when you place it: click the middle of the box.",
+                  "Der Assistent hat den Körper mit den vier Anschlüssen und der Maske gezeichnet. Nun fragt "
+                  "er nach dem Basispunkt, dem Punkt, an dem das Symbol beim Setzen hängt: Klicke auf die "
+                  "Mitte des Kastens."),
+          ziel=mitte,
+          fertig=lambda: getattr(a, "_block_erzeuge_auswahl", None) is None
+          and (set(_N3_PINS) <= _n3_stifte(t) or bool(_n3_eigene(t))),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Save it as a block", "Als Block speichern"),
+          text=_x("A window asks for the name and the folder. Name the symbol Power supply 24 V, keep Save as "
+                  "file in the folder ticked and press OK. Small device windows may follow: accept them with OK. "
+                  "The box becomes one device.",
+                  "Ein Fenster fragt nach Name und Ordner. Nenne das Symbol Netzteil 24 V, lass Als Datei im "
+                  "Ordner speichern angehakt und bestätige mit OK. Kleine Gerätefenster können folgen: "
+                  "Bestätige sie mit OK. Aus dem Kasten wird ein Gerät."),
+          dialog_text=_x("Name: Power supply 24 V. Save as file in the folder: ticked. Press OK.",
+                         "Name: Netzteil 24 V. Als Datei im Ordner speichern: angehakt. Mit OK bestätigen."),
+          fertig=lambda: bool(_n3_eigene(t)),
+          knoepfe=_ueberspringen())
+
+    def eigenes_symbol():
+        liste = _n3_eigene(t)
+        return liste[0] if liste else None
+
+    def namensteile():
+        e = eigenes_symbol()
+        return [x for x in re.findall(r"\w{3,}", e.block_name.lower())] if e is not None else []
+
+    w.add(titel=_x("It is a file like every other", "Es ist eine Datei wie jede andere"),
+          text=_x("The symbol is saved as a block file. In the symbol bar type the first word of its name in the "
+                  "search field: it is found next to the library symbols, and you can place it in any project.",
+                  "Das Symbol ist als Blockdatei gespeichert. Tippe in der Symbolleiste das erste Wort seines "
+                  "Namens ins Suchfeld: Es steht neben den Bibliothekssymbolen und lässt sich in jedem "
+                  "Projekt setzen."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: (eigenes_symbol() is not None
+                          and _n3_blockdatei(t, eigenes_symbol().block_name) is not None
+                          and any(wd in _n3_suche(t) for wd in namensteile())),
+          hinweis=lambda: (_x("No block file found for this symbol: it lives only in this drawing. Save it "
+                              "again with Save as file in the folder ticked.",
+                              "Keine Blockdatei für dieses Symbol gefunden: Es lebt nur in dieser Zeichnung. "
+                              "Speichere es erneut mit angehaktem Als Datei im Ordner speichern.")
+                           if eigenes_symbol() is not None
+                           and _n3_blockdatei(t, eigenes_symbol().block_name) is None else ""),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Place a second copy", "Eine zweite Kopie setzen"),
+          text=_x("Double-click your symbol in the list of the symbol bar and click below the first copy. "
+                  "Fill in the device name in the window that appears.",
+                  "Doppelklicke dein Symbol in der Liste der Symbolleiste und klicke unter die erste Kopie. "
+                  "Trage im Fenster, das erscheint, den Gerätenamen ein."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: (eigenes_symbol() is not None
+                          and sum(1 for e in t._liste()
+                                  if isinstance(e, BlockReferenz) and e.block_name == eigenes_symbol().block_name) >= 2),
+          knoepfe=_ueberspringen())
+
+    def verbunden():
+        try:
+            for n in drahtnummern.netze(t._liste()):
+                enden = {p.rsplit(":", 1)[-1] for p in n["pins"]}
+                if ("+" in enden and "L" in enden) or ("-" in enden and "N" in enden):
+                    return True
+        except Exception:
+            pass
+        return False
+
+    w.add(titel=_x("Wire the copies", "Die Kopien verbinden"),
+          text=_x("The pins sit on the grid, so wires snap to them like to any library symbol. Connect the "
+                  "output + of one copy to the input L of the other with the Wire tool.",
+                  "Die Anschlüsse liegen auf dem Raster, Leitungen rasten also wie bei jedem "
+                  "Bibliothekssymbol ein. Verbinde den Ausgang + der einen Kopie mit dem Eingang L der anderen "
+                  "mit dem Leitungswerkzeug."),
+          fertig=verbunden,
+          knoepfe=_ueberspringen())
+    w.info(("Around your own drawing", "Um eine eigene Zeichnung herum"),
+           ("The wizard also works around a drawing: draw an outline with lines and arcs, select it and start "
+            "the wizard. The window then offers Around the selected drawing, and only the pins and the mask "
+            "are added around your outline.",
+            "Der Assistent arbeitet auch um eine Zeichnung herum: Zeichne eine Form mit Linien und Bögen, "
+            "wähle sie und starte den Assistenten. Das Fenster bietet dann Um die gewählte Zeichnung herum "
+            "an, und nur die Anschlüsse und die Maske kommen um deine Form hinzu."))
     w.ende(("A symbol library of your own", "Eine eigene Symbolbibliothek"),
            ("Keep your company's parts in one folder and copy it to your colleagues: the symbols work in every "
             "list, check and net like the ones that come with RelayCAD.",
