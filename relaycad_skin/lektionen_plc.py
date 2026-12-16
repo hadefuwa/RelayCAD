@@ -1696,15 +1696,17 @@ def l16(w):
 # ================================================================== 17
 @lektion(18, ("3D cabinet", "3D-Schaltschrank"), ("the control cabinet in 3D", "Der Schaltschrank in 3D"))
 def l17(w):
+    from relaycad.model.core import Gruppe3D, Koerper3D, Skizze3D
     t = w.t
     a = t.app
+    ueber = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
     w.intro(("Lesson 18: the control cabinet in 3D", "Lektion 18: der Schaltschrank in 3D"),
-            ("Lesson 17 laid the devices out on a plate. Now you build the cabinet around that plate in "
-             "3D and check three things: the plate fits, the plate is big enough for your rails, and "
-             "there is depth for the deepest device. About fifteen minutes.",
-             "Lektion 17 hat die Geräte auf einer Platte angeordnet. Jetzt baust du den Schrank um diese "
-             "Platte in 3D und prüfst drei Dinge: Die Platte passt, sie ist für deine Schienen groß "
-             "genug, und die Tiefe reicht für das tiefste Gerät. Etwa fünfzehn Minuten."))
+            ("You build a control cabinet in 3D and then try the solid tools on it: boxes, round edges, "
+             "holes, extrusions, merging, 3D blocks and the manipulator. There are no devices to place in "
+             "this lesson. About twenty minutes.",
+             "Du baust einen Schaltschrank in 3D und probierst daran die Körperwerkzeuge aus: Quader, "
+             "Kanten abrunden, Löcher, Extrudieren, Verschmelzen, 3D-Blöcke und den Manipulator. In dieser "
+             "Lektion setzt du keine Geräte. Etwa zwanzig Minuten."))
     w.projekt()
     w.blatt("Cabinet 3D", "Schrank 3D")
     w.reiter("3d", ("Click the {tb.ws.3d} tab. Its toolbar and the {menu.3d} menu hold the solid tools "
@@ -1712,61 +1714,182 @@ def l17(w):
                     "Klicke den Reiter {tb.ws.3d}. Seine Werkzeugleiste und das Menü {menu.3d} enthalten "
                     "die Körperwerkzeuge und den Schaltschrank."))
 
-    def schraenke():
-        from relaycad.model.core import Gruppe3D
-        return [e for e in t._liste() if isinstance(e, Gruppe3D)]
+    # ---- what is on the sheet (read from the model, not from what the user clicked)
+    def dinge():
+        return [e for e in t._liste() if isinstance(e, (Koerper3D, Gruppe3D))]
 
-    w.add(titel=_x("Size the cabinet from the layout", "Den Schrank aus dem Aufbau bemessen"),
-          text=_x("Look back at lesson 17: the rail is 500 mm, the drive 190 mm tall, and you want 40 mm of "
-                  "duct above and below plus 20 percent spare. So the mounting plate needs about 600 mm "
-                  "of width and 300 mm of height or more. The standard 800 x 1800 x 300 cabinet has a "
-                  "plate of 699 x 1696 mm: plenty. A 600 x 1800 cabinet (plate 499) would be too narrow.",
-                  "Sieh zurück auf Lektion 17: Die Schiene ist 500 mm, der Umrichter 190 mm hoch, dazu "
-                  "40 mm Kanal oben und unten und 20 Prozent Reserve. Die Montageplatte braucht also etwa "
-                  "600 mm Breite und mindestens 300 mm Höhe. Der Standardschrank 800 x 1800 x 300 hat eine "
-                  "Platte von 699 x 1696 mm: reichlich. Ein Schrank 600 x 1800 (Platte 499) wäre zu "
-                  "schmal."),
-          knoepfe=w.weiter())
+    def koerper():
+        return [k for e in dinge() for k in e.koerper()]
+
+    def frei(bez):
+        return [e for e in t._liste() if isinstance(e, Koerper3D) and e.bez == bez]
+
+    def schraenke():
+        return [e for e in t._liste() if isinstance(e, Gruppe3D) and str(e.name).startswith("Schaltschrank")]
+
+    def skizzen():
+        return [e for e in t._liste() if isinstance(e, Skizze3D)]
+
+    def netze():
+        return [e for e in t._liste() if isinstance(e, Koerper3D) and e.art == "netz"]
+
+    def gerundet():
+        return sum(1 for k in koerper() if k.r_oben > 0 or k.r_unten > 0 or k.glatt)
+
+    def locher():
+        return sum(len(k.loecher) + len(k.ausschnitte) for k in koerper())
+
+    def zaehl_gruppen(e):
+        if not isinstance(e, Gruppe3D):
+            return 0
+        return 1 + sum(zaehl_gruppen(x) for x in e.teile)
+
+    def gruppen():
+        return sum(zaehl_gruppen(e) for e in dinge())
+
+    def lage():
+        out = []
+        for e in dinge():
+            try:
+                b = e.bbox3()
+                out.append(tuple(round(v, 1) for v in b) if b else None)
+            except Exception:
+                out.append(None)
+        return tuple(out)
+
+    def gewaehlt():
+        return sum(1 for e in getattr(a, "auswahl", ()) if isinstance(e, (Koerper3D, Gruppe3D)))
+
+    z = {"rund": 0, "loch": 0, "ex": 0, "gr": 0, "lage": ()}
+
     w.add(titel=_x("Build the cabinet", "Den Schrank bauen"),
           text=_x("Choose {menu.3d} > {menu.3d.schrank}. In the list pick 800 x 1800 x 300, keep the "
-                  "mounting plate ticked, tick the door and press OK. Then click in the drawing to place it.",
+                  "mounting plate ticked, tick the door and press OK, then click in the view to place it. "
+                  "This also opens the 3D view: drag with the middle mouse button to turn it, with the "
+                  "right button to pan. The cabinet is one 3D block of housing, plate and door. "
+                  "{menu.3d} > {menu.3d.oeffnen} switches the 3D view off and on again.",
                   "Wähle {menu.3d} > {menu.3d.schrank}. Wähle in der Liste 800 x 1800 x 300, lass die "
                   "Montageplatte angehakt, hake die Tür an und bestätige mit OK. Klicke dann in die "
-                  "Zeichnung, um ihn zu setzen."),
+                  "Ansicht, um den Schrank zu setzen. Dabei öffnet sich auch die 3D-Ansicht: Ziehe mit der "
+                  "mittleren Maustaste, um sie zu drehen, mit der rechten Taste, um sie zu verschieben. Der "
+                  "Schrank ist ein 3D-Block aus Gehäuse, Platte und Tür. {menu.3d} > {menu.3d.oeffnen} "
+                  "schaltet die 3D-Ansicht aus und wieder ein."),
           dialog_text=_x("Pick the size, tick the door, press OK.", "Größe wählen, Tür anhaken, OK."),
           ziel=lambda: t._rect_menue("menu.3d"),
-          nur_wenn=lambda: not schraenke(),
           fertig=lambda: bool(schraenke()),
-          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("Look at it in 3D", "In 3D ansehen"),
-          text=_x("Choose {menu.3d} > {menu.3d.oeffnen} to switch the 3D view on. Turn the view and look "
-                  "at the cabinet from the front, the side and above.",
-                  "Wähle {menu.3d} > {menu.3d.oeffnen}, um die 3D-Ansicht einzuschalten. Drehe die Ansicht "
-                  "und betrachte den Schrank von vorn, von der Seite und von oben."),
+          knoepfe=ueber)
+    w.add(titel=_x("Add a box and round its edges", "Einen Quader setzen und seine Kanten abrunden"),
+          text=_x("Choose {menu.3d} > {menu.3d.quader}, enter width 200, depth 150 and height 100, press OK "
+                  "and click on the floor beside the cabinet. The box stands for a device that is not in "
+                  "the symbol library. Then click the box to select it and choose {menu.3d} > "
+                  "{menu.3d.abrunden}: radius 10, tick the top edges and press OK.",
+                  "Wähle {menu.3d} > {menu.3d.quader}, trage Breite 200, Tiefe 150 und Höhe 100 ein, "
+                  "bestätige mit OK und klicke auf den Boden neben dem Schrank. Der Quader steht für ein "
+                  "Gerät, das nicht in der Symbolbibliothek ist. Klicke den Quader dann an, um ihn zu "
+                  "wählen, und wähle {menu.3d} > {menu.3d.abrunden}: Radius 10, hake die oberen Kanten an "
+                  "und bestätige mit OK."),
+          dialog_text=_x("Fill in the size or the radius, then press OK.",
+                         "Größe oder Radius eintragen, dann OK."),
           ziel=lambda: t._rect_menue("menu.3d"),
-          nur_wenn=lambda: not a.ansicht3d_aktiv(),
-          fertig=lambda: a.ansicht3d_aktiv(),
-          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("What the 3D model tells you", "Was das 3D-Modell dir sagt"),
-           ("The mounting plate sits 15 mm in front of the rear wall, so a device that is 120 mm deep "
-            "leaves about 160 mm in a 300 mm cabinet before it touches the door. Check the deepest "
-            "device: a drive or a PLC with its connectors can be 150 mm or more. If the door would "
-            "touch, choose a deeper cabinet or a plinth. Also keep air space: heat from drives and "
-            "power supplies has to leave the cabinet.",
-            "Die Montageplatte sitzt 15 mm vor der Rückwand, ein 120 mm tiefes Gerät lässt in einem "
-            "300-mm-Schrank also noch etwa 160 mm bis zur Tür. Prüfe das tiefste Gerät: Ein Umrichter "
-            "oder eine SPS mit Steckern kann 150 mm und mehr messen. Würde die Tür anstoßen, nimm einen "
-            "tieferen Schrank oder einen Sockel. Halte auch Luftraum frei: Die Wärme von Umrichtern und "
-            "Netzteilen muss den Schrank verlassen."),
+          vorher=lambda: z.update(rund=gerundet()),
+          fertig=lambda: gerundet() > z["rund"],
+          hinweis=lambda: (_x("First add the box: {menu.3d} > {menu.3d.quader}.",
+                              "Setze zuerst den Quader: {menu.3d} > {menu.3d.quader}.")
+                           if not frei("Quader") else
+                           _x("Click the box to select it, then choose {menu.3d} > {menu.3d.abrunden}.",
+                              "Klicke den Quader an und wähle dann {menu.3d} > {menu.3d.abrunden}.")
+                           if not gewaehlt() else ""),
+          knoepfe=ueber)
+    w.add(titel=_x("Cut a hole", "Ein Loch schneiden"),
+          text=_x("Pick the Circle tool in the toolbar and move the mouse over the top of the box: the face "
+                  "under the cursor turns blue. Click for the centre, type a radius of 15 in the Value field "
+                  "and press Enter. Then click the circle to select it and choose {menu.3d} > "
+                  "{menu.3d.loch}. A depth of 0 cuts all the way through.",
+                  "Wähle das Kreis-Werkzeug der Werkzeugleiste und fahre mit der Maus über die Oberseite "
+                  "des Quaders: Die Fläche unter dem Zeiger wird blau. Klicke für den Mittelpunkt, tippe im "
+                  "Feld Wert einen Radius von 15 ein und drücke Enter. Klicke dann den Kreis an, um ihn zu "
+                  "wählen, und wähle {menu.3d} > {menu.3d.loch}. Die Tiefe 0 schneidet ganz durch."),
+          dialog_text=_x("Type the depth (0 = through) and press OK.",
+                         "Tiefe eintragen (0 = durchgehend) und OK."),
+          ziel=lambda: t._rect_werkzeug("kreis"),
+          vorher=lambda: z.update(loch=locher()),
+          fertig=lambda: locher() > z["loch"],
+          hinweis=lambda: (_x("Draw the circle on the top of the box first.",
+                              "Zeichne zuerst den Kreis auf die Oberseite des Quaders.")
+                           if not skizzen() else
+                           _x("Now click the circle to select it and choose {menu.3d} > {menu.3d.loch}.",
+                              "Klicke jetzt den Kreis an und wähle {menu.3d} > {menu.3d.loch}.")),
+          knoepfe=ueber)
+    w.add(titel=_x("Pull a shape up", "Eine Form hochziehen"),
+          text=_x("Draw a second circle with a radius of 20 on the top of the box, away from the hole. "
+                  "Select it and choose {menu.3d} > {menu.3d.extrudieren}, then enter a height of 30. The "
+                  "flat shape becomes a solid boss on the box.",
+                  "Zeichne einen zweiten Kreis mit Radius 20 auf die Oberseite des Quaders, entfernt vom "
+                  "Loch. Wähle ihn und wähle {menu.3d} > {menu.3d.extrudieren}, dann gib die Höhe 30 ein. "
+                  "Aus der flachen Form wird ein massiver Aufsatz auf dem Quader."),
+          dialog_text=_x("Type the height and press OK.", "Höhe eintragen und OK."),
+          ziel=lambda: t._rect_menue("menu.3d"),
+          vorher=lambda: z.update(ex=len(frei("Extrusion"))),
+          fertig=lambda: len(frei("Extrusion")) > z["ex"],
+          hinweis=lambda: (_x("Draw the circle on the top of the box first.",
+                              "Zeichne zuerst den Kreis auf die Oberseite des Quaders.")
+                           if not skizzen() else
+                           _x("Click the circle to select it, then choose {menu.3d} > {menu.3d.extrudieren}.",
+                              "Klicke den Kreis an und wähle dann {menu.3d} > {menu.3d.extrudieren}.")),
+          knoepfe=ueber)
+    w.add(titel=_x("Merge the bodies", "Die Körper verschmelzen"),
+          text=_x("Drag a window from right to left across the box, so that it touches the box and the boss "
+                  "but not the cabinet, and choose {menu.3d} > {menu.3d.verschmelzen}. The two bodies become "
+                  "one body, and the hole stays. A merged body can no longer be edited part by part; Ctrl+Z "
+                  "gives you the two bodies back.",
+                  "Ziehe ein Fenster von rechts nach links über den Quader, sodass es Quader und Aufsatz "
+                  "berührt, aber nicht den Schrank, und wähle {menu.3d} > {menu.3d.verschmelzen}. Aus den "
+                  "zwei Körpern wird ein Körper, das Loch bleibt. Ein verschmolzener Körper lässt sich nicht "
+                  "mehr Teil für Teil bearbeiten; mit Strg+Z hast du die zwei Körper zurück."),
+          ziel=lambda: t._rect_menue("menu.3d"),
+          fertig=lambda: bool(netze()),
+          hinweis=lambda: (_x("Select at least two bodies first: the box and the boss.",
+                              "Wähle zuerst mindestens zwei Körper: Quader und Aufsatz.")
+                           if gewaehlt() < 2 else ""),
+          knoepfe=ueber)
+    w.add(titel=_x("Make a 3D block", "Einen 3D-Block bilden"),
+          text=_x("Drag a window from right to left across the cabinet and the merged body, and choose "
+                  "{menu.3d} > {menu.3d.block}. Name it Cabinet with device. From now on both move as one "
+                  "object; {menu.3d} > {menu.3d.aufloesen} splits a block into its parts again.",
+                  "Ziehe ein Fenster von rechts nach links über Schrank und verschmolzenen Körper und wähle "
+                  "{menu.3d} > {menu.3d.block}. Nenne ihn Schrank mit Gerät. Ab jetzt bewegen sich beide "
+                  "als ein Objekt; {menu.3d} > {menu.3d.aufloesen} teilt einen Block wieder in seine Teile."),
+          dialog_text=_x("Type a name for the block and press OK.", "Namen für den Block eintragen, OK."),
+          ziel=lambda: t._rect_menue("menu.3d"),
+          vorher=lambda: z.update(gr=gruppen()),
+          fertig=lambda: gruppen() > z["gr"],
+          hinweis=lambda: (_x("Select at least two 3D objects first: the cabinet and the merged body.",
+                              "Wähle zuerst mindestens zwei 3D-Objekte: Schrank und verschmolzenen Körper.")
+                           if gewaehlt() < 2 else ""),
+          knoepfe=ueber)
+    w.add(titel=_x("Move it with the manipulator", "Mit dem Manipulator verschieben"),
+          text=_x("Click the block to select it. Arrows appear: X red, Y green, Z blue. Drag one arrow to "
+                  "move the block along that axis only; type a number while dragging for an exact distance "
+                  "and confirm with Enter. {menu.3d} > {menu.3d.pivot} moves the pivot point that rotating "
+                  "uses, and {menu.3d} > {menu.3d.pivot_zentrum} puts it back in the middle.",
+                  "Klicke den Block an, um ihn zu wählen. Pfeile erscheinen: X rot, Y grün, Z blau. Ziehe "
+                  "einen Pfeil, um den Block nur entlang dieser Achse zu verschieben; tippe beim Ziehen eine "
+                  "Zahl für einen genauen Abstand und bestätige mit Enter. {menu.3d} > {menu.3d.pivot} "
+                  "versetzt den Drehpunkt, den das Drehen nutzt, und {menu.3d} > {menu.3d.pivot_zentrum} "
+                  "setzt ihn zurück in die Mitte."),
+          ziel=lambda: t._rect_menue("menu.3d"),
+          vorher=lambda: z.update(lage=lage()),
+          fertig=lambda: lage() != z["lage"],
+          knoepfe=ueber)
+    w.info(("More solid tools", "Weitere Körperwerkzeuge"),
+           ("The {menu.3d} menu has more: {menu.3d.pyramide}, {menu.3d.kegel} and {menu.3d.kugel} make "
+            "further bodies, {menu.3d.drehen} turns the selection about an axis, and {menu.3d.mass} changes "
+            "the size of a body afterwards (a double click does the same).",
+            "Das Menü {menu.3d} kann mehr: {menu.3d.pyramide}, {menu.3d.kegel} und {menu.3d.kugel} "
+            "erzeugen weitere Körper, {menu.3d.drehen} dreht die Auswahl um eine Achse, und "
+            "{menu.3d.mass} ändert die Größe eines Körpers nachträglich (ein Doppelklick tut dasselbe)."),
            ziel=lambda: t._rect_menue("menu.3d"))
-    w.info(("Plinth, door and side panels", "Sockel, Tür und Seitenwände"),
-           ("The same dialog adds a plinth of 100 to 200 mm, the door handle on either side, and side "
-            "panels. A plinth lifts the cabinet off the floor, which matters in damp rooms and for "
-            "cable entry from below. Pick them to match the real cabinet you will order.",
-            "Derselbe Dialog ergänzt einen Sockel von 100 bis 200 mm, den Türgriff auf beliebiger "
-            "Seite und Seitenwände. Ein Sockel hebt den Schrank vom Boden, wichtig in feuchten Räumen "
-            "und für Kabeleinführung von unten. Wähle sie passend zum Schrank, den du bestellst."))
-    w.ende(("The cabinet fits", "Der Schrank passt"),
+    w.ende(("The cabinet is built", "Der Schrank ist gebaut"),
            ("Next: cable ducts, and a printed layout sheet at a proper scale.",
             "Als Nächstes: Kabelkanäle und ein gedrucktes Layoutblatt im richtigen Maßstab."), 19)
 
@@ -1775,88 +1898,174 @@ def l17(w):
 @lektion(19, ("ducts and layout sheet", "Kanäle und Layoutblatt"),
          ("cable ducts and a scaled layout sheet", "Kabelkanäle und maßstäbliches Layoutblatt"))
 def l18(w):
+    from relaycad.model.core import Kabelkanal, Viewport
     t = w.t
+    a = t.app
+    ueber = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
     w.intro(("Lesson 19: ducts and a layout sheet", "Lektion 19: Kanäle und Layoutblatt"),
-            ("Wires need ducts, and the workshop needs a drawing at a known scale. You draw cable ducts "
-             "round the plate, join them, and put the plate on a layout sheet at 1:5. About fifteen "
-             "minutes.",
-             "Leitungen brauchen Kanäle, und die Werkstatt braucht eine Zeichnung in bekanntem Maßstab. "
-             "Du zeichnest Kabelkanäle um die Platte, verbindest sie und setzt die Platte in einem "
-             "Layoutblatt im Maßstab 1:5 aufs Papier. Etwa fünfzehn Minuten."))
+            ("You draw a run of cable ducts, join the pieces with a fitting, and then put the drawing on a "
+             "layout: a print sheet with viewports, which are windows onto the drawing at a scale such as "
+             "1:5. About fifteen minutes.",
+             "Du zeichnest einen Kabelkanal-Zug, verbindest die Stücke mit einem Formstück und setzt die "
+             "Zeichnung dann auf ein Layout: ein Druckblatt mit Ansichtsfenstern, das sind Fenster auf die "
+             "Zeichnung in einem Maßstab wie 1:5. Etwa fünfzehn Minuten."))
     w.projekt()
     w.blatt("Plate and ducts", "Platte und Kanäle")
-    w.add(titel=_x("Copy the plate layout", "Den Plattenaufbau kopieren"),
-          text=_x("Open the sheet \"Panel layout\" from lesson 17, select the DIN rail and all footprints, "
-                  "press Ctrl+C, open this sheet and press Ctrl+V. This is the plate you will put ducts "
-                  "round.",
-                  "Öffne das Blatt \"Schrankaufbau\" aus Lektion 17, wähle Hutschiene und alle Grundrisse, "
-                  "drücke Strg+C, öffne dieses Blatt und drücke Strg+V. Das ist die Platte, um die du "
-                  "Kanäle legst."),
-          ziel=lambda: t._rect_baum(),
-          knoepfe=[(_x("Done", "Fertig"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.reiter("bau", ("Click the {tb.ws.bau} tab. The duct tools are on its toolbar and in the {menu.einfuegen} "
+                     "menu.",
+                     "Klicke den Reiter {tb.ws.bau}. Die Kanalwerkzeuge liegen in seiner Werkzeugleiste und "
+                     "im Menü {menu.einfuegen}."))
+
+    def geraden():
+        return [e for e in t._liste() if isinstance(e, Kabelkanal) and e.art == "gerade"]
+
+    def formstuecke():
+        return [e for e in t._liste() if isinstance(e, Kabelkanal) and e.art != "gerade"]
+
+    def viewports():
+        try:
+            return [e for e in a.layout_elemente if isinstance(e, Viewport)]
+        except Exception:
+            return []
+
+    def im_layout():
+        try:
+            return bool(a._ist_layout())
+        except Exception:
+            return False
+
+    z = {"n": 0, "vp": 0, "anders": False}
+
     w.add(titel=_x("Draw the ducts", "Die Kanäle zeichnen"),
-          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.kanal}. Set a width of 40 mm and a height of "
-                  "60 mm, then click along the top of the plate, 40 mm above the rail, and again along "
-                  "the bottom. Ducts are on layer CD.",
-                  "Wähle {menu.einfuegen} > {menu.einfuegen.kanal}. Stelle 40 mm Breite und 60 mm Höhe ein "
-                  "und klicke dann oben an der Platte entlang, 40 mm über der Schiene, und noch einmal "
-                  "unten. Kanäle liegen auf Layer CD."),
-          dialog_text=_x("Width 40, height 60, then press OK.", "Breite 40, Höhe 60, dann OK."),
+          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.kanal}. Type a width of 40 and press OK. Then "
+                  "click three points that form an L (left, right, then below the right one) and press "
+                  "Enter. Every piece between two clicks is a duct of its own. Ducts sit on their own "
+                  "layer, CD.",
+                  "Wähle {menu.einfuegen} > {menu.einfuegen.kanal}. Trage die Breite 40 ein und bestätige "
+                  "mit OK. Klicke dann drei Punkte, die ein L bilden (links, rechts, dann unter dem rechten "
+                  "Punkt), und drücke Enter. Jedes Stück zwischen zwei Klicks ist ein eigener Kanal. Kanäle "
+                  "liegen auf einem eigenen Layer, CD."),
+          dialog_text=_x("Width 40, then press OK.", "Breite 40, dann OK."),
           ziel=lambda: t._rect_menue("menu.einfuegen") or t._rect_tab("bau"),
-          knoepfe=[(_x("Done", "Fertig"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")])
+          vorher=lambda: z.update(n=len(geraden())),
+          fertig=lambda: len(geraden()) >= z["n"] + 2,
+          knoepfe=ueber)
     w.add(titel=_x("Join the ducts", "Die Kanäle verbinden"),
-          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.kanalverb} and pick two ducts that meet. "
-                  "RelayCAD cuts the corner so the two pieces join properly. Ducts at both sides plus one "
-                  "across make a frame the wires can follow.",
-                  "Wähle {menu.einfuegen} > {menu.einfuegen.kanalverb} und wähle zwei Kanäle, die "
-                  "aneinanderstoßen. RelayCAD schneidet die Ecke passend, damit beide Stücke sauber "
-                  "verbunden sind. Kanäle an beiden Seiten und einer quer ergeben einen Rahmen, dem die "
-                  "Leitungen folgen."),
+          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.kanalverb}, click one duct and then the other. "
+                  "RelayCAD creates the matching fitting as a piece of its own: an elbow at a corner, a "
+                  "coupler for two ducts in line, a tee where one duct ends at the side of another.",
+                  "Wähle {menu.einfuegen} > {menu.einfuegen.kanalverb}, klicke einen Kanal und dann den "
+                  "anderen. RelayCAD erzeugt das passende Formstück als eigenes Teil: einen Winkel an einer "
+                  "Ecke, einen Verbinder für zwei Kanäle in einer Linie, ein T, wo ein Kanal an der Seite "
+                  "eines anderen endet."),
           ziel=lambda: t._rect_menue("menu.einfuegen"),
-          knoepfe=[(_x("Done", "Fertig"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("Open a layout", "Ein Layout öffnen"),
-          text=_x("Choose {menu.ansicht} > {menu.ansicht.layout}. A layout is a printed sheet. It is empty "
-                  "until you put a viewport on it: a window onto the model at a chosen scale.",
-                  "Wähle {menu.ansicht} > {menu.ansicht.layout}. Ein Layout ist ein Druckblatt. Es ist "
-                  "leer, bis du ein Ansichtsfenster daraufsetzt: ein Fenster auf das Modell in einem "
-                  "gewählten Maßstab."),
+          fertig=lambda: bool(formstuecke()),
+          hinweis=lambda: (_x("Draw at least two ducts first.", "Zeichne zuerst mindestens zwei Kanäle.")
+                           if len(geraden()) < 2 else ""),
+          knoepfe=ueber)
+    w.add(titel=_x("Open the layout", "Das Layout öffnen"),
+          text=_x("Choose {menu.ansicht} > {menu.ansicht.layout}. A layout is a print sheet. It stays empty "
+                  "until you give it a viewport: a window onto the drawing at a scale of your choice.",
+                  "Wähle {menu.ansicht} > {menu.ansicht.layout}. Ein Layout ist ein Druckblatt. Es bleibt "
+                  "leer, bis du ihm ein Ansichtsfenster gibst: ein Fenster auf die Zeichnung in einem "
+                  "Maßstab deiner Wahl."),
           ziel=lambda: t._rect_menue("menu.ansicht"),
-          knoepfe=[(_x("Done", "Fertig"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("Place the viewport at 1:5", "Das Ansichtsfenster in 1:5 setzen"),
-          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.viewport} and drag a rectangle on the sheet. "
-                  "Then set the viewport scale to 1:5, so 100 mm on the plate is 20 mm on paper. The "
-                  "workshop can now measure the drawing.",
-                  "Wähle {menu.einfuegen} > {menu.einfuegen.viewport} und ziehe ein Rechteck auf dem "
-                  "Blatt. Stelle dann den Maßstab des Ansichtsfensters auf 1:5, sodass 100 mm auf der "
-                  "Platte 20 mm auf dem Papier sind. Die Werkstatt kann die Zeichnung jetzt ausmessen."),
+          fertig=im_layout,
+          knoepfe=ueber)
+    w.add(titel=_x("Place a viewport", "Ein Ansichtsfenster setzen"),
+          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.viewport}. Click one corner of the window, then "
+                  "the opposite corner. The viewport shows the ducts you drew.",
+                  "Wähle {menu.einfuegen} > {menu.einfuegen.viewport}. Klicke eine Ecke des Fensters, dann "
+                  "die gegenüberliegende Ecke. Das Ansichtsfenster zeigt die Kanäle, die du gezeichnet "
+                  "hast."),
           ziel=lambda: t._rect_menue("menu.einfuegen"),
-          knoepfe=[(_x("Done", "Fertig"), "weiter"), (_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("A drawing the workshop can build from", "Eine Zeichnung, nach der die Werkstatt baut"),
-           ("A good panel drawing has the plate at a known scale, every device with its name, the ducts "
-            "and the rail dimensioned. Print it with {menu.projekt} > {menu.projekt.drucken}. Next: the "
-            "parts list that goes with it.",
-            "Eine gute Schrankzeichnung zeigt die Platte in bekanntem Maßstab, jedes Gerät mit Namen, "
-            "die Kanäle und die bemaßte Schiene. Drucke sie mit {menu.projekt} > {menu.projekt.drucken}. "
-            "Als Nächstes: die Stückliste dazu."),
-           ziel=lambda: t._rect_menue(1))
+          vorher=lambda: z.update(vp=len(viewports())),
+          fertig=lambda: len(viewports()) > z["vp"],
+          hinweis=lambda: (_x("A viewport only goes onto a layout: choose {menu.ansicht} > "
+                              "{menu.ansicht.layout} first.",
+                              "Ein Ansichtsfenster gehört auf ein Layout: Wähle zuerst {menu.ansicht} > "
+                              "{menu.ansicht.layout}.") if not im_layout() else ""),
+          knoepfe=ueber)
+
+    def massstab_ok():
+        vps = viewports()
+        if any(abs(v.zoom - 0.2) > 1e-6 for v in vps):
+            z["anders"] = True
+        return z["anders"] and any(abs(v.zoom - 0.2) <= 1e-6 for v in vps)
+
+    w.add(titel=_x("Set the scale to 1:5", "Den Maßstab auf 1:5 stellen"),
+          text=_x("Double-click inside the viewport to activate it, then pick 1:5 in the Scale list of the "
+                  "view bar above the sheet. At 1:5, 100 mm of the drawing are 20 mm on paper. If it "
+                  "already reads 1:5, pick another scale first and then 1:5 again.",
+                  "Doppelklicke ins Ansichtsfenster, um es zu aktivieren, und wähle dann 1:5 in der Liste "
+                  "Maßstab der Ansichtsleiste über dem Blatt. Bei 1:5 sind 100 mm der Zeichnung 20 mm auf "
+                  "dem Papier. Steht dort schon 1:5, wähle erst einen anderen Maßstab und dann noch einmal "
+                  "1:5."),
+          fertig=massstab_ok,
+          knoepfe=ueber)
+    w.add(titel=_x("Lock the scale", "Den Maßstab sperren"),
+          text=_x("Tick {vp.leiste.sperren} in the view bar. A locked viewport keeps its scale, so nobody "
+                  "changes it by mistake while zooming.",
+                  "Hake {vp.leiste.sperren} in der Ansichtsleiste an. Ein gesperrtes Ansichtsfenster "
+                  "behält seinen Maßstab, sodass ihn beim Zoomen niemand versehentlich ändert."),
+          fertig=lambda: any(v.gesperrt for v in viewports()),
+          hinweis=lambda: (_x("Activate the viewport first by double-clicking it.",
+                              "Aktiviere das Ansichtsfenster zuerst mit einem Doppelklick.")
+                           if getattr(a, "_aktiver_viewport", None) is None else ""),
+          knoepfe=ueber)
+    w.info(("One sheet, several views", "Ein Blatt, mehrere Ansichten"),
+           ("Every viewport has its own scale, so one layout can hold an overview at 1:10 and a detail at "
+            "1:2. A viewport can also show the model as a 3D view: select it and press the 3D symbol, as "
+            "in lesson 18.",
+            "Jedes Ansichtsfenster hat seinen eigenen Maßstab, ein Layout kann also eine Übersicht in 1:10 "
+            "und ein Detail in 1:2 enthalten. Ein Ansichtsfenster kann das Modell auch als 3D-Ansicht "
+            "zeigen: Wähle es und drücke das 3D-Symbol, wie in Lektion 18."))
     w.ende(("Layout sheet done", "Layoutblatt fertig"),
            ("Next: specify the parts and create the bill of materials.",
             "Als Nächstes: Bauteile festlegen und die Stückliste erzeugen."), 20)
 
 
 # ================================================================== 19
+def _meldung_gezeigt(a, *schluessel):
+    """True while the status line shows one of these program messages. The texts have gaps like {n}
+    for numbers and names, which match anything."""
+    import re
+    from relaycad.common.i18n import tr
+    try:
+        text = str(a.status.get())
+    except Exception:
+        return False
+    for k in schluessel:
+        teile = re.split(r"\{[a-z0-9_]+\}", tr(k))
+        if re.fullmatch(".*".join(re.escape(x) for x in teile), text, re.S):
+            return True
+    return False
+
+
+def _aktives_blatt_bericht(t):
+    """Report type of the open sheet ("stueckliste" ...), or "" for a drawing sheet."""
+    p = projekt(t)
+    try:
+        return str(p.blaetter[p.aktiv].bericht or "")
+    except Exception:
+        return ""
+
+
 @lektion(20, ("parts and bill of materials", "Bauteile und Stückliste"),
          ("specify parts and create the bill of materials", "Bauteile festlegen und Stückliste erzeugen"))
 def l19(w):
     t = w.t
     a = t.app
+    ueber = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
     w.intro(("Lesson 20: parts and bill of materials", "Lektion 20: Bauteile und Stückliste"),
-            ("A drawing says what is needed; the bill of materials says what to buy. You give two identical "
-             "motors the same type, record the manufacturer and order number once in the parts catalogue, "
-             "and let RelayCAD count them. About fifteen minutes.",
-             "Eine Zeichnung sagt, was gebraucht wird; die Stückliste sagt, was einzukaufen ist. Du gibst "
-             "zwei gleichen Motoren denselben Typ, hinterlegst Hersteller und Bestellnummer einmal im "
-             "Bauteilkatalog und lässt RelayCAD zählen. Etwa fünfzehn Minuten."))
+            ("A drawing says what is needed; the bill of materials says what to buy. You record the "
+             "manufacturer and order number of a motor type once in the parts catalogue, apply a catalogue "
+             "part to a device, create the bill of materials and write the lists to CSV and Excel. "
+             "About fifteen minutes.",
+             "Eine Zeichnung sagt, was gebraucht wird; die Stückliste sagt, was einzukaufen ist. Du "
+             "hinterlegst Hersteller und Bestellnummer eines Motortyps einmal im Bauteilkatalog, wendest "
+             "ein Katalogteil auf ein Gerät an, erzeugst die Stückliste und schreibst die Listen als CSV "
+             "und Excel. Etwa fünfzehn Minuten."))
     w.projekt()
     w.blatt("Parts", "Bauteile")
     w.blockleiste()
@@ -1864,48 +2073,106 @@ def l19(w):
     w.geraete(m, (60.0, 120.0), 160.0, draehte=False)
     w.info(("Same part, same type", "Gleiches Teil, gleicher Typ"),
            ("M8 and M9 are two devices but one part: both carry the type 0.75 kW. The bill of materials "
-            "groups by type, so it will list the motor once with a quantity of 2. If you typed one type "
-            "differently (0,75 kW, 0.75kW) it would become a second line. Use the same spelling every "
-            "time, or pick it from the type list.",
+            "groups by type, so it lists the motor once with a quantity of 2. Spell a type the same way "
+            "every time.",
             "M8 und M9 sind zwei Geräte, aber ein Teil: Beide tragen den Typ 0.75 kW. Die Stückliste "
-            "gruppiert nach Typ und führt den Motor deshalb einmal mit Menge 2 auf. Hättest du einen Typ "
-            "anders geschrieben (0,75 kW, 0.75kW), gäbe es eine zweite Zeile. Schreibe immer gleich oder "
-            "wähle aus der Typliste."),
+            "gruppiert nach Typ und führt den Motor deshalb einmal mit Menge 2 auf. Schreibe einen Typ "
+            "immer gleich."),
            ziel=lambda: t._rect_mm(40, 40 + w.dy, 150, 190 + w.dy, pad=6))
 
     def katalog():
         p = projekt(t)
         return list(p.daten.get("bauteile", [])) if p is not None else []
 
+    def zeile():
+        return [e for e in katalog() if str(e.get("typ", "")).strip().upper() == "0.75 KW"]
+
+    def katalog_ok():
+        return any(str(e.get("bestellnr", "")).strip() and str(e.get("hersteller", "")).strip()
+                   for e in zeile())
+
     w.add(titel=_x("The parts catalogue", "Der Bauteilkatalog"),
-          text=_x("Choose {menu.projekt} > Parts catalogue. Every type in the project is listed. Add a "
-                  "manufacturer, an order number and a description for 0.75 kW, then press OK. Do it once "
-                  "per type: all devices of that type share it.",
-                  "Wähle {menu.projekt} > Bauteilkatalog. Jeder Typ des Projekts steht in der Liste. "
-                  "Trage für 0.75 kW Hersteller, Bestellnummer und Beschreibung ein und bestätige mit "
-                  "OK. Das gilt einmal je Typ: Alle Geräte dieses Typs teilen es."),
+          text=_x("Choose {menu.projekt} > {menu.projekt.bauteile}. Press {txt.0247} so that the types of "
+                  "your drawing appear, then double-click the line 0.75 kW. Fill in a manufacturer and an "
+                  "order number, press OK, and press OK again in the catalogue. The catalogue holds this "
+                  "once per type: every device of that type uses it.",
+                  "Wähle {menu.projekt} > {menu.projekt.bauteile}. Drücke {txt.0247}, damit die Typen "
+                  "deiner Zeichnung erscheinen, und doppelklicke dann die Zeile 0.75 kW. Trage Hersteller "
+                  "und Bestellnummer ein, bestätige mit OK und noch einmal mit OK im Katalog. Der Katalog "
+                  "hält das einmal je Typ: Jedes Gerät dieses Typs nutzt es."),
           ziel=lambda: t._rect_menue(1),
-          fertig=lambda: any(str(e.get("bestellnr", "")).strip() for e in katalog()),
-          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+          fertig=katalog_ok,
+          hinweis=lambda: (_x("The 0.75 kW line still needs both a manufacturer and an order number.",
+                              "Die Zeile 0.75 kW braucht noch Hersteller und Bestellnummer.")
+                           if zeile() else ""),
+          knoepfe=ueber)
+
+    def hersteller_gesetzt():
+        return any(wert(g.finden(t), "MAN") for g in m)
+
+    w.add(titel=_x("Apply a catalogue part to a device", "Ein Katalogteil auf ein Gerät anwenden"),
+          text=_x("Click motor M8 to select it and choose {menu.projekt} > {menu.projekt.katteil}. Pick the "
+                  "0.75 kW line and press {dlg.kat.waehlen}. The type and the manufacturer are written "
+                  "into the device: double-click M8 to see them.",
+                  "Klicke den Motor M8 an, um ihn zu wählen, und wähle {menu.projekt} > "
+                  "{menu.projekt.katteil}. Wähle die Zeile 0.75 kW und drücke {dlg.kat.waehlen}. Typ und "
+                  "Hersteller werden ins Gerät geschrieben: Doppelklicke M8, um sie zu sehen."),
+          ziel=lambda: t._rect_mm(*m[0].rahmen(), pad=6),
+          fertig=hersteller_gesetzt,
+          hinweis=lambda: (_x("The catalogue has no 0.75 kW line with a manufacturer yet. Do the previous "
+                              "step first.",
+                              "Der Katalog hat noch keine Zeile 0.75 kW mit Hersteller. Mache zuerst den "
+                              "vorigen Schritt.") if not katalog_ok() else ""),
+          knoepfe=ueber)
     w.bericht(["stueckliste"], ("Create the bill of materials", "Die Stückliste erzeugen"),
               zusatz=("every device of the whole project, with quantities",
                       "alle Geräte des ganzen Projekts mit Mengen"))
-    w.info(("Read the list", "Die Liste lesen"),
-           ("Open the new parts list sheet. Each line is one type with its quantity, manufacturer and "
-            "order number: the 0.75 kW motor appears once with 2, the contactor type from lesson 6 once "
-            "per copy. A line with no order number means that type is missing from the catalogue.",
-            "Öffne das neue Blatt Stückliste. Jede Zeile ist ein Typ mit Menge, Hersteller und "
-            "Bestellnummer: Der 0,75-kW-Motor erscheint einmal mit 2, der Schütztyp aus Lektion 6 je "
-            "Kopie einmal. Eine Zeile ohne Bestellnummer heißt: Der Typ fehlt im Katalog."),
-           ziel=lambda: t._rect_baum())
-    w.info(("Excel for purchasing", "Excel für den Einkauf"),
-           ("{menu.projekt} > {menu.projekt.doku_excel} writes the same lists to a spreadsheet, and "
-            "{menu.projekt.doku_csv} to CSV, for purchasing or a tender. Regenerate after every change: "
-            "a list is a snapshot, not a live link.",
-            "{menu.projekt} > {menu.projekt.doku_excel} schreibt dieselben Listen in eine Tabelle und "
-            "{menu.projekt.doku_csv} in CSV, für Einkauf oder Ausschreibung. Erzeuge nach jeder Änderung "
-            "neu: Eine Liste ist eine Momentaufnahme, keine lebendige Verknüpfung."),
-           ziel=lambda: t._rect_menue(1))
+    w.add(titel=_x("Read the list", "Die Liste lesen"),
+          text=_x("Click the new sheet {rep.stueckliste} in the sheet list. Each line is one type with its "
+                  "quantity, manufacturer and order number: the 0.75 kW motor stands once with a quantity "
+                  "of 2. A line without an order number means that type is missing in the catalogue. A "
+                  "list is a snapshot, so create it again after every change.",
+                  "Klicke in der Blattliste das neue Blatt {rep.stueckliste} an. Jede Zeile ist ein Typ mit "
+                  "Menge, Hersteller und Bestellnummer: Der 0,75-kW-Motor steht einmal mit der Menge 2 da. "
+                  "Eine Zeile ohne Bestellnummer heißt: Der Typ fehlt im Katalog. Eine Liste ist eine "
+                  "Momentaufnahme, erzeuge sie also nach jeder Änderung neu."),
+          ziel=lambda: t._rect_baum(),
+          nur_wenn=lambda: _aktives_blatt_bericht(t) != "stueckliste",
+          fertig=lambda: _aktives_blatt_bericht(t) == "stueckliste",
+          knoepfe=ueber)
+    z = {"csv": False, "xls": False}
+
+    def csv_fertig():
+        z["csv"] = z["csv"] or _meldung_gezeigt(a, "msg.doku.csv_fertig")
+        return z["csv"]
+
+    def xls_fertig():
+        z["xls"] = z["xls"] or _meldung_gezeigt(a, "msg.doku.excel_fertig")
+        return z["xls"]
+
+    w.add(titel=_x("Export the lists as CSV", "Die Listen als CSV exportieren"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.doku_csv} and pick a folder. The lists of the "
+                  "project, such as the device list and the parts list, are written there as CSV files "
+                  "that any spreadsheet program opens.",
+                  "Wähle {menu.projekt} > {menu.projekt.doku_csv} und wähle einen Ordner. Die Listen des "
+                  "Projekts, etwa Geräteliste und Stückliste, werden dort als CSV-Dateien geschrieben, die "
+                  "jedes Tabellenprogramm öffnet."),
+          ziel=lambda: t._rect_menue(1),
+          vorher=lambda: z.update(csv=False),
+          fertig=csv_fertig,
+          knoepfe=ueber)
+    w.add(titel=_x("Export the lists to Excel", "Die Listen nach Excel exportieren"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.doku_excel}, tick the lists you want (at least the "
+                  "parts list), press OK and choose a file name. All ticked lists land in one workbook, "
+                  "one sheet each: ready for purchasing or a tender.",
+                  "Wähle {menu.projekt} > {menu.projekt.doku_excel}, hake die gewünschten Listen an "
+                  "(mindestens die Stückliste), bestätige mit OK und wähle einen Dateinamen. Alle "
+                  "angehakten Listen landen in einer Arbeitsmappe, je Liste ein Blatt: bereit für Einkauf "
+                  "oder Ausschreibung."),
+          ziel=lambda: t._rect_menue(1),
+          vorher=lambda: z.update(xls=False),
+          fertig=xls_fertig,
+          knoepfe=ueber)
     w.ende(("Parts specified", "Bauteile festgelegt"),
            ("Last lesson: check, document and export the whole project.",
             "Letzte Lektion: das ganze Projekt prüfen, dokumentieren und exportieren."), 21)
@@ -1915,56 +2182,122 @@ def l19(w):
 @lektion(21, ("finish the project", "Projekt abschließen"), ("finish the project", "Projekt abschließen"))
 def l20(w):
     t = w.t
+    a = t.app
+    ueber = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
     w.intro(("Lesson 21: finish the project", "Lektion 21: das Projekt abschließen"),
             ("A drawing set is done when it is checked, numbered, documented and exported. You run the "
-             "checks and produce every list in one go. About ten minutes.",
+             "project check, number the devices, record a revision, create the full documentation, read "
+             "the revision overview and save the whole project as a PDF. About fifteen minutes.",
              "Ein Plansatz ist fertig, wenn er geprüft, nummeriert, dokumentiert und exportiert ist. Du "
-             "startest die Prüfungen und erzeugst alle Listen auf einmal. Etwa zehn Minuten."))
+             "startest die Projektprüfung, nummerierst die Geräte, trägst eine Revision ein, erzeugst die "
+             "gesamte Dokumentation, liest die Revisionsübersicht und speicherst das ganze Projekt als "
+             "PDF. Etwa fünfzehn Minuten."))
     w.projekt()
-    w.info(("Check the project", "Projekt prüfen"),
-           ("Choose {menu.projekt} > {menu.projekt.pruefen}. It looks for duplicate device names, unconnected pins, "
-            "missing cross references and similar slips. Fix what it finds, then run it again until it "
-            "is quiet.",
-            "Wähle {menu.projekt} > {menu.projekt.pruefen}. Es sucht doppelte Gerätenamen, offene Anschlüsse, fehlende "
-            "Querverweise und ähnliche Fehler. Behebe die Funde und starte erneut, bis Ruhe ist."),
-           ziel=lambda: t._rect_menue(1))
-    w.info(("Number the devices", "Geräte nummerieren"),
-           ("{menu.projekt} > {menu.projekt.nummerieren} fills in any missing names in your scheme "
-            "(Q, K, F, M, S, B, H, X, A, G, Y). Do it before the lists, not after.",
-            "{menu.projekt} > {menu.projekt.nummerieren} ergänzt fehlende Namen nach deinem Schema (Q, K, "
-            "F, M, S, B, H, X, A, G, Y). Mache das vor den Listen, nicht danach."),
-           ziel=lambda: t._rect_menue(1))
+
+    def pruefung_offen():
+        try:
+            from relaycad.ui.dialogs import PruefungDialog
+            return any(isinstance(c, PruefungDialog) and c.winfo_exists() for c in a.root.winfo_children())
+        except Exception:
+            return False
+
+    z = {"offen": False, "num": False, "pdf": False}
+
+    def pruefung_fertig():
+        if pruefung_offen():
+            z["offen"] = True
+            return False
+        return z["offen"]
+
+    w.add(titel=_x("Check the project", "Projekt prüfen"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.pruefen}. The result list opens: it looks for "
+                  "duplicate device names, open pins, missing cross references and similar slips. "
+                  "Double-click a line to jump to the place. Fix what it finds and press {dlg.pr.neu} until "
+                  "it is quiet, then close the list with {dlg.schliessen}.",
+                  "Wähle {menu.projekt} > {menu.projekt.pruefen}. Die Ergebnisliste öffnet sich: Sie sucht "
+                  "doppelte Gerätenamen, offene Anschlüsse, fehlende Querverweise und ähnliche Fehler. "
+                  "Doppelklicke eine Zeile, um zur Stelle zu springen. Behebe die Funde und drücke "
+                  "{dlg.pr.neu}, bis Ruhe ist, und schließe die Liste dann mit {dlg.schliessen}."),
+          ziel=lambda: t._rect_menue(1),
+          vorher=lambda: z.update(offen=pruefung_offen()),
+          fertig=pruefung_fertig,
+          knoepfe=ueber)
+
+    def numeriert():
+        z["num"] = z["num"] or _meldung_gezeigt(a, "txt.0052", "txt.0186", "txt.0187")
+        return z["num"]
+
+    w.add(titel=_x("Number the devices", "Geräte nummerieren"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.nummerieren}. RelayCAD tells you how many devices "
+                  "it will number, for example K to K1, K2 and so on, and asks you to confirm: answer Yes. "
+                  "Devices that already have a full name are left alone. Do this before the lists, not "
+                  "after.",
+                  "Wähle {menu.projekt} > {menu.projekt.nummerieren}. RelayCAD nennt dir, wie viele Geräte "
+                  "es nummeriert, zum Beispiel K zu K1, K2 und so weiter, und bittet um Bestätigung: "
+                  "Antworte mit Ja. Geräte, die schon einen vollen Namen haben, bleiben unberührt. Mache "
+                  "das vor den Listen, nicht danach."),
+          ziel=lambda: t._rect_menue(1),
+          vorher=lambda: z.update(num=False),
+          fertig=numeriert,
+          knoepfe=ueber)
+
+    def revision_da():
+        p = projekt(t)
+        rev = p.daten.get("rev") if p is not None else None
+        return any(isinstance(r, dict) and str(r.get("stand", "")).strip() and str(r.get("aenderung", "")).strip()
+                   for r in (rev if isinstance(rev, list) else []))
+
+    w.add(titel=_x("Record a revision", "Eine Revision eintragen"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.eigenschaften}. In the revision table fill the "
+                  "first row: an index such as A, what changed, your name and a date. Press OK. Every "
+                  "change after release needs a row like this.",
+                  "Wähle {menu.projekt} > {menu.projekt.eigenschaften}. Fülle im Änderungsindex die erste "
+                  "Zeile: einen Stand wie A, was sich geändert hat, deinen Namen und ein Datum. Bestätige "
+                  "mit OK. Jede Änderung nach der Freigabe braucht eine solche Zeile."),
+          ziel=lambda: t._rect_menue(1),
+          fertig=revision_da,
+          knoepfe=ueber)
     w.bericht(["deckblatt", "inhalt", "geraete", "klemmen", "kabel", "verbindungen", "stueckliste",
-               "sps"], ("Create the full documentation", "Die gesamte Dokumentation erzeugen"),
+               "sps", "revisionen"], ("Create the full documentation", "Die gesamte Dokumentation erzeugen"),
               zusatz=("cover sheet, contents, device list, terminals, cables, connections, parts list, "
-                      "PLC list", "Deckblatt, Inhalt, Geräteliste, Klemmen, Kabel, Verbindungen, "
-                      "Stückliste, SPS-Liste"))
-    w.info(("Revisions", "Revisionen"),
-           ("Every change after release needs a revision: letter, date, who and what. Fill in the "
-            "revision in the title block fields and tick the revision overview in the documentation to "
-            "list them all.",
-            "Jede Änderung nach der Freigabe braucht eine Revision: Buchstabe, Datum, wer und was. Trage "
-            "die Revision in den Schriftfeldern ein und hake die Revisionsübersicht in der "
-            "Dokumentation an, um alle aufzulisten."))
-    w.info(("Export", "Export"),
-           ("{menu.projekt} > {menu.projekt.drucken} exports every sheet to one PDF for the customer. {menu.projekt} > "
-            "{menu.projekt.doku_excel} gives the parts list for purchasing. File > Export as DXF hands a sheet to "
-            "colleagues with other CAD programs.",
-            "{menu.projekt} > {menu.projekt.drucken} exportiert alle Blätter in ein PDF für den Kunden. {menu.projekt} > "
-            "{menu.projekt.doku_excel} liefert die Stückliste für den Einkauf. Datei > Als DXF "
-            "exportieren übergibt ein Blatt an Kollegen mit anderen CAD-Programmen."),
-           ziel=lambda: t._rect_menue(1))
+                      "PLC list, revision overview", "Deckblatt, Inhalt, Geräteliste, Klemmen, Kabel, "
+                      "Verbindungen, Stückliste, SPS-Liste, Revisionsübersicht"))
+    w.add(titel=_x("Read the revision overview", "Die Revisionsübersicht lesen"),
+          text=_x("Click the sheet {rep.revisionen} in the sheet list. It lists the revision rows you "
+                  "just entered, so a reader sees at a glance what changed since release.",
+                  "Klicke in der Blattliste das Blatt {rep.revisionen} an. Es listet die Revisionszeilen, "
+                  "die du eben eingetragen hast, sodass man auf einen Blick sieht, was sich seit der "
+                  "Freigabe geändert hat."),
+          ziel=lambda: t._rect_baum(),
+          nur_wenn=lambda: _aktives_blatt_bericht(t) != "revisionen",
+          fertig=lambda: _aktives_blatt_bericht(t) == "revisionen",
+          knoepfe=ueber)
+
+    def pdf_fertig():
+        z["pdf"] = z["pdf"] or _meldung_gezeigt(a, "msg.druckp.pdf_gespeichert")
+        return z["pdf"]
+
+    w.add(titel=_x("Save the whole project as a PDF", "Das ganze Projekt als PDF speichern"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.drucken}. Press {dlg.druckp.alle} to take every "
+                  "sheet, then press {dlg.druck.pdf} and choose a file name. All sheets go into one PDF "
+                  "for the customer. Open it and look at it.",
+                  "Wähle {menu.projekt} > {menu.projekt.drucken}. Drücke {dlg.druckp.alle}, um alle Blätter "
+                  "zu nehmen, drücke dann {dlg.druck.pdf} und wähle einen Dateinamen. Alle Blätter kommen "
+                  "in ein PDF für den Kunden. Öffne es und sieh es dir an."),
+          ziel=lambda: t._rect_menue(1),
+          vorher=lambda: z.update(pdf=False),
+          fertig=pdf_fertig,
+          knoepfe=ueber)
     w.add(titel=_x("The checklist", "Die Checkliste"),
-          text=_x("Before you hand it over: (1) the project check is quiet, (2) every device has a "
-                  "unique name and a type, (3) every terminal and cable has a name, (4) the lists were "
-                  "generated after the last change, (5) the PDF was opened and looked at, (6) the "
-                  "revision is up to date. You have finished the series. Thank you for building with "
-                  "RelayCAD.",
-                  "Bevor du übergibst: (1) die Projektprüfung ist ruhig, (2) jedes Gerät hat einen "
-                  "eindeutigen Namen und einen Typ, (3) jede Klemme und jedes Kabel hat einen Namen, (4) "
-                  "die Listen wurden nach der letzten Änderung erzeugt, (5) das PDF wurde geöffnet und "
-                  "angesehen, (6) die Revision ist aktuell. Du hast die Serie abgeschlossen. Danke, dass "
-                  "du mit RelayCAD gebaut hast."),
+          text=_x("Before you hand it over: the project check is quiet, every device has a name and a type, "
+                  "the lists and the PDF were created after the last change (they are snapshots, so write "
+                  "the CSV and Excel files again too), and the revision table is up to date. You have "
+                  "finished the series. Thank you for building with RelayCAD.",
+                  "Bevor du übergibst: Die Projektprüfung ist ruhig, jedes Gerät hat einen Namen und "
+                  "einen Typ, die Listen und das PDF wurden nach der letzten Änderung erzeugt (sie sind "
+                  "Momentaufnahmen, schreibe also auch die CSV- und Excel-Dateien neu) und der "
+                  "Änderungsindex ist aktuell. Du hast die Serie abgeschlossen. Danke, dass du mit "
+                  "RelayCAD gebaut hast."),
           knoepfe=w.fertig_knopf())
 
 
