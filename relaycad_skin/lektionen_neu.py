@@ -334,230 +334,908 @@ def _menue_lektion(nr, kurz, titel, intro, blatt, schritte, ende_titel, ende_tex
     return lesson
 
 
-_menue_lektion(
-    36, ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"),
-    ("Lesson 36: an I/O list becomes a PLC drawing", "Lektion 36: aus einer E/A-Liste wird ein SPS-Plan"),
-    ("The PLC programmer sent an I/O list as a CSV or Excel file: address, symbol, comment. Instead of typing "
-     "every channel you import it. About ten minutes.",
-     "Der SPS-Programmierer hat eine E/A-Liste als CSV- oder Excel-Datei geschickt: Adresse, Symbol, Kommentar. "
-     "Statt jeden Kanal zu tippen, importierst du sie. Etwa zehn Minuten."),
-    ("I/O list", "E/A-Liste"),
-    [(("Import the list", "Die Liste importieren"),
-      ("Choose {menu.projekt} > {menu.projekt.io} and pick the file. The columns are found by their headings "
-       "(address, symbol, comment; the German and Spanish headings work too). Addresses like I0.3, Q1.7 or "
-       "IW64 are read as digital or analogue inputs and outputs.",
-       "Wähle {menu.projekt} > {menu.projekt.io} und die Datei. Die Spalten werden an ihren Überschriften "
-       "erkannt (Adresse, Symbol, Kommentar; auch englische und spanische Überschriften). Adressen wie E0.3, "
-       "A1.7 oder EW64 werden als digitale oder analoge Ein- und Ausgänge gelesen."), "menu.projekt"),
-     (("Channels and modules", "Kanäle und Module"),
-      ("Channels that already sit on a PLC module of the sheet get their symbol and comment. For channels "
-       "without a module RelayCAD offers to place new modules: 16- and 8-channel digital modules and 4-channel "
-       "analogue ones, as many as the list needs.",
-       "Kanäle, die schon auf einem SPS-Modul des Blatts sitzen, bekommen Symbol und Kommentar. Für Kanäle "
-       "ohne Modul bietet RelayCAD an, neue Module zu setzen: digitale mit 16 und 8 Kanälen und analoge mit "
-       "4 Kanälen, so viele, wie die Liste braucht."), "menu.projekt"),
-     (("After a change", "Nach einer Änderung"),
-      ("When the list changes, import it again: only the channels whose text changed are touched, nothing is "
-       "drawn twice. The PLC address report then agrees with the programme.",
-       "Ändert sich die Liste, importiere sie erneut: Nur Kanäle, deren Text sich geändert hat, werden "
-       "angefasst, nichts wird doppelt gezeichnet. Die SPS-Adressliste stimmt dann mit dem Programm überein."),
-      "menu.projekt")],
-    ("One list, one truth", "Eine Liste, eine Wahrheit"),
-    ("The I/O list stays the master: import it again instead of editing channel texts by hand.",
-     "Die E/A-Liste bleibt das Original: Importiere sie erneut, statt Kanaltexte von Hand zu ändern."))
+# ================================================================== 36 - 42: hands-on feature lessons
+def _beispielordner(t, anlegen=False):
+    """Folder for the example files a lesson writes (inside the project folder, else the temp folder)."""
+    import tempfile
+    p = getattr(t.app, "projekt", None)
+    basis = getattr(p, "ordner", "") or ""
+    if not basis or not os.path.isdir(basis):
+        basis = tempfile.gettempdir()
+    ordner = os.path.join(basis, "tutorial_beispiele")
+    if anlegen:
+        try:
+            os.makedirs(ordner, exist_ok=True)
+        except OSError:
+            ordner = basis
+    return ordner
 
-_menue_lektion(
-    37, ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"),
-    ("Lesson 37: from single-line to multi-line", "Lektion 37: vom einpoligen zum mehrpoligen Plan"),
-    ("You draw the power distribution once, as a single-line overview, and let RelayCAD build the three-phase "
-     "power circuit from it. About ten minutes.",
-     "Du zeichnest die Energieverteilung einmal als einpolige Übersicht und lässt RelayCAD daraus den "
-     "dreiphasigen Hauptstromkreis bauen. Etwa zehn Minuten."),
-    ("Single-line", "Einpolig"),
-    [(("Draw the overview", "Die Übersicht zeichnen"),
-      ("Place the single-pole symbols from the folder 12 Single-pole (breaker, motor protection switch, motor) "
-       "and join them with wires. Give each device its name: Q1, F1, M1.",
-       "Setze die einpoligen Symbole aus dem Ordner 12 Single-pole (Leitungsschutzschalter, "
-       "Motorschutzschalter, Motor) und verbinde sie mit Leitungen. Gib jedem Gerät seinen Namen: Q1, F1, M1."),
-      "menu.projekt"),
-     (("Generate the power circuit", "Den Hauptstromkreis erzeugen"),
-      ("Choose {menu.projekt} > {menu.projekt.mehr}. A new sheet appears with the multi-pole symbols of every "
-       "feeder, in the same order, wired pole by pole. The devices keep their names and values.",
-       "Wähle {menu.projekt} > {menu.projekt.mehr}. Es entsteht ein neues Blatt mit den mehrpoligen Symbolen "
-       "jedes Abgangs, in derselben Reihenfolge, polweise verdrahtet. Die Geräte behalten Namen und Werte."),
-      "menu.projekt"),
-     (("One device, two sheets", "Ein Gerät, zwei Blätter"),
-      ("The single-pole symbols are marked, so a device shown on both sheets is counted once in the lists "
-       "and the checks. Change a type on the overview and generate again.",
-       "Die einpoligen Symbole sind gekennzeichnet, ein Gerät auf beiden Blättern wird in Listen und "
-       "Prüfungen nur einmal gezählt. Ändere einen Typ in der Übersicht und erzeuge erneut."),
-      "menu.projekt")],
-    ("Draw once", "Einmal zeichnen"),
-    ("The overview is the master of the power circuit: draw it first, generate the rest.",
-     "Die Übersicht ist das Original des Hauptstromkreises: Erst zeichnen, dann den Rest erzeugen."))
 
-_menue_lektion(
-    38, ("plan first, then draw", "Erst planen, dann zeichnen"),
-    ("Lesson 38: plan first, then draw", "Lektion 38: erst planen, dann zeichnen"),
-    ("You list the devices of the machine before you draw a line: name, type, function. The list tells you "
-     "what is still missing. About ten minutes.",
-     "Du listest die Geräte der Maschine auf, bevor du eine Linie zeichnest: Name, Typ, Funktion. Die Liste "
-     "zeigt dir, was noch fehlt. Etwa zehn Minuten."),
-    ("Pre-planning", "Vorplanung"),
-    [(("Fill the table", "Die Tabelle füllen"),
-      ("Choose {menu.projekt} > {menu.projekt.vorplan} and add a row per device: name (K1), type "
-       "(Contactor), function (main contactor) and optionally the symbol to use. A CSV file can be imported "
-       "or exported.",
-       "Wähle {menu.projekt} > {menu.projekt.vorplan} und lege je Gerät eine Zeile an: Name (K1), Typ "
-       "(Schütz), Funktion (Hauptschütz) und optional das zu verwendende Symbol. Eine CSV-Datei lässt sich "
-       "importieren und exportieren."), "menu.projekt"),
-     (("Place from the list", "Aus der Liste setzen"),
-      ("Select a row and press Place: RelayCAD starts inserting the planned symbol and fills in the name. The "
-       "status column turns from open to drawn.",
-       "Wähle eine Zeile und drücke Setzen: RelayCAD startet das Einfügen des geplanten Symbols und trägt den "
-       "Namen ein. Die Statusspalte wechselt von offen auf gezeichnet."), "menu.projekt"),
-     (("Let the check count", "Die Prüfung zählen lassen"),
-      ("Run {menu.projekt} > {menu.projekt.pruefen}: devices that are planned but not drawn are warned about, "
-       "and drawn main devices that are not in the plan are noted.",
-       "Starte {menu.projekt} > {menu.projekt.pruefen}: Geräte, die geplant, aber nicht gezeichnet sind, "
-       "werden gewarnt, und gezeichnete Hauptgeräte, die nicht im Plan stehen, werden vermerkt."),
-      "menu.projekt")],
-    ("Nothing forgotten", "Nichts vergessen"),
-    ("Plan the parts first and the check tells you when the drawing is complete.",
-     "Plane zuerst die Teile, dann sagt dir die Prüfung, wann die Zeichnung vollständig ist."))
+def _beispiel_schreiben(t, name, inhalt):
+    """Writes an example file and returns its path."""
+    pfad = os.path.join(_beispielordner(t, True), name)
+    try:
+        with open(pfad, "w", encoding="utf-8", newline="") as f:
+            f.write(inhalt)
+    except OSError:
+        pass
+    return pfad
 
-_menue_lektion(
-    39, ("systems and configurations", "Systeme und Konfigurationen"),
-    ("Lesson 39: systems and configurations", "Lektion 39: Systeme und Konfigurationen"),
-    ("A motor feeder looks the same every time. You save it once as a system with parameters, insert it as "
-     "often as you need, and switch options of the machine on and off. About ten minutes.",
-     "Ein Motorabgang sieht jedes Mal gleich aus. Du speicherst ihn einmal als System mit Parametern, fügst "
-     "ihn beliebig oft ein und schaltest Optionen der Maschine ein und aus. Etwa zehn Minuten."),
-    ("Systems", "Systeme"),
-    [(("Save a system", "Ein System speichern"),
-      ("Replace the number in the device names of the sheet with the placeholder N in curly brackets (the "
-       "motor -M1 becomes -M plus the bracketed N, the breaker -Q1 likewise), then choose {menu.projekt} > "
-       "{menu.projekt.sys} and save the sheet as a system. N is its parameter.",
-       "Ersetze die Nummer in den Gerätenamen des Blatts durch den Platzhalter N in geschweiften Klammern (aus "
-       "dem Motor -M1 wird -M plus das geklammerte N, ebenso beim Schalter -Q1), wähle dann {menu.projekt} > "
-       "{menu.projekt.sys} und speichere das Blatt als System. N ist sein Parameter."),
-      "menu.projekt"),
-     (("Insert it", "Es einfügen"),
-      ("Insert the system and enter N = 2: a new sheet appears with -M2 and -Q2. Insert it again with N = 3 "
-       "and nothing is duplicated.",
-       "Füge das System ein und gib N = 2 an: Es entsteht ein neues Blatt mit -M2 und -Q2. Füge es erneut mit "
-       "N = 3 ein, nichts wird doppelt."), "menu.projekt"),
-     (("Options", "Optionen"),
-      ("Choose {menu.projekt} > {menu.projekt.konf}: define an option such as Conveyor 2, assign sheets to it "
-       "and name a set of options. Printing the project leaves out the sheets of options that are switched off.",
-       "Wähle {menu.projekt} > {menu.projekt.konf}: Lege eine Option wie Förderband 2 an, ordne ihr Blätter zu "
-       "und benenne einen Satz von Optionen. Der Projektdruck lässt die Blätter ausgeschalteter Optionen weg."),
-      "menu.projekt")],
-    ("Design by building blocks", "Konstruieren mit Bausteinen"),
-    ("Keep your systems in a folder and a new machine is a handful of insertions.",
-     "Halte deine Systeme in einem Ordner, dann ist eine neue Maschine eine Handvoll Einfügungen."))
 
-_menue_lektion(
-    40, ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"),
-    ("Lesson 40: ratings, snapshots and revisions", "Lektion 40: Kenndaten, Schnappschüsse und Revisionen"),
-    ("The parts catalogue knows more than order numbers: voltage, current, power and loss. And you can freeze "
-     "the project before a change and compare it afterwards. About ten minutes.",
-     "Der Bauteilkatalog kennt mehr als Bestellnummern: Spannung, Strom, Leistung und Verlust. Und du kannst "
-     "das Projekt vor einer Änderung einfrieren und danach vergleichen. Etwa zehn Minuten."),
-    ("Ratings and revisions", "Kenndaten und Revisionen"),
-    [(("Ratings in the catalogue", "Kenndaten im Katalog"),
-      ("Open {menu.projekt} > {menu.projekt.bauteile} and fill the columns voltage, current, power and loss "
-       "for a type, written the way they are printed on the part (24 V, 16 A, 0,75 kW). The calculations and "
-       "the rule check read them.",
-       "Öffne {menu.projekt} > {menu.projekt.bauteile} und fülle die Spalten Spannung, Strom, Leistung und "
-       "Verlust für einen Typ, so geschrieben, wie sie auf dem Teil stehen (24 V, 16 A, 0,75 kW). Die "
-       "Berechnungen und die Regelprüfung lesen sie."), "menu.projekt"),
-     (("Take a snapshot", "Einen Schnappschuss machen"),
-      ("Choose {menu.projekt} > {menu.projekt.schnapp}, save a snapshot named Before rebuild, change the "
-       "drawing, then compare the snapshot with the project as it is now: added, removed and changed elements "
-       "are listed sheet by sheet. A snapshot can be put back.",
-       "Wähle {menu.projekt} > {menu.projekt.schnapp}, speichere einen Schnappschuss Vor dem Umbau, ändere die "
-       "Zeichnung und vergleiche den Schnappschuss mit dem Projekt von jetzt: Hinzugefügte, entfernte und "
-       "geänderte Elemente stehen blattweise in der Liste. Ein Schnappschuss lässt sich zurückspielen."),
-      "menu.projekt"),
-     (("Revision list and cloud", "Revisionsliste und Wolke"),
-      ("Fill the revision table in {menu.projekt} > {menu.projekt.eigenschaften}: it feeds the title block. "
-       "Select the changed parts and choose {menu.projekt} > {menu.projekt.revmarke}: a cloud and a triangle "
-       "with the last revision index mark the change.",
-       "Fülle die Revisionstabelle unter {menu.projekt} > {menu.projekt.eigenschaften}: Sie speist das "
-       "Schriftfeld. Wähle die geänderten Teile und {menu.projekt} > {menu.projekt.revmarke}: Eine Wolke und "
-       "ein Dreieck mit dem letzten Revisionsindex kennzeichnen die Änderung."), "menu.projekt")],
-    ("Every change has a trace", "Jede Änderung hinterlässt eine Spur"),
-    ("Snapshot before big changes and mark every revision on the sheet.",
-     "Mache vor großen Änderungen einen Schnappschuss und kennzeichne jede Revision auf dem Blatt."))
+def _fenster(t, titel):
+    """The open dialog window with this title, or None."""
+    try:
+        for fw in t._fremde_fenster():
+            if fw.title() == titel:
+                return fw
+    except Exception:
+        pass
+    return None
 
-_menue_lektion(
-    41, ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"),
-    ("Lesson 41: cable sizing and heat load", "Lektion 41: Kabelquerschnitt und Wärmelast"),
-    ("Two questions every panel builder asks: which cross-section does this motor cable need, and does the "
-     "cabinet get too hot? About ten minutes. Both screens are design aids, not certified calculations.",
-     "Zwei Fragen jedes Schaltschrankbauers: Welchen Querschnitt braucht dieses Motorkabel, und wird der Schrank "
-     "zu heiß? Etwa zehn Minuten. Beide Fenster sind Auslegungshilfen, keine zertifizierten Berechnungen."),
-    ("Calculations", "Berechnungen"),
-    [(("Size a cable", "Ein Kabel auslegen"),
-      ("Choose {menu.projekt} > {menu.projekt.kabel}. Enter the operating current, length, voltage, "
-       "installation method, temperature and grouping. You get the smallest standard cross-section that carries "
-       "the current with the derating and the voltage drop for the length.",
-       "Wähle {menu.projekt} > {menu.projekt.kabel}. Gib Betriebsstrom, Länge, Spannung, Verlegeart, "
-       "Temperatur und Häufung an. Du erhältst den kleinsten Normquerschnitt, der den Strom mit Belastbarkeits"
-       "faktoren trägt, und den Spannungsfall für die Länge."), "menu.projekt"),
-     (("Heat load of the cabinet", "Wärmelast des Schranks"),
-      ("Choose {menu.projekt} > {menu.projekt.waerme}. The power losses of the parts list (from the catalogue "
-       "ratings) are added and compared with what the walls of the chosen cabinet give off at your "
-       "temperatures. If it is not enough, the cooling power still needed is shown.",
-       "Wähle {menu.projekt} > {menu.projekt.waerme}. Die Verlustleistungen der Stückliste (aus den "
-       "Katalog-Kenndaten) werden addiert und mit der Wärme verglichen, die die Wände des gewählten Schranks "
-       "bei deinen Temperaturen abgeben. Reicht das nicht, wird die noch nötige Kühlleistung gezeigt."),
-      "menu.projekt"),
-     (("Check the result", "Das Ergebnis prüfen"),
-      ("Types without a loss value are listed: fill them in the catalogue and calculate again. The tables "
-       "live in a data file, so a different standard can replace them.",
-       "Typen ohne Verlustwert werden aufgelistet: Trage sie im Katalog ein und rechne erneut. Die Tabellen "
-       "liegen in einer Datendatei, eine andere Norm kann sie ersetzen."), "menu.projekt")],
-    ("Numbers, not guesses", "Zahlen statt Schätzungen"),
-    ("Keep the ratings in the catalogue and every calculation uses the same numbers.",
-     "Halte die Kenndaten im Katalog, dann benutzt jede Berechnung dieselben Zahlen."))
 
-_menue_lektion(
-    42, ("terminal strips", "Klemmenleisten"),
-    ("Lesson 42: terminal strips", "Lektion 42: Klemmenleisten"),
-    ("A terminal strip X1 with PE, L1, L2, L3 and N, a few spare terminals, and one stacked terminal. About ten "
-     "minutes.",
-     "Eine Klemmenleiste X1 mit PE, L1, L2, L3 und N, ein paar Reserveklemmen und eine Mehrstockklemme. Etwa "
-     "zehn Minuten."),
-    ("Terminals", "Klemmen"),
-    [(("A strip from a template", "Eine Leiste aus der Vorlage"),
-      ("Choose {menu.projekt} > {menu.projekt.kvorl}, pick the template power (PE, L1, L2, L3, N), name the strip "
-       "-X1 and ask for two reserve terminals. The strip is placed on the sheet, numbered, with the reserves "
-       "marked.",
-       "Wähle {menu.projekt} > {menu.projekt.kvorl}, nimm die Vorlage power (PE, L1, L2, L3, N), nenne die "
-       "Leiste -X1 und verlange zwei Reserveklemmen. Die Leiste wird auf das Blatt gesetzt, nummeriert, die "
-       "Reserven sind gekennzeichnet."), "menu.projekt"),
-     (("Your own template", "Eine eigene Vorlage"),
-      ("Select the terminals of a strip you like and save them as a template in the same dialog, so the next "
-       "project starts with them.",
-       "Wähle die Klemmen einer Leiste, die dir gefällt, und speichere sie im selben Dialog als Vorlage, damit "
-       "das nächste Projekt damit beginnt."), "menu.projekt"),
-     (("Stacked terminals", "Mehrstockklemmen"),
-      ("Select two or three terminals and choose {menu.projekt} > {menu.projekt.stapel}: they become the levels "
-       "of one terminal with the same strip and number, marked E2, E3 in the box. The terminal list shows "
-       "them as 3, 3 (E2).",
-       "Wähle zwei oder drei Klemmen und {menu.projekt} > {menu.projekt.stapel}: Sie werden zu den Ebenen "
-       "einer Klemme mit derselben Leiste und Nummer, im Kasten mit E2, E3 gekennzeichnet. Die Klemmenliste "
-       "zeigt sie als 3, 3 (E2)."), "menu.projekt"),
-     (("Find anything", "Alles finden"),
-      ("Choose {menu.projekt} > {menu.projekt.nav}: devices, terminals, cables and connectors of the whole "
-       "project in one searchable list. A double click jumps to the symbol.",
-       "Wähle {menu.projekt} > {menu.projekt.nav}: Geräte, Klemmen, Kabel und Stecker des ganzen Projekts in "
-       "einer durchsuchbaren Liste. Ein Doppelklick springt zum Symbol."), "menu.projekt")],
-    ("Strips in minutes", "Leisten in Minuten"),
-    ("Templates and the navigator save the most time on projects with hundreds of terminals.",
-     "Vorlagen und der Navigator sparen bei Projekten mit hunderten Klemmen die meiste Zeit."))
+def _unterwidgets(w):
+    aus = []
+    try:
+        for c in w.winfo_children():
+            aus.append(c)
+            aus.extend(_unterwidgets(c))
+    except Exception:
+        pass
+    return aus
+
+
+def _fenster_texte(fw):
+    """All label texts of a dialog window (also labels that show a text variable), one string."""
+    texte = []
+    for c in _unterwidgets(fw):
+        try:
+            texte.append(str(c.cget("text")))
+        except Exception:
+            pass
+        try:
+            v = str(c.cget("textvariable"))
+            if v:
+                texte.append(str(c.getvar(v)))
+        except Exception:
+            pass
+    return "\n".join(x for x in texte if x)
+
+
+def _baum_texte(fw):
+    """The rows of all list widgets of a dialog window, one string."""
+    zeilen = []
+    for c in _unterwidgets(fw):
+        try:
+            if c.winfo_class() == "Treeview":
+                for i in c.get_children():
+                    zeilen.append(" ".join(str(v) for v in c.item(i, "values")))
+        except Exception:
+            pass
+    return "\n".join(zeilen)
+
+
+def _projekt_daten(t):
+    p = getattr(t.app, "projekt", None)
+    return p.daten if p is not None else {}
+
+
+def _blatt_zahl(t, anfang=""):
+    """Number of drawing sheets whose name starts with `anfang`."""
+    p = getattr(t.app, "projekt", None)
+    if p is None:
+        return 0
+    return sum(1 for b in p.blaetter if not getattr(b, "bericht", False) and b.name.startswith(anfang))
+
+
+def _schritt(w, titel, text, ziel, fertig, vorher=None, dialog=None, nur_wenn=None):
+    """A feature step: done when `fertig()` reads the real state; the user may skip it. `ziel` None points at the
+    Project menu."""
+    t = w.t
+    st = dict(titel=_x(*titel), text=text if callable(text) else _x(*text),
+              dialog_text=(dialog if callable(dialog) else _x(*dialog)) if dialog else None,
+              ziel=ziel if ziel is not None else (lambda: t._rect_menue("menu.projekt")),
+              vorher=vorher, fertig=fertig, knoepfe=_ueberspringen())
+    if nur_wenn is not None:
+        st["nur_wenn"] = nur_wenn
+    return w.add(**st)
+
+
+# ------------------------------------------------------------------ 36: I/O list import
+_IO_DATEI = "io_list_example.csv"
+_IO_ZEILEN = (("I0.0", "S_START", "Start button"), ("I0.1", "S_STOP", "Stop button"),
+              ("I0.2", "B_DOOR", "Door closed"), ("Q0.0", "K_MOTOR", "Motor contactor"),
+              ("Q0.1", "H_RUN", "Run lamp"), ("IW64", "T_TANK", "Tank temperature"))
+_IO_TEXT = ("Address,Symbol,Comment\n" + "".join("%s,%s,%s\n" % z for z in _IO_ZEILEN)
+            + "none,NOT_A_CHANNEL,This row has no valid address and is skipped\n")
+
+
+def _io_kanaele(t):
+    """{address: (symbol, comment)} of every channel of every PLC module on the sheet."""
+    from relaycad.electrical import io_liste as IO
+    from relaycad.reports import daten_sps as SPS
+    aus = {}
+    for b in t._liste():
+        if not isinstance(b, BlockReferenz) or SPS.sps_art(b) not in SPS.ARTEN:
+            continue
+        a = b.attribute
+        for p in SPS.kanaele(b):
+            aus[IO.adresse_normal(a.get(p.tag, p.wert))] = (str(a.get(p.tag + "_SYM", "")),
+                                                          str(a.get(p.tag + "_KOM", "")))
+    return aus
+
+
+def _io_module(t):
+    from relaycad.reports import daten_sps as SPS
+    return sum(1 for b in t._liste() if isinstance(b, BlockReferenz) and SPS.sps_art(b) in SPS.ARTEN)
+
+
+@lektion(36, ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"),
+         ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"))
+def l36(w):
+    t = w.t
+    w.intro(("Lesson 36: an I/O list becomes a PLC drawing", "Lektion 36: aus einer E/A-Liste wird ein SPS-Plan"),
+            ("The PLC programmer sends the channels as a CSV or Excel file. You import it so the PLC modules "
+             "appear with their symbols and comments, then change the file and import it again. The lesson "
+             "writes an example list for you. About ten minutes.",
+             "Der SPS-Programmierer schickt die Kanäle als CSV- oder Excel-Datei. Du importierst sie, damit die "
+             "SPS-Module mit Symbolen und Kommentaren entstehen, änderst dann die Datei und importierst erneut. "
+             "Die Lektion schreibt dir eine Beispielliste. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("I/O list", "E/A-Liste")
+    w.blockleiste()
+
+    def pfad():
+        return os.path.join(_beispielordner(t), _IO_DATEI)
+
+    def importiert():
+        k = _io_kanaele(t)
+        return all(k.get(adr, ("", ""))[0] == sym for adr, sym, _c in _IO_ZEILEN)
+
+    def neu_importiert():
+        from relaycad.electrical import io_liste as IO
+        try:
+            with open(pfad(), "rb") as f:
+                jetzt = IO.lesen(f.read(), _IO_DATEI)
+            original = IO.lesen(_IO_TEXT.encode("utf-8"), _IO_DATEI)
+        except (OSError, IO.IoFehler):
+            return False
+        if jetzt == original:
+            return False
+        k = _io_kanaele(t)
+        return all(k.get(r["adresse"], ("", ""))[1] == r["kommentar"] for r in jetzt if r["kommentar"])
+
+    def modul_gewaehlt():
+        from relaycad.reports import daten_sps as SPS
+        return any(isinstance(e, BlockReferenz) and SPS.sps_art(e) in SPS.ARTEN
+                   for e in (getattr(t.app, "auswahl", []) or []))
+
+    _schritt(w, ("Import the example list", "Die Beispielliste importieren"),
+             lambda: _x("The lesson has written an example list with six channels to:\n%s\n"
+                        "Choose {menu.projekt} > {menu.projekt.io} and pick that file. The columns are found by "
+                        "their headings (address, symbol, comment; German and Spanish headings work too). "
+                        "Addresses like I0.0, Q0.1 or IW64 are read as digital or analogue inputs and outputs. "
+                        "The last row has no valid address and is skipped. When RelayCAD asks whether to create "
+                        "modules for the channels, answer Yes." % pfad(),
+                        "Die Lektion hat eine Beispielliste mit sechs Kanälen geschrieben nach:\n%s\n"
+                        "Wähle {menu.projekt} > {menu.projekt.io} und diese Datei. Die Spalten werden an ihren "
+                        "Überschriften erkannt (Adresse, Symbol, Kommentar; auch englische und spanische "
+                        "Überschriften). Adressen wie I0.0, Q0.1 oder IW64 werden als digitale oder analoge "
+                        "Ein- und Ausgänge gelesen. Die letzte Zeile hat keine gültige Adresse und wird "
+                        "übersprungen. Fragt RelayCAD, ob es Module für die Kanäle anlegen soll, antworte "
+                        "Ja." % pfad()),
+             None, importiert, vorher=lambda: _beispiel_schreiben(t, _IO_DATEI, _IO_TEXT),
+             dialog=("Pick the file named in the card before (it is in the folder tutorial_beispiele of your "
+                     "project folder) and answer Yes to the question about new modules.",
+                     "Wähle die Datei aus der Karte davor (sie liegt im Ordner tutorial_beispiele deines "
+                     "Projektordners) und antworte Ja auf die Frage nach neuen Modulen."))
+    _schritt(w, ("Look at the modules", "Die Module ansehen"),
+             lambda: _x("The import placed %d PLC module(s): 8-channel digital modules and a 4-channel analogue "
+                        "one, as many as the list needs. Each channel carries the symbol and the comment of its "
+                        "list row; the free channels of a module carry on the numbering. Click one of the "
+                        "modules on the sheet." % _io_module(t),
+                        "Der Import hat %d SPS-Modul(e) gesetzt: digitale mit 8 Kanälen und ein analoges mit 4 "
+                        "Kanälen, so viele, wie die Liste braucht. Jeder Kanal trägt Symbol und Kommentar seiner "
+                        "Listenzeile; die freien Kanäle eines Moduls führen die Nummerierung fort. Klicke eines "
+                        "der Module auf dem Blatt an." % _io_module(t)),
+             lambda: None, modul_gewaehlt)
+    _schritt(w, ("Change the list and import again", "Die Liste ändern und erneut importieren"),
+             lambda: _x("The list stays the master. Open %s in a text editor or Excel, change the comment of "
+                        "one channel (for example Start button to Start button (lit)) and save the file "
+                        "as CSV. Then choose {menu.projekt} > {menu.projekt.io} again. Only the channels whose "
+                        "text changed are touched, nothing is drawn twice, and the status bar counts changed "
+                        "and unchanged channels." % pfad(),
+                        "Die Liste bleibt das Original. Öffne %s in einem Texteditor oder Excel, ändere den "
+                        "Kommentar eines Kanals (zum Beispiel Start button in Start button (lit)) und "
+                        "speichere die Datei als CSV. Wähle dann erneut {menu.projekt} > {menu.projekt.io}. Nur "
+                        "Kanäle, deren Text sich geändert hat, werden angefasst, nichts wird doppelt gezeichnet, "
+                        "und die Statuszeile zählt geänderte und unveränderte Kanäle." % pfad()),
+             None, neu_importiert)
+    w.ende(("One list, one truth", "Eine Liste, eine Wahrheit"),
+           ("The I/O list stays the master: import it again instead of editing channel texts by hand.",
+            "Die E/A-Liste bleibt das Original: Importiere sie erneut, statt Kanaltexte von Hand zu ändern."))
+
+
+# ------------------------------------------------------------------ 37: single-line to multi-line
+EINPOLIG = "12 Single-pole"
+
+
+@lektion(37, ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"),
+         ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"))
+def l37(w):
+    t = w.t
+    z = {"tab": None}
+    w.intro(("Lesson 37: from single-line to multi-line", "Lektion 37: vom einpoligen zum mehrpoligen Plan"),
+            ("You draw an overview with single-pole symbols once and let RelayCAD build the multi-pole power "
+             "circuit on a new sheet. About ten minutes.",
+             "Du zeichnest einmal eine Übersicht mit einpoligen Symbolen und lässt RelayCAD den mehrpoligen "
+             "Hauptstromkreis auf einem neuen Blatt bauen. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Single-line", "Einpolig")
+    w.blockleiste()
+    spalte = [G(EINPOLIG, "Circuit breaker 1p", "Q37"),
+              G(EINPOLIG, "Motor protection switch 1p", "F37"),
+              G(EINPOLIG, "Motor 3 phase 1p", "M37")]
+    w.geraete(spalte, (60.0,), 160.0)
+
+    def gruppen():
+        """The groups of connected single-pole symbols of the sheet."""
+        from relaycad.automation import SYMBOL_DIR
+        from relaycad.electrical import mehrpolig as MP
+        if z["tab"] is None:
+            z["tab"] = MP.tabelle(SYMBOL_DIR)
+        liste = t._liste()
+        ger = [e for e in liste if MP._einpolig_symbol(e, z["tab"])]
+        return MP._verbunden(liste, ger) if ger else []
+
+    def verdrahtet():
+        return any(len(g) >= 3 for g in gruppen())
+
+    def multi_name():
+        from relaycad.common.i18n import tr
+        return tr("dlg.mehr.blatt")
+
+    def erzeugt():
+        bloecke = [e for e in t._liste() if isinstance(e, BlockReferenz)]
+        namen = " ".join(str(e.attribute.get("IND", "")) for e in bloecke)
+        return (_blatt_zahl(t, multi_name()) > z.get("n0", 0) and len(bloecke) >= 3
+                and all(x in namen for x in ("Q37", "F37", "M37")))
+
+    def nochmal():
+        from relaycad_skin.lektionen import wert
+        bloecke = [e for e in t._liste() if isinstance(e, BlockReferenz)]
+        return (_blatt_zahl(t, multi_name()) > z.get("n1", 0)
+                and any(wert(e, "TYP") for e in bloecke))
+
+    def typfeld():
+        from relaycad.common.i18n import tr
+        return tr("dlg.feld.TYP")
+
+    _schritt(w, ("Join the symbols with wires", "Die Symbole mit Leitungen verbinden"),
+             ("The generator follows the wires: symbols that sit on one wire network form one feeder. Where "
+              "two pins face each other the wire appears by itself; otherwise draw it with the Wire tool from "
+              "the breaker to the protection switch and from there to the motor.",
+              "Der Erzeuger folgt den Leitungen: Symbole an einem Leitungsnetz bilden einen Abgang. Wo zwei "
+              "Anschlüsse einander gegenüberliegen, erscheint die Leitung von selbst; sonst zeichne sie mit "
+              "dem Leitungswerkzeug vom Schalter zum Motorschutz und von dort zum Motor."),
+             lambda: t._rect_mm(*spalte[0].rahmen(), pad=6), verdrahtet, nur_wenn=lambda: not verdrahtet())
+    _schritt(w, ("Generate the power circuit", "Den Hauptstromkreis erzeugen"),
+             ("Choose {menu.projekt} > {menu.projekt.mehr}. A new sheet appears with the multi-pole symbol of "
+              "every device, in the same order and wired pole by pole. The devices keep their names and values, "
+              "and the status bar counts feeders, devices and wires.",
+              "Wähle {menu.projekt} > {menu.projekt.mehr}. Es entsteht ein neues Blatt mit dem mehrpoligen Symbol "
+              "jedes Geräts, in derselben Reihenfolge und polweise verdrahtet. Die Geräte behalten Namen und "
+              "Werte, und die Statuszeile zählt Abgänge, Geräte und Leitungen."),
+             None, erzeugt, vorher=lambda: z.update(n0=_blatt_zahl(t, multi_name())))
+    _schritt(w, ("Change the overview and generate again", "Die Übersicht ändern und erneut erzeugen"),
+             lambda: _x("Click the single-line sheet in the sheet list, double-click the breaker and enter a "
+                        "type in the field %s, for example C16. The single-pole symbols are marked as second "
+                        "representations, so a device shown on both sheets is counted once in the lists and the "
+                        "checks. Choose {menu.projekt} > {menu.projekt.mehr} again: a second sheet is built and "
+                        "the type is on the breaker there." % typfeld(),
+                        "Klicke das einpolige Blatt in der Blattliste an, doppelklicke den Schalter und trage im "
+                        "Feld %s einen Typ ein, zum Beispiel C16. Die einpoligen Symbole sind als zweite "
+                        "Darstellung gekennzeichnet, ein Gerät auf beiden Blättern wird in Listen und Prüfungen "
+                        "nur einmal gezählt. Wähle erneut {menu.projekt} > {menu.projekt.mehr}: Ein zweites "
+                        "Blatt wird gebaut, und der Typ steht dort am Schalter." % typfeld()),
+             lambda: t._rect_baum(), nochmal, vorher=lambda: z.update(n1=_blatt_zahl(t, multi_name())),
+             dialog=lambda: _x("Fill in the field %s, then press OK." % typfeld(),
+                               "Fülle das Feld %s aus und bestätige mit OK." % typfeld()))
+    w.ende(("Draw once", "Einmal zeichnen"),
+           ("The overview is the master of the power circuit: draw it first, generate the rest.",
+            "Die Übersicht ist das Original des Hauptstromkreises: Erst zeichnen, dann den Rest erzeugen."))
+
+
+# ------------------------------------------------------------------ 38: pre-planning
+_VP_DATEI = "pre_planning_example.csv"
+_VP_ZEILEN = (("Q38", "Motor protection switch", "Protects the pump motor", "Motor protection switch 3-pole"),
+              ("K38", "Contactor", "Main contactor", "Contactor 3-pole with auxiliary blocks"),
+              ("M38", "Motor", "Pump motor", "Motor 3 phase"),
+              ("S38", "Push-button", "Start button", "NO push-button switch"))
+_VP_TEXT = "ind;typ;funktion;symbol\n" + "".join("%s;%s;%s;%s\n" % r for r in _VP_ZEILEN)
+
+
+@lektion(38, ("plan first, then draw", "Erst planen, dann zeichnen"),
+         ("plan first, then draw", "Erst planen, dann zeichnen"))
+def l38(w):
+    t = w.t
+    w.intro(("Lesson 38: plan first, then draw", "Lektion 38: erst planen, dann zeichnen"),
+            ("You list the devices of the machine before you draw a line. The list shows what is still open "
+             "and the project check warns about what is not drawn yet. The lesson writes an example list for "
+             "you. About ten minutes.",
+             "Du listest die Geräte der Maschine auf, bevor du eine Linie zeichnest. Die Liste zeigt, was noch "
+             "offen ist, und die Projektprüfung warnt vor allem, was noch nicht gezeichnet ist. Die Lektion "
+             "schreibt dir eine Beispielliste. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Pre-planning", "Vorplanung")
+    w.blockleiste()
+
+    def plan():
+        from relaycad.electrical import vorplanung as VP
+        return VP.plan_lesen(_projekt_daten(t))
+
+    def pfad():
+        return os.path.join(_beispielordner(t), _VP_DATEI)
+
+    def status():
+        from relaycad.electrical import vorplanung as VP
+        return VP.status(plan(), [(0, "", t._liste())])
+
+    def gezeichnet():
+        """Identifiers (lower case) of the planned entries that are drawn on the open sheet."""
+        return [e["ind"].lower() for e in status()[1]]
+
+    def importiert():
+        ids = {e["ind"].lower() for e in plan()}
+        return all(r[0].lower() in ids for r in _VP_ZEILEN)
+
+    def zeile_h():
+        return any(e["ind"].lower() == "h38" and e["funktion"] for e in plan())
+
+    def pruefung_mit_offenem():
+        from relaycad.common.i18n import tr
+        fw = _fenster(t, tr("dlg.pr.titel"))
+        if fw is None:
+            return False
+        zeilen = _baum_texte(fw)
+        return any(e["ind"] in zeilen for e in status()[0])
+
+    _schritt(w, ("Import a plan", "Einen Plan importieren"),
+             lambda: _x("The lesson has written an example plan with four devices to:\n%s\n"
+                        "Choose {menu.projekt} > {menu.projekt.vorplan}, press {dlg.vorplan.import}, pick that "
+                        "file and press {dlg.vorplan.ok}. Every row is a device: name, type, function and the "
+                        "symbol to use. All four show the status {dlg.vorplan.offen}." % pfad(),
+                        "Die Lektion hat einen Beispielplan mit vier Geräten geschrieben nach:\n%s\n"
+                        "Wähle {menu.projekt} > {menu.projekt.vorplan}, drücke {dlg.vorplan.import}, wähle die "
+                        "Datei und drücke {dlg.vorplan.ok}. Jede Zeile ist ein Gerät: Name, Typ, Funktion und "
+                        "das zu verwendende Symbol. Alle vier haben den Status {dlg.vorplan.offen}." % pfad()),
+             None, importiert,
+             vorher=lambda: _beispiel_schreiben(t, _VP_DATEI, _VP_TEXT),
+             dialog=("Press {dlg.vorplan.import}, pick the file named in the card before and press "
+                     "{dlg.vorplan.ok}.",
+                     "Drücke {dlg.vorplan.import}, wähle die Datei aus der Karte davor und drücke "
+                     "{dlg.vorplan.ok}."))
+    _schritt(w, ("Add a row by hand", "Eine Zeile von Hand ergänzen"),
+             ("Open {menu.projekt} > {menu.projekt.vorplan} again, press {dlg.vorplan.neu} and type H38 as the "
+              "device. Then double-click the Function cell of the new row and type Run lamp. Press "
+              "{dlg.vorplan.ok}. A row needs only a name; type, function and symbol can follow.",
+              "Öffne {menu.projekt} > {menu.projekt.vorplan} erneut, drücke {dlg.vorplan.neu} und tippe H38 als "
+              "Gerät. Doppelklicke dann die Zelle Funktion der neuen Zeile und tippe Run lamp. Drücke "
+              "{dlg.vorplan.ok}. Eine Zeile braucht nur einen Namen; Typ, Funktion und Symbol können folgen."),
+             None, zeile_h,
+             dialog=("Press {dlg.vorplan.neu}, type H38, double-click its Function cell, type Run lamp and press "
+                     "{dlg.vorplan.ok}.",
+                     "Drücke {dlg.vorplan.neu}, tippe H38, doppelklicke die Zelle Funktion, tippe Run lamp und "
+                     "drücke {dlg.vorplan.ok}."))
+    _schritt(w, ("Place a device from the list", "Ein Gerät aus der Liste setzen"),
+             ("Open {menu.projekt} > {menu.projekt.vorplan}, select the row Q38 and press {dlg.vorplan.platz}. "
+              "RelayCAD closes the window and starts inserting the planned symbol: click a spot on the sheet "
+              "and enter Q38 as the device name. The status of the row turns from open to drawn.",
+              "Öffne {menu.projekt} > {menu.projekt.vorplan}, wähle die Zeile Q38 und drücke "
+              "{dlg.vorplan.platz}. RelayCAD schließt das Fenster und startet das Einfügen des geplanten Symbols: "
+              "Klicke eine Stelle auf dem Blatt und trage Q38 als Gerätenamen ein. Der Status der Zeile wechselt "
+              "von offen auf gezeichnet."),
+             None, lambda: "q38" in gezeichnet(),
+             dialog=("Type Q38 as the device name, then press OK.",
+                     "Trage Q38 als Gerätenamen ein und bestätige mit OK."))
+    _schritt(w, ("Place a second device", "Ein zweites Gerät setzen"),
+             ("Do the same for the row M38: select it, press {dlg.vorplan.platz}, click a free spot and enter "
+              "M38 as the device name.",
+              "Mache dasselbe für die Zeile M38: wähle sie, drücke {dlg.vorplan.platz}, klicke eine freie Stelle "
+              "und trage M38 als Gerätenamen ein."),
+             None, lambda: "m38" in gezeichnet(),
+             dialog=("Type M38 as the device name, then press OK.",
+                     "Trage M38 als Gerätenamen ein und bestätige mit OK."))
+    _schritt(w, ("Let the check count", "Die Prüfung zählen lassen"),
+             ("Run {menu.projekt} > {menu.projekt.pruefen}. Among the warnings are the devices that are planned "
+              "but not drawn yet (K38, S38, H38). A device that is drawn but not in the plan would be noted "
+              "as well. Leave the window open until this card goes on.",
+              "Starte {menu.projekt} > {menu.projekt.pruefen}. Unter den Warnungen stehen die Geräte, die "
+              "geplant, aber noch nicht gezeichnet sind (K38, S38, H38). Ein gezeichnetes Gerät, das nicht im "
+              "Plan steht, würde ebenfalls vermerkt. Lass das Fenster offen, bis diese Karte weitergeht."),
+             None, pruefung_mit_offenem,
+             dialog=("The list holds a warning for every planned device that is not drawn yet. Double-click one "
+                     "to jump to the sheet.",
+                     "Die Liste hat eine Warnung für jedes geplante Gerät, das noch nicht gezeichnet ist. "
+                     "Doppelklick auf eine springt zum Blatt."))
+    w.ende(("Nothing forgotten", "Nichts vergessen"),
+           ("Plan the parts first and the check tells you when the drawing is complete.",
+            "Plane zuerst die Teile, dann sagt dir die Prüfung, wann die Zeichnung vollständig ist."))
+
+
+# ------------------------------------------------------------------ 39: systems and configurations
+@lektion(39, ("systems and configurations", "Systeme und Konfigurationen"),
+         ("systems and configurations", "Systeme und Konfigurationen"))
+def l39(w):
+    t = w.t
+    z = {}
+    w.intro(("Lesson 39: systems and configurations", "Lektion 39: Systeme und Konfigurationen"),
+            ("You save a sheet once as a system with a parameter, insert it as often as you need, and switch "
+             "parts of the project on and off with options. About ten minutes.",
+             "Du speicherst ein Blatt einmal als System mit einem Parameter, fügst es beliebig oft ein und "
+             "schaltest Teile des Projekts mit Optionen ein und aus. Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Systems", "Systeme")
+    w.blockleiste()
+    spalte = [G(SCHUTZ, "Motor protection switch 3-pole", "Q39"),
+              G("05 Motors and drives", "Motor 3 phase", "M39")]
+    w.geraete(spalte, (60.0,), 160.0)
+
+    def systeme():
+        from relaycad.model import systeme as S
+        p = getattr(t.app, "projekt", None)
+        if p is None:
+            return []
+        return S.auflisten(os.path.join(p.ordner, S.ORDNER_NAME))
+
+    def mit_parameter():
+        return any("{N}" in str(e.attribute.get("IND", "")) for e in t._liste() if isinstance(e, BlockReferenz))
+
+    def gespeichert():
+        return any("N" in s["parameter"] for s in systeme() if s["name"] not in z.get("namen", set()))
+
+    def eingefuegt(nummer):
+        def f():
+            if _blatt_zahl(t) <= z.get("blaetter", 0):
+                return False
+            for e in t._liste():
+                if isinstance(e, BlockReferenz):
+                    ind = str(e.attribute.get("IND", ""))
+                    if "{" not in ind and ind.endswith(nummer):
+                        return True
+            return False
+        return f
+
+    def konf():
+        from relaycad.model import konfiguration as K
+        return K.lesen(_projekt_daten(t))
+
+    _schritt(w, ("Turn the number into a parameter", "Die Nummer zum Parameter machen"),
+             ("Double-click the motor and change its device name so the number becomes a parameter: M, then a "
+              "left curly bracket, the letter N and a right curly bracket. N is a placeholder that is replaced "
+              "when the system is inserted.",
+              "Doppelklicke den Motor und ändere seinen Gerätenamen so, dass die Nummer zum Parameter wird: M, "
+              "dann eine linke geschweifte Klammer, der Buchstabe N und eine rechte geschweifte Klammer. N ist "
+              "ein Platzhalter, der beim Einfügen des Systems ersetzt wird."),
+             lambda: t._rect_mm(*spalte[1].rahmen(), pad=6), mit_parameter,
+             dialog=("Type the new device name, then press OK.",
+                     "Trage den neuen Gerätenamen ein und bestätige mit OK."))
+    _schritt(w, ("Save the sheet as a system", "Das Blatt als System speichern"),
+             ("Choose {menu.projekt} > {menu.projekt.sys} and press {dlg.sys.speichern}. Name it Motor feeder "
+              "and leave the description empty. The list then shows the system with its parameter N, and the "
+              "file is saved in the folder systeme of your project.",
+              "Wähle {menu.projekt} > {menu.projekt.sys} und drücke {dlg.sys.speichern}. Nenne es Motorabgang und "
+              "lass die Beschreibung leer. Die Liste zeigt dann das System mit seinem Parameter N, und die Datei "
+              "liegt im Ordner systeme deines Projekts."),
+             None, gespeichert,
+             vorher=lambda: z.update(namen={s["name"] for s in systeme()}),
+             dialog=("Press {dlg.sys.speichern}, name the system Motor feeder and confirm.",
+                     "Drücke {dlg.sys.speichern}, nenne das System Motorabgang und bestätige."))
+    _schritt(w, ("Insert it with N = 2", "Es mit N = 2 einfügen"),
+             ("In the same window select the system and press {dlg.sys.einfuegen}. Enter 2 as the value of N: a "
+              "new sheet appears with M2 in place of the placeholder.",
+              "Wähle im selben Fenster das System und drücke {dlg.sys.einfuegen}. Gib 2 als Wert von N an: Es "
+              "entsteht ein neues Blatt mit M2 anstelle des Platzhalters."),
+             None, eingefuegt("2"), vorher=lambda: z.update(blaetter=_blatt_zahl(t)),
+             dialog=("Select the system, press {dlg.sys.einfuegen} and enter 2.",
+                     "Wähle das System, drücke {dlg.sys.einfuegen} und gib 2 ein."))
+    _schritt(w, ("Insert it again with N = 3", "Es erneut mit N = 3 einfügen"),
+             ("Insert the system once more and enter 3. The new sheet holds M3; the first insertion is "
+              "untouched, so nothing is duplicated.",
+              "Füge das System noch einmal ein und gib 3 ein. Das neue Blatt enthält M3; die erste "
+              "Einfügung bleibt unberührt, nichts wird doppelt."),
+             None, eingefuegt("3"), vorher=lambda: z.update(blaetter=_blatt_zahl(t)),
+             dialog=("Select the system, press {dlg.sys.einfuegen} and enter 3.",
+                     "Wähle das System, drücke {dlg.sys.einfuegen} und gib 3 ein."))
+    _schritt(w, ("Make an option", "Eine Option anlegen"),
+             ("Choose {menu.projekt} > {menu.projekt.konf} and press {dlg.konf.option_neu}: name it Conveyor 2. "
+              "Then select a sheet in the list, press {dlg.konf.blatt_option} and enter Conveyor 2 to assign the "
+              "sheet to it. Press {dlg.vorplan.ok} to save. Sheets without an option are always in.",
+              "Wähle {menu.projekt} > {menu.projekt.konf} und drücke {dlg.konf.option_neu}: Nenne sie "
+              "Förderband 2. Wähle dann ein Blatt in der Liste, drücke {dlg.konf.blatt_option} und gib "
+              "Förderband 2 ein, um das Blatt ihr zuzuordnen. Drücke {dlg.vorplan.ok} zum Speichern. Blätter "
+              "ohne Option sind immer dabei."),
+             None, lambda: bool(konf()["optionen"]) and bool(konf()["blaetter"]),
+             dialog=("Add the option, assign a sheet to it by the exact name of the option and press "
+                     "{dlg.vorplan.ok}.",
+                     "Lege die Option an, ordne ihr ein Blatt mit dem genauen Namen der Option zu und drücke "
+                     "{dlg.vorplan.ok}."))
+    _schritt(w, ("Switch a configuration on", "Eine Konfiguration einschalten"),
+             ("Open {menu.projekt} > {menu.projekt.konf} again, press {dlg.konf.konfig_neu}, name a "
+              "configuration Basic machine and leave the option list empty (the option is off in it). Pick it "
+              "in {dlg.konf.aktiv} and press {dlg.vorplan.ok}. The status bar says how many sheets are now left "
+              "out of print and export.",
+              "Öffne {menu.projekt} > {menu.projekt.konf} erneut, drücke {dlg.konf.konfig_neu}, nenne eine "
+              "Konfiguration Grundmaschine und lass die Optionsliste leer (die Option ist darin aus). Wähle sie "
+              "bei {dlg.konf.aktiv} und drücke {dlg.vorplan.ok}. Die Statuszeile sagt, wie viele Blätter jetzt "
+              "aus Druck und Export herausfallen."),
+             None, lambda: bool(konf()["konfigurationen"]) and bool(konf()["aktiv"]),
+             dialog=("Add the configuration, pick it as the active one and press {dlg.vorplan.ok}.",
+                     "Lege die Konfiguration an, wähle sie als aktive und drücke {dlg.vorplan.ok}."))
+    w.ende(("Design by building blocks", "Konstruieren mit Bausteinen"),
+           ("Keep your systems in a folder and a new machine is a handful of insertions.",
+            "Halte deine Systeme in einem Ordner, dann ist eine neue Maschine eine Handvoll Einfügungen."))
+
+
+# ------------------------------------------------------------------ 40: ratings, snapshots, revisions
+@lektion(40, ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"),
+         ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"))
+def l40(w):
+    t = w.t
+    z = {}
+    w.intro(("Lesson 40: ratings, snapshots and revisions", "Lektion 40: Kenndaten, Schnappschüsse und Revisionen"),
+            ("You enter ratings in the parts catalogue, freeze the project in a snapshot before a change, "
+             "compare and restore it, and mark the revision on the sheet. About ten minutes.",
+             "Du trägst Kenndaten im Bauteilkatalog ein, frierst das Projekt vor einer Änderung als "
+             "Schnappschuss ein, vergleichst und holst ihn zurück und kennzeichnest die Revision auf dem Blatt. "
+             "Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Ratings and revisions", "Kenndaten und Revisionen")
+    w.blockleiste()
+    q = G(SCHUTZ, "Circuit breaker 3-pole", "Q40")
+    w.geraete([q], (60.0,), 160.0)
+
+    def schnappschuesse():
+        from relaycad.model import schnappschuss as SN
+        p = getattr(t.app, "projekt", None)
+        return SN.auflisten(p.ordner) if p is not None else []
+
+    def eigener_eintrag():
+        from relaycad.electrical import bauteile as B
+        start = {e["typ"].strip().upper() for e in B.start_katalog()}
+        for e in _projekt_daten(t).get("bauteile", []) or []:
+            if isinstance(e, dict) and str(e.get("typ", "")).strip().upper() not in start:
+                n = B.nennwerte(e)
+                if all(k in n for k in ("U", "I", "P", "Pv")):
+                    return True
+        return False
+
+    def gesichert():
+        return any(not d.get("automatisch") and d["id"] not in z.get("ids", set()) for d in schnappschuesse())
+
+    def zurueckgeholt():
+        return any(d.get("automatisch") and d["id"] not in z.get("auto", set()) for d in schnappschuesse())
+
+    def revision_da():
+        from relaycad.electrical import revisionsmarke as RM
+        return bool(RM.letzte_revision(_projekt_daten(t)))
+
+    def wolken():
+        from relaycad.model.core import Polylinie
+        return sum(1 for e in t._liste() if isinstance(e, Polylinie) and getattr(e, "geschlossen", False))
+
+    _schritt(w, ("Ratings in the catalogue", "Kenndaten im Katalog"),
+             ("Open {menu.projekt} > {menu.projekt.bauteile}, press {txt.0245} and enter a new type, for example "
+              "DEMO PSU, with voltage 24 V, current 5 A, power 120 W and loss 8 W, written the way they are "
+              "printed on the part (also 0,75 kW or 500 mA work). Press OK in both windows. The calculations "
+              "of the next lesson read these numbers.",
+              "Öffne {menu.projekt} > {menu.projekt.bauteile}, drücke {txt.0245} und trage einen neuen Typ ein, "
+              "zum Beispiel DEMO PSU, mit Spannung 24 V, Strom 5 A, Leistung 120 W und Verlust 8 W, so "
+              "geschrieben, wie sie auf dem Teil stehen (auch 0,75 kW oder 500 mA gehen). Bestätige in beiden "
+              "Fenstern mit OK. Die Berechnungen der nächsten Lektion lesen diese Zahlen."),
+             None, eigener_eintrag,
+             dialog=("Fill TYP and the four rating columns of one new row, press OK, then OK again in the "
+                     "catalogue.",
+                     "Fülle TYP und die vier Kenndaten-Spalten einer neuen Zeile, bestätige mit OK und dann "
+                     "noch einmal OK im Katalog."))
+    _schritt(w, ("Take a snapshot", "Einen Schnappschuss machen"),
+             ("Choose {menu.projekt} > {menu.projekt.schnapp}, press {dlg.schnapp.speichern} and name the "
+              "snapshot Before rebuild. It freezes the project files as they are now, inside the project "
+              "folder.",
+              "Wähle {menu.projekt} > {menu.projekt.schnapp}, drücke {dlg.schnapp.speichern} und nenne den "
+              "Schnappschuss Vor dem Umbau. Er friert die Projektdateien so ein, wie sie jetzt sind, im "
+              "Projektordner."),
+             None, gesichert, vorher=lambda: z.update(ids={d["id"] for d in schnappschuesse()}),
+             dialog=("Press {dlg.schnapp.speichern} and name the snapshot.",
+                     "Drücke {dlg.schnapp.speichern} und nenne den Schnappschuss."))
+    _schritt(w, ("Change the drawing", "Die Zeichnung ändern"),
+             ("Close the snapshot window and change the sheet: place any symbol from the symbol bar, or draw a "
+              "line.",
+              "Schließe das Schnappschuss-Fenster und ändere das Blatt: Setze ein beliebiges Symbol aus der "
+              "Symbolleiste oder zeichne eine Linie."),
+             lambda: t._rect_blockleiste(), lambda: len(t._liste()) > z.get("n0", 0),
+             vorher=lambda: z.update(n0=len(t._liste())))
+    _schritt(w, ("Compare, then restore", "Vergleichen, dann zurückholen"),
+             ("Open {menu.projekt} > {menu.projekt.schnapp}, select the snapshot and press "
+              "{dlg.schnapp.vergleichen}: the added, removed and changed elements are listed sheet by sheet. "
+              "Then press {dlg.schnapp.wiederherstellen} and confirm. Your change disappears; the state before "
+              "the restore is saved as an automatic snapshot, marked with a star.",
+              "Öffne {menu.projekt} > {menu.projekt.schnapp}, wähle den Schnappschuss und drücke "
+              "{dlg.schnapp.vergleichen}: Hinzugefügte, entfernte und geänderte Elemente stehen blattweise in "
+              "der Liste. Drücke dann {dlg.schnapp.wiederherstellen} und bestätige. Deine Änderung verschwindet; "
+              "der Stand vor dem Zurückholen wird als automatischer Schnappschuss gesichert, mit einem Stern "
+              "markiert."),
+             None, zurueckgeholt,
+             vorher=lambda: z.update(auto={d["id"] for d in schnappschuesse() if d.get("automatisch")}),
+             dialog=("Select the snapshot, press {dlg.schnapp.vergleichen}, then "
+                     "{dlg.schnapp.wiederherstellen} and confirm.",
+                     "Wähle den Schnappschuss, drücke {dlg.schnapp.vergleichen}, dann "
+                     "{dlg.schnapp.wiederherstellen} und bestätige."))
+    _schritt(w, ("Fill the revision table", "Die Revisionstabelle füllen"),
+             ("Open {menu.projekt} > {menu.projekt.eigenschaften}. In the revision table enter the index A, the "
+              "change Rebuilt and your name in the first row. The table feeds the title block, and the last "
+              "index is the one the revision mark uses. Press OK.",
+              "Öffne {menu.projekt} > {menu.projekt.eigenschaften}. Trage in der Revisionstabelle in der ersten "
+              "Zeile den Index A, die Änderung Umbau und deinen Namen ein. Die Tabelle speist das Schriftfeld, "
+              "und der letzte Index ist der, den die Revisionsmarke benutzt. Bestätige mit OK."),
+             None, revision_da,
+             dialog=("Fill the Index column of the revision table and press OK.",
+                     "Fülle die Spalte Stand der Revisionstabelle und bestätige mit OK."))
+    _schritt(w, ("Mark the change with a cloud", "Die Änderung mit einer Wolke kennzeichnen"),
+             ("Select the breaker and choose {menu.projekt} > {menu.projekt.revmarke}. A cloud is drawn around "
+              "the selection with a triangle that carries the last revision index.",
+              "Wähle den Schalter und {menu.projekt} > {menu.projekt.revmarke}. Um die Auswahl wird eine Wolke "
+              "gezeichnet, dazu ein Dreieck mit dem letzten Revisionsindex."),
+             lambda: t._rect_mm(*q.rahmen(), pad=6), lambda: wolken() >= z.get("w0", 0) + 2,
+             vorher=lambda: z.update(w0=wolken()))
+    w.ende(("Every change has a trace", "Jede Änderung hinterlässt eine Spur"),
+           ("Snapshot before big changes and mark every revision on the sheet.",
+            "Mache vor großen Änderungen einen Schnappschuss und kennzeichne jede Revision auf dem Blatt."))
+
+
+# ------------------------------------------------------------------ 41: cable sizing and heat load
+def _kabel_ergebnis(strom, laenge, gruppe):
+    """(result dict, the first line of the dialog's answer in the interface language) for the dialog defaults."""
+    from relaycad.common.i18n import tr
+    from relaycad.electrical import kabel_rechnung as KR
+    r = KR.berechne(float(strom), float(laenge), 400.0, 3, 0.85, "C", 30.0, int(gruppe))
+    zeile = tr("msg.rechnen.querschnitt", q="%g" % r["querschnitt"], iz="%.1f" % r["strom_zul"],
+               ib="%.1f" % float(strom))
+    return r, zeile
+
+
+@lektion(41, ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"),
+         ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"))
+def l41(w):
+    t = w.t
+    w.intro(("Lesson 41: cable sizing and heat load", "Lektion 41: Kabelquerschnitt und Wärmelast"),
+            ("Two calculation screens: the cable cross-section for a motor feeder and the heat load of the "
+             "parts on your sheets. Both are design aids, not certified calculations. About ten minutes.",
+             "Zwei Berechnungsfenster: der Kabelquerschnitt für einen Motorabgang und die Wärmelast der Teile "
+             "auf deinen Blättern. Beide sind Auslegungshilfen, keine zertifizierten Berechnungen. Etwa zehn "
+             "Minuten."))
+    w.projekt()
+    w.blatt("Calculations", "Berechnungen")
+    w.blockleiste()
+    spalte = [G(SCHUTZ, "Motor protection switch 3-pole", "Q41", "MPCB 6-10 A"),
+              G("04 Coils and actuators", "Contactor 3-pole with auxiliary blocks", "K41", "CONTACTOR 9 A"),
+              G("05 Motors and drives", "Motor 3 phase", "M41", "AUX FAN 0.2 kW")]
+    w.geraete(spalte, (60.0,), 160.0)
+
+    def katalog():
+        return [e for e in (_projekt_daten(t).get("bauteile", []) or []) if isinstance(e, dict)]
+
+    def standardteile():
+        return any(str(e.get("typ", "")).strip().upper() == "MPCB 6-10 A" and e.get("verlust") for e in katalog())
+
+    def fan_eintrag():
+        from relaycad.electrical import bauteile as B
+        return any(str(e.get("typ", "")).strip().upper() == "AUX FAN 0.2 KW" and "Pv" in B.nennwerte(e)
+                   for e in katalog())
+
+    def waerme_text():
+        from relaycad.common.i18n import tr
+        fw = _fenster(t, tr("dlg.rechnen.waerme"))
+        return _fenster_texte(fw) if fw is not None else None
+
+    def kabel_zeigt(strom, laenge, gruppe):
+        def f():
+            from relaycad.common.i18n import tr
+            fw = _fenster(t, tr("dlg.rechnen.kabel"))
+            if fw is None:
+                return False
+            return _kabel_ergebnis(strom, laenge, gruppe)[1] in _fenster_texte(fw)
+        return f
+
+    def kabel_text(strom, laenge, gruppe, en, de):
+        """A step text that quotes the result the dialog will show (worked out with the same function)."""
+        r, _zeile = _kabel_ergebnis(strom, laenge, gruppe)
+        grund_en = "the voltage drop" if r["grund"] == "spannungsfall" else "the current rating"
+        grund_de = "der Spannungsfall" if r["grund"] == "spannungsfall" else "die Strombelastbarkeit"
+        return lambda: _x(en % ("%g" % r["querschnitt"], grund_en, "%.1f" % r["dU_prozent"]),
+                          de % ("%g" % r["querschnitt"], grund_de, "%.1f" % r["dU_prozent"]))
+
+    def fan_fehlt():
+        txt = waerme_text()
+        return txt is not None and "AUX FAN 0.2 kW" in txt
+
+    def fan_ok():
+        txt = waerme_text()
+        return txt is not None and "AUX FAN 0.2 kW" not in txt
+
+    _schritt(w, ("Add the standard parts", "Die Standardteile ergänzen"),
+             ("The heat load reads the power loss of each type from the parts catalogue. Open "
+              "{menu.projekt} > {menu.projekt.bauteile}, press {dlg.bauteil.start} and then OK. The devices on "
+              "this sheet have the types MPCB 6-10 A and CONTACTOR 9 A from the standard list, and AUX FAN "
+              "0.2 kW, which is not in it.",
+              "Die Wärmelast liest die Verlustleistung jedes Typs aus dem Bauteilkatalog. Öffne "
+              "{menu.projekt} > {menu.projekt.bauteile}, drücke {dlg.bauteil.start} und dann OK. Die Geräte "
+              "auf diesem Blatt haben die Typen MPCB 6-10 A und CONTACTOR 9 A aus der Standardliste und AUX "
+              "FAN 0.2 kW, der nicht darin steht."),
+             None, standardteile, nur_wenn=lambda: not standardteile(),
+             dialog=("Press {dlg.bauteil.start}, then OK.", "Drücke {dlg.bauteil.start} und dann OK."))
+    _schritt(w, ("Run the heat load", "Die Wärmelast rechnen"),
+             ("Choose {menu.projekt} > {menu.projekt.waerme}. The losses of the parts list of the whole project "
+              "are added up. The answer names the smallest cabinet that gives off that heat without cooling "
+              "(at 35 degrees inside, 25 outside and a 20 % margin), or says how much cooling is missing. "
+              "Another line lists the types without a loss value: AUX FAN 0.2 kW is among them. Close the "
+              "window with OK.",
+              "Wähle {menu.projekt} > {menu.projekt.waerme}. Die Verluste der Stückliste des ganzen Projekts "
+              "werden addiert. Die Antwort nennt den kleinsten Schrank, der diese Wärme ohne Kühlung abgibt "
+              "(bei 35 Grad innen, 25 außen und 20 % Reserve), oder sagt, wie viel Kühlleistung fehlt. Eine "
+              "weitere Zeile nennt die Typen ohne Verlustwert: AUX FAN 0.2 kW gehört dazu. Schließe das Fenster "
+              "mit OK."),
+             None, fan_fehlt)
+    _schritt(w, ("Fill in the missing loss", "Den fehlenden Verlust eintragen"),
+             ("Open {menu.projekt} > {menu.projekt.bauteile}, press {txt.0247}, select the row AUX FAN 0.2 kW, "
+              "press {txt.0246} and enter a loss of 4 W. Press OK in both windows.",
+              "Öffne {menu.projekt} > {menu.projekt.bauteile}, drücke {txt.0247}, wähle die Zeile AUX FAN "
+              "0.2 kW, drücke {txt.0246} und trage einen Verlust von 4 W ein. Bestätige in beiden Fenstern "
+              "mit OK."),
+             None, fan_eintrag,
+             dialog=("Take over the types, edit the row of AUX FAN 0.2 kW, enter the loss and press OK twice.",
+                     "Übernimm die Typen, bearbeite die Zeile AUX FAN 0.2 kW, trage den Verlust ein und "
+                     "bestätige zweimal mit OK."))
+    _schritt(w, ("Calculate again", "Erneut rechnen"),
+             ("Choose {menu.projekt} > {menu.projekt.waerme} again. The total has grown by the new loss and the "
+              "fan is no longer in the list of types without a value.",
+              "Wähle {menu.projekt} > {menu.projekt.waerme} erneut. Die Summe ist um den neuen Verlust "
+              "gewachsen, und der Lüfter steht nicht mehr in der Liste der Typen ohne Wert."),
+             None, fan_ok)
+    _schritt(w, ("Size a cable", "Ein Kabel auslegen"),
+             kabel_text(32, 50, 1,
+                        "Choose {menu.projekt} > {menu.projekt.kabel}. Enter an operating current of 32 A and a "
+                        "length of 50 m (one way) and press {dlg.rechnen.berechnen}. The other fields keep their "
+                        "values: 400 V, 3 phases, cos phi 0.85, 30 degrees, installation method C, one cable. "
+                        "Expected: %s mm2, decided by %s (voltage drop %s %%).",
+                        "Wähle {menu.projekt} > {menu.projekt.kabel}. Gib einen Betriebsstrom von 32 A und eine "
+                        "Länge von 50 m (einfach) ein und drücke {dlg.rechnen.berechnen}. Die anderen Felder "
+                        "behalten ihre Werte: 400 V, 3 Phasen, cos phi 0.85, 30 Grad, Verlegeart C, ein Kabel. "
+                        "Erwartet: %s mm2, bestimmt durch %s (Spannungsfall %s %%)."),
+             None, kabel_zeigt(32, 50, 1),
+             dialog=("Enter 32 for the current and 50 for the length, then press {dlg.rechnen.berechnen}.",
+                     "Trage 32 als Strom und 50 als Länge ein und drücke {dlg.rechnen.berechnen}."))
+    _schritt(w, ("A longer run", "Eine längere Strecke"),
+             kabel_text(32, 100, 1,
+                        "Change the length to 100 m and calculate again. Expected: %s mm2, decided by %s "
+                        "(voltage drop %s %%). A long run needs more copper although the current is the same.",
+                        "Ändere die Länge auf 100 m und rechne erneut. Erwartet: %s mm2, bestimmt durch %s "
+                        "(Spannungsfall %s %%). Eine lange Strecke braucht mehr Kupfer, obwohl der Strom "
+                        "gleich bleibt."),
+             lambda: None, kabel_zeigt(32, 100, 1),
+             dialog=("Enter 100 for the length and press {dlg.rechnen.berechnen}.",
+                     "Trage 100 als Länge ein und drücke {dlg.rechnen.berechnen}."))
+    _schritt(w, ("Bundled cables", "Gebündelte Kabel"),
+             kabel_text(32, 100, 4,
+                        "Set the field for bundled cables to 4 and calculate again. Expected: %s mm2, decided "
+                        "by %s (voltage drop %s %%). Cables that run together heat each other, so each may "
+                        "carry less current.",
+                        "Setze das Feld für gebündelte Kabel auf 4 und rechne erneut. Erwartet: %s mm2, "
+                        "bestimmt durch %s (Spannungsfall %s %%). Kabel, die zusammen laufen, erwärmen "
+                        "einander, deshalb darf jedes weniger Strom tragen."),
+             lambda: None, kabel_zeigt(32, 100, 4),
+             dialog=("Enter 4 for the bundled cables and press {dlg.rechnen.berechnen}.",
+                     "Trage 4 für die gebündelten Kabel ein und drücke {dlg.rechnen.berechnen}."))
+    w.ende(("Numbers, not guesses", "Zahlen statt Schätzungen"),
+           ("Keep the ratings in the catalogue and every calculation uses the same numbers. The cable tables "
+            "live in a data file, so a different standard can replace them.",
+            "Halte die Kenndaten im Katalog, dann benutzt jede Berechnung dieselben Zahlen. Die Kabeltabellen "
+            "liegen in einer Datendatei, eine andere Norm kann sie ersetzen."))
+
+
+# ------------------------------------------------------------------ 42: terminal strips
+@lektion(42, ("terminal strips", "Klemmenleisten"), ("terminal strips", "Klemmenleisten"))
+def l42(w):
+    t = w.t
+    z = {}
+    w.intro(("Lesson 42: terminal strips", "Lektion 42: Klemmenleisten"),
+            ("You place a terminal strip from a template, save a strip as your own template, stack terminals "
+             "into one multi-level terminal and find things with the project navigator. About ten minutes.",
+             "Du setzt eine Klemmenleiste aus einer Vorlage, speicherst eine Leiste als eigene Vorlage, "
+             "stapelst Klemmen zu einer Mehrstockklemme und findest mit dem Projekt-Navigator alles wieder. "
+             "Etwa zehn Minuten."))
+    w.projekt()
+    w.blatt("Terminal strips", "Klemmenleisten")
+    w.blockleiste()
+
+    def klemmen():
+        from relaycad.model.core import Klemme
+        return [e for e in t._liste() if isinstance(e, Klemme)]
+
+    def leiste_da():
+        from relaycad.electrical import klemmenleiste as KL
+        kl = klemmen()
+        nummern = {str(k.werte.get("NUM", "")).strip() for k in kl}
+        reserve, _alle = KL.reserve_zaehlen(kl)
+        return len(kl) >= z.get("k0", 0) + 7 and {"PE", "L1", "L2", "L3", "N"} <= nummern and reserve >= 2
+
+    def eigene_vorlagen():
+        from relaycad.electrical import klemmenleiste as KL
+        return set(KL.vorlagen(_projekt_daten(t))) - set(KL.VORLAGEN)
+
+    def gestapelt():
+        return any(getattr(k, "ebene", 1) >= 2 for k in klemmen())
+
+    def navigator_gesucht():
+        nav = getattr(t.app, "_navigator_fenster", None)
+        try:
+            if nav is None or not nav.winfo_exists():
+                return False
+        except Exception:
+            return False
+        for c in _unterwidgets(nav):
+            try:
+                if c.winfo_class() == "TEntry" and c.get().strip():
+                    return True
+            except Exception:
+                pass
+        return False
+
+    _schritt(w, ("A strip from a template", "Eine Leiste aus der Vorlage"),
+             ("Choose {menu.projekt} > {menu.projekt.kvorl}, pick the template power (PE, L1, L2, L3, N), name "
+              "the strip -X1, set {dlg.kvorl.reserve} to 2 and press {dlg.kvorl.platzieren}. The strip is placed "
+              "above the existing drawing with the two reserve terminals marked; zoom out with the mouse wheel "
+              "if you do not see it.",
+              "Wähle {menu.projekt} > {menu.projekt.kvorl}, nimm die Vorlage power (PE, L1, L2, L3, N), nenne "
+              "die Leiste -X1, stelle {dlg.kvorl.reserve} auf 2 und drücke {dlg.kvorl.platzieren}. Die Leiste "
+              "wird über der vorhandenen Zeichnung gesetzt, die zwei Reserveklemmen sind gekennzeichnet; zoome "
+              "mit dem Mausrad heraus, falls du sie nicht siehst."),
+             None, leiste_da, vorher=lambda: z.update(k0=len(klemmen())),
+             dialog=("Pick power, name the strip -X1, enter 2 for the reserve terminals and press "
+                     "{dlg.kvorl.platzieren}.",
+                     "Wähle power, nenne die Leiste -X1, trage 2 Reserveklemmen ein und drücke "
+                     "{dlg.kvorl.platzieren}."))
+    _schritt(w, ("Your own template", "Eine eigene Vorlage"),
+             ("Select the terminals of the strip with a selection window, open {menu.projekt} > "
+              "{menu.projekt.kvorl} and press {dlg.kvorl.speichern}. Name the template My power strip. It is "
+              "stored in the project and offered in the template list from now on.",
+              "Wähle die Klemmen der Leiste mit einem Auswahlfenster, öffne {menu.projekt} > "
+              "{menu.projekt.kvorl} und drücke {dlg.kvorl.speichern}. Nenne die Vorlage Meine Leiste. Sie wird "
+              "im Projekt gespeichert und steht ab jetzt in der Vorlagenliste."),
+             None, lambda: bool(eigene_vorlagen() - z.get("vorlagen", set())),
+             vorher=lambda: z.update(vorlagen=eigene_vorlagen()),
+             dialog=("With the terminals selected press {dlg.kvorl.speichern} and name the template.",
+                     "Drücke bei gewählten Klemmen {dlg.kvorl.speichern} und nenne die Vorlage."))
+    _schritt(w, ("Stack terminals", "Klemmen stapeln"),
+             ("Select the two reserve terminals and choose {menu.projekt} > {menu.projekt.stapel}. They become "
+              "the levels of one terminal with the same strip and number, marked E2 in the box. The terminal "
+              "list shows them as 3, 3 (E2).",
+              "Wähle die zwei Reserveklemmen und {menu.projekt} > {menu.projekt.stapel}. Sie werden zu den "
+              "Ebenen einer Klemme mit derselben Leiste und Nummer, im Kasten mit E2 gekennzeichnet. Die "
+              "Klemmenliste zeigt sie als 3, 3 (E2)."),
+             None, gestapelt, nur_wenn=lambda: not gestapelt())
+    _schritt(w, ("Find anything", "Alles finden"),
+             ("Choose {menu.projekt} > {menu.projekt.nav}. Devices, terminals, cables and connectors of the "
+              "whole project are in one list. Type X1 into the search field, then double-click an entry to "
+              "jump to its symbol. Leave the window open until this card goes on.",
+              "Wähle {menu.projekt} > {menu.projekt.nav}. Geräte, Klemmen, Kabel und Stecker des ganzen Projekts "
+              "stehen in einer Liste. Tippe X1 ins Suchfeld und doppelklicke dann einen Eintrag, um zu seinem "
+              "Symbol zu springen. Lass das Fenster offen, bis diese Karte weitergeht."),
+             None, navigator_gesucht,
+             dialog=("Type X1 into the search field and double-click an entry.",
+                     "Tippe X1 ins Suchfeld und doppelklicke einen Eintrag."))
+    w.ende(("Strips in minutes", "Leisten in Minuten"),
+           ("Templates and the navigator save the most time on projects with hundreds of terminals.",
+            "Vorlagen und der Navigator sparen bei Projekten mit hunderten Klemmen die meiste Zeit."))
 
 _menue_lektion(
     43, ("the panel builds itself", "Der Schaltschrank baut sich selbst"),
