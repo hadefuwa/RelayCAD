@@ -1456,14 +1456,21 @@ def l12(w):
 
 
 # ================================================================== 13
-@lektion(14, ("analog I/O", "Analoge E/A"), ("analog I/O", "Analoge E/A"))
+@lektion(14, ("analog I/O and the view", "Analoge E/A und die Ansicht"),
+         ("analog I/O and moving around the drawing", "Analoge E/A und sich in der Zeichnung bewegen"))
 def l13(w):
+    import math
     t = w.t
-    w.intro(("Lesson 14: analog I/O", "Lektion 14: Analoge E/A"),
-            ("A pressure transmitter reports 4-20 mA, and the PLC sends the VFD a 0-10 V speed. You draw "
-             "both and a screened cable for each. About ten minutes.",
-             "Ein Drucktransmitter meldet 4-20 mA, und die SPS schickt dem Umrichter 0-10 V als Drehzahl. "
-             "Du zeichnest beides und je ein geschirmtes Kabel. Etwa zehn Minuten."))
+    a = t.app
+    z = {}
+    w.intro(("Lesson 14: analog I/O and the view", "Lektion 14: Analoge E/A und die Ansicht"),
+            ("You place two analog modules and two transmitters, then learn to find your way around a "
+             "drawing: zoom with the wheel, pan, zoom extents, reset view and page view. About ten "
+             "minutes. Press Place all for me on the first card to skip the placing.",
+             "Du setzt zwei Analogmodule und zwei Messumformer und lernst dann, dich in einer Zeichnung "
+             "zurechtzufinden: mit dem Rad zoomen, verschieben, alles zeigen, Ansicht zurücksetzen und "
+             "Blattansicht. Etwa zehn Minuten. Mit Alle für mich platzieren auf der ersten Karte "
+             "sparst du dir das Setzen."))
     w.projekt()
     w.blatt("Analog I/O", "Analoge E/A")
     w.blockleiste()
@@ -1472,41 +1479,133 @@ def l13(w):
            G(SENS, "Transmitter 2-wire 4-20 mA", "B3", "0-10 bar", spalte=2, x=80.0, y=70.0),
            G(SENS, "Transmitter 3-wire", "B4", "0-10 V", spalte=3, x=150.0, y=70.0)]
     w.geraete(dev, (50.0, 120.0, 80.0, 150.0), 150.0, draehte=False)
-    w.info(("4-20 mA and 0-10 V", "4-20 mA und 0-10 V"),
-           ("A 2-wire transmitter is a current loop: it draws 4 mA at zero and 20 mA at full scale, so "
-            "a broken wire (0 mA) is detected as a fault. It needs only + and -. A 3-wire transmitter "
-            "has supply and a voltage output of 0 to 10 V. Run analog signals in screened twisted-pair "
-            "cable and earth the screen at one end only, at the PLC.",
-            "Ein 2-Draht-Messumformer ist eine Stromschleife: Er zieht 4 mA bei Null und 20 mA bei "
-            "Endwert, ein Drahtbruch (0 mA) wird also als Fehler erkannt. Er braucht nur + und -. Ein "
-            "3-Draht-Messumformer hat Versorgung und einen Spannungsausgang von 0 bis 10 V. Führe "
-            "Analogsignale in geschirmtem, verdrilltem Kabel und lege den Schirm nur einseitig auf, an "
-            "der SPS."),
+    w.info(("Two kinds of analog signal", "Zwei Arten von Analogsignal"),
+           ("B3 is a 2-wire transmitter that reports 4-20 mA, B4 a 3-wire one with 0-10 V; the modules "
+            "A5 and A6 read and send such signals. The pins are small, so first you learn to get close.",
+            "B3 ist ein 2-Draht-Messumformer mit 4-20 mA, B4 einer mit 3 Drähten und 0-10 V; die Module "
+            "A5 und A6 lesen und senden solche Signale. Die Anschlüsse sind klein, also lernst du "
+            "zuerst, nah heranzugehen."),
            ziel=lambda: t._rect_mm(*dev[2].rahmen(), pad=8))
-    w.zaehlen(("A screened signal cable", "Ein geschirmtes Signalkabel"),
-              ("Choose {menu.elektro} > {menu.elektro.kabel} and place a cable between the transmitter and the analog input "
-               "module. Call it W2.",
-               "Wähle {menu.elektro} > {menu.elektro.kabel} und setze ein Kabel zwischen Messumformer und Analogeingang. Nenne "
-               "es W2."),
-              Kabel, 1, key="kabel",
-              dialog=("Enter a cable tag such as W2, then press OK.",
-                      "Trage eine Kabelkennung wie W2 ein und bestätige mit OK."))
-    w.ende(("Analog signals done", "Analogsignale fertig"),
-           ("Next: safety, an emergency stop with a two-channel safety relay.",
-            "Als Nächstes: Sicherheit, ein Not-Aus mit zweikanaligem Sicherheitsrelais."), 15)
+
+    # ---- the feature: the view
+    skip = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
+
+    def zoom():
+        return float(a.view["zoom"])
+
+    def mitte_ok():
+        """True when the view shows everything the way Zoom extents leaves it."""
+        try:
+            cw = a.canvas.winfo_width() or 1200
+            ch = a.canvas.winfo_height() or 700
+            v = a.view
+            if a._blatt_modell():
+                b, h = a._blatt_groesse()
+                zz = min(cw * 0.92 / b, ch * 0.92 / h)
+                return (abs(v["zoom"] - zz) < 0.005 * zz and abs(v["ox"] - (cw - b * zz) / 2) < 4
+                        and abs(v["oy"] - (ch + h * zz) / 2) < 4)
+            xs, ys = [], []
+            for e in t._liste():
+                try:
+                    bb = e.bbox()
+                    xs += [bb[0], bb[2]]
+                    ys += [bb[1], bb[3]]
+                except Exception:
+                    pass
+            if not xs:
+                return False
+            px, py = a.mm_to_px((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+            return abs(px - cw / 2) < 8 and abs(py - ch / 2) < 8
+        except Exception:
+            return False
+
+    def grundansicht():
+        v = a.view
+        return abs(v["zoom"] - 1.5) < 1e-6 and abs(v["ox"] - 100) < 1e-6
+
+    w.add(titel=_x("Zoom with the mouse wheel", "Mit dem Mausrad zoomen"),
+          text=_x("Point at the transmitter B3 and turn the mouse wheel forward. The drawing zooms "
+                  "towards the pointer, so the spot you point at stays where it is. Zoom in a good way.",
+                  "Zeige auf den Messumformer B3 und drehe das Mausrad nach vorn. Die Zeichnung zoomt "
+                  "zum Mauszeiger hin, die Stelle, auf die du zeigst, bleibt also, wo sie ist. Zoome "
+                  "ein ganzes Stück hinein."),
+          ziel=lambda: t._rect_mm(*dev[2].rahmen(), pad=8),
+          vorher=lambda: z.update(z0=zoom()),
+          fertig=lambda: zoom() >= 1.5 * z["z0"],
+          knoepfe=skip)
+    w.add(titel=_x("Pan with the right mouse button", "Mit der rechten Maustaste verschieben"),
+          text=_x("Hold the right mouse button and drag: the drawing moves with the pointer. A right "
+                  "click without dragging does something else, it opens the context menu of the Select "
+                  "tool. Move the view a good distance.",
+                  "Halte die rechte Maustaste gedrückt und ziehe: Die Zeichnung wandert mit dem Zeiger. "
+                  "Ein rechter Klick ohne Ziehen tut etwas anderes: Er öffnet das Kontextmenü des "
+                  "Auswahl-Werkzeugs. Verschiebe die Ansicht ein gutes Stück."),
+          vorher=lambda: z.update(z1=zoom(), ox1=a.view["ox"], oy1=a.view["oy"]),
+          fertig=lambda: (abs(zoom() / z["z1"] - 1.0) < 0.02
+                          and math.hypot(a.view["ox"] - z["ox1"], a.view["oy"] - z["oy1"]) >= 60),
+          knoepfe=skip)
+    w.add(titel=_x("Lost? Zoom extents", "Verloren? Alles zeigen"),
+          text=_x("Press G, or double-click with the middle or right mouse button, or choose "
+                  "{menu.ansicht} > {menu.ansicht.zoom_grenzen}. With page view on it fits the whole "
+                  "sheet into the window, with page view off it fits all your drawing.",
+                  "Drücke G, oder doppelklicke mit der mittleren oder rechten Maustaste, oder wähle "
+                  "{menu.ansicht} > {menu.ansicht.zoom_grenzen}. Mit Blattansicht passt es das ganze "
+                  "Blatt ins Fenster, ohne Blattansicht deine ganze Zeichnung."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          fertig=mitte_ok,
+          knoepfe=skip)
+    w.add(titel=_x("Reset the view", "Die Ansicht zurücksetzen"),
+          text=_x("Choose {menu.ansicht} > {menu.ansicht.reset}. This is not the same as zoom extents: "
+                  "it always returns to the fixed starting view, whatever is on the sheet.",
+                  "Wähle {menu.ansicht} > {menu.ansicht.reset}. Das ist nicht dasselbe wie alles "
+                  "zeigen: Es kehrt immer zur festen Startansicht zurück, was auch auf dem Blatt "
+                  "steht."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          fertig=grundansicht,
+          knoepfe=skip)
+    w.add(titel=_x("Switch page view off", "Die Blattansicht ausschalten"),
+          text=_x("Open the {menu.ansicht} menu and switch off {tb.blattansicht}. The sheet edge is no "
+                  "longer drawn as a page: you get an unlimited drawing area (the status bar says so).",
+                  "Öffne das Menü {menu.ansicht} und schalte {tb.blattansicht} aus. Der Blattrand wird "
+                  "nicht mehr als Seite gezeichnet: Du bekommst eine unbegrenzte Zeichenfläche (die "
+                  "Statusleiste sagt es)."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          fertig=lambda: not getattr(a, "blatt_modus", True),
+          knoepfe=skip)
+    w.add(titel=_x("Switch page view on again", "Die Blattansicht wieder einschalten"),
+          text=_x("Switch {tb.blattansicht} on again in the {menu.ansicht} menu. The page comes back "
+                  "and the view fits it. Anything outside the page is faded and does not print, which "
+                  "is why you keep page view on for real drawings.",
+                  "Schalte {tb.blattansicht} im Menü {menu.ansicht} wieder ein. Die Seite kommt zurück "
+                  "und die Ansicht passt sich an. Alles außerhalb der Seite wird abgeblendet und nicht "
+                  "gedruckt, deshalb lässt du die Blattansicht bei echten Zeichnungen an."),
+          ziel=lambda: t._rect_menue("menu.ansicht"),
+          fertig=lambda: bool(getattr(a, "blatt_modus", False)),
+          knoepfe=skip)
+    w.ende(("You can find your way around", "Du findest dich zurecht"),
+           ("Wheel, right-drag, G, Reset view and Page view are all you need to move around a "
+            "drawing. Next: an emergency stop, and the Edit menu with Undo.",
+            "Rad, Rechts-Ziehen, G, Ansicht zurücksetzen und Blattansicht reichen, um dich in einer "
+            "Zeichnung zu bewegen. Als Nächstes: ein Not-Aus und das Menü Bearbeiten mit Rückgängig."),
+           15)
 
 
 # ================================================================== 14
-@lektion(15, ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"),
-         ("E-stop and safety relay", "Not-Aus und Sicherheitsrelais"))
+@lektion(15, ("E-stop, select and undo", "Not-Aus, Markieren und Rückgängig"),
+         ("E-stop and the Edit basics: select all, delete, undo, redo",
+          "Not-Aus und die Bearbeiten-Grundlagen: alles markieren, löschen, rückgängig, wiederholen"))
 def l14(w):
     t = w.t
-    w.intro(("Lesson 15: E-stop and safety relay", "Lektion 15: Not-Aus und Sicherheitsrelais"),
-            ("A two-channel emergency stop feeds a safety relay, whose release contact enables the motor "
-             "contactor. The safety function stays out of the PLC. About fifteen minutes.",
-             "Ein zweikanaliger Not-Aus speist ein Sicherheitsrelais, dessen Freigabekontakt das "
-             "Motorschütz freigibt. Die Sicherheitsfunktion bleibt außerhalb der SPS. Etwa fünfzehn "
-             "Minuten."))
+    z = {"voll": 0}
+    a = t.app
+    w.intro(("Lesson 15: E-stop, select and undo", "Lektion 15: Not-Aus, Markieren und Rückgängig"),
+            ("An emergency stop must always work, and your drawing has one too: Undo. You place an "
+             "E-stop circuit, then practise the Edit menu: select all, delete, undo and redo, with no "
+             "risk because you undo it all. About ten minutes.",
+             "Ein Not-Aus muss immer funktionieren, und deine Zeichnung hat auch einen: Rückgängig. Du "
+             "setzt einen Not-Aus-Kreis und übst dann das Menü Bearbeiten: alles markieren, löschen, "
+             "rückgängig und wiederholen, ohne Risiko, denn du machst alles wieder rückgängig. Etwa "
+             "zehn Minuten."))
     w.projekt()
     w.blatt("Safety", "Sicherheit")
     w.blockleiste()
@@ -1515,118 +1614,231 @@ def l14(w):
     ct = G(REL, "Safety relay contact NO", "K13", spalte=2, x=170.0, y=100.0)
     k1 = G(SPULE, "Coil", "K14", spalte=3, x=210.0, y=100.0)
     w.geraete([s0, k20, ct, k1], (40.0, 110.0, 170.0, 210.0), 150.0, draehte=False)
-    w.drahtschritt(("Two channels", "Zwei Kanäle"),
-                   ("Click the Wire tool and join the two contacts of S15 to the relay: the first contact "
-                    "(pins 11 and 12) to S11 and S12, the second (21 and 22) to S21 and S22. Two separate "
-                    "channels let the relay notice a wire short or a stuck contact.",
-                    "Klicke das Leitungs-Werkzeug und verbinde die beiden Kontakte von S15 mit dem Relais: "
-                    "den ersten (Anschlüsse 11 und 12) mit S11 und S12, den zweiten (21 und 22) mit S21 und "
-                    "S22. Zwei getrennte Kanäle lassen das Relais einen Querschluss oder ein "
-                    "klebendes Kontakt bemerken."),
-                   4, (s0.x - 4, s0.y - 20, k20.x + 24, s0.y + 8), "leitung")
-    w.auswahl()
-    w.info(("Safety is not PLC logic", "Sicherheit ist keine SPS-Logik"),
-           ("The release contact 13-14 of K13 closes only when both channels are healthy and the relay "
-            "was reset. It sits in the coil circuit of K14, so the motor can only run when the emergency "
-            "stop is released, regardless of what the PLC does. Use a safety PLC only if the risk "
-            "assessment asks for it. This lesson is a drawing exercise, not a safety design: the "
-            "performance level you need comes from a risk assessment (ISO 13849).",
-            "Der Freigabekontakt 13-14 von K13 schließt nur, wenn beide Kanäle in Ordnung sind und das "
-            "Relais zurückgesetzt wurde. Er liegt im Spulenkreis von K14, der Motor läuft also nur bei "
-            "gelöstem Not-Aus, unabhängig von der SPS. Eine Sicherheits-SPS brauchst du nur, wenn die "
-            "Risikobeurteilung es verlangt. Diese Lektion ist eine Zeichenübung, kein "
-            "Sicherheitsentwurf: Den nötigen Performance Level liefert eine Risikobeurteilung "
-            "(ISO 13849)."),
+    w.info(("What these four do", "Was diese vier tun"),
+           ("The two channels of the E-stop S15 feed the safety relay K13, whose release contact "
+            "enables the coil K14. This is a drawing exercise, not a safety design.",
+            "Die zwei Kanäle des Not-Aus S15 speisen das Sicherheitsrelais K13, dessen Freigabekontakt "
+            "die Spule K14 freigibt. Das ist eine Zeichenübung, kein Sicherheitsentwurf."),
            ziel=lambda: t._rect_mm(*ct.rahmen(), pad=8))
-    w.ende(("Safety circuit drawn", "Sicherheitskreis gezeichnet"),
-           ("Next: terminal management, strips and numbering.",
-            "Als Nächstes: Klemmenverwaltung, Leisten und Nummerierung."), 16)
+
+    # ---- the feature: select, delete, undo, redo
+    skip = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
+
+    def n():
+        return len(t._liste())
+
+    def alles_markiert():
+        return n() > 0 and len(getattr(a, "auswahl", ())) >= n()
+
+    def geloescht():
+        return n() <= z["voll"] // 2
+
+    def zurueck():
+        return z["voll"] > 0 and n() >= z["voll"]
+
+    w.add(titel=_x("Select everything", "Alles markieren"),
+          text=_x("Press Ctrl+A, or choose {menu.bearbeiten} > {menu.bearbeiten.alles_markieren}. "
+                  "Every object on the sheet is selected, and the status bar counts them.",
+                  "Drücke Strg+A oder wähle {menu.bearbeiten} > {menu.bearbeiten.alles_markieren}. "
+                  "Jedes Objekt des Blatts ist markiert, und die Statusleiste zählt sie."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          vorher=lambda: z.update(voll=n()),
+          fertig=alles_markiert,
+          knoepfe=skip)
+    w.add(titel=_x("Delete the selection", "Die Auswahl löschen"),
+          text=_x("Press Del, or choose {menu.bearbeiten} > {menu.bearbeiten.auswahl_loeschen}. The "
+                  "sheet is empty. ({menu.bearbeiten.ausschneiden} does the same and also keeps a copy "
+                  "on the clipboard.)",
+                  "Drücke Entf oder wähle {menu.bearbeiten} > {menu.bearbeiten.auswahl_loeschen}. Das "
+                  "Blatt ist leer. ({menu.bearbeiten.ausschneiden} tut dasselbe und behält zusätzlich "
+                  "eine Kopie in der Zwischenablage.)"),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          fertig=lambda: z["voll"] > 0 and geloescht(),
+          knoepfe=skip)
+    w.add(titel=_x("Undo", "Rückgängig"),
+          text=_x("Press Ctrl+Z, or choose {menu.bearbeiten} > {menu.bearbeiten.undo}; the Undo button "
+                  "at the top of the side bar does the same. Everything comes back.",
+                  "Drücke Strg+Z oder wähle {menu.bearbeiten} > {menu.bearbeiten.undo}; der Knopf "
+                  "Rückgängig oben in der Seitenleiste tut dasselbe. Alles kommt zurück."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          fertig=zurueck,
+          knoepfe=skip)
+    w.add(titel=_x("Redo", "Wiederholen"),
+          text=_x("Undo can itself be undone: press Ctrl+Y, or choose {menu.bearbeiten} > "
+                  "{menu.bearbeiten.redo}. The deletion happens again. Redo only works until you do "
+                  "something new, so use it right away.",
+                  "Auch Rückgängig lässt sich zurücknehmen: Drücke Strg+Y oder wähle "
+                  "{menu.bearbeiten} > {menu.bearbeiten.redo}. Das Löschen geschieht erneut. Wiederholen "
+                  "geht nur, bis du etwas Neues tust, nutze es also gleich."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          nur_wenn=lambda: z["voll"] > 0 and zurueck(),
+          fertig=geloescht,
+          knoepfe=skip)
+    w.add(titel=_x("Bring everything back", "Alles zurückholen"),
+          text=_x("Undo once more with Ctrl+Z. Your E-stop circuit is back, which is the point of the "
+                  "step: nothing you do in the drawing area is final while Undo remembers it.",
+                  "Mache noch einmal Rückgängig mit Strg+Z. Dein Not-Aus-Kreis ist zurück, und genau "
+                  "darum geht es: Nichts, was du in der Zeichenfläche tust, ist endgültig, solange "
+                  "Rückgängig es sich merkt."),
+          ziel=lambda: t._rect_menue("menu.bearbeiten"),
+          nur_wenn=lambda: z["voll"] > 0 and geloescht(),
+          fertig=zurueck,
+          knoepfe=skip)
+    w.ende(("Edit basics done", "Bearbeiten-Grundlagen erledigt"),
+           ("Select all, delete, cut, undo and redo are the moves you will use all day. Next: terminal "
+            "strips, device numbering and the lists.",
+            "Alles markieren, löschen, ausschneiden, rückgängig und wiederholen sind die Griffe, die du "
+            "den ganzen Tag brauchst. Als Nächstes: Klemmenleisten, Gerätenummerierung und die "
+            "Listen."), 16)
 
 
 # ================================================================== 15
-@lektion(16, ("terminals and cables", "Klemmen und Kabel"),
-         ("terminals, cables and connection lists", "Klemmen, Kabel und Verbindungslisten"))
+@lektion(16, ("terminals and lists", "Klemmen und Listen"),
+         ("terminal strips, numbering and lists", "Klemmenleisten, Nummerierung und Listen"))
 def l15(w):
+    import re
     t = w.t
-    w.intro(("Lesson 16: terminals and cables", "Lektion 16: Klemmen und Kabel"),
-            ("Everything that leaves the panel goes through terminals, and electricians build from lists. "
-             "You place terminal strips, a motor cable, and let RelayCAD write the terminal diagram, the "
-             "cable plan, the connection list and the labels. About thirty minutes.",
+    a = t.app
+    w.intro(("Lesson 16: terminals and lists", "Lektion 16: Klemmen und Listen"),
+            ("Everything that leaves the panel goes through terminals, and electricians build from "
+             "lists. You draw a terminal strip as numbered rectangles, let RelayCAD number a device "
+             "and write the terminal diagram, connection list and labels. About fifteen minutes.",
              "Alles, was den Schrank verlässt, geht über Klemmen, und Elektriker bauen nach Listen. Du "
-             "setzt Klemmenleisten und ein Motorkabel und lässt Klemmenplan, Kabelplan, Verbindungsliste "
-             "und Etiketten schreiben. Etwa dreißig Minuten."))
+             "zeichnest eine Klemmleiste aus nummerierten Rechtecken, lässt RelayCAD ein Gerät "
+             "nummerieren und Klemmenplan, Verbindungsliste und Etiketten schreiben. Etwa fünfzehn "
+             "Minuten."))
     w.projekt()
-    w.blatt("Terminals and cables", "Klemmen und Kabel")
+    w.blatt("Terminals and lists", "Klemmen und Listen")
     w.blockleiste()
     dev = [G(MOTOR, "Motor 3 phase with ground", "M6", spalte=0, x=40.0, y=130.0),
            G(SENS, "Proximity sensor PNP", "B5", spalte=1, x=110.0, y=130.0),
            G(SENS, "Limit switch NO", "S16", spalte=2, x=160.0, y=130.0)]
     w.geraete(dev, (40.0, 110.0, 160.0), 130.0, draehte=False)
-    w.zaehlen(("Terminals for the motor", "Klemmen für den Motor"),
-              ("Choose {menu.elektro} > {menu.elektro.klemme} and place four terminals under the motor: strip X1, numbers "
-               "1 to 3 for U, V, W and PE as the fourth. Strips are named by what they carry: X1 power, "
-               "X2 field signals, X3 24 V.",
-               "Wähle {menu.elektro} > {menu.elektro.klemme} und setze vier Klemmen unter den Motor: Leiste X1, Nummern 1 bis 3 "
-               "für U, V, W und PE als vierte. Leisten heißen nach dem, was sie tragen: X1 Leistung, X2 "
-               "Feldsignale, X3 24 V."),
-              Klemme, 4, key="klemme",
-              dialog=("Enter strip X1 and the number, then press OK.",
-                      "Trage die Leiste X1 und die Nummer ein und bestätige mit OK."))
-    w.zaehlen(("Terminals for the field", "Klemmen für das Feld"),
-              ("Now three terminals for the sensor and limit switch on strip X2, numbers 4 to 6.",
-               "Jetzt drei Klemmen für Sensor und Endschalter auf Leiste X2, Nummern 4 bis 6."),
-              Klemme, 3, key="klemme",
-              dialog=("Enter strip X2 and the number, then press OK.",
-                      "Trage die Leiste X2 und die Nummer ein und bestätige mit OK."))
-    w.info(("Jumpers and PE", "Brücken und PE"),
-           ("A bridge joins neighbouring terminals when many devices need the same potential, such as "
-            "24 V or 0 V. PE terminals (green-yellow) go on their own strip or at its end and are "
-            "bonded to the mounting plate. Leave spare terminals: about 10 to 20 percent for later "
-            "changes.",
-            "Eine Brücke verbindet benachbarte Klemmen, wenn viele Geräte dasselbe Potential brauchen, "
-            "etwa 24 V oder 0 V. PE-Klemmen (grün-gelb) kommen auf eine eigene Leiste oder ans Ende "
-            "und werden mit der Montageplatte verbunden. Lass Reserveklemmen frei: etwa 10 bis 20 "
-            "Prozent für spätere Änderungen."))
     dev2 = [G(SCHUTZ, "Circuit breaker 3-pole", "Q7", "C16"), G(KONT, "NO contact 3-pole", "K1"),
-           G(MOTOR, "Motor 3 phase with ground", "M7", "0.75 kW")]
-    w.geraete(dev2, (310.0,), 160.0)
-    w.zaehlen(("Place a motor cable", "Ein Motorkabel setzen"),
-              ("Choose {menu.elektro} > {menu.elektro.kabel} and place it across the wires between K1 and the motor. Name it "
-               "W3. The core marks (the little strokes) appear by themselves where wires cross it.",
-               "Wähle {menu.elektro} > {menu.elektro.kabel} und setze es quer über die Leitungen zwischen K1 und dem Motor. Nenne "
-               "es W3. Die Aderstriche entstehen von selbst, wo Leitungen es kreuzen."),
-              Kabel, 1, key="kabel",
-              ziel=lambda: t._rect_mm(dev2[1].x - 6, dev2[2].y, dev2[1].x + 22, dev2[1].y - 15, pad=10),
-              dialog=("Enter a cable tag such as W3, then press OK.",
-                      "Trage eine Kabelkennung wie W3 ein und bestätige mit OK."))
-    w.info(("Number the devices", "Geräte nummerieren"),
-           ("Names matter for the lists. {menu.projekt} > {menu.projekt.nummerieren} gives every device a "
-            "unique name in your scheme. Run it before generating lists.",
-            "Namen sind für die Listen wichtig. {menu.projekt} > {menu.projekt.nummerieren} gibt jedem "
-            "Gerät einen eindeutigen Namen nach deinem Schema. Starte es vor dem Erzeugen der Listen."),
-           ziel=lambda: t._rect_menue(1))
-    w.bericht(["klemmen", "kabel", "verbindungen", "etiketten"], ("Create the lists", "Die Listen erzeugen"))
+            G(MOTOR, "Motor 3 phase with ground", "M7", "0.75 kW")]
+    w.geraete(dev2, (230.0,), 160.0)
+    sensor = dev[1]
+    skip = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
+
+    # ---- the feature: a terminal strip drawn as rectangles
+    def kasten():
+        return [e for e in t._liste() if isinstance(e, Klemme) and getattr(e, "darstellung", "") == "kasten"]
+
+    def streifen():
+        ks = kasten()
+        for k in ks:
+            n1 = any(abs(o.y - k.y) < 0.1 and abs(o.x - k.x - 5.0) < 0.1 for o in ks)
+            n2 = any(abs(o.y - k.y) < 0.1 and abs(o.x - k.x - 10.0) < 0.1 for o in ks)
+            if n1 and n2:
+                return True
+        return False
+
+    def ind_versteckt():
+        ks = kasten()
+        return (any("IND" in (getattr(k, "ausgeblendet", None) or ()) for k in ks)
+                and any("IND" not in (getattr(k, "ausgeblendet", None) or ()) for k in ks))
+
+    w.add(titel=_x("A terminal strip from rectangles", "Eine Klemmleiste aus Rechtecken"),
+          text=_x("Choose {menu.elektro} > {menu.elektro.klemme}. In the dialog set Appearance to "
+                  "\"{dlg.klemme.darstellung.kasten}\", the device tag to X1 and the terminal number to "
+                  "1, press OK and click under the motor. Place two more terminals right next to it, "
+                  "5 mm apart: the grid snaps you there, and the number counts up by itself. Boxes "
+                  "this close sit flush and form a strip.",
+                  "Wähle {menu.elektro} > {menu.elektro.klemme}. Stelle im Dialog Darstellung auf "
+                  "\"{dlg.klemme.darstellung.kasten}\", das Gerätekennzeichen auf X1 und die "
+                  "Klemmennummer auf 1, bestätige mit OK und klicke unter den Motor. Setze zwei weitere "
+                  "Klemmen direkt daneben, 5 mm Abstand: Das Raster rastet dich dort ein, und die Nummer "
+                  "zählt von selbst hoch. So eng stehende Kästen schließen bündig ab und bilden eine "
+                  "Leiste."),
+          dialog_text=_x("Pick the rectangle appearance, type X1 as device tag and the number, then "
+                         "press OK.",
+                         "Wähle die Darstellung als Rechteck, trage X1 als Gerätekennzeichen und die "
+                         "Nummer ein und bestätige mit OK."),
+          ziel=lambda: t._rect_mm(30, 50 + w.dy, 100, 100 + w.dy, pad=6),
+          fertig=streifen,
+          hinweis=lambda: (_x("You have rectangle terminals, but three of them need to sit 5 mm apart "
+                              "in one row. Move or place them again.",
+                              "Du hast Rechteck-Klemmen, aber drei davon müssen mit 5 mm Abstand in "
+                              "einer Reihe stehen. Verschiebe oder setze sie neu.")
+                           if len(kasten()) >= 3 and not streifen() else ""),
+          knoepfe=skip)
+    w.add(titel=_x("Name the strip only once", "Die Leiste nur einmal benennen"),
+          text=_x("Double-click the second and third terminal and untick show next to the device tag. "
+                  "The strip name X1 then appears only once, in front of the row, and the numbers stay.",
+                  "Doppelklicke die zweite und dritte Klemme und nimm den Haken bei anzeigen neben dem "
+                  "Gerätekennzeichen weg. Der Leistenname X1 steht dann nur einmal vor der Reihe, die "
+                  "Nummern bleiben."),
+          dialog_text=_x("Untick show beside the device tag, then press OK.",
+                         "Nimm den Haken bei anzeigen neben dem Gerätekennzeichen weg und bestätige mit "
+                         "OK."),
+          ziel=lambda: t._rect_mm(30, 50 + w.dy, 100, 100 + w.dy, pad=6),
+          nur_wenn=streifen,
+          fertig=ind_versteckt,
+          knoepfe=skip)
+
+    # ---- the feature: automatic device numbering
+    def ind():
+        return wert(sensor.finden(t), "IND")
+
+    def offen():
+        return bool(re.fullmatch(r"-?[A-Za-z]+\s*[?*]?", ind()))
+
+    def nummeriert():
+        return bool(re.fullmatch(r"-?[A-Za-z]+\d+", ind()))
+
+    w.add(titel=_x("Leave a device without a number", "Ein Gerät ohne Nummer lassen"),
+          text=_x("Automatic numbering fills in devices that have a letter but no number. Double-click "
+                  "the proximity sensor B5 and change its device tag to B? (a letter and a question "
+                  "mark), then press OK.",
+                  "Die automatische Nummerierung füllt Geräte, die einen Buchstaben, aber keine Nummer "
+                  "haben. Doppelklicke den Näherungssensor B5 und ändere sein Gerätekennzeichen in B? "
+                  "(ein Buchstabe und ein Fragezeichen), bestätige mit OK."),
+          dialog_text=_x("Type B? as device tag, then press OK.",
+                         "Trage B? als Gerätekennzeichen ein und bestätige mit OK."),
+          ziel=lambda: t._rect_mm(*sensor.rahmen(), pad=6),
+          fertig=offen,
+          knoepfe=skip)
+    w.add(titel=_x("Number the devices", "Die Geräte nummerieren"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.nummerieren}. Devices without a number get "
+                  "the next free one, continuing after the highest number in the project; numbers that "
+                  "exist stay. If it asks whether to number the whole project or this sheet only, "
+                  "answer No (this sheet only), then confirm.",
+                  "Wähle {menu.projekt} > {menu.projekt.nummerieren}. Geräte ohne Nummer bekommen die "
+                  "nächste freie, fortlaufend nach der höchsten Nummer im Projekt; vorhandene Nummern "
+                  "bleiben. Fragt es, ob das ganze Projekt oder nur dieses Blatt nummeriert werden soll, "
+                  "antworte mit Nein (nur dieses Blatt) und bestätige dann."),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          nur_wenn=offen,
+          fertig=nummeriert,
+          knoepfe=skip)
+    w.bericht(["klemmen", "verbindungen", "etiketten"], ("Create the lists", "Die Listen erzeugen"))
     w.ende(("Build from lists", "Nach Listen bauen"),
-           ("The cable plan says what to pull, the connection list says what goes where, and the label "
-            "list gives the electrician every label to print. Next: the panel layout.",
-            "Der Kabelplan sagt, was zu ziehen ist, die Verbindungsliste, was wohin geht, und die "
+           ("The terminal diagram shows every strip, the connection list says what goes where, and the "
+            "label list gives the electrician every label to print. Next: the panel layout.",
+            "Der Klemmenplan zeigt jede Leiste, die Verbindungsliste sagt, was wohin geht, und die "
             "Etikettenliste liefert dem Elektriker alle Beschriftungen zum Drucken. Als Nächstes: der "
             "Schrankaufbau."), 17)
 
 
 # ================================================================== 16
-@lektion(17, ("panel layout", "Schrankaufbau"), ("panel layout", "Schrankaufbau"))
+@lektion(17, ("panel layout", "Schrankaufbau"),
+         ("panel layout: sheet size, unit and dimensions", "Schrankaufbau: Blattgröße, Einheit und Bemaßung"))
 def l16(w):
     t = w.t
+    a = t.app
     w.intro(("Lesson 17: panel layout", "Lektion 17: Schrankaufbau"),
             ("A circuit diagram says how things connect; a panel layout says where they sit. You place a "
-             "DIN rail and the real footprints of the devices on it, in millimetres. About ten minutes.",
-             "Ein Stromlaufplan sagt, wie verbunden wird; ein Schrankaufbau sagt, wo etwas sitzt. Du setzt "
-             "eine Hutschiene und die echten Grundrisse der Geräte darauf, in Millimetern. Etwa zehn "
-             "Minuten."))
+             "DIN rail and the real footprints of the devices in millimetres, then set up the sheet for "
+             "it: sheet size, sheet type, unit and chain dimensions. Press Place all for me on the "
+             "first card to skip the placing. About fifteen minutes.",
+             "Ein Stromlaufplan sagt, wie verbunden wird; ein Schrankaufbau sagt, wo etwas sitzt. Du "
+             "setzt eine Hutschiene und die echten Grundrisse der Geräte in Millimetern und richtest "
+             "dann das Blatt dafür ein: Blattgröße, Blattart, Einheit und Kettenbemaßung. Mit Alle für "
+             "mich platzieren auf der ersten Karte sparst du dir das Setzen. Etwa fünfzehn Minuten."))
     w.projekt()
     w.blatt("Panel layout", "Schrankaufbau")
     w.blockleiste()
+
     def fp(sym, ind, x, groesse=None):
         return G(SCHRANK, sym, ind, x=x, y=100.0, spalte=0, ind_tag="DEV", groesse=groesse)
 
@@ -1651,46 +1863,129 @@ def l16(w):
     dev[7].groesse = (6.2, 42.0)
     dev[8].groesse = (90.0, 190.0)
     w.geraete(dev, (250.0,), 100.0, draehte=False)
-    w.info(("The same names as the circuit", "Dieselben Namen wie im Stromlaufplan"),
-           ("Each footprint carries the device name of the circuit sheets: -Q2 is the breaker of lesson "
-            "7, -K4 its contactor. That is how the panel and the diagrams stay one project. Mount every "
-            "device you drew; the layout is complete when no device is missing from the plate.",
-            "Jeder Grundriss trägt den Gerätenamen aus den Stromlaufplänen: -Q2 ist der Schutzschalter "
-            "aus Lektion 7, -K4 sein Schütz. So bleiben Aufbau und Pläne ein Projekt. Montiere jedes "
-            "Gerät, das du gezeichnet hast; der Aufbau ist vollständig, wenn kein Gerät auf der Platte "
-            "fehlt."),
+    w.info(("Real sizes, same names", "Echte Größen, dieselben Namen"),
+           ("Footprints are drawn in real millimetres (a 3-pole breaker is 52.5 mm wide), and each one "
+            "carries the device name of the circuit sheets, such as -Q2, so panel and diagrams stay one "
+            "project. The rail is 500 mm long, longer than an A4 sheet: the sheet has to grow.",
+            "Grundrisse sind in echten Millimetern gezeichnet (ein 3-poliger Schutzschalter ist 52,5 mm "
+            "breit), und jeder trägt den Gerätenamen der Stromlaufpläne, etwa -Q2, so bleiben Aufbau "
+            "und Pläne ein Projekt. Die Schiene ist 500 mm lang, länger als ein A4-Blatt: Das Blatt "
+            "muss wachsen."),
            ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6))
-    w.info(("Real sizes", "Echte Größen"),
-           ("Footprints are drawn in real millimetres: a 3-pole breaker is 52.5 mm wide (3 x 17.5). Add "
-            "up the widths along each rail, leave at least 40 mm of duct space above and below, and "
-            "leave 20 percent spare. A 500 mm rail holds the devices you placed; the 190 mm drive "
-            "needs its own space or a plate of its own.",
-            "Grundrisse sind in echten Millimetern gezeichnet: Ein 3-poliger Schutzschalter ist 52,5 mm "
-            "breit (3 x 17,5). Addiere die Breiten je Schiene, lass mindestens 40 mm Kanalraum oben "
-            "und unten und 20 Prozent Reserve. Eine 500-mm-Schiene fasst die gesetzten Geräte; der "
-            "190 mm hohe Umrichter braucht eigenen Platz oder eine eigene Platte."),
-           ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6))
-    w.info(("Cabinet in 3D and cable duct", "Schrank in 3D und Kabelkanal"),
-           lambda: (_x("On the {tb.ws.3d} tab the {menu.3d} menu builds a control cabinet to check that "
-                       "everything fits, and on the {tb.ws.bau} tab {menu.einfuegen} > {menu.einfuegen.kanal} "
-                       "draws the ducts. Layouts and viewports let you place this 2D view on a printed sheet "
-                       "at a scale such as 1:5.",
-                       "Im Reiter {tb.ws.3d} baut das Menü {menu.3d} einen Schaltschrank, um zu prüfen, ob "
-                       "alles passt, und im Reiter {tb.ws.bau} zeichnet {menu.einfuegen} > "
-                       "{menu.einfuegen.kanal} die Kanäle. Mit Layouts und Ansichtsfenstern setzt du diese "
-                       "2D-Ansicht in einem Maßstab wie 1:5 auf ein Druckblatt.")
-                    if t._eplan() else
-                    _x("The {menu.3d} menu builds a control cabinet to check that everything fits, and "
-                       "{menu.einfuegen} > {menu.einfuegen.kanal} draws the ducts. Layouts and viewports let "
-                       "you place this 2D view on a printed sheet at a scale such as 1:5.",
-                       "Das Menü {menu.3d} baut einen Schaltschrank, um zu prüfen, ob alles passt, und "
-                       "{menu.einfuegen} > {menu.einfuegen.kanal} zeichnet die Kanäle. Mit Layouts und "
-                       "Ansichtsfenstern setzt du diese 2D-Ansicht in einem Maßstab wie 1:5 auf ein "
-                       "Druckblatt.")),
-           ziel=lambda: t._rect_menue("menu.3d") or t._rect_tab("3d"))
+
+    # ---- the features: sheet size, sheet type, unit, dimensions
+    skip = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
+
+    def breite():
+        from relaycad.model.core import ZEICHNUNGSFORMATE
+        try:
+            return ZEICHNUNGSFORMATE[a.layout_format][0]
+        except Exception:
+            return 0
+
+    def blatt():
+        p = projekt(t)
+        return p.blaetter[p.aktiv] if p is not None and p.blaetter else None
+
+    def art():
+        b = blatt()
+        return a._art_schluessel(b.art) if b is not None else ""
+
+    def format_ziel():
+        try:
+            for name in ("cb_fmt2", "cb_fmt"):
+                wdg = getattr(a, name, None)
+                if wdg is not None and wdg.winfo_ismapped():
+                    return t._rect(wdg)
+        except Exception:
+            pass
+        return t._rect_baum()
+
+    w.add(titel=_x("Make the sheet big enough", "Das Blatt groß genug machen"),
+          text=_x("Set the sheet size to A2 or larger. With the EPLAN interface style press F2 and use "
+                  "Sheet format under Page setup; with the Classic style use the Sheet format box in "
+                  "the toolbar. With page view on, the page grows with it and the whole rail sits on it.",
+                  "Stelle die Blattgröße auf A2 oder größer. Im EPLAN-Oberflächenstil drücke F2 und "
+                  "nimm Blattformat unter Seite einrichten; im klassischen Stil nimm das Feld "
+                  "Blattformat in der Werkzeugleiste. Mit Blattansicht wächst die Seite mit, und die "
+                  "ganze Schiene liegt darauf."),
+          ziel=format_ziel,
+          fertig=lambda: breite() >= 594,
+          knoepfe=skip)
+    w.add(titel=_x("Give the sheet its type", "Dem Blatt seine Art geben"),
+          text=_x("Press F2 and set Sheet type to Panel layout. Grid and snap switch to 10 mm, a "
+                  "sensible step for devices that are tens of millimetres wide; the status bar tells "
+                  "you.",
+                  "Drücke F2 und setze Art des Blatts auf Gestellansicht. Raster und Fang springen auf "
+                  "10 mm, ein sinnvoller Schritt für Geräte, die zig Millimeter breit sind; die "
+                  "Statusleiste sagt es dir."),
+          ziel=lambda: t._rect_baum(),
+          nur_wenn=lambda: bool(t._eplan()),
+          fertig=lambda: art() == "gestell",
+          knoepfe=skip)
+    z = {"cm": False}
+
+    def einheit():
+        try:
+            return str(a.einheit.get())
+        except Exception:
+            return ""
+
+    def cm_dann_mm():
+        if einheit() == "cm":
+            z["cm"] = True
+        return z["cm"] and einheit() == "mm"
+
+    w.add(titel=_x("Try another unit", "Eine andere Einheit probieren"),
+          text=_x("Open the {menu.format} menu (Classic style: the Unit box in the toolbar) and set Unit "
+                  "to cm. Move the mouse over the drawing: the X and Y values in the status bar now "
+                  "count in cm, and so do distances you type. Then set Unit back to mm, because "
+                  "everything in this lesson is in millimetres.",
+                  "Öffne das Menü {menu.format} (klassischer Stil: das Feld Einheit in der "
+                  "Werkzeugleiste) und stelle Einheit auf cm. Bewege die Maus über die Zeichnung: Die "
+                  "X- und Y-Werte in der Statusleiste zählen jetzt in cm, ebenso Abstände, die du "
+                  "eintippst. Stelle die Einheit dann wieder auf mm, denn alles in dieser Lektion ist "
+                  "in Millimetern."),
+          ziel=lambda: t._rect_menue("menu.format"),
+          vorher=lambda: z.update(cm=False),
+          fertig=cm_dann_mm,
+          hinweis=lambda: (_x("Now set the unit back to mm.", "Stelle die Einheit jetzt wieder auf mm.")
+                           if einheit() == "cm" else ""),
+          knoepfe=skip)
+
+    def masse():
+        from relaycad.model.core import Bemassung
+        return [e for e in t._liste() if isinstance(e, Bemassung)]
+
+    w.add(titel=_x("Dimension the row", "Die Reihe bemaßen"),
+          text=_x("Choose {menu.einfuegen} > {menu.einfuegen.bemassung} > Chain dimension. With object "
+                  "snap on (F3) click the left and right edge of the first device, then the height of "
+                  "the dimension line. After that one click per further point is enough: click the "
+                  "right edge of the next devices. Right-click or Esc ends it. You need at least three "
+                  "dimensions.",
+                  "Wähle {menu.einfuegen} > {menu.einfuegen.bemassung} > Kettenbemaßung. Klicke mit "
+                  "Objektfang (F3) die linke und rechte Kante des ersten Geräts, dann die Höhe der "
+                  "Maßlinie. Danach reicht ein Klick je weiterem Punkt: Klicke die rechte Kante der "
+                  "nächsten Geräte. Rechtsklick oder Esc beendet es. Du brauchst mindestens drei "
+                  "Maße."),
+          ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6),
+          fertig=lambda: len(masse()) >= 3,
+          knoepfe=skip)
+    w.add(titel=_x("Change a dimension's text", "Den Text eines Maßes ändern"),
+          text=_x("Double-click one dimension. Its properties list the field Displayed text with the "
+                  "measured value. Type your own text there, for example 52.5 wide, and press Enter. "
+                  "Clearing the field shows the measurement again.",
+                  "Doppelklicke ein Maß. Seine Eigenschaften zeigen das Feld Angezeigter Text mit dem "
+                  "gemessenen Wert. Trage dort einen eigenen Text ein, etwa 52,5 breit, und bestätige "
+                  "mit Enter. Ein leeres Feld zeigt wieder die Messung."),
+          nur_wenn=lambda: len(masse()) >= 1,
+          fertig=lambda: any(str(getattr(e, "text_override", "")).strip() for e in masse()),
+          knoepfe=skip)
     w.ende(("The panel is laid out", "Der Schrank ist aufgebaut"),
-           ("Next: the real cabinet in 3D, to check that all of this fits.",
-            "Als Nächstes: der echte Schrank in 3D, um zu prüfen, ob das alles passt."), 18)
+           ("The ducts and the print scale come in lesson 19. Next: the real cabinet in 3D, to check "
+            "that all of this fits.",
+            "Die Kanäle und den Druckmaßstab behandelt Lektion 19. Als Nächstes: der echte Schrank in "
+            "3D, um zu prüfen, ob das alles passt."), 18)
 
 
 # ================================================================== 17
