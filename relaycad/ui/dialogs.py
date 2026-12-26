@@ -2440,14 +2440,18 @@ class PruefungDialog(tk.Toplevel):
     """Non-modal result list of the project check. Double click = jump to
     the location (callback springen(befund))."""
 
-    def __init__(self, parent, befunde, springen, neu_pruefen=None, regeln=None, aktive_regeln=()):
+    def __init__(self, parent, befunde, springen, neu_pruefen=None, regeln=None, aktive_regeln=(),
+                 teilen=None, merken=None):
         """regeln: [(rule key, label)] shown as check boxes (net rules); neu_pruefen then gets the tuple of the
-        ticked keys. aktive_regeln: the keys ticked at the start."""
+        ticked keys. aktive_regeln: the keys ticked at the start.
+        teilen(findings) -> (open, ignored) and merken(finding, ignore) switch the Ignore button on."""
         super().__init__(parent)
         self._springen = springen
         self._neu = neu_pruefen
         self._regel_vars = {}
         self._befunde = []
+        self._teilen, self._merken = teilen, merken
+        self._alle, self._still = [], set()
         self.title(tr("dlg.pr.titel"))
         self.transient(parent)
         self.configure(bg=FARBEN["bg_mittel"])
@@ -2479,21 +2483,41 @@ class PruefungDialog(tk.Toplevel):
         ttk.Button(bf, text=tr("dlg.pr.neu"), command=self._aktualisieren).pack(side=tk.LEFT)
         ttk.Button(bf, text=tr("dlg.pr.kopieren"), command=self._kopieren).pack(side=tk.LEFT, padx=6)
         ttk.Button(bf, text=tr("dlg.schliessen"), command=self.destroy).pack(side=tk.RIGHT)
+        self.v_zeigen = tk.BooleanVar(value=False)
+        if merken:
+            ttk.Button(bf, text=tr("dlg.pr.ignorieren"), command=self._ignorieren).pack(side=tk.LEFT)
+            ttk.Checkbutton(bf, text=tr("dlg.pr.ignorierte_zeigen"), variable=self.v_zeigen,
+                            command=self._fuellen).pack(side=tk.LEFT, padx=6)
         self.befunde_setzen(befunde)
         self.update_idletasks()
         self.geometry(f"+{parent.winfo_rootx() + 80}+{parent.winfo_rooty() + 80}")
 
     def befunde_setzen(self, befunde):
-        self._befunde = list(befunde)
+        self._alle = list(befunde)
+        self._fuellen()
+
+    def _fuellen(self):
+        offen, still = self._teilen(self._alle) if self._teilen else (self._alle, [])
+        self._still = {id(x) for x in still}
+        self._befunde = list(offen) + (list(still) if self.v_zeigen.get() else [])
         self.tree.delete(*self.tree.get_children())
         for i, b in enumerate(self._befunde):
-            self.tree.insert("", tk.END, iid=str(i), values=(
-                tr("pr.stufe." + b.stufe), b.blatt_name, b.text))
+            stufe = tr("pr.stufe.ignoriert") if id(b) in self._still else tr("pr.stufe." + b.stufe)
+            self.tree.insert("", tk.END, iid=str(i), values=(stufe, b.blatt_name, b.text))
         n = {s: 0 for s in ("fehler", "warnung", "hinweis")}
-        for b in self._befunde:
+        for b in offen:
             n[b.stufe] += 1
-        self.v_info.set(tr("dlg.pr.summe", f=n["fehler"], w=n["warnung"],
-                           h=n["hinweis"]) if self._befunde else tr("pr.ok"))
+        text = tr("dlg.pr.summe", f=n["fehler"], w=n["warnung"], h=n["hinweis"]) if offen else tr("pr.ok")
+        if still:
+            text += "   " + tr("dlg.pr.ignoriert", n=len(still))
+        self.v_info.set(text)
+
+    def _ignorieren(self):
+        """Ignores the selected findings; on an ignored one it takes that back."""
+        for iid in self.tree.selection():
+            b = self._befunde[int(iid)]
+            self._merken(b, id(b) not in self._still)
+        self._fuellen()
 
     def _los(self):
         sel = self.tree.selection()

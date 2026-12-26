@@ -2000,6 +2000,19 @@ def l15(w):
           fertig=nummeriert,
           knoepfe=skip)
     w.bericht(["klemmen", "verbindungen", "etiketten"], ("Create the lists", "Die Listen erzeugen"))
+    def etiketten_da():
+        return bool(getattr(a, "_etiketten_ziel", None))
+
+    w.add(titel=_x("Data for the label printer","Daten für den Beschriftungsdrucker"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.etiketten} and save the Excel file. It has one row per "
+                  "label to print, on separate sheets for devices, terminals, cables (two per cable) and wire "
+                  "ends (with the far end). The software of a marker printer imports it.",
+                  "Wähle {menu.projekt} > {menu.projekt.etiketten} und speichere die Excel-Datei. Sie hat je "
+                  "Etikett eine Zeile, getrennt nach Geräten, Klemmen, Kabeln (zwei je Kabel) und Aderenden "
+                  "(mit Gegenstelle). Die Software eines Beschriftungsdruckers liest sie ein."),
+          ziel=lambda: t._rect_menue("menu.projekt"),
+          fertig=etiketten_da,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.ende(("Build from lists", "Nach Listen bauen"),
            ("The terminal diagram shows every strip, the connection list says what goes where, and the "
             "label list gives the electrician every label to print. Next: the panel layout.",

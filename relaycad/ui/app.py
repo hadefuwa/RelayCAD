@@ -1530,6 +1530,13 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         m_projekt.add_command(label=tr("menu.projekt.platte"), command=self.schaltschrank_anordnen)
         m_projekt.add_command(label=tr("menu.projekt.draht"), command=self.drahtliste_dialog)
         m_projekt.add_command(label=tr("menu.projekt.katteil"), command=self.katalogteil_waehlen)
+        m_sps = tk.Menu(m_projekt, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                        activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
+        for _fmt in ("tia", "studio", "twincat", "codesys"):
+            m_sps.add_command(label=tr("menu.projekt.sps_" + _fmt),
+                              command=lambda f=_fmt: self.sps_variablen_exportieren(f))
+        m_projekt.add_cascade(label=tr("menu.projekt.sps_export"), menu=m_sps)
+        m_projekt.add_command(label=tr("menu.projekt.etiketten"), command=self.etiketten_exportieren)
         m_projekt.add_command(label=tr("menu.projekt.netz_export"), command=self.netzliste_exportieren)
         m_projekt.add_command(label=tr("menu.projekt.netz_vergleich"), command=self.netzliste_vergleichen)
         m_projekt.add_command(label=tr("menu.projekt.sperren"), command=self.sperren_dialog)
@@ -8206,19 +8213,22 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         return doc
 
     def export_datei(self):
-        """One export for DXF and DWG: the file type chosen in the dialog decides."""
+        """One export for DXF, DWG and SVG: the file type chosen in the dialog decides."""
         self._export_cad()
 
     def _export_cad(self):
-        titel = "DWG / DXF"
+        titel = "DWG / DXF / SVG"
+        pfad = filedialog.asksaveasfilename(
+            defaultextension=".dxf",
+            filetypes=[((tr("txt.0200")), "*.dxf"), ((tr("txt.0201")), "*.dwg"), (tr("txt.svg"), "*.svg")])
+        if not pfad:
+            return
+        if pfad.lower().endswith(".svg"):
+            self.svg_exportieren(pfad)
+            return
         if not EZDXF_VERFUEGBAR:
             messagebox.showwarning(titel,
                 (tr("txt.0101")))
-            return
-        pfad = filedialog.asksaveasfilename(
-            defaultextension=".dxf",
-            filetypes=[((tr("txt.0200")), "*.dxf"), ((tr("txt.0201")), "*.dwg")])
-        if not pfad:
             return
         art = "dwg" if pfad.lower().endswith(".dwg") else "dxf"
         titel = art.upper()
@@ -8243,6 +8253,27 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         except Exception as e:
             messagebox.showerror(titel,
                 (tr("txt.0155", p0=e)))
+
+    def svg_exportieren(self, pfad):
+        """The current sheet as SVG (what a PDF of it shows)."""
+        from relaycad.fileio.svg import svg_schreiben
+        try:
+            querverweis = getattr(self, "_querverweise_aktualisieren", None)
+            if querverweis:
+                querverweis()
+            svg_schreiben(pfad, self._svg_kontext(), "layout" if self._ist_layout() else "modell")
+        except Exception as e:
+            messagebox.showerror("SVG", (tr("txt.0155", p0=e)))
+            return
+        self._svg_ziel = pfad
+        self.status.set(tr("txt.0102", p0="SVG", p1=pfad))
+
+    def _svg_kontext(self):
+        return SimpleNamespace(
+            elemente=self.elemente, layers=self.layers, layouts=self.layouts,
+            aktives_layout=self.aktives_layout, _einh_faktor=self._einh_faktor,
+            dezimalkomma=self.dezimalkomma, blatt_modus=getattr(self, "blatt_modus", False),
+            bericht=None)
 
     def _hex_zu_aci(self, hexfarbe):
         mapping = {"#000000": 7, "#ffffff": 7, "#ff0000": 1, "#ffff00": 2,
@@ -13057,7 +13088,30 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
         from relaycad.electrical import potentiale
         PruefungDialog(self.root, befunde, self._zu_befund, self._pruefung_ausfuehren,
                        regeln=[(k, tr("dlg.pr.regel." + k)) for k in potentiale.ALLE_REGELN],
-                       aktive_regeln=self._netz_regeln)
+                       aktive_regeln=self._netz_regeln,
+                       teilen=self._befunde_teilen, merken=self._befund_merken)
+
+    def _befunde_teilen(self, befunde):
+        """-> (open, ignored) findings of the project."""
+        from relaycad.electrical.pruefung import teilen
+        p = self.projekt
+        datei = lambda i: p.blaetter[i].datei if 0 <= i < len(p.blaetter) else ""
+        return teilen(befunde, p.daten.get("pr_ignoriert"), datei)
+
+    def _befund_merken(self, b, ignorieren):
+        """Stores (or takes back) an ignored finding in the project file."""
+        p = self.projekt
+        if p is None or not 0 <= b.blatt < len(p.blaetter):
+            return
+        eintrag = [p.blaetter[b.blatt].datei, b.schluessel]
+        liste = [e for e in p.daten.get("pr_ignoriert", []) if list(e) != eintrag]
+        if ignorieren:
+            liste.append(eintrag)
+        p.daten = {**p.daten, "pr_ignoriert": liste}
+        try:
+            p.speichern()
+        except OSError as e:
+            messagebox.showerror(tr("dlg.pr.titel"), tr("msg.doku.fehler", fehler=e), parent=self.root)
 
     def _zu_befund(self, b):
         if not self.blatt_wechseln(b.blatt):
@@ -13198,19 +13252,22 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
     def projekt_dxf_exportieren(self):
         """The whole project as ONE DXF or DWG file (sheets side by side, 4 per row);
         the file type chosen in the dialog decides."""
-        titel = "DWG / DXF"
+        titel = "DWG / DXF / SVG"
         p = self.projekt
         if p is None:
             self.status.set(tr("msg.projekt.kein_projekt"))
             return
-        if not EZDXF_VERFUEGBAR:
-            messagebox.showwarning(titel, (tr("txt.0101")))
-            return
         pfad = filedialog.asksaveasfilename(
             parent=self.root, defaultextension=".dxf", initialdir=p.ordner,
             initialfile=p.name + ".dxf",
-            filetypes=[((tr("txt.0200")), "*.dxf"), ((tr("txt.0201")), "*.dwg")])
+            filetypes=[((tr("txt.0200")), "*.dxf"), ((tr("txt.0201")), "*.dwg"), (tr("txt.svg"), "*.svg")])
         if not pfad:
+            return
+        if pfad.lower().endswith(".svg"):
+            self.projekt_svg_exportieren(pfad)
+            return
+        if not EZDXF_VERFUEGBAR:
+            messagebox.showwarning(titel, (tr("txt.0101")))
             return
         art = "dwg" if pfad.lower().endswith(".dwg") else "dxf"
         titel = art.upper()
@@ -13248,6 +13305,27 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                                           liste="\n".join(rest)), parent=self.root)
         if bericht:
             messagebox.showinfo(titel, tr("msg.dwg.bericht", bericht=bericht, pfad=pfad), parent=self.root)
+
+    def projekt_svg_exportieren(self, pfad):
+        """Every sheet as its own SVG file: <name>_001.svg, <name>_002.svg ..."""
+        from relaycad.fileio.svg import svg_schreiben
+        p = self.projekt
+        if not self._blatt_sichern():
+            return []
+        basis = os.path.splitext(pfad)[0]
+        kontexte, rest = self._kontexte_vorbereiten(self._konfig_indizes(range(len(p.blaetter))))
+        pfade = []
+        for i, name, ctx in kontexte:
+            ziel = "%s_%03d.svg" % (basis, i + 1)
+            try:
+                svg_schreiben(ziel, ctx)
+                pfade.append(ziel)
+            except Exception:
+                rest.append(name)                       # e.g. an empty sheet
+        self.status.set(tr("msg.svg.fertig", n=len(pfade), ordner=os.path.dirname(pfad)))
+        if rest:
+            messagebox.showinfo("SVG", tr("msg.druckp.uebersprungen", liste="\n".join(rest)), parent=self.root)
+        return pfade
 
     def projekt_drucken(self):
         p = self.projekt
@@ -13500,6 +13578,77 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                                  tr("msg.doku.fehler", fehler=e), parent=self.root)
             return
         self.status.set(tr("msg.doku.csv_fertig", n=len(pfade), ordner=ziel))
+
+    def _auswertung_blaetter(self):
+        """([(idx, elements)], {idx: location}, sheet number function) of the drawing sheets of
+        the active configuration, or None (no project / unreadable sheet)."""
+        p = self.projekt
+        if p is None:
+            self.status.set(tr("msg.projekt.kein_projekt"))
+            return None
+        if not self._blatt_sichern():
+            return None
+        infos, indizes = self._konfig_filtern(*self._zeichnungsblaetter_einlesen())
+        if infos is None:
+            return None
+        return ([(k, b.elemente) for k, b in enumerate(infos)],
+                {k: b.einbauort for k, b in enumerate(infos)}, lambda k: indizes[k] + 1)
+
+    def sps_variablen_exportieren(self, fmt, pfad=None):
+        """PLC tags of all I/O modules as an import file for TIA Portal, Studio 5000, TwinCAT or
+        CODESYS (reports/sps_export.py)."""
+        from relaycad.reports import sps_export
+        from relaycad.reports.daten_sps import sps_liste
+        from relaycad.reports.seiten import netz_aufbauen
+        daten = self._auswertung_blaetter()
+        if daten is None:
+            return
+        blaetter, orte, nummer = daten
+        zeilen = sps_liste(netz_aufbauen(blaetter), blaetter, nummer, orte)
+        titel = tr("menu.projekt.sps_" + fmt)
+        if not zeilen:
+            messagebox.showinfo(titel, tr("msg.sps.keine"), parent=self.root)
+            return
+        endung = sps_export.ENDUNG[fmt]
+        pfad = pfad or filedialog.asksaveasfilename(
+            parent=self.root, defaultextension=endung, initialdir=self.projekt.ordner,
+            initialfile="%s_%s%s" % (self.projekt.name, fmt, endung), filetypes=[(titel, "*" + endung)])
+        if not pfad:
+            return
+        try:
+            n, ohne = sps_export.exportieren(fmt, pfad, zeilen)
+        except OSError as e:
+            messagebox.showerror(titel, tr("msg.doku.fehler", fehler=e), parent=self.root)
+            return
+        self._sps_ziel = pfad
+        self.status.set(tr("msg.sps.fertig", n=n, pfad=pfad)
+                        + ("  " + tr("msg.sps.ohne_adresse", n=ohne) if ohne else ""))
+
+    def etiketten_exportieren(self, pfad=None):
+        """One row per label to print: devices, terminals, cables (both ends) and wire ends."""
+        from relaycad.reports import etiketten_export as ET
+        daten = self._auswertung_blaetter()
+        if daten is None:
+            return
+        blaetter, orte, nummer = daten
+        labels = ET.etiketten(blaetter, nummer, orte)
+        if not any(labels.values()):
+            messagebox.showinfo(tr("menu.projekt.etiketten"), tr("msg.etik.keine"), parent=self.root)
+            return
+        pfad = pfad or filedialog.asksaveasfilename(
+            parent=self.root, defaultextension=".xlsx", initialdir=self.projekt.ordner,
+            initialfile=self.projekt.name + "_" + tr("etik.datei") + ".xlsx",
+            filetypes=[("Excel", "*.xlsx"), ("CSV", "*.csv")])
+        if not pfad:
+            return
+        try:
+            pfade = ET.schreiben(pfad, labels, {a: tr("etik." + a) for a in ET.ARTEN},
+                                 {k: tr("etik.sp." + k) for k in ("text", "ziel", "einbauort")})
+        except OSError as e:
+            messagebox.showerror(tr("menu.projekt.etiketten"), tr("msg.doku.fehler", fehler=e), parent=self.root)
+            return
+        self._etiketten_ziel = pfade[0]
+        self.status.set(tr("msg.etik.fertig", n=sum(len(z) for z in labels.values()), m=len(pfade), pfad=pfad))
 
     def schriften_verwalten(self):
         """Choose additional installed fonts for texts (shown in all font lists)."""

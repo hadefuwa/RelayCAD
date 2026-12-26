@@ -1102,13 +1102,28 @@ def l26(w):
             return False
 
     _k_pruef(w, ("Export the drawing", "Die Zeichnung exportieren"),
-             ("Choose {menu.datei} > {menu.datei.export}. It writes the open drawing as DXF or DWG: from "
+             ("Choose {menu.datei} > {menu.datei.export}. It writes the open drawing as DXF, DWG or SVG: from "
               "the model area the model, from a layout the sheet with frame and viewports. Pick the type "
               "DXF, a name and a folder you can find again.",
-              "Wähle {menu.datei} > {menu.datei.export}. Es schreibt die offene Zeichnung als DXF oder "
-              "DWG: aus dem Modellbereich das Modell, aus einem Layout das Blatt mit Rahmen und "
+              "Wähle {menu.datei} > {menu.datei.export}. Es schreibt die offene Zeichnung als DXF, DWG "
+              "oder SVG: aus dem Modellbereich das Modell, aus einem Layout das Blatt mit Rahmen und "
               "Ansichtsfenstern. Wähle den Typ DXF, einen Namen und einen Ordner, den du wiederfindest."),
              exportiert, vorher=lambda: z.update(t1=time.time()), ziel=lambda: t._rect_menue("menu.datei"))
+    def svg_da():
+        p = getattr(a, "_svg_ziel", None)
+        try:
+            return bool(p) and os.path.getmtime(p) >= z.get("t2", 1e18)
+        except OSError:
+            return False
+
+    _k_pruef(w, ("A picture for web and documents", "Ein Bild für Web und Dokumente"),
+             ("Choose {menu.datei} > {menu.datei.export} again and pick the type SVG. It writes the sheet as "
+              "a vector picture that browsers and word processors show sharp at any size. The project export "
+              "offers SVG too, one file per sheet.",
+              "Wähle erneut {menu.datei} > {menu.datei.export} und den Typ SVG. Es schreibt das Blatt als "
+              "Vektorbild, das Browser und Textprogramme in jeder Größe scharf zeigen. Der Projektexport "
+              "bietet SVG ebenfalls an, eine Datei je Blatt."),
+             svg_da, vorher=lambda: z.update(t2=time.time() - 1.0), ziel=lambda: t._rect_menue("menu.datei"))
     _k_pruef(w, ("Import it again", "Wieder importieren"),
              ("Choose {menu.datei} > {menu.datei.import} and pick the DXF you just wrote. DXF, DWG, PDF and "
               "images are recognised by the extension. The drawing is not empty, so RelayCAD asks how to "

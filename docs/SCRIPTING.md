@@ -59,6 +59,20 @@ in turn and goes back to the one that was active) and `pin(index, name)` (the po
 
 `examples/scripts/` holds three: `number_all_sheets.py`, `pdf_per_sheet.py` and `start_stop_circuit.py`.
 
+## Without a window: check and export
+
+Scripts above drive an open window. To only check or export a saved project, no window is needed:
+
+```
+python main.py --cli check  project.relayprj --report check.txt
+python main.py --cli export project.relayprj --format svg --out folder
+```
+
+With the installed program use `RelayCAD.exe --cli ...`; it has no console output there, so pass
+`--report`. Formats: pdf, svg, csv, xlsx, labels, tia, studio, twincat, codesys. Exit code 0 = fine,
+1 = the check found errors, 2 = it could not be done. Ignored findings do not count. The project is
+not changed.
+
 ## Limits
 
 * A script drives the open window one command at a time; it is not a second copy of the program.

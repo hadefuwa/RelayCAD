@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**190 of 241 menu items are taught by at least one tutorial.**
+**192 of 247 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -24,9 +24,9 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Keep backup file (.bak) | 27 |
 | Quit | - |
 | Print... (Ctrl+P) | 27 |
-| Export... | 20, 21, 27, 30, 39, 43, 44, 45, 46 |
-| Export project as DWG / DXF… | 27 |
-| Import... | 27, 36, 38, 44, 45 |
+| Export... | 16, 20, 21, 27, 30, 36, 39, 43, 44, 45, 46 |
+| Export project as DWG / DXF / SVG… | 27 |
+| Import... | 16, 27, 36, 38, 44, 45 |
 | New | 27 |
 | Open... | 27, 28 |
 | Save | 27 |
@@ -218,6 +218,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Project properties... | 3, 21, 28, 40 |
 | Evaluate single-pole representation too | 9, 25 |
 | Create project... | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
+| Export labels… | 16 |
 | Import I/O list ... | 36 |
 | Calculate cable cross-section ... | 41 |
 | Catalogue part for selection ... | 20, 45 |
@@ -239,6 +240,11 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Snapshots ... | 21, 40 |
 | Save project | 30 |
 | Sheet locks ... | 45 |
+| CODESYS (PLCopen XML)… | - |
+| Export PLC tags | 36 |
+| Studio 5000 (CSV)… | - |
+| TIA Portal (Excel)… | - |
+| TwinCAT (global variables)… | - |
 | Stack selected terminals (multi-level) | 42 |
 | Systems ... | 39 |
 | Check title block fields... | 3, 28 |
@@ -358,7 +364,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 - **Settings:** DXF export of the ISO font; As lines (looks the same everywhere); As text (ISO text style); Show drawing speed (measurement)
 - **Colour scheme:** Black
 - **Help:** User guide; Using the command line (online guide); About
-- **Project:** Rename sheet...; Delete project...; Close project; Rename project...
+- **Project:** Rename sheet...; Delete project...; Close project; CODESYS (PLCopen XML)…; Studio 5000 (CSV)…; TIA Portal (Excel)…; TwinCAT (global variables)…; Rename project...
 - **Language:** Deutsch; Español; Français
 - **Interface style:** EPLAN style (pages, device navigator)
 - **Walls (building):** Close wall (join start with end); Join walls (2 selected)

@@ -1,6 +1,11 @@
 # Changes
 
 ## 1.8.3 (in progress, not released)
+- New: SVG export of the open sheet (File > Export) and of the whole project (one file per sheet).
+- New: Project > Export PLC tags writes files for TIA Portal, Studio 5000, TwinCAT and CODESYS.
+- New: Project > Export labels: one row per label for devices, terminals, cables and wire ends (Excel or CSV).
+- New: findings of the project check can be ignored and restored; the project file remembers it.
+- New: a command line without a window to check and export (python main.py --cli, installed RelayCAD.exe --cli).
 - Fixed: multi-line from single-line, the panel layout and the I/O list import put their symbols on the page, not below or beside it.
 - Fixed: the cable cross-section screen named the standard of the heat-load calculation.
 

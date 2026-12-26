@@ -20,14 +20,30 @@ STUFEN = (FEHLER, WARNUNG, HINWEIS)
 
 
 class Befund:
-    __slots__ = ("stufe", "text", "blatt", "blatt_name", "x", "y")
+    __slots__ = ("stufe", "text", "blatt", "blatt_name", "x", "y", "schluessel")
 
-    def __init__(self, stufe, text, blatt, blatt_name, x, y):
+    def __init__(self, stufe, text, blatt, blatt_name, x, y, schluessel=""):
         self.stufe, self.text = stufe, text
         self.blatt, self.blatt_name, self.x, self.y = blatt, blatt_name, x, y
+        self.schluessel = schluessel or text      # names the finding in every language
 
     def __repr__(self):
         return f"Befund({self.stufe}, {self.text!r}, {self.blatt_name})"
+
+
+def _schluessel(key, kw):
+    """Language-free name of a finding (message key and its values, not the position)."""
+    return key + "|" + "|".join("%s=%s" % (k, kw[k]) for k in sorted(kw))
+
+
+def teilen(befunde, ignoriert, datei_von):
+    """-> (open, ignored). ignoriert: the stored [sheet file, key] pairs; datei_von: sheet index -> file.
+    A sheet is named by its file, so moving or renaming it keeps the finding ignored."""
+    weg = {tuple(e) for e in ignoriert or [] if isinstance(e, (list, tuple)) and len(e) == 2}
+    offen, still = [], []
+    for b in befunde:
+        (still if (datei_von(b.blatt), b.schluessel) in weg else offen).append(b)
+    return offen, still
 
 
 def _geraet_daten(el):
@@ -52,7 +68,7 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
 
     def add(stufe, key, blatt, el, **kw):
         x, y = _pos(el)
-        res.append(Befund(stufe, tr(key, **kw), blatt[0], blatt[1], x, y))
+        res.append(Befund(stufe, tr(key, **kw), blatt[0], blatt[1], x, y, _schluessel(key, kw)))
 
     haupt = defaultdict(list)       # per -> [(sheet, el)]
     hilfs = []
@@ -126,12 +142,13 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
             except ImportError:            # the skin (net builder) is not installed: skip the net rules
                 break
             for regel, kw, (x, y) in gefunden:
-                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz." + regel, **kw), b[0], b[1], x, y))
+                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz." + regel, **kw), b[0], b[1], x, y,
+                                  _schluessel("pr.netz." + regel, kw)))
     if potentiale.REGEL_SPULE in (netz_regeln or ()):
         try:
             for idx, name, regel, kw, (x, y) in potentiale.spulen_befunde(blaetter, einbauorte):
                 res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz.spule." + kw["art"], ind=kw["ind"]),
-                                  idx, name, x, y))
+                                  idx, name, x, y, _schluessel("pr.netz.spule", kw)))
         except ImportError:
             pass
     if vorplanung:
@@ -141,9 +158,11 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
             if art == "fehlt":
                 res.append(Befund(WARNUNG, tr("pr.vorplan.fehlt", ind=was["ind"],
                                               typ=was["typ"] or was["funktion"] or "-"),
-                                  erste[0], erste[1], 0.0, 0.0))
+                                  erste[0], erste[1], 0.0, 0.0,
+                                  _schluessel("pr.vorplan.fehlt", {"ind": was["ind"]})))
             else:
-                res.append(Befund(HINWEIS, tr("pr.vorplan.ungeplant", ind=was), erste[0], erste[1], 0.0, 0.0))
+                res.append(Befund(HINWEIS, tr("pr.vorplan.ungeplant", ind=was), erste[0], erste[1], 0.0, 0.0,
+                                  _schluessel("pr.vorplan.ungeplant", {"ind": was})))
     rang = {s: i for i, s in enumerate(STUFEN)}
     res.sort(key=lambda f: (rang[f.stufe], f.blatt, f.text))
     return res
@@ -186,7 +205,7 @@ def _klemme_offen(k, elemente, b, res, ind=None):
                   + k.werte.get("NUM", "")).strip(":")
             res.append(Befund(HINWEIS, tr("pr.klemme_offen", name=nm or "-",
                                           seite=tr("pr.seite." + name)),
-                              b[0], b[1], k.x, k.y))
+                              b[0], b[1], k.x, k.y, _schluessel("pr.klemme_offen", {"name": nm, "seite": name})))
 
 
 def bericht_text(befunde):

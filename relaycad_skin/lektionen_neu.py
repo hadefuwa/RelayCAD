@@ -482,6 +482,25 @@ def l32(w):
                   "an dem es hängt."),
           fertig=lambda: _n3_befunde(t) is not None and POT.REGEL_AUSGANG in aktive(),
           knoepfe=_ueberspringen())
+    def ignoriert():
+        return (getattr(a.projekt, "daten", None) or {}).get("pr_ignoriert") or []
+
+    w.add(titel=_x("Ignore a finding", "Einen Befund ignorieren"),
+          text=_x("Sometimes a finding is right but wanted. Select one line in the check window and press "
+                  "Ignore / restore: it leaves the list and the count, and the project file remembers it, also "
+                  "after closing RelayCAD.",
+                  "Manchmal stimmt ein Befund, ist aber so gewollt. Wähle eine Zeile im Prüffenster und drücke "
+                  "Ignorieren / wieder anzeigen: Sie verschwindet aus Liste und Zählung, und die Projektdatei "
+                  "merkt es sich, auch nach dem Schließen von RelayCAD."),
+          fertig=lambda: bool(ignoriert()),
+          knoepfe=_ueberspringen())
+    w.add(titel=_x("Bring it back", "Zurückholen"),
+          text=_x("Tick Show ignored under the list. The finding appears again, marked Ignored. Select it and "
+                  "press Ignore / restore once more.",
+                  "Setze unter der Liste den Haken bei Ignorierte zeigen. Der Befund erscheint wieder, als "
+                  "Ignoriert gekennzeichnet. Wähle ihn und drücke noch einmal Ignorieren / wieder anzeigen."),
+          fertig=lambda: not ignoriert(),
+          knoepfe=_ueberspringen())
     w.add(titel=_x("Clean up the test faults", "Die Testfehler aufräumen"),
           text=_x("Delete the N arrow and the short wire between Q0.0 and Q0.1 (select, press Delete) so the "
                   "sheet is clean again.",
@@ -1011,6 +1030,24 @@ def l36(w):
                         "Kanäle, deren Text sich geändert hat, werden angefasst, nichts wird doppelt gezeichnet, "
                         "und die Statuszeile zählt geänderte und unveränderte Kanäle." % pfad()),
              None, neu_importiert)
+    z = {}
+
+    def exportiert():
+        p = getattr(t.app, "_sps_ziel", None)
+        try:
+            return bool(p) and os.path.getmtime(p) >= z.get("t0", 1e18)
+        except OSError:
+            return False
+
+    _schritt(w, ("Send the tags to the programmer", "Die Variablen an den Programmierer geben"),
+             lambda: _x("The way back: choose {menu.projekt} > {menu.projekt.sps_export} and the tool your "
+                        "programmer uses, TIA Portal, Studio 5000, TwinCAT or CODESYS, and save the file. It "
+                        "holds one tag per channel with symbol, address and comment, ready to import there.",
+                        "Der Rückweg: Wähle {menu.projekt} > {menu.projekt.sps_export} und das Werkzeug deines "
+                        "Programmierers, TIA Portal, Studio 5000, TwinCAT oder CODESYS, und speichere die Datei. "
+                        "Sie enthält je Kanal eine Variable mit Symbol, Adresse und Kommentar, fertig zum "
+                        "Importieren."),
+             None, exportiert, vorher=lambda: z.update(t0=_hz_zeit.time() - 1.0))
     w.ende(("One list, one truth", "Eine Liste, eine Wahrheit"),
            ("The I/O list stays the master: import it again instead of editing channel texts by hand.",
             "Die E/A-Liste bleibt das Original: Importiere sie erneut, statt Kanaltexte von Hand zu ändern."))
@@ -2405,6 +2442,34 @@ def l46(w):
                            % (_hz_pfad(t, "draw_note.py"), _hz_skript_aufruf(_hz_pfad(t, "draw_note.py"))[1])),
                 notiz_da, knoepfe=[(_x("Write the script for me", "Skript für mich schreiben"), notiz_schreiben),
                                    _ueberspringen()[0]])
+    def bericht_pfad():
+        return os.path.join(os.path.dirname(_hz_pfad(t, "batch_job.py")), "check.txt")
+
+    def befehl():
+        if getattr(sys, "frozen", False):
+            programm = '& "%s"' % sys.executable
+        else:
+            programm = 'python "%s"' % os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                    "main.py")
+        return '%s --cli check "%s" --report "%s"' % (programm, getattr(a.projekt, "projektdatei", "project.relayprj"), bericht_pfad())
+
+    def kopieren():
+        t.app.root.clipboard_clear()
+        t.app.root.clipboard_append(befehl())
+
+    _hz_schritt(w, ("Check without opening a window", "Prüfen ohne Fenster"),
+                lambda: _x("For a nightly job or a build server no window is needed. Paste this into PowerShell "
+                           "and press Enter:\n%s\nThe rule check of the saved project is written to check.txt. "
+                           "With export and --format (pdf, svg, csv, xlsx, labels, tia, studio, twincat, "
+                           "codesys) the same command writes files instead." % befehl(),
+                           "Für einen nächtlichen Auftrag oder einen Build-Server braucht es kein Fenster. Füge "
+                           "dies in PowerShell ein und drücke Enter:\n%s\nDie Regelprüfung des gespeicherten "
+                           "Projekts wird in check.txt geschrieben. Mit export und --format (pdf, svg, csv, "
+                           "xlsx, labels, tia, studio, twincat, codesys) schreibt derselbe Befehl stattdessen "
+                           "Dateien." % befehl()),
+                lambda: _hz_neu(bericht_pfad(), z.get("t3", 1e18)),
+                vorher=lambda: z.update(t3=_hz_zeit.time() - 1.0),
+                knoepfe=[(_x("Copy the command", "Befehl kopieren"), kopieren), _ueberspringen()[0]])
     w.ende(("Batch jobs", "Stapelaufträge"),
            ("Anything you do the same way on every sheet is a candidate for a script.",
             "Alles, was du auf jedem Blatt gleich machst, ist ein Kandidat für ein Skript."))

@@ -1,6 +1,11 @@
 # Änderungen
 
 ## 1.8.3 (in Arbeit, noch nicht veröffentlicht)
+- Neu: SVG-Export für das offene Blatt (Datei > Exportieren) und für das ganze Projekt (eine Datei je Blatt).
+- Neu: Projekt > SPS-Variablen exportieren schreibt Dateien für TIA Portal, Studio 5000, TwinCAT und CODESYS.
+- Neu: Projekt > Etiketten exportieren: je Etikett eine Zeile für Geräte, Klemmen, Kabel und Aderenden (Excel oder CSV).
+- Neu: Befunde der Projektprüfung lassen sich ignorieren und zurückholen; die Projektdatei merkt es sich.
+- Neu: Befehlszeile ohne Fenster zum Prüfen und Exportieren (python main.py --cli, installiert RelayCAD.exe --cli).
 - Behoben: Mehrpolig aus Einpolig, das Schaltschranklayout und der EA-Listenimport setzen ihre Symbole auf das Blatt, nicht darunter oder daneben.
 - Behoben: Das Fenster zum Kabelquerschnitt nannte die Norm der Verlustleistungsrechnung.
 
