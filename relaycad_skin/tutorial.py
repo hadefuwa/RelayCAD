@@ -23,6 +23,7 @@ import tkinter.font as tkfont
 
 from relaycad.common.i18n import SPRACHE
 from relaycad.model.core import BlockReferenz, Leitung, Verbindung
+from relaycad_skin import menuring
 
 GELB = "#ffd400"
 GELB_DUNKEL = "#e0a800"
@@ -113,6 +114,7 @@ class Tutorial:
                 pass
         self._balken = []
         self._karte = None
+        menuring.loeschen(getattr(self.app, "_menuleiste", None))
         if getattr(self.app, "_tutorial", None) is self:
             self.app._tutorial = None
 
@@ -564,7 +566,10 @@ class Tutorial:
             except Exception:
                 rect = None
         self._ring_setzen(rect)
-        self._karte_platzieren(rect, dlg)
+        # an open menu: frame the entry the text names, and keep the card off the drop-down
+        menue = menuring.zeichnen(getattr(self.app, "_menuleiste", None), text,
+                                  GELB if self._puls else GELB_DUNKEL)
+        self._karte_platzieren(rect, dlg if menue is None else list(dlg) + [menue])
         self._nach_oben()
 
     def _dialog_freigeben(self, dlg):
@@ -726,7 +731,7 @@ class Tutorial:
             sperr.append((rect[0] - RING, rect[1] - RING, rect[2] + 2 * RING, rect[3] + 2 * RING))
         for d in dlg:
             try:
-                sperr.append(self._rect(d))
+                sperr.append(d if isinstance(d, tuple) else self._rect(d))
             except Exception:
                 pass
         anker = sperr[0] if sperr else None

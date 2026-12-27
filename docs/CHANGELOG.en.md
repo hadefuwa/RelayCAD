@@ -15,6 +15,7 @@ Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file forma
 - New: Project > Export lists (Excel, OpenDocument, CSV) replaces the separate CSV and Excel commands.
 - Changed: faster 3D (graphics card), view cube with two rings, zoom in 3D; better trim and break; many fixes.
 - Fixed: lessons placed devices above the page when started on a larger sheet than the one drawn on.
+- New: the tutorials also frame the menu entry itself once the menu is open, not only the menu heading.
 
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.
