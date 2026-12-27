@@ -45,10 +45,10 @@ def skala_fuer(fmt):
     return ZEICHNUNGSFORMATE[fmt][0] / ZEICHNUNGSFORMATE[FORMAT][0]
 STANDARD_TYPEN = ("deckblatt", "inhalt", "geraete", "klemmen", "kabel")
 TYPEN = STANDARD_TYPEN + ("verbindungen", "stueckliste", "querverweise",
-                          "potenziale", "stecker", "etiketten", "revisionen", "sps", "checkliste") + BI.TYPEN
+                          "potenziale", "stecker", "etiketten", "revisionen", "sps", "checkliste", "pruefprotokoll") + BI.TYPEN
 LISTEN = ("geraete", "klemmen", "kabel", "verbindungen", "stueckliste",
-          "querverweise", "potenziale", "stecker", "etiketten", "revisionen", "sps", "checkliste") + BI.TYPEN
-NETZ_LISTEN = {"checkliste", "sps", "klemmen", "kabel", "verbindungen", "stueckliste", "querverweise",
+          "querverweise", "potenziale", "stecker", "etiketten", "revisionen", "sps", "checkliste", "pruefprotokoll") + BI.TYPEN
+NETZ_LISTEN = {"pruefprotokoll", "checkliste", "sps", "klemmen", "kabel", "verbindungen", "stueckliste", "querverweise",
                "potenziale", "stecker", "etiketten"} | set(BI.TYPEN)
 
 TITEL_TAGS = TB.DATA_TAGS          # (kept for compatibility)
@@ -163,6 +163,9 @@ _STANDARD = {
                    ("nach", "rep.col.vl_nach", 45, "l"), ("kabel", "rep.col.kabelader", 20, "l"),
                    ("einbauort", "rep.col.einbauort", 22, "l"), ("erledigt", "rep.col.erledigt", 14, "c"),
                    ("geprueft", "rep.col.geprueft", 14, "c")],
+    "pruefprotokoll": [("pos", "rep.col.pos", 7, "r"), ("pruefung", "rep.col.pruefung", 90, "l"),
+                       ("kreis", "rep.col.kreis", 40, "l"), ("soll", "rep.col.soll", 34, "l"),
+                       ("messwert", "rep.col.messwert", 26, "l"), ("ergebnis", "rep.col.ergebnis", 18, "c")],
     "revisionen": [("stand", "rep.col.stand", 12, "l"),
                    ("aenderung", "rep.col.aenderung", 100, "l"),
                    ("name", "rep.col.name", 30, "l"),
@@ -335,6 +338,8 @@ def listen_zeilen(typ, blaetter, nummer, netz=None, klemmen_in_geraeteliste=True
     if typ == "checkliste":
         return DL.checkliste(netz, blaetter, nummer, einbauorte,
                              {a: tr("rep.arbeit." + a) for a in ("montieren", "verdrahten")})
+    if typ == "pruefprotokoll":
+        return DL.pruefprotokoll(netz, blaetter, nummer, einbauorte, lambda k: tr("pruef." + k))
     if typ == "revisionen":
         return DL.revisionsuebersicht(projektdaten)
     if typ == "sps":

@@ -165,6 +165,33 @@ def checkliste(netz, blaetter, nummer, einbauorte=None, namen=None):
     return zeilen
 
 
+SICHTPRUEFUNG = ("auswahl", "schutz", "klemmen", "kennzeichnung", "unterlagen", "beruehrung")
+JE_KREIS = (("durchgang", ""), ("iso", ">= 1 M\u2126 / 500 V"), ("abschaltung", ""))
+ALLGEMEIN = ("polaritaet", "drehfeld", "funktion", "spannungsfall")
+UNTERSCHRIFT = ("pruefer", "datum", "unterschrift")
+
+
+def pruefprotokoll(netz, blaetter, nummer, einbauorte=None, t=lambda k: k):
+    """The record of the initial verification after IEC 60364-6: the visual inspection, three measurements per
+    protective device (designation -F.. or -Q..), the general tests and the signature; values stay empty.
+    t(key) gives the text of 'pruef.<key>'. Rows: pos, pruefung, kreis, soll, messwert, ergebnis."""
+    zeilen = []
+
+    def zeile(key, kreis="", soll=""):
+        zeilen.append({"pos": str(len(zeilen) + 1), "pruefung": t(key), "kreis": kreis, "soll": soll,
+                       "messwert": "", "ergebnis": ""})
+    for k in SICHTPRUEFUNG:
+        zeile(k)
+    for z in D.geraeteliste(blaetter, nummer, netz, False, einbauorte):
+        if str(z.get("ind", "")).lstrip("-").upper()[:1] in ("F", "Q"):
+            kreis = " ".join(v for v in (z["ind"], z.get("typ", "")) if v)
+            for k, soll in JE_KREIS:
+                zeile(k, kreis, soll)
+    for k in ALLGEMEIN + UNTERSCHRIFT:
+        zeile(k)
+    return zeilen
+
+
 def _zubehoer_zeilen(netz, namen):
     """Parts list rows of the terminal strip accessories; namen: {"halter" / "platte" / "trenn": article}."""
     leisten = {}

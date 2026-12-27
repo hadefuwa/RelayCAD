@@ -73,6 +73,7 @@ from relaycad.ui.uebersetzen import UebersetzenMixin
 from relaycad.ui.io_import import IoImportMixin
 from relaycad.ui.klemmenvorlage import KlemmenvorlageMixin
 from relaycad.ui.plattenbericht_ui import PlattenberichtMixin
+from relaycad.ui.nachweise_ui import NachweiseMixin
 from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.ui.navigator_ui import NavigatorMixin
 from relaycad.ui.systeme_ui import SystemeMixin
@@ -346,7 +347,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, PlattenberichtMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, PlattenberichtMixin, NachweiseMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1635,6 +1636,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         m_projekt.add_command(label=tr("menu.projekt.schnapp"), command=self.schnappschuesse_dialog)
         m_projekt.add_command(label=tr("menu.projekt.waerme"), command=self.waermelast_dialog)
         m_projekt.add_command(label=tr("menu.projekt.kabel"), command=self.kabelberechnung_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.kurz"), command=self.kurzschluss_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.sich"), command=self.sicherheit_dialog)
         m_projekt.add_command(label=tr("menu.projekt.doku"),
                               command=self.dokumentation_erzeugen)
         m_projekt.add_command(label=tr("menu.projekt.doku_listen"),

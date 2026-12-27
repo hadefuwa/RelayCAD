@@ -1983,6 +1983,19 @@ def l43(w):
                 vorher=lambda: z3.update(t0=_hz_zeit.time()),
                 dialog=("Name the file wires.csv and save it in the project folder.",
                         "Nenne die Datei wires.csv und speichere sie im Projektordner."))
+    _schritt(w, ("Short circuit and safety", "Kurzschluss und Sicherheit"),
+             ("Open {menu.projekt} > {menu.projekt.kurz} and press {dlg.rechnen.berechnen}. It shows the fault "
+              "current at the cable end and whether the breaker trips. {menu.projekt.sich} does the same for a "
+              "safety function. Both are design aids: check the result against the standard. The documentation "
+              "window also offers {rep.pruefprotokoll}.",
+              "Öffne {menu.projekt} > {menu.projekt.kurz} und drücke {dlg.rechnen.berechnen}. Es zeigt den "
+              "Kurzschlussstrom am Kabelende und ob der Schalter auslöst. {menu.projekt.sich} macht dasselbe "
+              "für eine Sicherheitsfunktion. Beides sind Bemessungshilfen: Prüfe das Ergebnis gegen die Norm. "
+              "Das Dokumentationsfenster bietet außerdem {rep.pruefprotokoll}."),
+             None, lambda: bool(getattr(t.app, "_nachweis_gerechnet", "")),
+             vorher=lambda: setattr(t.app, "_nachweis_gerechnet", ""),
+             dialog=("Press {dlg.rechnen.berechnen}, read the answer, then close.",
+                     "Drücke {dlg.rechnen.berechnen}, lies die Antwort und schließe."))
     _schritt(w, ("The panel report", "Der Schaltschrankbericht"),
              ("Choose {menu.projekt} > {menu.projekt.pber}. It shows how full each wiring duct gets, colours the "
               "parts by their power loss, and saves the holes for rails and ducts as a drill list or an NC program.",
