@@ -21,6 +21,7 @@
 - Neu: Endwinkel, Abschluss- und Trennplatten der Klemmenleisten können in der Stückliste mitgezählt werden (Projekt > Klemmenleiste aus Vorlage).
 - Neu: Klemmenbild, Kabelbild und Steckerbild als gezeichnete Dokumentationsblätter.
 - Neu: Verdrahtungs-Checkliste für die Werkstatt als Dokumentationsblatt und Tabellenexport.
+- Neu: Schaltschrankbericht mit Kanalfüllung, Wärmebild, Bohrliste und NC-Programm (Projekt > Schaltschrankbericht).
 
 ## 1.8.2 (RelayCAD)
 - Neu: Hilfe > Benutzerhandbuch öffnet das Handbuch (Englisch) in einem eigenen Fenster mit Kapiteln und Suche; es führt jetzt auch die neueren Projektfunktionen auf.

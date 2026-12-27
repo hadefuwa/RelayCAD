@@ -21,6 +21,7 @@ Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file forma
 - New: end stops, end plates and partition plates of terminal strips can be counted in the parts list (Project > Terminal strip from template).
 - New: terminal, cable and plug drawings as documentation sheets.
 - New: wiring checklist for the workshop, as a documentation sheet and table export.
+- New: panel report with duct fill, heat map, drill list and NC program (Project > Panel report).
 
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.

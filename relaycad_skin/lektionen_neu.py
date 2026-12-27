@@ -1983,6 +1983,15 @@ def l43(w):
                 vorher=lambda: z3.update(t0=_hz_zeit.time()),
                 dialog=("Name the file wires.csv and save it in the project folder.",
                         "Nenne die Datei wires.csv und speichere sie im Projektordner."))
+    _schritt(w, ("The panel report", "Der Schaltschrankbericht"),
+             ("Choose {menu.projekt} > {menu.projekt.pber}. It shows how full each wiring duct gets, colours the "
+              "parts by their power loss, and saves the holes for rails and ducts as a drill list or an NC program.",
+              "Wähle {menu.projekt} > {menu.projekt.pber}. Er zeigt, wie voll jeder Verdrahtungskanal wird, färbt "
+              "die Teile nach ihrer Verlustleistung und speichert die Bohrungen für Schienen und Kanäle als "
+              "Bohrliste oder NC-Programm."),
+             None, lambda: bool(getattr(t.app, "_plattenbericht_offen", False)),
+             vorher=lambda: setattr(t.app, "_plattenbericht_offen", False),
+             dialog=("Look at both tabs, then close the window.", "Sieh dir beide Reiter an und schließe das Fenster."))
     w.ende(("From diagram to cabinet", "Vom Plan zum Schrank"),
            ("Lengths are estimates (path along the plate plus loops): add your own margin for the final cut. "
             "Run the layout again after you add devices: footprints you already moved stay where they are.",

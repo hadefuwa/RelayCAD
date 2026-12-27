@@ -72,6 +72,7 @@ from relaycad.ui.vorplanung import VorplanungMixin
 from relaycad.ui.uebersetzen import UebersetzenMixin
 from relaycad.ui.io_import import IoImportMixin
 from relaycad.ui.klemmenvorlage import KlemmenvorlageMixin
+from relaycad.ui.plattenbericht_ui import PlattenberichtMixin
 from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.ui.navigator_ui import NavigatorMixin
 from relaycad.ui.systeme_ui import SystemeMixin
@@ -345,7 +346,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, PlattenberichtMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1615,6 +1616,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         m_projekt.add_command(label=tr("menu.projekt.panel"), command=self.schaltschrank_layout_erzeugen)
         m_projekt.add_command(label=tr("menu.projekt.platte"), command=self.schaltschrank_anordnen)
         m_projekt.add_command(label=tr("menu.projekt.draht"), command=self.drahtliste_dialog)
+        m_projekt.add_command(label=tr("menu.projekt.pber"), command=self.plattenbericht_dialog)
         m_projekt.add_command(label=tr("menu.projekt.katteil"), command=self.katalogteil_waehlen)
         m_sps = tk.Menu(m_projekt, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
                         activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
