@@ -1127,6 +1127,9 @@ def l9(w):
             "physisches Kabel, zweimal gezeichnet, etwa auf zwei Blättern. RelayCAD trägt dann den "
             "Verweis zwischen beiden für dich ein."))
     w.bericht(["kabel"], ("Create the cable plan", "Den Kabelplan erzeugen"))
+    w.bericht(["kabel", "kabelbild"], ("Draw the cables", "Die Kabel zeichnen"),
+              ("the drawing shows each cable with both ends and its cores",
+               "die Zeichnung zeigt jedes Kabel mit beiden Enden und seinen Adern"))
     w.ende(("Cables done", "Kabel fertig"),
            ("The cable plan lists every cable with its tag, manufacturer, type and the wires it carries. "
             "Next: a variable frequency drive, and two sheets in one window.",

@@ -932,7 +932,7 @@ def l25(w):
                                  "Leiste liegen, auf derselben Seite (beide oben oder beide unten).")
                               if t._anzahl_leitungen() else ""),
              ziel=lambda: t._rect_mm(35, 143, 65, 157, pad=6))
-    w.bericht(["klemmen"], ("See it in the terminal plan", "Im Klemmenplan ansehen"),
+    w.bericht(["klemmen", "klemmenbild"], ("See it in the terminal plan", "Im Klemmenplan ansehen"),
               ("the Function column shows your text, the Bridge column a line with dots",
                "die Spalte Funktion zeigt deinen Text, die Spalte Brücke eine Linie mit Punkten"))
 

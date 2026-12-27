@@ -19,6 +19,7 @@
 - Behoben: verstümmelter Satz auf der ersten Karte von Lektion 10.
 - Geändert: Seitenleiste und Block-Browser werden nicht mehr ausgeblendet, sondern zu einem schmalen Streifen am Rand eingeklappt, mit einem Pfeil zum Ausklappen.
 - Neu: Endwinkel, Abschluss- und Trennplatten der Klemmenleisten können in der Stückliste mitgezählt werden (Projekt > Klemmenleiste aus Vorlage).
+- Neu: Klemmenbild, Kabelbild und Steckerbild als gezeichnete Dokumentationsblätter.
 
 ## 1.8.2 (RelayCAD)
 - Neu: Hilfe > Benutzerhandbuch öffnet das Handbuch (Englisch) in einem eigenen Fenster mit Kapiteln und Suche; es führt jetzt auch die neueren Projektfunktionen auf.

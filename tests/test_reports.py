@@ -244,7 +244,7 @@ with tempfile.TemporaryDirectory() as d:
     check(len(S.lade_spalten("kabel", [d])[0]) == 8, "defekte JSON wird ignoriert")
 # CSV data
 tab = S.tabellen_fuer_export([(0, el1)], nr)
-check(set(tab) == set(S.LISTEN) and len(tab["klemmen"][1]) == 3, "Export-Tabellen")
+check(set(tab) == set(S.LISTEN) - set(S.BI.TYPEN) and len(tab["klemmen"][1]) == 3, "Export-Tabellen")
 print(ok, "Checks bestanden")
 
 # ======================================================================
@@ -297,7 +297,7 @@ with tempfile.TemporaryDirectory() as tmp:
     tab = S.tabellen_fuer_export([(0, el1)], nr)
     paths = ANW.csv_exportieren(os.path.join(tmp, "csv"), tab, {"geraete": "Geraeteliste", "klemmen": "Klemmenplan", "kabel": "Kabelplan"})
     txtk = open(paths[1], encoding="utf-8-sig").read().splitlines()
-    check(len(paths) == len(S.LISTEN) and txtk[0].split(";")[0] == "Klemmleiste (ID)" and txtk[1].startswith("X1;;WDU 2.5;L1;1;U1 (W1/L1);1/1/B"), f"CSV Klemmenplan: {txtk[:2]}")
+    check(len(paths) == len(S.LISTEN) - len(S.BI.TYPEN) and txtk[0].split(";")[0] == "Klemmleiste (ID)" and txtk[1].startswith("X1;;WDU 2.5;L1;1;U1 (W1/L1);1/1/B"), f"CSV Klemmenplan: {txtk[:2]}")
 
 # PDF: report sheet is also printed from the layout for source 'modell'
 from relaycad.fileio import pdf as P

@@ -26,6 +26,7 @@ from relaycad.reports import tabelle as TAB
 from relaycad.reports import daten as D
 from relaycad.reports import daten_listen as DL
 from relaycad.reports import daten_sps as DS
+from relaycad.reports import bilder as BI
 from relaycad.reports.netz import Netz
 from relaycad.reports.tabelle import (Spalte, tabellen_seiten,
                                       zeilen_vorbereiten, TEXT, LINIE)
@@ -44,11 +45,11 @@ def skala_fuer(fmt):
     return ZEICHNUNGSFORMATE[fmt][0] / ZEICHNUNGSFORMATE[FORMAT][0]
 STANDARD_TYPEN = ("deckblatt", "inhalt", "geraete", "klemmen", "kabel")
 TYPEN = STANDARD_TYPEN + ("verbindungen", "stueckliste", "querverweise",
-                          "potenziale", "stecker", "etiketten", "revisionen", "sps")
+                          "potenziale", "stecker", "etiketten", "revisionen", "sps") + BI.TYPEN
 LISTEN = ("geraete", "klemmen", "kabel", "verbindungen", "stueckliste",
-          "querverweise", "potenziale", "stecker", "etiketten", "revisionen", "sps")
+          "querverweise", "potenziale", "stecker", "etiketten", "revisionen", "sps") + BI.TYPEN
 NETZ_LISTEN = {"sps", "klemmen", "kabel", "verbindungen", "stueckliste", "querverweise",
-               "potenziale", "stecker", "etiketten"}
+               "potenziale", "stecker", "etiketten"} | set(BI.TYPEN)
 
 TITEL_TAGS = TB.DATA_TAGS          # (kept for compatibility)
 DATEN_SCHLUESSEL = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma",
@@ -301,6 +302,7 @@ def listen_zeilen(typ, blaetter, nummer, netz=None, klemmen_in_geraeteliste=True
                   einbauorte=None, katalog=None, projektdaten=None):
     """Rows of a list report. blaetter: [(idx, elements)];
     einbauorte: {idx: installation location of the sheet}."""
+    typ = BI.QUELLE.get(typ, typ)              # the diagrams draw the rows of their table
     if typ == "geraete":
         return D.geraeteliste(blaetter, nummer, netz, klemmen_in_geraeteliste,
                               einbauorte)
@@ -352,6 +354,8 @@ def tabellen_fuer_export(blaetter, nummer, ordner=(), klemmen_in_geraeteliste=Tr
     netz = netz_aufbauen(blaetter)
     out = {}
     for typ in LISTEN:
+        if typ in BI.TYPEN:                    # drawings have no table to export
+            continue
         spalten, _opt = lade_spalten(typ, ordner)
         zeilen = listen_zeilen(typ, blaetter, nummer, netz,
                                klemmen_in_geraeteliste, einbauorte,
@@ -367,6 +371,8 @@ _GRUPPE = {"klemmen": ("_gk", ("leiste", "einbauort")),
 
 
 def _liste_tabelle(typ, zeilen, ordner, flaeche, titel, skala=1.0):
+    if typ in BI.TYPEN:
+        return BI.seiten(typ, zeilen, flaeche, skala)
     spalten, opt = lade_spalten(typ, ordner)
     spalten = _ohne_leere_einbauorte(spalten, zeilen)
     gruppe, leer = _GRUPPE.get(typ, (None, ()))

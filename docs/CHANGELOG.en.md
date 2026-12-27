@@ -19,6 +19,7 @@ Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file forma
 - Fixed: a garbled sentence on the first card of lesson 10.
 - Changed: the side bar and the block browser are no longer hidden; they collapse to a thin strip at the edge with an arrow to expand them.
 - New: end stops, end plates and partition plates of terminal strips can be counted in the parts list (Project > Terminal strip from template).
+- New: terminal, cable and plug drawings as documentation sheets.
 
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.
