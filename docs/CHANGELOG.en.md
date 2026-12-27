@@ -1,6 +1,7 @@
 # Changes
 
 ## 1.8.3 (in progress, not released)
+- Changed: the About window says that RelayCAD is a fork of KatieCAD (© Merecete).
 - New: SVG export of the open sheet (File > Export) and of the whole project (one file per sheet).
 - New: Project > Export PLC tags writes files for TIA Portal, Studio 5000, TwinCAT and CODESYS.
 - New: Project > Export labels: one row per label for devices, terminals, cables and wire ends (Excel or CSV).

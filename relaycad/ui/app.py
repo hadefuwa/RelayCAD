@@ -7796,7 +7796,7 @@ class CadApp(TabsMixin, BlockleisteMixin, MakroMixin, RechnenMixin, Schnappschus
                  bg=FARBEN["bg_mittel"], fg=FARBEN["text_dim"]).pack(anchor="w", pady=(0, 6))
 
         tk.Label(frame, text=tr("info.copyright"),
-                 font=("Helvetica", 9),
+                 font=("Helvetica", 9), wraplength=440, justify="left",
                  bg=FARBEN["bg_mittel"], fg=FARBEN["text_dim"]).pack(anchor="w", pady=(0, 6))
 
         tk.Label(frame, text=tr("info.lizenz"),

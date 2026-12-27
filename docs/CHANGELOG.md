@@ -1,6 +1,7 @@
 # Änderungen
 
 ## 1.8.3 (in Arbeit, noch nicht veröffentlicht)
+- Geändert: Das Info-Fenster sagt, dass RelayCAD ein Fork von KatieCAD (© Merecete) ist.
 - Neu: SVG-Export für das offene Blatt (Datei > Exportieren) und für das ganze Projekt (eine Datei je Blatt).
 - Neu: Projekt > SPS-Variablen exportieren schreibt Dateien für TIA Portal, Studio 5000, TwinCAT und CODESYS.
 - Neu: Projekt > Etiketten exportieren: je Etikett eine Zeile für Geräte, Klemmen, Kabel und Aderenden (Excel oder CSV).
