@@ -362,11 +362,11 @@ class Werkbank:
                                 "Klicke den Reiter {tb.ws.elektro}. Seine Werkzeugleiste, das Menü "
                                 "{menu.elektro} und die Symbolleiste braucht diese Lektion."))
         self.add(titel=_t("Open the symbol bar", "Symbolleiste öffnen"),
-                 text=_t("Symbols live in a bar beside the drawing. Click View, then Block browser bar, "
-                         "then Dock right.",
-                         "Die Symbole liegen in einer Leiste neben der Zeichnung. Klicke Ansicht, dann "
-                         "Blockleiste, dann Rechts andocken."),
-                 ziel=lambda: t._rect_menue(4),
+                 text=_t("Symbols live in a bar beside the drawing. It is collapsed to a thin strip at the edge: click "
+                     "the arrow on the strip to expand it.",
+                     "Die Symbole liegen in einer Leiste neben der Zeichnung. Sie ist zu einem schmalen Streifen "
+                     "am Rand eingeklappt: Klicke den Pfeil auf dem Streifen, um sie auszuklappen."),
+                 ziel=lambda: t._rect_blockstreifen() or t._rect_menue(4),
                  nur_wenn=lambda: not a._blockleiste_offen(),
                  fertig=lambda: a._blockleiste_offen())
 

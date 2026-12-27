@@ -21,6 +21,8 @@ from tkinter import ttk
 
 from relaycad.common.i18n import tr
 from relaycad.model.core import FARBEN
+from relaycad.ui.streifen import Streifen
+from relaycad.ui.widgets import Tooltip
 
 BREITE_STANDARD = 320
 BREITE_MIN = 170
@@ -45,6 +47,7 @@ class Seitenleiste(ttk.Frame):
         self.griff.bind("<B1-Motion>", self._ziehen)
         self.griff.bind("<ButtonRelease-1>", self._ziehen_ende)
         self.bind("<Configure>", self._umbruch_anpassen)
+        self.streifen = None        # the thin strip shown while the bar is collapsed
         self._bauen()
 
     def einbauen(self):
@@ -60,16 +63,30 @@ class Seitenleiste(ttk.Frame):
         return getattr(self, "_sichtbar", True)
 
     def ausblenden(self):
+        """Collapses the bar to a thin strip in the same place."""
+        if self.streifen is None:
+            self.streifen = Streifen(self.master, "\u00BB", tr("sb.ausklappen"),
+                                     self.app.seitenleiste_umschalten)
+        vor = {"before": self} if self.winfo_manager() == "pack" else {}
+        self.streifen.pack(side=tk.LEFT, fill=tk.Y, **vor)
         self.pack_forget()
         self.griff.pack_forget()
         self._sichtbar = False
 
     def einblenden(self, vor=None):
-        """Shows the bar again (on the left, before the drawing area `vor`)."""
+        """Expands the bar again (on the left, before the drawing area `vor`)."""
+        if self.streifen is not None and self.streifen.winfo_manager() == "pack":
+            vor = self.streifen
         kw = {"before": vor} if vor is not None else {}
         self.pack(side=tk.LEFT, fill=tk.Y, **kw)
         self.griff.pack(side=tk.LEFT, fill=tk.Y, **kw)
+        if self.streifen is not None:
+            self.streifen.pack_forget()
         self._sichtbar = True
+
+    def aeusserstes(self):
+        """What stands at the left edge: the bar or its strip (for packing something before it)."""
+        return self if self.ist_sichtbar() else self.streifen
 
     # ---------------------------------------------------------
     # Size
@@ -132,6 +149,10 @@ class Seitenleiste(ttk.Frame):
         # --- Undo / Redo ---
         zeile = ttk.Frame(self)
         zeile.pack(fill=tk.X)
+        self.btn_einklappen = ttk.Button(zeile, text="\u00AB", width=2,
+                                         command=lambda: app.seitenleiste_umschalten())
+        self.btn_einklappen.pack(side=tk.LEFT, padx=(0, 4))
+        Tooltip(self.btn_einklappen, tr("sb.einklappen"))
         self.btn_undo = ttk.Button(zeile, text=tr("sb.undo"), command=app.undo)
         self.btn_undo.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 2))
         self.btn_redo = ttk.Button(zeile, text=tr("sb.redo"), command=app.redo)

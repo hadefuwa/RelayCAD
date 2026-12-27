@@ -25,6 +25,7 @@ from relaycad.common.i18n import tr
 from relaycad.model.blocks import anzeigename, symbol_ordner, vorschau_geometrie
 from relaycad.model.core import FARBEN
 from relaycad.ui.dialogs import BlockBrowserBasis, zeichne_block_vorschau
+from relaycad.ui.streifen import Streifen
 from relaycad.ui.widgets import Tooltip
 
 BREITE_STANDARD = 300
@@ -69,9 +70,11 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
         titel.pack(side=tk.LEFT, fill=tk.X, expand=True)
         for w in (kopf, titel):              # drag the header to the other side of the window
             w.bind("<B1-Motion>", self._kopf_ziehen)
-        # close and "other side" as small buttons at the right end of the header
-        ttk.Button(kopf, text="✕", width=3, command=lambda: self.app.blockleiste_setzen("")
-                   ).pack(side=tk.RIGHT)
+        # collapse and "other side" as small buttons at the right end of the header
+        self.btn_einklappen = ttk.Button(kopf, text="»", width=3,
+                                         command=lambda: self.app.blockleiste_setzen(""))
+        self.btn_einklappen.pack(side=tk.RIGHT)
+        Tooltip(self.btn_einklappen, tr("dlg.bb.einklappen"))
         self.btn_seite = ttk.Button(kopf, text="⇄", width=3, command=self.app.blockleiste_seite_wechseln)
         self.btn_seite.pack(side=tk.RIGHT, padx=(0, 4))
 
@@ -225,6 +228,7 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
         """Shows the bar on `seite` ("links" / "rechts") next to the drawing area: packed
         before `vor` (the drawing area or the tab bar), the handle between bar and drawing."""
         self.seite = seite
+        self.btn_einklappen.configure(text="«" if seite == "links" else "»")   # towards its edge
         self.pack_forget()
         self.griff.pack_forget()
         s = tk.LEFT if seite == "links" else tk.RIGHT
@@ -300,6 +304,8 @@ class BlockleisteMixin:
     """Methods of CadApp for the docked block browser."""
 
     _blockleiste = None
+    _blockleiste_streifen = None        # the thin strip shown while the browser is collapsed
+    _blockleiste_streifen_seite = None
 
     def _blockleiste_var(self):
         """Variable of the radio entries View > Block browser bar ("", "links", "rechts")."""
@@ -308,24 +314,58 @@ class BlockleisteMixin:
             v = self._blockleiste_seite_var = tk.StringVar(value="")
         return v
 
+    def _blockleiste_erlaubt(self):
+        """Whether the current workspace tab uses blocks."""
+        try:
+            return (not self._eplan()) or self._ws_aktiv() in (None, "elektro", "2d")
+        except Exception:
+            return True
+
+    def _blockleiste_letzte_seite(self):
+        bl = self._blockleiste
+        seite = bl.seite if bl is not None else self._blockleiste_konfig().get("blockleiste_letzte_seite")
+        return seite if seite in SEITEN else "rechts"
+
+    def blockleiste_ausklappen(self):
+        self.blockleiste_setzen(self._blockleiste_letzte_seite())
+
+    def _blockleiste_streifen_pflegen(self):
+        """The strip stands at the edge of the browser while it is collapsed, and only then."""
+        st = self._blockleiste_streifen
+        bl = self._blockleiste       # packed, not "mapped": right after docking it is not on screen yet
+        if (bl is not None and bl.winfo_manager() == "pack") or not self._blockleiste_erlaubt():
+            if st is not None:
+                st.pack_forget()
+            return
+        seite = self._blockleiste_letzte_seite()
+        if st is None or seite != self._blockleiste_streifen_seite:
+            if st is not None:
+                st.destroy()
+            st = self._blockleiste_streifen = Streifen(
+                self.root, "«" if seite == "rechts" else "»", tr("dlg.bb.ausklappen"),
+                self.blockleiste_ausklappen)
+            self._blockleiste_streifen_seite = seite
+        if st.winfo_manager() != "pack":
+            tabs = getattr(self, "_tab_leiste", None)
+            st.pack(side=tk.RIGHT if seite == "rechts" else tk.LEFT, fill=tk.Y,
+                    before=tabs if tabs is not None else self._zeichenflaeche())
+
     def blockleiste_arbeitsbereich_anwenden(self):
         """The block browser (electrical symbols, blocks) is shown on the tabs that use blocks;
         on Building and 3D it is closed without forgetting where the user wants it."""
         wunsch = getattr(self, "_blockleiste_wunsch", None)
         if wunsch is None:
             wunsch = self._blockleiste_konfig().get("blockleiste_seite") or ""
-        try:
-            erlaubt = (not self._eplan()) or self._ws_aktiv() in (None, "elektro", "2d")
-        except Exception:
-            erlaubt = True
+        erlaubt = self._blockleiste_erlaubt()
         if erlaubt:
             if wunsch in SEITEN and not self._blockleiste_offen():
                 self.blockleiste_setzen(wunsch, merken=False)
         elif self._blockleiste_offen():
             self.blockleiste_setzen("", merken=False)
+        self._blockleiste_streifen_pflegen()
 
     def blockleiste_setzen(self, seite, merken=True):
-        """Docks the block browser left / right of the drawing area, "" closes it. `merken`
+        """Docks the block browser left / right of the drawing area, "" collapses it. `merken`
         False: only the display changes (workspace tabs), the saved choice stays."""
         seite = seite if seite in SEITEN else ""
         if merken:
@@ -344,6 +384,7 @@ class BlockleisteMixin:
             tabs = getattr(self, "_tab_leiste", None)
             bl.andocken(seite, tabs if tabs is not None else self._zeichenflaeche())
         self._blockleiste_var().set(seite)
+        self._blockleiste_streifen_pflegen()
         if merken:
             self._blockleiste_merken()
 
@@ -359,8 +400,7 @@ class BlockleisteMixin:
         """At start: the bar as it was when the program was closed."""
         seite = self._blockleiste_konfig().get("blockleiste_seite") or ""
         self._blockleiste_wunsch = seite
-        if seite in SEITEN:
-            self.blockleiste_arbeitsbereich_anwenden()
+        self.blockleiste_arbeitsbereich_anwenden()
 
     def _blockleiste_wurzeln_pruefen(self):
         if self._blockleiste is not None:
@@ -381,6 +421,7 @@ class BlockleisteMixin:
             cfg = lade_konfiguration()
             cfg["blockleiste_seite"] = self._blockleiste_var().get()
             if self._blockleiste is not None:
+                cfg["blockleiste_letzte_seite"] = self._blockleiste.seite
                 cfg["blockleiste_breite"] = int(self._blockleiste.breite)
                 cfg["blockleiste_hoehe_baum"] = int(self._blockleiste.hoehe_baum)
                 cfg["blockleiste_hoehe_vorschau"] = int(self._blockleiste.hoehe_vorschau)

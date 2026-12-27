@@ -1215,16 +1215,18 @@ def l10(w):
             "{menu.ansicht.kacheln_gleich}, damit alle Kacheln gleich breit sind. Ziehe eine Kopfzeile, "
             "um die Plätze zu tauschen. Bis zu vier Kacheln passen."),
            ziel=lambda: t._rect_menue("menu.ansicht"))
-    w.add(titel=_x("Make room: hide the side bar", "Platz schaffen: die Seitenleiste ausblenden"),
-          text=_x("Press F4 to hide the side bar. The tiles take the freed space. A small button at the "
-                  "bottom left of the status bar brings the bar back.",
-                  "Drücke F4, um die Seitenleiste auszublenden. Die Kacheln nehmen den frei gewordenen Platz "
-                  "ein. Ein kleiner Knopf links unten in der Statusleiste holt die Leiste zurück."),
+    w.add(titel=_x("Make room: collapse the side bar", "Platz schaffen: die Seitenleiste einklappen"),
+          text=_x("Press F4, or click the arrow at the top of the side bar. It collapses to a thin strip "
+                  "and the tiles take the freed space.",
+                  "Drücke F4 oder klicke den Pfeil oben in der Seitenleiste. Sie klappt zu einem schmalen "
+                  "Streifen ein, und die Kacheln nehmen den frei gewordenen Platz ein."),
           fertig=lambda: not leiste_sichtbar(),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.add(titel=_x("Bring the side bar back", "Die Seitenleiste zurückholen"),
-          text=_x("Press F4 again. The sheet list is where you open further sheets.",
-                  "Drücke noch einmal F4. In der Blattliste öffnest du weitere Blätter."),
+          text=_x("Press F4 again, or click the arrow on the strip. The sheet list is where you open "
+                  "further sheets.",
+                  "Drücke noch einmal F4 oder klicke den Pfeil auf dem Streifen. In der Blattliste öffnest "
+                  "du weitere Blätter."),
           fertig=leiste_sichtbar,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.add(titel=_x("Back to one drawing", "Zurück zu einer Zeichnung"),

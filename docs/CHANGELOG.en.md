@@ -17,6 +17,7 @@ Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file forma
 - Fixed: lessons placed devices above the page when started on a larger sheet than the one drawn on.
 - New: the tutorials also frame the menu entry itself once the menu is open, not only the menu heading.
 - Fixed: a garbled sentence on the first card of lesson 10.
+- Changed: the side bar and the block browser are no longer hidden; they collapse to a thin strip at the edge with an arrow to expand them.
 
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.

@@ -1515,8 +1515,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                              font=("Consolas", 9))
         # Must come before the side bar in the packing order; if the side
         # bar is hidden (saved setting) it is not packed, so use the canvas.
-        vor = (self.seitenleiste if self.seitenleiste.ist_sichtbar()
-               else self.canvas)
+        vor = self.seitenleiste.aeusserstes()
         koord_bar.pack(side=tk.BOTTOM, fill=tk.X, before=vor)
         self._koord_bar = koord_bar
         self._toolbar_anordnen()

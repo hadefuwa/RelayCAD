@@ -260,6 +260,14 @@ class Tutorial:
         except Exception:
             return None
 
+    def _rect_blockstreifen(self):
+        """The arrow on the strip of the collapsed block browser."""
+        try:
+            st = self.app._blockleiste_streifen
+            return self._rect(st.knopf) if st is not None and st.winfo_ismapped() else None
+        except Exception:
+            return None
+
     def _rect_blockleiste(self):
         """The block browser. It is closed on the Building and 3D tabs, so those are left for
         the Electrical schematic tab first."""
@@ -367,11 +375,11 @@ class Tutorial:
 
         s.append(dict(
             titel=_t("Open the symbol bar", "Symbolleiste öffnen"),
-            text=_t("Symbols live in a bar beside the drawing. Click View, then Block browser bar, "
-                    "then Dock right.",
-                    "Die Symbole liegen in einer Leiste neben der Zeichnung. Klicke Ansicht, dann "
-                    "Blockleiste, dann Rechts andocken."),
-            ziel=lambda: self._rect_menue(4),
+            text=_t("Symbols live in a bar beside the drawing. It is collapsed to a thin strip at the edge: click "
+                "the arrow on the strip to expand it.",
+                "Die Symbole liegen in einer Leiste neben der Zeichnung. Sie ist zu einem schmalen Streifen "
+                "am Rand eingeklappt: Klicke den Pfeil auf dem Streifen, um sie auszuklappen."),
+            ziel=lambda: self._rect_blockstreifen() or self._rect_menue(4),
             nur_wenn=lambda: not a._blockleiste_offen(),
             fertig=lambda: a._blockleiste_offen()))
 
