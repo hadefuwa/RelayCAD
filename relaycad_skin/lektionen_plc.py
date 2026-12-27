@@ -1554,16 +1554,16 @@ def l12(w):
     w.projekt()
     w.blatt("Digital I/O", "Digitale E/A")
     w.blockleiste()
-    dev = [G(KONT, "NO push-button switch", "S12", spalte=0, x=40.0, y=150.0),
-           G(SENS, "Limit switch NO", "S13", spalte=1, x=80.0, y=150.0),
-           G(SENS, "Proximity sensor PNP", "B1", spalte=2, x=125.0, y=150.0),
-           G(SENS, "Photoelectric sensor PNP", "B2", spalte=3, x=170.0, y=150.0),
-           G(SENS, "Selector switch 3-position", "S14", spalte=4, x=215.0, y=150.0)]
-    w.geraete(dev, (40.0, 80.0, 125.0, 170.0, 215.0), 150.0, draehte=False)
+    dev = [G(KONT, "NO push-button switch", "S12", spalte=0, x=30.0, y=150.0),
+           G(SENS, "Limit switch NO", "S13", spalte=1, x=65.0, y=150.0),
+           G(SENS, "Proximity sensor PNP", "B1", spalte=2, x=100.0, y=150.0),
+           G(SENS, "Photoelectric sensor PNP", "B2", spalte=3, x=135.0, y=150.0),
+           G(SENS, "Selector switch 3-position", "S14", spalte=4, x=170.0, y=150.0)]
+    w.geraete(dev, (30.0, 65.0, 100.0, 135.0, 170.0), 150.0, draehte=False)
     a = [G(SCHUTZ, "Fuse 1-pole", "F7", "2 A"), G(SPULE, "Coil", "K12"), G(HALBL, "Diode", "V1")]
-    b = [G(SCHUTZ, "Fuse 1-pole", "F8", "2 A", spalte=1), G(SPULE, "Soelnoid valve coil", "Y1", "24 V")]
-    c = [G(SCHUTZ, "Fuse 1-pole", "F9", "1 A", spalte=2), G(SPULE, "Indicator Lamp", "H3", "24 V")]
-    w.geraete(a + b + c, (260.0, 310.0, 360.0), 160.0)
+    b = [G(SCHUTZ, "Fuse 1-pole", "F8", "2 A", spalte=1), G(SPULE, "Soelnoid valve coil", "Y1", "24 V", spalte=1)]
+    c = [G(SCHUTZ, "Fuse 1-pole", "F9", "1 A", spalte=2), G(SPULE, "Indicator Lamp", "H3", "24 V", spalte=2)]
+    w.geraete(a + b + c, (210.0, 240.0, 270.0), 160.0)
     w.info(("Inputs left, outputs right", "Eingänge links, Ausgänge rechts"),
            ("Sensors and buttons bring a signal in; each output sends power out through a fuse. The diode "
             "across coil K12 absorbs the voltage spike when the coil switches off. That is the electrics "
@@ -1596,7 +1596,7 @@ def l12(w):
           "Wähle {menu.einfuegen} > {menu.einfuegen.linie}, klicke einen Anfangs- und dann einen "
           "Endpunkt: eine einfache Linie, keine Leitung. Zeichne eine Trennlinie zwischen die "
           "Eingangsseite links und die Ausgangsseite rechts."),
-         Linie, ziel=lambda: t._rect_mm(238, 40 + w.dy, 252, 200 + w.dy, pad=4))
+         Linie, ziel=lambda: t._rect_mm(186, 40, 196, 200, pad=4))
     form(("Draw a polyline", "Eine Polylinie zeichnen"),
          ("Choose {menu.einfuegen} > {menu.einfuegen.polylinie} and click the corners of an outline around "
           "the three output columns. Finish with a right-click (or Enter). All segments are one object "
@@ -1604,7 +1604,7 @@ def l12(w):
           "Wähle {menu.einfuegen} > {menu.einfuegen.polylinie} und klicke die Ecken eines Umrisses um die "
           "drei Ausgangsspalten. Beende mit einem Rechtsklick (oder Enter). Alle Teilstücke sind ein "
           "Objekt, das du mit einem Klick wählst."),
-         Polylinie, ziel=lambda: t._rect_mm(255, 40 + w.dy, 420, 200 + w.dy, pad=4))
+         Polylinie, ziel=lambda: t._rect_mm(198, 40, 292, 200, pad=4))
     form(("Draw an ellipse", "Eine Ellipse zeichnen"),
          ("Choose {menu.einfuegen} > {menu.einfuegen.ellipse}. Click the centre, then the end of the first "
           "axis, then a point for the length of the second semi-axis. Put it around the diode V1.",
@@ -1942,7 +1942,7 @@ def l15(w):
                          "press OK.",
                          "Wähle die Darstellung als Rechteck, trage X1 als Gerätekennzeichen und die "
                          "Nummer ein und bestätige mit OK."),
-          ziel=lambda: t._rect_mm(30, 50 + w.dy, 100, 100 + w.dy, pad=6),
+          ziel=lambda: t._rect_mm(30, 50, 100, 100, pad=6),
           fertig=streifen,
           hinweis=lambda: (_x("You have rectangle terminals, but three of them need to sit 5 mm apart "
                               "in one row. Move or place them again.",
@@ -1959,7 +1959,7 @@ def l15(w):
           dialog_text=_x("Untick show beside the device tag, then press OK.",
                          "Nimm den Haken bei anzeigen neben dem Gerätekennzeichen weg und bestätige mit "
                          "OK."),
-          ziel=lambda: t._rect_mm(30, 50 + w.dy, 100, 100 + w.dy, pad=6),
+          ziel=lambda: t._rect_mm(30, 50, 100, 100, pad=6),
           nur_wenn=streifen,
           fertig=ind_versteckt,
           knoepfe=skip)
@@ -2063,17 +2063,6 @@ def l16(w):
     dev[6].groesse = (45.0, 100.0)
     dev[7].groesse = (6.2, 42.0)
     dev[8].groesse = (90.0, 190.0)
-    w.geraete(dev, (250.0,), 100.0, draehte=False)
-    w.info(("Real sizes, same names", "Echte Größen, dieselben Namen"),
-           ("Footprints are drawn in real millimetres (a 3-pole breaker is 52.5 mm wide), and each one "
-            "carries the device name of the circuit sheets, such as -Q2, so panel and diagrams stay one "
-            "project. The rail is 500 mm long, longer than an A4 sheet: the sheet has to grow.",
-            "Grundrisse sind in echten Millimetern gezeichnet (ein 3-poliger Schutzschalter ist 52,5 mm "
-            "breit), und jeder trägt den Gerätenamen der Stromlaufpläne, etwa -Q2, so bleiben Aufbau "
-            "und Pläne ein Projekt. Die Schiene ist 500 mm lang, länger als ein A4-Blatt: Das Blatt "
-            "muss wachsen."),
-           ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6))
-
     # ---- the features: sheet size, sheet type, unit, dimensions
     skip = [(_x("Skip this step", "Schritt überspringen"), "weiter")]
 
@@ -2102,6 +2091,16 @@ def l16(w):
             pass
         return t._rect_baum()
 
+    w.info(("Real sizes, same names", "Echte Größen, dieselben Namen"),
+           ("Footprints are drawn in real millimetres (a 3-pole breaker is 52.5 mm wide), and each one "
+            "carries the device name of the circuit sheets, such as -Q2, so panel and diagrams stay one "
+            "project. The rail is 500 mm long, longer than an A4 sheet: the sheet has to grow.",
+            "Grundrisse sind in echten Millimetern gezeichnet (ein 3-poliger Schutzschalter ist 52,5 mm "
+            "breit), und jeder trägt den Gerätenamen der Stromlaufpläne, etwa -Q2, so bleiben Aufbau "
+            "und Pläne ein Projekt. Die Schiene ist 500 mm lang, länger als ein A4-Blatt: Das Blatt "
+            "muss wachsen."),
+           ziel=lambda: t._rect_mm(40, 40, 480, 160, pad=6))
+
     w.add(titel=_x("Make the sheet big enough", "Das Blatt groß genug machen"),
           text=_x("Set the sheet size to A2 or larger. With the EPLAN interface style press F2 and use "
                   "Sheet format under Page setup; with the Classic style use the Sheet format box in "
@@ -2112,7 +2111,8 @@ def l16(w):
                   "ganze Schiene liegt darauf."),
           ziel=format_ziel,
           fertig=lambda: breite() >= 594,
-          knoepfe=skip)
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.geraete(dev, (250.0,), 100.0, draehte=False)
     w.add(titel=_x("Give the sheet its type", "Dem Blatt seine Art geben"),
           text=_x("Press F2 and set Sheet type to Panel layout. Grid and snap switch to 10 mm, a "
                   "sensible step for devices that are tens of millimetres wide; the status bar tells "
@@ -2169,7 +2169,7 @@ def l16(w):
                   "Maßlinie. Danach reicht ein Klick je weiterem Punkt: Klicke die rechte Kante der "
                   "nächsten Geräte. Rechtsklick oder Esc beendet es. Du brauchst mindestens drei "
                   "Maße."),
-          ziel=lambda: t._rect_mm(40, 40 + w.dy, 480, 160 + w.dy, pad=6),
+          ziel=lambda: t._rect_mm(40, 40, 480, 160, pad=6),
           fertig=lambda: len(masse()) >= 3,
           knoepfe=skip)
     w.add(titel=_x("Change a dimension's text", "Den Text eines Maßes ändern"),
@@ -2574,7 +2574,7 @@ def l19(w):
             "M8 und M9 sind zwei Geräte, aber ein Teil: Beide tragen den Typ 0.75 kW. Die Stückliste "
             "gruppiert nach Typ und führt den Motor deshalb einmal mit Menge 2 auf. Schreibe einen Typ "
             "immer gleich."),
-           ziel=lambda: t._rect_mm(40, 40 + w.dy, 150, 190 + w.dy, pad=6))
+           ziel=lambda: t._rect_mm(40, 40, 150, 190, pad=6))
 
     def katalog():
         p = projekt(t)

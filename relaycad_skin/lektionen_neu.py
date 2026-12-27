@@ -2767,7 +2767,7 @@ def l48(w):
                  "Doppelklicke eine Drahtnummer und tippe eine eigene, zum Beispiel L1. Klicke diese Nummer "
                  "dann mit der rechten Maustaste an und wähle {menu.elektro.nummer_sperren}: Die geänderte "
                  "Nummer gilt für die ganze Leitung und bleibt beim erneuten Nummerieren erhalten."),
-                gesperrt, ziel=lambda: t._rect_mm(40, 100 + w.dy, 90, 175 + w.dy, pad=6), vorher=sperr_vorher)
+                gesperrt, ziel=lambda: t._rect_mm(40, 100, 90, 175, pad=6), vorher=sperr_vorher)
 
     def erneut_vorher():
         z["alt"] = list(nummern())
@@ -2798,7 +2798,7 @@ def l48(w):
                  "numbered by the program again.",
                  "Klicke die gesperrte Nummer mit der rechten Maustaste an und wähle "
                  "{menu.elektro.nummer_entsperren}. Die Leitung wird wieder vom Programm nummeriert."),
-                entsperrt, ziel=lambda: t._rect_mm(40, 100 + w.dy, 90, 175 + w.dy, pad=6))
+                entsperrt, ziel=lambda: t._rect_mm(40, 100, 90, 175, pad=6))
     w.ende(("Labels stay where you put them", "Beschriftungen bleiben, wo du sie hinsetzt"),
            ("Move what is in the way, reset what you overdid, and lock the numbers a customer has already "
             "approved.",

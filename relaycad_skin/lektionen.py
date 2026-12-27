@@ -265,9 +265,6 @@ class Werkbank:
         self.s = []
         self.alle = []                      # every device of the lesson
         self._ansicht = None                # (y_min, y_max, x_mitte) once devices are laid out
-        # the lessons are laid out for A4; on a taller sheet everything moves up by the difference
-        groesse = getattr(self.a, "_blatt_groesse", None)
-        self.dy = _r5(max(0.0, groesse()[1] - 210.0)) if groesse else 0.0
 
     # ---- small helpers
     def weiter(self, label=None):
@@ -422,7 +419,6 @@ class Werkbank:
         t, a = self.t, self.a
         z = {"n0": 0}
         x1, y1, x2, y2 = von_bis
-        y1, y2 = y1 + self.dy, y2 + self.dy
         self.add(titel=_p(titel), text=_p(text),
                  ziel=lambda: (t._rect_mm(x1, y1, x2, y2, pad=14) if a.aktives_werkzeug.get() == ziel_key
                                else t._rect_werkzeug(ziel_key)),
@@ -470,10 +466,7 @@ class Werkbank:
         """Supply arrows: liste = [(text, x, y, direction in degrees)], marked as external.  A
         function instead of the list is asked when needed (None: nothing to do)."""
         t, a = self.t, self.a
-        if callable(liste):
-            orte, dy = liste, 0.0
-        else:
-            orte, dy = (lambda: liste), self.dy
+        orte = liste if callable(liste) else (lambda: liste)
 
         def da(name):
             return any(isinstance(e, Querverweis) and e.text.strip().upper() == name and e.extern
@@ -485,7 +478,7 @@ class Werkbank:
             daten["eig_farbe"], daten["staerke"] = True, None
             for name, x, y, richtung in orte() or []:
                 if not da(name):
-                    a._ziel_liste().append(Querverweis(x, y + dy, name, "ankommend", richtung,
+                    a._ziel_liste().append(Querverweis(x, y, name, "ankommend", richtung,
                                                        extern=True, **daten))
             a.redraw()
 
@@ -500,11 +493,10 @@ class Werkbank:
         """A wiring step: done when the pins of every group are connected, however the wires run.
         gruppen and wege may be functions, for pins whose place the user chose (None: skip)."""
         t, a = self.t, self.a
-        dy = self.dy
         if not callable(gruppen):
             fest_g, gruppen = gruppen, lambda: fest_g
         if not callable(wege):
-            fest_w, wege = [[(x, y + dy) for x, y in weg] for weg in wege], None
+            fest_w, wege = wege, None
         orte = wege or (lambda: fest_w)
 
         def fertig():
@@ -633,10 +625,10 @@ class Werkbank:
 
 
 def schritte_fuer(t, nr):
-    """The steps of lesson nr (3..46)."""
+    """The steps of lesson nr (3..46). Positions are those of an A4 sheet (297 x 210 mm), whatever
+    the size of the open sheet: every sheet size is at least that large, and the sheet the lesson
+    draws on is often added only after the steps are built."""
     from relaycad_skin import lektionen_plc
     w = Werkbank(t)
     lektionen_plc.LEKTIONEN[nr](w)
-    for g in w.alle:
-        g.y += w.dy
     return w.s

@@ -854,7 +854,6 @@ def l24(w):
 def l25(w):
     t = w.t
     a = t.app
-    dy = w.dy
     w.intro(("Lesson 26: function texts, free wires and PE",
              "Lektion 26: Funktionstexte, freie Leitungen und PE"),
             ("Five small tools that make a drawing read well: a function text, terminal bridges, "
@@ -873,7 +872,7 @@ def l25(w):
               "Lektion gehört dazu."))
 
     def ansicht():
-        _k_ansicht(a, 20.0, 90.0 + dy, 200.0, 175.0 + dy)
+        _k_ansicht(a, 20.0, 90.0, 200.0, 175.0)
 
     # ---- 1 terminals
     _k_zaehl(w, ("Place three terminals", "Drei Klemmen setzen"),
@@ -886,7 +885,7 @@ def l25(w):
               "Nummer 1; RelayCAD zählt die Nummer für den nächsten Klick hoch. Alle drei brauchen "
               "dieselbe Leiste, sonst bilden sie später keine Brücke."),
              lambda: _k_n(t, Klemme), mehr=3, extra=ansicht,
-             ziel=lambda: t._rect_mm(35, 143 + dy, 65, 157 + dy, pad=6))
+             ziel=lambda: t._rect_mm(35, 143, 65, 157, pad=6))
 
     # ---- 2 function text
     def mit_funktion():
@@ -913,7 +912,7 @@ def l25(w):
               "Jedes Gerät und jede Klemme rechts davon auf demselben Blatt übernimmt ihn als Funktion in "
               "Geräteliste und Klemmenplan; der nächste Text gewinnt."),
              mit_funktion, hinweis=hinweis_ftext,
-             ziel=lambda: t._rect_mm(28, 156 + dy, 70, 166 + dy, pad=4))
+             ziel=lambda: t._rect_mm(28, 156, 70, 166, pad=4))
 
     # ---- 3 bridge
     def bruecke():
@@ -932,7 +931,7 @@ def l25(w):
                                  "Noch keine Brücke gefunden. Beide Enden müssen an Klemmen derselben "
                                  "Leiste liegen, auf derselben Seite (beide oben oder beide unten).")
                               if t._anzahl_leitungen() else ""),
-             ziel=lambda: t._rect_mm(35, 143 + dy, 65, 157 + dy, pad=6))
+             ziel=lambda: t._rect_mm(35, 143, 65, 157, pad=6))
     w.bericht(["klemmen"], ("See it in the terminal plan", "Im Klemmenplan ansehen"),
               ("the Function column shows your text, the Bridge column a line with dots",
                "die Spalte Funktion zeigt deinen Text, die Spalte Brücke eine Linie mit Punkten"))
@@ -952,7 +951,7 @@ def l25(w):
               "gestrichelt gezeichnet (PEN wäre strichpunktiert). Groß- und Kleinschreibung ist egal, "
               "eine Einstellung gibt es nicht."),
              pe_strich,
-             ziel=lambda: t._rect_mm(94, 128 + dy, 106, 156 + dy, pad=4))
+             ziel=lambda: t._rect_mm(94, 128, 106, 156, pad=4))
 
     # ---- 5 free wires and wire jumps
     def spruenge_an():
@@ -991,7 +990,7 @@ def l25(w):
               "Linienzug zu beenden. Jeder Klick nach dem ersten zeichnet eine gerade Leitung vom "
               "vorigen Punkt."),
              lambda: waagrecht() > z.get("h", 0), vorher=lambda: z.update(h=waagrecht(), v=senkrecht()),
-             ziel=lambda: t._rect_mm(148, 105 + dy, 192, 115 + dy, pad=4))
+             ziel=lambda: t._rect_mm(148, 105, 192, 115, pad=4))
 
     def sprung():
         return any(isinstance(e, Leitung) and e.spruenge for e in t._liste())
@@ -1011,7 +1010,7 @@ def l25(w):
                                  "Die zweite Leitung ist da, aber noch kein Bogen. Sie muss die erste "
                                  "innerhalb ihrer Länge kreuzen, nicht an ihrem Ende berühren.")
                               if senkrecht() > z.get("v", 0) else ""),
-             ziel=lambda: t._rect_mm(160, 92 + dy, 180, 128 + dy, pad=4))
+             ziel=lambda: t._rect_mm(160, 92, 180, 128, pad=4))
     _k_pruef(w, ("Switch the jumps off", "Die Sprünge ausschalten"),
              ("Untick {menu.elektro.spruenge} in the {menu.elektro} menu. The arc disappears and the two "
               "wires simply cross, as in drawings that avoid jumps.",

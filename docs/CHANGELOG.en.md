@@ -14,6 +14,7 @@ Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file forma
 - New: DXF/DWG as real file formats (open, save, layouts and 3D bodies), control cabinet bar with cable duct, company logo in the title block, own file dialog, 15 more symbols.
 - New: Project > Export lists (Excel, OpenDocument, CSV) replaces the separate CSV and Excel commands.
 - Changed: faster 3D (graphics card), view cube with two rings, zoom in 3D; better trim and break; many fixes.
+- Fixed: lessons placed devices above the page when started on a larger sheet than the one drawn on.
 
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.
