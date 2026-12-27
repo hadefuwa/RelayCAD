@@ -109,6 +109,10 @@ for lang in ("en", "de", "es", "fr"):
             P.LEKTIONEN[nr](w)
             alle_geraete[nr] = w.alle
 
+# menu entries stay short
+for nr, namen in P.MENUE.items():
+    check(all(len(n) <= 40 for n in namen), "Menuename Lektion %d zu lang" % nr)
+
 # the German lessons really are German
 I.SPRACHE["aktuell"] = "de"
 t = fake_tutorial(5)

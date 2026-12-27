@@ -1,5 +1,8 @@
 # Changes
 
+## Unreleased
+- Changed: shorter tutorial names in the Help menu.
+
 ## 1.8.4 (RelayCAD)
 - Changed: tutorial 11 teaches block variants instead of duplicating, renaming and deleting sheets.
 - Fixed: a block with variants but no attributes opens on double-click, also a copy placed before the variant was added.

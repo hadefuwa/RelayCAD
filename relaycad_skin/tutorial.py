@@ -2,7 +2,7 @@
 """
 relaycad_skin/tutorial.py - guided tours for RelayCAD (BSD-3-Clause).
 
-Help > Tutorial 1: first circuit, Help > Tutorial 2: sheets, supply rails and parts list (lesson 2
+Help > Tutorial 1: first circuit, Help > Tutorial 2: sheets and parts list (lesson 2
 lives in tutorial2.py).  A pulsing yellow ring marks where to click and a dark callout with
 yellow buttons says what to do.  Nothing is simulated: the user does every step in the real program,
 and the tour watches the program's own state (symbol bar open, placement started, block placed,
@@ -804,8 +804,8 @@ def tutorial_starten(app, lektion=1):
 MENUE_TEXT = {
     1: {"en": "Tutorial 1: first circuit",
         "de": "Tutorial 1: erster Stromlaufplan"},
-    2: {"en": "Tutorial 2: sheets, supply rails and parts list",
-        "de": "Tutorial 2: Blätter, Netzschienen und Stückliste"},
+    2: {"en": "Tutorial 2: sheets and parts list",
+        "de": "Tutorial 2: Blätter und Stückliste"},
 }
 
 

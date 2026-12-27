@@ -74,8 +74,7 @@ def _startblatt(t):
 
 
 # ================================================================== 3
-@lektion(3, ("project template", "Projektvorlage"), ("project template for controls",
-                                                       "Projektvorlage für Steuerungen"))
+@lektion(3, ("project template", "Projektvorlage"), ("project template", "Projektvorlage"))
 def l3(w):
     from relaycad.model import titleblock as TB
     t = w.t
@@ -385,7 +384,7 @@ def _x(en, de):
 
 
 # ================================================================== 4
-@lektion(4, ("24 V DC supply", "24-V-DC-Versorgung"), ("24 V DC supply", "24-V-DC-Versorgung"))
+@lektion(4, ("24 V DC supply", "24-V-DC-Versorgung"), ("24 V supply", "24-V-Versorgung"))
 def l4(w):
     t = w.t
     w.intro(("Lesson 4: the 24 V DC supply", "Lektion 4: die 24-V-DC-Versorgung"),
@@ -430,8 +429,7 @@ def l4(w):
 
 
 # ================================================================== 5
-@lektion(5, ("start/stop circuit", "Start/Stopp-Stromkreis"), ("start/stop latching circuit",
-                                                                "Start/Stopp mit Selbsthaltung"))
+@lektion(5, ("start/stop circuit", "Start/Stopp-Stromkreis"), ("start/stop circuit", "Selbsthaltung"))
 def l5(w):
     t = w.t
     w.intro(("Lesson 5: start/stop with a latching contactor", "Lektion 5: Start/Stopp mit Selbsthaltung"),
@@ -486,8 +484,7 @@ def l5(w):
 
 
 # ================================================================== 6
-@lektion(6, ("second motor", "Zweiter Motor"), ("second motor: copy, paste, renumber",
-                                                 "Zweiter Motor: kopieren, einfügen, nummerieren"))
+@lektion(6, ("second motor", "Zweiter Motor"), ("copy and renumber", "Kopieren, nummerieren"))
 def l6(w):
     t = w.t
     a = t.app
@@ -714,8 +711,7 @@ def l6(w):
 
 
 # ================================================================== 7
-@lektion(7, ("forward / reverse", "Rechts-/Linkslauf"), ("forward / reverse starter",
-                                                          "Wendestarter Rechts-/Linkslauf"))
+@lektion(7, ("forward / reverse", "Rechts-/Linkslauf"), ("reversing starter", "Wendestarter"))
 def l7(w):
     t = w.t
     a = t.app
@@ -831,8 +827,7 @@ def l7(w):
 
 
 # ================================================================== 8
-@lektion(8, ("star-delta starter", "Stern-Dreieck-Anlauf"), ("star-delta starter",
-                                                              "Stern-Dreieck-Anlauf"))
+@lektion(8, ("star-delta starter", "Stern-Dreieck-Anlauf"), ("star-delta starter", "Stern-Dreieck"))
 def l8(w):
     t = w.t
     w.intro(("Lesson 8: the star-delta starter", "Lektion 8: Stern-Dreieck-Anlauf"),
@@ -1049,7 +1044,7 @@ def l8(w):
 
 # ================================================================== 9
 @lektion(9, ("soft starter and cables", "Sanftstarter und Kabel"),
-         ("soft starter and the cable tool", "Sanftstarter und das Kabel-Werkzeug"))
+         ("soft starter, cables", "Sanftstarter, Kabel"))
 def l9(w):
     t = w.t
     a = t.app
@@ -1140,7 +1135,7 @@ def l9(w):
 
 # ================================================================== 10
 @lektion(10, ("VFD control", "Frequenzumrichter-Steuerung"),
-         ("variable frequency drive and sheets side by side", "Frequenzumrichter und Blätter nebeneinander"))
+         ("VFD, split view", "Umrichter, Kacheln"))
 def l10(w):
     t = w.t
     a = t.app
@@ -1248,8 +1243,7 @@ def l10(w):
 
 # ================================================================== 11
 @lektion(11, ("motor protection and variants", "Motorschutz und Varianten"),
-         ("motor feeder, copy with base point, one block with several variants",
-          "Motorabgang, Kopieren mit Basispunkt, ein Block mit mehreren Varianten"))
+         ("block variants", "Blockvarianten"))
 def l10(w):
     t = w.t
     w.intro(("Lesson 11: motor protection and block variants", "Lektion 11: Motorschutz und Blockvarianten"),
@@ -1401,8 +1395,7 @@ def l10(w):
 
 # ================================================================== 12
 @lektion(12, ("PLC layout and view", "SPS-Aufbau und Ansicht"),
-         ("PLC layout; line weights, colour scheme, reset view and zoom extents",
-          "SPS-Aufbau; Linienstärken, Farbschema, Ansicht zurücksetzen und Zoom Grenzen"))
+         ("PLC and view settings", "SPS und Ansicht"))
 def l11(w):
     t = w.t
     a = t.app
@@ -1531,8 +1524,7 @@ def l11(w):
 
 # ================================================================== 13
 @lektion(13, ("digital I/O and shapes", "Digitale E/A und Formen"),
-         ("digital I/O; line, polyline, ellipse, arc, undo and redo",
-          "Digitale E/A; Linie, Polylinie, Ellipse, Bogen, Rückgängig und Wiederholen"))
+         ("digital I/O, shapes", "Digitale E/A, Formen"))
 def l12(w):
     t = w.t
     from relaycad.model.core import Bogen, Ellipse, Linie, Polylinie
@@ -1638,7 +1630,7 @@ def l12(w):
 
 # ================================================================== 13
 @lektion(14, ("analog I/O and the view", "Analoge E/A und die Ansicht"),
-         ("analog I/O and moving around the drawing", "Analoge E/A und sich in der Zeichnung bewegen"))
+         ("analog I/O, navigation", "Analoge E/A, Navigation"))
 def l13(w):
     import math
     t = w.t
@@ -1773,8 +1765,7 @@ def l13(w):
 
 # ================================================================== 14
 @lektion(15, ("E-stop, select and undo", "Not-Aus, Markieren und Rückgängig"),
-         ("E-stop and the Edit basics: select all, delete, undo, redo",
-          "Not-Aus und die Bearbeiten-Grundlagen: alles markieren, löschen, rückgängig, wiederholen"))
+         ("E-stop, edit basics", "Not-Aus, Bearbeiten"))
 def l14(w):
     t = w.t
     z = {"voll": 0}
@@ -1875,7 +1866,7 @@ def l14(w):
 
 # ================================================================== 15
 @lektion(16, ("terminals and lists", "Klemmen und Listen"),
-         ("terminal strips, numbering and lists", "Klemmenleisten, Nummerierung und Listen"))
+         ("terminals and lists", "Klemmen und Listen"))
 def l15(w):
     import re
     t = w.t
@@ -2020,7 +2011,7 @@ def l15(w):
 
 # ================================================================== 16
 @lektion(17, ("panel layout", "Schrankaufbau"),
-         ("panel layout: sheet size, unit and dimensions", "Schrankaufbau: Blattgröße, Einheit und Bemaßung"))
+         ("panel layout", "Schrankaufbau"))
 def l16(w):
     t = w.t
     a = t.app
@@ -2187,7 +2178,7 @@ def l16(w):
 
 
 # ================================================================== 17
-@lektion(18, ("3D cabinet", "3D-Schaltschrank"), ("the control cabinet in 3D", "Der Schaltschrank in 3D"))
+@lektion(18, ("3D cabinet", "3D-Schaltschrank"), ("cabinet in 3D", "Schaltschrank in 3D"))
 def l17(w):
     from relaycad.model.core import Gruppe3D, Koerper3D, Skizze3D
     t = w.t
@@ -2389,7 +2380,7 @@ def l17(w):
 
 # ================================================================== 18
 @lektion(19, ("ducts and layout sheet", "Kanäle und Layoutblatt"),
-         ("cable ducts and a scaled layout sheet", "Kabelkanäle und maßstäbliches Layoutblatt"))
+         ("cable ducts, layout", "Kabelkanäle, Layout"))
 def l18(w):
     from relaycad.model.core import Kabelkanal, Viewport
     t = w.t
@@ -2545,7 +2536,7 @@ def _aktives_blatt_bericht(t):
 
 
 @lektion(20, ("parts and bill of materials", "Bauteile und Stückliste"),
-         ("specify parts and create the bill of materials", "Bauteile festlegen und Stückliste erzeugen"))
+         ("parts list", "Stückliste"))
 def l19(w):
     t = w.t
     a = t.app

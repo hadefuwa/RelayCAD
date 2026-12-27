@@ -1,5 +1,8 @@
 # Änderungen
 
+## Unveröffentlicht
+- Geändert: kürzere Tutorial-Namen im Hilfe-Menü.
+
 ## 1.8.4 (RelayCAD)
 - Geändert: Tutorial 11 lehrt Blockvarianten statt Blätter zu duplizieren, umzubenennen und zu löschen.
 - Behoben: Ein Block mit Varianten, aber ohne Attribute öffnet sich beim Doppelklick, auch eine vor der Variante gesetzte Kopie.

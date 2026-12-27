@@ -212,7 +212,7 @@ def _schritt_doku(w, titel, text, berichte=(), einpolig=None):
 
 # ================================================================== 21
 @lektion(22, ("drawing and editing tools", "Zeichen- und Bearbeitungswerkzeuge"),
-         ("drawing and editing tools", "Zeichen- und Bearbeitungswerkzeuge"))
+         ("drawing tools", "Zeichenwerkzeuge"))
 def l21(w):
     t = w.t
     a = t.app
@@ -423,8 +423,7 @@ def l21(w):
 
 
 # ================================================================== 22
-@lektion(23, ("layers and blocks", "Ebenen und Blöcke"), ("layers, blocks and attributes",
-                                                          "Ebenen, Blöcke und Attribute"))
+@lektion(23, ("layers and blocks", "Ebenen und Blöcke"), ("layers and blocks", "Ebenen und Blöcke"))
 def l22(w):
     t = w.t
     a = t.app
@@ -620,8 +619,7 @@ def l22(w):
 
 
 # ================================================================== 23
-@lektion(24, ("your own symbol", "Dein eigenes Symbol"), ("your own device symbol",
-                                                           "Dein eigenes Gerätesymbol"))
+@lektion(24, ("your own symbol", "Dein eigenes Symbol"), ("device symbols", "Gerätesymbole"))
 def l23(w):
     t = w.t
     a = t.app
@@ -743,8 +741,7 @@ def l23(w):
 
 
 # ================================================================== 24
-@lektion(25, ("single-pole drawings", "Einpolige Darstellung"), ("single-pole drawings and poles",
-                                                                  "Einpolige Darstellung und Polzahl"))
+@lektion(25, ("single-pole drawings", "Einpolige Darstellung"), ("single-pole drawings", "Einpolige Pläne"))
 def l24(w):
     t = w.t
     w.intro(("Lesson 25: single-pole drawings", "Lektion 25: einpolige Darstellung"),
@@ -849,8 +846,7 @@ def l24(w):
 
 # ================================================================== 25
 @lektion(26, ("function texts, free wires and PE", "Funktionstexte, freie Leitungen und PE"),
-         ("function texts, terminals, free wires and PE",
-          "Funktionstexte, Klemmen, freie Leitungen und PE"))
+         ("function texts, PE", "Funktionstexte, PE"))
 def l25(w):
     t = w.t
     a = t.app
@@ -1030,8 +1026,7 @@ def l25(w):
 
 
 # ================================================================== 26
-@lektion(27, ("import and export", "Import und Export"), ("files, import, export and backups",
-                                                          "Dateien, Import, Export und Sicherungen"))
+@lektion(27, ("import and export", "Import und Export"), ("import and export", "Import und Export"))
 def l26(w):
     t = w.t
     a = t.app
@@ -1254,8 +1249,7 @@ def l26(w):
 
 
 # ================================================================== 27
-@lektion(28, ("title block templates", "Schriftkopf-Vorlagen"), ("title blocks, templates and backgrounds",
-                                                                   "Schriftköpfe, Vorlagen und Hintergründe"))
+@lektion(28, ("title block templates", "Schriftkopf-Vorlagen"), ("title blocks", "Schriftköpfe"))
 def l27(w):
     t = w.t
     a = t.app
@@ -1455,8 +1449,7 @@ def l27(w):
 
 # ================================================================== 28
 @lektion(29, ("installation and floor plan", "Installation und Grundriss"),
-         ("the Building tools: walls, rooms, storeys and installation",
-          "Die Bauwerkzeuge: Wände, Räume, Etagen und Installation"))
+         ("building tools", "Bauwerkzeuge"))
 def l28(w):
     t = w.t
     a = t.app
@@ -1660,8 +1653,7 @@ def l28(w):
 
 
 # ================================================================== 29
-@lektion(30, ("AI assistants (MCP)", "KI-Assistenten (MCP)"), ("AI drawing assistants (MCP bridge)",
-                                                                "KI-Zeichenassistenten (MCP-Brücke)"))
+@lektion(30, ("AI assistants (MCP)", "KI-Assistenten (MCP)"), ("AI assistants", "KI-Assistenten"))
 def l29(w):
     t = w.t
     a = t.app

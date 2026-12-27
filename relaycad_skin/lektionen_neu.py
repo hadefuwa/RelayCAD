@@ -93,7 +93,7 @@ def _n3_suche(t):
 
 
 # ================================================================== 30
-@lektion(31, ("the new symbols", "Die neuen Symbole"), ("the new symbols", "Die neuen Symbole"))
+@lektion(31, ("the new symbols", "Die neuen Symbole"), ("new symbols", "Neue Symbole"))
 def l30(w):
     t = w.t
     a = t.app
@@ -182,7 +182,7 @@ def _n3_treffer(t):
 
 # ================================================================== 31
 @lektion(32, ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"),
-         ("macros: save and reuse a circuit", "Makros: einen Stromkreis speichern und wiederverwenden"))
+         ("macros", "Makros"))
 def l31(w):
     import os
     import time
@@ -321,7 +321,7 @@ def l31(w):
 
 
 # ================================================================== 32
-@lektion(33, ("the rule check", "Die Regelprüfung"), ("the rule check", "Die Regelprüfung"))
+@lektion(33, ("the rule check", "Die Regelprüfung"), ("rule check", "Regelprüfung"))
 def l32(w):
     from relaycad.electrical import potentiale as POT
     from relaycad_skin.lektionen import anordnen
@@ -537,7 +537,7 @@ def l32(w):
 FLUID = "16 Fluid power"
 
 
-@lektion(34, ("a pneumatic circuit", "Ein Druckluft-Stromkreis"), ("a pneumatic circuit", "Ein Druckluft-Stromkreis"))
+@lektion(34, ("a pneumatic circuit", "Ein Druckluft-Stromkreis"), ("pneumatics", "Pneumatik"))
 def l33(w):
     from relaycad_skin import drahtnummern
     from relaycad_skin.lektionen import netz_ok
@@ -673,7 +673,7 @@ def _n3_stifte(t):
 
 
 @lektion(35, ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"),
-         ("your own symbol with the wizard", "Ein eigenes Symbol mit dem Assistenten"))
+         ("symbol wizard", "Symbol-Assistent"))
 def l34(w):
     import re
     from relaycad.common.i18n import tr
@@ -968,7 +968,7 @@ def _io_module(t):
 
 
 @lektion(36, ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"),
-         ("an I/O list becomes a PLC drawing", "Aus einer E/A-Liste wird ein SPS-Plan"))
+         ("I/O list to PLC", "E/A-Liste zu SPS"))
 def l36(w):
     t = w.t
     w.intro(("Lesson 36: an I/O list becomes a PLC drawing", "Lektion 36: aus einer E/A-Liste wird ein SPS-Plan"),
@@ -1076,7 +1076,7 @@ EINPOLIG = "12 Single-pole"
 
 
 @lektion(37, ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"),
-         ("from single-line to multi-line", "Vom einpoligen zum mehrpoligen Plan"))
+         ("single to multi-line", "Ein- zu mehrpolig"))
 def l37(w):
     t = w.t
     z = {"tab": None}
@@ -1171,7 +1171,7 @@ _VP_TEXT = "ind;typ;funktion;symbol\n" + "".join("%s;%s;%s;%s\n" % r for r in _V
 
 
 @lektion(38, ("plan first, then draw", "Erst planen, dann zeichnen"),
-         ("plan first, then draw", "Erst planen, dann zeichnen"))
+         ("plan, then draw", "Planen, dann zeichnen"))
 def l38(w):
     t = w.t
     w.intro(("Lesson 38: plan first, then draw", "Lektion 38: erst planen, dann zeichnen"),
@@ -1280,7 +1280,7 @@ def l38(w):
 
 # ------------------------------------------------------------------ 39: systems and configurations
 @lektion(39, ("systems and configurations", "Systeme und Konfigurationen"),
-         ("systems and configurations", "Systeme und Konfigurationen"))
+         ("configurations", "Konfigurationen"))
 def l39(w):
     t = w.t
     z = {}
@@ -1394,7 +1394,7 @@ def l39(w):
 
 # ------------------------------------------------------------------ 40: ratings, snapshots, revisions
 @lektion(40, ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"),
-         ("ratings, snapshots and revisions", "Kenndaten, Schnappschüsse und Revisionen"))
+         ("ratings, revisions", "Kenndaten, Revisionen"))
 def l40(w):
     t = w.t
     z = {}
@@ -1520,7 +1520,7 @@ def _kabel_ergebnis(strom, laenge, gruppe):
 
 
 @lektion(41, ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"),
-         ("cable sizing and heat load", "Kabelquerschnitt und Wärmelast"))
+         ("cable sizing, heat", "Querschnitt, Wärme"))
 def l41(w):
     t = w.t
     w.intro(("Lesson 41: cable sizing and heat load", "Lektion 41: Kabelquerschnitt und Wärmelast"),
@@ -1911,7 +1911,7 @@ def _hz_uebung(w, titel, text, erzeuge, vorhanden, bereich):
 
 # ================================================================== 43
 @lektion(43, ("the panel builds itself", "Der Schaltschrank baut sich selbst"),
-         ("the panel builds itself", "Der Schaltschrank baut sich selbst"))
+         ("automatic panel", "Automatischer Schrank"))
 def l43(w):
     t = w.t
     a = t.app
@@ -2042,7 +2042,7 @@ def l43(w):
 
 # ================================================================== 44
 @lektion(44, ("one project in two languages", "Ein Projekt in zwei Sprachen"),
-         ("one project in two languages", "Ein Projekt in zwei Sprachen"))
+         ("two languages", "Zwei Sprachen"))
 def l44(w):
     t = w.t
     w.intro(("Lesson 44: one project in two languages", "Lektion 44: ein Projekt in zwei Sprachen"),
@@ -2170,7 +2170,7 @@ def _hz_benutzer():
 
 
 @lektion(45, ("catalogues, exchange and teamwork", "Kataloge, Austausch und Teamarbeit"),
-         ("catalogues, exchange and teamwork", "Kataloge, Austausch und Teamarbeit"))
+         ("catalogues, teamwork", "Kataloge, Teamarbeit"))
 def l45(w):
     t = w.t
     a = t.app
@@ -2405,7 +2405,7 @@ print("drawn")
 
 
 @lektion(46, ("scripting: a batch job", "Skripte: ein Stapelauftrag"),
-         ("scripting: a batch job", "Skripte: ein Stapelauftrag"))
+         ("scripting", "Skripte"))
 def l46(w):
     t = w.t
     a = t.app
@@ -2536,7 +2536,7 @@ def l46(w):
 
 # ================================================================== 47
 @lektion(47, ("tidy a drawing quickly", "Eine Zeichnung schnell aufräumen"),
-         ("tidy a drawing quickly", "Eine Zeichnung schnell aufräumen"))
+         ("tidy a drawing", "Zeichnung aufräumen"))
 def l47(w):
     t = w.t
     a = t.app
@@ -2740,7 +2740,7 @@ def l47(w):
 
 # ================================================================== 48
 @lektion(48, ("take control of labels and numbers", "Beschriftungen und Nummern in die Hand nehmen"),
-         ("take control of labels and numbers", "Beschriftungen und Nummern in die Hand nehmen"))
+         ("labels and numbers", "Texte und Nummern"))
 def l48(w):
     t = w.t
     a = t.app
@@ -2867,7 +2867,7 @@ def l48(w):
 
 # ================================================================== 49
 @lektion(49, ("edit like a draftsperson", "Bearbeiten wie ein Zeichner"),
-         ("edit like a draftsperson", "Bearbeiten wie ein Zeichner"))
+         ("precise editing", "Genaues Bearbeiten"))
 def l49(w):
     t = w.t
     a = t.app
