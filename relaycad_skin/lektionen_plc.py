@@ -1273,21 +1273,43 @@ def l10(w):
           knoepfe=[(_x("Lesson 7: forward/reverse", "Lektion 7: Rechts/Links"), lambda: t.lektion_starten(7)),
                    (_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.add(titel=_x("Copy the feeder with a base point", "Den Abgang mit Basispunkt kopieren"),
-          text=_x("Click the sheet \"Forward/reverse\" in the sheet list. Drag a window from left to right "
-                  "around the breaker, the contactor K4 and the motor, and press Ctrl+Shift+C (copy with "
-                  "base point). Then click the point that will hang on the mouse when you paste: take the "
-                  "breaker's top pin. Plain Ctrl+C copies too, but without that choice.",
-                  "Klicke in der Blattliste auf das Blatt \"Rechts/Links\". Ziehe ein Fenster von links "
-                  "nach rechts um Schalter, Schütz K4 und Motor und drücke Strg+Umschalt+C (Kopieren mit "
-                  "Basispunkt). Klicke dann den Punkt, an dem die Kopie beim Einfügen an der Maus hängt: "
-                  "nimm den oberen Anschluss des Schalters. Strg+C kopiert auch, aber ohne diese Wahl."),
+          text=_x("The base point is the handle of a copy: the spot of the drawing that sticks to your mouse "
+                  "pointer when you paste. Click the sheet \"Forward/reverse\", drag a window from left to "
+                  "right around the breaker, the contactor K4 and the motor, press Ctrl+Shift+C, then click "
+                  "the breaker's top pin as base point. Nothing changes on screen: the copy waits on the "
+                  "clipboard.",
+                  "Der Basispunkt ist der Griff einer Kopie: die Stelle der Zeichnung, die beim Einfügen am "
+                  "Mauszeiger hängt. Klicke das Blatt \"Rechts/Links\" an, ziehe ein Fenster von links nach "
+                  "rechts um Schalter, Schütz K4 und Motor, drücke Strg+Umschalt+C und klicke dann den oberen "
+                  "Anschluss des Schalters als Basispunkt. Auf dem Bildschirm ändert sich nichts: Die Kopie "
+                  "wartet in der Zwischenablage."),
           ziel=lambda: t._rect_baum(),
           nur_wenn=hat_wendestarter,
           vorher=lambda: z.update(c0=getattr(a, "_clipboard", None)),
           fertig=lambda: (getattr(a, "_clipboard", None) is not z["c0"]
                           and len(getattr(a, "_clipboard", None) or []) >= 3),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.blatt("Motor protection", "Motorschutz")
+    def auf_meinem_blatt():
+        """This lesson's sheet (by name) or any empty drawing sheet is open."""
+        p = projekt(t)
+        if p is None or not (0 <= p.aktiv < len(p.blaetter)):
+            return False
+        blatt = p.blaetter[p.aktiv]
+        if getattr(blatt, "bericht", False):
+            return False
+        return blatt.name.strip().lower() in ("motor protection", "motorschutz") or not t._liste()
+
+    w.add(titel=_x("Copied. Now go back to your sheet", "Kopiert. Jetzt zurück zu deinem Blatt"),
+          text=_x("The feeder is on the clipboard, you paste it in the next step. Click the sheet "
+                  "\"Motor protection\" in the sheet list. No such sheet yet? Press the + button under "
+                  "the list to add an empty one.",
+                  "Der Abgang liegt in der Zwischenablage, du fügst ihn im nächsten Schritt ein. Klicke in "
+                  "der Blattliste das Blatt \"Motorschutz\" an. Noch keins da? Lege mit dem Knopf + unter "
+                  "der Liste ein leeres an."),
+          ziel=lambda: t._rect_baum(),
+          nur_wenn=lambda: hat_wendestarter() and not auf_meinem_blatt(),
+          fertig=auf_meinem_blatt,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.add(titel=_x("Paste it here", "Hier einfügen"),
           text=_x("Click the sheet you made for this lesson, press Ctrl+V and drop the feeder in the left "
                   "part of the sheet. The breaker and the motor get new names by themselves, so no two "

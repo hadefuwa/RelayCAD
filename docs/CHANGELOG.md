@@ -1,6 +1,8 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Behoben: Tutorial 11 erklärt den Basispunkt und führt nach dem Kopieren zu deinem Blatt zurück, statt ein neues zu verlangen.
+- Behoben: Ein mit Zurück erreichter Tutorial-Schritt bietet Weiter an.
 - Geändert: kürzere Tutorial-Namen im Hilfe-Menü.
 
 ## 1.8.4 (RelayCAD)

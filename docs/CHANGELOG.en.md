@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+- Fixed: tutorial 11 explains the base point and sends you back to your sheet after copying, instead of asking for a new one.
+- Fixed: a tutorial step reached with Back offers Next.
 - Changed: shorter tutorial names in the Help menu.
 
 ## 1.8.4 (RelayCAD)

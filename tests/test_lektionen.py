@@ -113,6 +113,19 @@ for lang in ("en", "de", "es", "fr"):
 for nr, namen in P.MENUE.items():
     check(all(len(n) <= 40 for n in namen), "Menuename Lektion %d zu lang" % nr)
 
+# lesson 11: after copying, the card sends the user back to the lesson's sheet (no second "add a sheet")
+I.SPRACHE["aktuell"] = "en"
+t = fake_tutorial(11)
+blaetter = [types.SimpleNamespace(name="Forward/reverse", bericht=False),
+            types.SimpleNamespace(name="Motor protection", bericht=False)]
+t.app.projekt = types.SimpleNamespace(blaetter=blaetter, aktiv=0)
+t._liste = lambda: [object()]                       # both sheets have content
+zurueck = [st for st in L.schritte_fuer(t, 11) if st["titel"].startswith("Copied.")]
+check(len(zurueck) == 1, "Lektion 11: Schritt zurueck zum Blatt")
+check(zurueck[0]["nur_wenn"]() and not zurueck[0]["fertig"](), "Lektion 11: wartet auf dem falschen Blatt")
+t.app.projekt.aktiv = 1
+check(zurueck[0]["fertig"](), "Lektion 11: das vorhandene Blatt zaehlt")
+
 # the German lessons really are German
 I.SPRACHE["aktuell"] = "de"
 t = fake_tutorial(5)

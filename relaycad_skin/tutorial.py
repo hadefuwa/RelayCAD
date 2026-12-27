@@ -665,6 +665,8 @@ class Tutorial:
         reihe = tk.Frame(innen, bg=GELB)
         reihe.pack(fill="x", padx=14, pady=(10, 12))
         for label, aktion in (st.get("knoepfe") or []):
+            if aktion == "weiter" and self._nr in self._manuell:
+                label = _t("Next", "Weiter")          # reached with Back: nothing to skip
             tk.Button(reihe, text=label, bg=TINTE, fg=GELB, activebackground=TINTE_HELL,
                       activeforeground=GELB, bd=0, padx=14, pady=5, font=self._fb,
                       command=lambda a=aktion: self._aktion(a)).pack(side="left", padx=(0, 8))
