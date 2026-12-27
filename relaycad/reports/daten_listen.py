@@ -146,6 +146,25 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=
     return zeilen
 
 
+def checkliste(netz, blaetter, nummer, einbauorte=None, namen=None):
+    """The workshop's tick list: first every device and terminal strip to mount, then every connection to
+    wire; the columns `erledigt` and `geprueft` stay empty for the pen. namen: {"montieren", "verdrahten"}.
+    Rows: pos, arbeit, teil, von, nach, kabel, einbauort, erledigt, geprueft."""
+    namen = namen or {"montieren": "mount", "verdrahten": "wire"}
+    leer = {"teil": "", "von": "", "nach": "", "kabel": "", "einbauort": "", "erledigt": "", "geprueft": ""}
+    zeilen = []
+    for z in D.geraeteliste(blaetter, nummer, netz, True, einbauorte):
+        if z.get("ind"):
+            teil = " ".join(t for t in (z["ind"], z.get("typ", "")) if t)
+            zeilen.append(dict(leer, arbeit=namen["montieren"], teil=teil, einbauort=z.get("einbauort", "")))
+    for z in verbindungsliste(netz, blaetter, nummer, einbauorte):
+        zeilen.append(dict(leer, arbeit=namen["verdrahten"], von=z.get("von", ""), nach=z.get("nach", ""),
+                           kabel=z.get("kabel", ""), einbauort=z.get("einbauort", "")))
+    for i, z in enumerate(zeilen, 1):
+        z["pos"] = str(i)
+    return zeilen
+
+
 def _zubehoer_zeilen(netz, namen):
     """Parts list rows of the terminal strip accessories; namen: {"halter" / "platte" / "trenn": article}."""
     leisten = {}

@@ -2005,6 +2005,10 @@ def l15(w):
           fertig=nummeriert,
           knoepfe=skip)
     w.bericht(["klemmen", "verbindungen", "etiketten"], ("Create the lists", "Die Listen erzeugen"))
+    w.bericht(["klemmen", "verbindungen", "etiketten", "checkliste"],
+              ("A tick list for the workshop", "Eine Checkliste für die Werkstatt"),
+              ("print it: every part to mount and every wire, with columns to tick off",
+               "zum Ausdrucken: jedes Bauteil und jede Ader, mit Spalten zum Abhaken"))
     def etiketten_da():
         return bool(getattr(a, "_etiketten_ziel", None))
 

@@ -3119,7 +3119,7 @@ class DokumentationDialog(tk.Toplevel):
     STANDARD = ("deckblatt", "inhalt", "geraete", "klemmen", "kabel")
     TYPEN = STANDARD + ("verbindungen", "stueckliste", "querverweise",
                         "potenziale", "stecker", "etiketten", "revisionen", "sps",
-                        "klemmenbild", "kabelbild", "steckerbild")
+                        "checkliste", "klemmenbild", "kabelbild", "steckerbild")
 
     def __init__(self, parent, vorlagen, einst, vorlage_vorgabe=None):
         super().__init__(parent)

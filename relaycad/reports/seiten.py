@@ -45,10 +45,10 @@ def skala_fuer(fmt):
     return ZEICHNUNGSFORMATE[fmt][0] / ZEICHNUNGSFORMATE[FORMAT][0]
 STANDARD_TYPEN = ("deckblatt", "inhalt", "geraete", "klemmen", "kabel")
 TYPEN = STANDARD_TYPEN + ("verbindungen", "stueckliste", "querverweise",
-                          "potenziale", "stecker", "etiketten", "revisionen", "sps") + BI.TYPEN
+                          "potenziale", "stecker", "etiketten", "revisionen", "sps", "checkliste") + BI.TYPEN
 LISTEN = ("geraete", "klemmen", "kabel", "verbindungen", "stueckliste",
-          "querverweise", "potenziale", "stecker", "etiketten", "revisionen", "sps") + BI.TYPEN
-NETZ_LISTEN = {"sps", "klemmen", "kabel", "verbindungen", "stueckliste", "querverweise",
+          "querverweise", "potenziale", "stecker", "etiketten", "revisionen", "sps", "checkliste") + BI.TYPEN
+NETZ_LISTEN = {"checkliste", "sps", "klemmen", "kabel", "verbindungen", "stueckliste", "querverweise",
                "potenziale", "stecker", "etiketten"} | set(BI.TYPEN)
 
 TITEL_TAGS = TB.DATA_TAGS          # (kept for compatibility)
@@ -158,6 +158,11 @@ _STANDARD = {
             ("kommentar", "rep.col.kommentar", 40, "l"),
             ("anschluss", "rep.col.anschluesse", 40, "l"),
             ("ort", "rep.col.ort", 16, "l")],
+    "checkliste": [("pos", "rep.col.pos", 7, "r"), ("arbeit", "rep.col.arbeit", 16, "l"),
+                   ("teil", "rep.col.teil", 40, "l"), ("von", "rep.col.vl_von", 45, "l"),
+                   ("nach", "rep.col.vl_nach", 45, "l"), ("kabel", "rep.col.kabelader", 20, "l"),
+                   ("einbauort", "rep.col.einbauort", 22, "l"), ("erledigt", "rep.col.erledigt", 14, "c"),
+                   ("geprueft", "rep.col.geprueft", 14, "c")],
     "revisionen": [("stand", "rep.col.stand", 12, "l"),
                    ("aenderung", "rep.col.aenderung", 100, "l"),
                    ("name", "rep.col.name", 30, "l"),
@@ -327,6 +332,9 @@ def listen_zeilen(typ, blaetter, nummer, netz=None, klemmen_in_geraeteliste=True
                                  {"geraet": tr("rep.art.geraet"),
                                   "klemme": tr("rep.art.klemme"),
                                   "kabel": tr("rep.art.kabel")})
+    if typ == "checkliste":
+        return DL.checkliste(netz, blaetter, nummer, einbauorte,
+                             {a: tr("rep.arbeit." + a) for a in ("montieren", "verdrahten")})
     if typ == "revisionen":
         return DL.revisionsuebersicht(projektdaten)
     if typ == "sps":
