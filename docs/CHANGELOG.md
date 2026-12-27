@@ -1,6 +1,6 @@
 # Änderungen
 
-## 1.8.6 (in Arbeit, noch nicht veröffentlicht)
+## 1.8.6 (RelayCAD)
 - Geändert: das Menü Projekt ist in Untermenüs gegliedert (Blätter, Geräte und Klemmen, Schaltschrank, Berechnungen, Export und Vergleich, Projekteinstellungen).
 
 ## 1.8.5 (RelayCAD)

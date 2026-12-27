@@ -1,6 +1,6 @@
 # Changes
 
-## 1.8.6 (in progress, not released)
+## 1.8.6 (RelayCAD)
 - Changed: the Project menu is grouped into sub menus (Sheets, Devices and terminals, Control cabinet, Calculations, Export and compare, Project settings).
 
 ## 1.8.5 (RelayCAD)
