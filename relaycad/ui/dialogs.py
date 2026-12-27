@@ -373,6 +373,52 @@ class ImportZielDialog(tk.Toplevel):
         self.destroy()
 
 
+class ExportBereicheDialog(tk.Toplevel):
+    """Which areas go into a DXF / DWG export: the model area and / or layouts.
+    `layouts` = [(name, number of objects)]; result = (model: bool, [layout indices]) or None."""
+
+    def __init__(self, parent, art, modell_n, layouts):
+        super().__init__(parent)
+        self.result = None
+        self.title(tr("dlg.export.titel", art=art))
+        self.transient(parent)
+        _modal(self)
+        self.configure(bg=FARBEN["bg_mittel"])
+        f = ttk.Frame(self, padding=14)
+        f.pack(fill=tk.BOTH, expand=True)
+        ttk.Label(f, text=tr("dlg.export.frage")).pack(anchor=tk.W, pady=(0, 8))
+        self.modell_var = tk.BooleanVar(value=modell_n > 0)
+        ttk.Checkbutton(f, text=tr("dlg.export.modell", n=modell_n),
+                        variable=self.modell_var).pack(anchor=tk.W)
+        self.lay_vars = []
+        if layouts:
+            ttk.Label(f, text=tr("dlg.export.layouts")).pack(anchor=tk.W, pady=(8, 0))
+            for name, n in layouts:
+                v = tk.BooleanVar(value=n > 0)
+                self.lay_vars.append(v)
+                ttk.Checkbutton(f, text=tr("dlg.export.layout_zeile", name=name, n=n),
+                                variable=v).pack(anchor=tk.W, padx=(16, 0))
+        ttk.Label(f, text=tr("dlg.export.hinweis_dwg" if art == "DWG" else "dlg.export.hinweis_dxf"),
+                  style="Hint.TLabel", wraplength=420, justify=tk.LEFT).pack(anchor=tk.W, pady=(10, 4))
+        bf = ttk.Frame(f)
+        bf.pack(pady=(8, 0))
+        ok = ttk.Button(bf, text=tr("dlg.ok"), command=self._ok)
+        ok.pack(side=tk.LEFT, padx=4)
+        ttk.Button(bf, text=tr("dlg.abbrechen"), command=self.destroy).pack(side=tk.LEFT, padx=4)
+        ok.focus_set()
+        self.bind("<Return>", lambda e: self._ok())
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.wait_window(self)
+
+    def _ok(self):
+        idx = [i for i, v in enumerate(self.lay_vars) if v.get()]
+        if not self.modell_var.get() and not idx:
+            messagebox.showwarning(self.title(), tr("dlg.export.nichts"), parent=self)
+            return
+        self.result = (bool(self.modell_var.get()), idx)
+        self.destroy()
+
+
 class MasstextDialog(tk.Toplevel):
     """Free dimension text. result = text ("" = show the measured value again) or None."""
 
@@ -441,7 +487,7 @@ class WandDialog(tk.Toplevel):
     SCHR = ("", "schraeg", "kreuz", "voll")
 
     def __init__(self, parent, dicke=240.0, ausrichtung="mitte", laenge=None,
-                 schraffur="", schraffur_abstand=180.0, hoehe=2500.0, etage=0):
+                 schraffur="", schraffur_abstand=180.0, hoehe=2500.0, etage=0, dach_kappen=True):
         super().__init__(parent)
         self.result = None
         self.title(tr("dlg.wand.titel" if laenge is not None else "dlg.wand.titel_vorgabe"))
@@ -475,14 +521,17 @@ class WandDialog(tk.Toplevel):
         ttk.Label(f, text=tr("dlg.etage")).grid(row=5, column=0, sticky=tk.W, pady=4)
         self.etage_var = tk.StringVar(value=str(int(etage)))
         ttk.Entry(f, textvariable=self.etage_var, width=10).grid(row=5, column=1, sticky=tk.W, padx=8)
+        self.dach_var = tk.BooleanVar(value=bool(dach_kappen))
+        ttk.Checkbutton(f, text=tr("dlg.wand.dach_kappen"), variable=self.dach_var).grid(
+            row=6, column=0, columnspan=2, sticky=tk.W, pady=2)
         if laenge is not None:
             ttk.Label(f, text=tr("dlg.wand.laenge", wert=f"{laenge:.0f}"),
-                      style="Hint.TLabel").grid(row=6, column=0, columnspan=2, sticky=tk.W, pady=2)
+                      style="Hint.TLabel").grid(row=7, column=0, columnspan=2, sticky=tk.W, pady=2)
         ttk.Label(f, text=tr("dlg.wand.hinweis") + " " + tr("dlg.etage.hinweis"), style="Hint.TLabel",
-                  wraplength=400, justify=tk.LEFT).grid(row=7, column=0, columnspan=2, sticky=tk.W,
+                  wraplength=400, justify=tk.LEFT).grid(row=8, column=0, columnspan=2, sticky=tk.W,
                                                         pady=(8, 2))
         bf = ttk.Frame(f)
-        bf.grid(row=8, column=0, columnspan=2, pady=(10, 0))
+        bf.grid(row=9, column=0, columnspan=2, pady=(10, 0))
         ttk.Button(bf, text=tr("dlg.ok"), command=self._ok).pack(side=tk.LEFT, padx=4)
         ttk.Button(bf, text=tr("dlg.abbrechen"), command=self.destroy).pack(side=tk.LEFT, padx=4)
         self.bind("<Return>", lambda ev: self._ok())
@@ -502,7 +551,8 @@ class WandDialog(tk.Toplevel):
         sw = self.schr_var.get()
         schr = next((a for a in self.SCHR if tr("dlg.wand.schr." + (a or "keine")) == sw), "")
         self.result = {"dicke": dicke, "ausrichtung": ausr, "schraffur": schr,
-                       "schraffur_abstand": abst, "hoehe": hoehe, "etage": etage}
+                       "schraffur_abstand": abst, "hoehe": hoehe, "etage": etage,
+                       "dach_kappen": bool(self.dach_var.get())}
         self.destroy()
 
 
@@ -664,7 +714,8 @@ class OeffnungDialog(tk.Toplevel):
         self._modell_alt = m
         self.anteil_e.configure(state="normal" if m == "doppel_ungleich" else "disabled")
         self.spiegeln_cb.configure(
-            text=tr("dlg.wand.spiegeln_gross" if m == "doppel_ungleich" else "dlg.wand.spiegeln"),
+            text=tr("dlg.wand.spiegeln_gross" if m == "doppel_ungleich"
+                    else "dlg.wand.spiegeln_schiebe" if m == "schiebe" else "dlg.wand.spiegeln"),
             state="disabled" if m in ("doppel", "rolltor") else "normal")
         self.umkehren_cb.configure(state="disabled" if m == "rolltor" else "normal")
 
@@ -908,7 +959,7 @@ class PropertiesDialog(tk.Toplevel):
         elif isinstance(element, Polylinie):
             ttk.Label(f, text="Punkte:").grid(row=row, column=0, sticky=tk.NW, pady=3)
             self.punkte_text = tk.Text(f, width=25, height=8,
-                                       bg=FARBEN["bg_hell"], fg=FARBEN["cyan"])
+                                       bg=FARBEN["bg_hell"], fg=FARBEN["cyan"], **_textfeld_stil())
             self.punkte_text.grid(row=row, column=1, sticky=tk.W, pady=3)
             for (x, y) in element.punkte:
                 self.punkte_text.insert(tk.END, f"{x},{y}\n")
@@ -917,7 +968,7 @@ class PropertiesDialog(tk.Toplevel):
             ttk.Label(f, text=tr("dlg.text.inhalt")).grid(row=row, column=0,
                                                           sticky=tk.NW, pady=3)
             self.inhalt_text = tk.Text(f, width=25, height=3,
-                                       bg=FARBEN["bg_hell"], fg=FARBEN["cyan"])
+                                       bg=FARBEN["bg_hell"], fg=FARBEN["cyan"], **_textfeld_stil())
             self.inhalt_text.grid(row=row, column=1, sticky=tk.W, pady=3)
             self.inhalt_text.insert("1.0", element.inhalt)
             row += 1
@@ -1247,6 +1298,17 @@ class ViewportDialog(tk.Toplevel):
         ttk.Combobox(f, textvariable=self.ms_var, values=MASSSTAEBE,
                      width=12).grid(row=row, column=1, sticky=tk.W, pady=3)
         row += 1
+        ttk.Label(f, text=tr("vp.leiste.etage")).grid(row=row, column=0, sticky=tk.W, pady=3)
+        self._etage_alle = tr("vp.leiste.etage_alle")
+        etagen = sorted({e.etage for e in self.app.elemente if hasattr(e, "etage")
+                         and e.__class__.__name__ in ("Wand", "Oeffnung", "Decke", "Treppe")})
+        if getattr(vp, "etage", None) is not None and vp.etage not in etagen:
+            etagen = sorted(etagen + [vp.etage])
+        self.etage_var = tk.StringVar(value=self._etage_alle if getattr(vp, "etage", None) is None
+                                      else str(vp.etage))
+        ttk.Combobox(f, textvariable=self.etage_var, values=[self._etage_alle] + [str(e) for e in etagen],
+                     width=12, state="readonly").grid(row=row, column=1, sticky=tk.W, pady=3)
+        row += 1
         self.gesperrt_var = tk.BooleanVar(value=vp.gesperrt)
         ttk.Checkbutton(f, text=tr("dlg.viewport.sperren"),
                         variable=self.gesperrt_var).grid(row=row, column=1,
@@ -1301,6 +1363,10 @@ class ViewportDialog(tk.Toplevel):
             if ms and ms != self._ms_start:
                 vp.zoom = parse_massstab(ms)
             vp.gesperrt = bool(self.gesperrt_var.get())
+            try:
+                vp.etage = int(self.etage_var.get())
+            except ValueError:
+                vp.etage = None
             self.result = True
             self.destroy()
         except Exception as e:
@@ -1505,15 +1571,27 @@ class LayerEditDialog(tk.Toplevel):
         self.destroy()
 
 
+def _textfeld_stil():
+    """Look of a multi-line input field like the one-line fields: frame (in the focus colour when
+    focused), visible text cursor and selection colours."""
+    return dict(insertbackground=FARBEN["text"], insertwidth=2, relief="flat", bd=0,
+                highlightthickness=1, highlightbackground=FARBEN["rand"],
+                highlightcolor=FARBEN["cyan"], selectbackground=FARBEN["select_bg"],
+                selectforeground=FARBEN["select_fg"], padx=3, pady=2)
+
+
 # ============================================================
 # Text, array and print dialogs
 # ============================================================
 class TextDialog(tk.Toplevel):
-    def __init__(self, parent, app):
+    """result = (text, height, angle, font, insertion point, colour, own colour?) or None.
+    The colour starts as in the toolbar ("By layer" = the colour of `layer_farbe`)."""
+
+    def __init__(self, parent, app, layer_farbe=None):
         super().__init__(parent)
         self.result = None
         self.title(tr("dlg.text.titel"))
-        self.geometry("500x360")
+        self.geometry("500x400")
         self.transient(parent)
         _modal(self)
         self.configure(bg=FARBEN["bg_mittel"])
@@ -1523,9 +1601,10 @@ class TextDialog(tk.Toplevel):
         ttk.Label(f, text=tr("dlg.text.inhalt")).grid(row=0, column=0,
                                                        sticky=tk.NW, pady=4)
         self.text_widget = tk.Text(f, width=42, height=5,
-                                   bg=FARBEN["bg_hell"], fg=FARBEN["cyan"])
+                                   bg=FARBEN["bg_hell"], fg=FARBEN["cyan"], **_textfeld_stil())
         self.text_widget.grid(row=0, column=1, pady=4)
         self.text_widget.insert("1.0", "Text")
+        self.text_widget.focus_set()
 
         ttk.Label(f, text=tr("dlg.text.schrift")).grid(row=1, column=0,
                                                         sticky=tk.W, pady=4)
@@ -1550,8 +1629,20 @@ class TextDialog(tk.Toplevel):
         ttk.Spinbox(f, textvariable=self.winkel_var, from_=-180, to=180,
                     increment=15, width=8).grid(row=3, column=1, sticky=tk.W)
 
+        ttk.Label(f, text=tr("tb.farbe")).grid(row=4, column=0, sticky=tk.W, pady=4)
+        self.eig_farbe = bool(app.eigene_farbe.get())
+        self.farbe = app.zeichenfarbe
+        self.layer_farbe = layer_farbe or app.zeichenfarbe
+        ff = ttk.Frame(f)
+        ff.grid(row=4, column=1, sticky=tk.W, pady=4)
+        self.farbe_btn = farb_swatch(ff, self.farbe if self.eig_farbe else self.layer_farbe,
+                                     self._farbe_waehlen, width=6)
+        self.farbe_btn.pack(side=tk.LEFT)
+        self.farbe_text = tk.StringVar(value=self.farbe if self.eig_farbe else tr("tb.von_layer"))
+        ttk.Label(ff, textvariable=self.farbe_text).pack(side=tk.LEFT, padx=6)
+
         ttk.Label(f, text=tr("dlg.text.einfuegepunkt")).grid(
-            row=4, column=0, sticky=tk.W, pady=4)
+            row=5, column=0, sticky=tk.W, pady=4)
         self.einfuegepunkt_var = tk.StringVar(value=Text.STANDARD_EINFUEGEPUNKT)
         self._punkt_anzeige = [tr(f"tx.punkt.{k}") for k in Text.EINFUEGEPUNKTE]
         self._punkt_werte = list(Text.EINFUEGEPUNKTE)
@@ -1559,14 +1650,26 @@ class TextDialog(tk.Toplevel):
             f, values=self._punkt_anzeige, state="readonly", width=22)
         aktueller = Text.STANDARD_EINFUEGEPUNKT
         self.punkt_cb.set(tr(f"tx.punkt.{aktueller}"))
-        self.punkt_cb.grid(row=4, column=1, sticky=tk.W)
+        self.punkt_cb.grid(row=5, column=1, sticky=tk.W)
 
         bf = ttk.Frame(f)
-        bf.grid(row=5, column=0, columnspan=2, pady=12)
+        bf.grid(row=6, column=0, columnspan=2, pady=12)
         ttk.Button(bf, text=tr("dlg.ok"), command=self._ok).pack(side=tk.LEFT, padx=6)
         ttk.Button(bf, text=tr("dlg.abbrechen"),
                    command=self.destroy).pack(side=tk.LEFT, padx=6)
         self.wait_window(self)
+
+    def _farbe_waehlen(self):
+        hexc = farbe_waehlen(self, self.farbe if self.eig_farbe else self.layer_farbe, von_layer=True)
+        if hexc == VON_LAYER:
+            self.eig_farbe = False
+            self.farbe_btn.config(bg=self.layer_farbe)
+            self.farbe_text.set(tr("tb.von_layer"))
+        elif hexc:
+            self.eig_farbe = True
+            self.farbe = hexc
+            self.farbe_btn.config(bg=hexc)
+            self.farbe_text.set(hexc)
 
     def _aktueller_punkt(self):
         anzeige = self.punkt_cb.get()
@@ -1583,7 +1686,7 @@ class TextDialog(tk.Toplevel):
         self.result = (inhalt, float(self.hoehe_var.get()),
                        float(self.winkel_var.get()),
                        schrift_setzen(self.schrift_var.get(), self.fett_var.get()),
-                       self._aktueller_punkt())
+                       self._aktueller_punkt(), self.farbe, self.eig_farbe)
         self.destroy()
 
 
@@ -2208,9 +2311,11 @@ class BlockAttributeDialog(tk.Toplevel):
     result: dict {TAG: value} or None.
     """
 
-    def __init__(self, parent, ref, titel=None, ausschliessen=()):
+    def __init__(self, parent, ref, titel=None, ausschliessen=(), logo=None):
         super().__init__(parent)
         self.result = None
+        self.logo_neu = None          # None = unchanged, dict = new picture, False = remove
+        self._logo = logo             # None (no logo field) or {"bild": dict | None, "projekt": bool}
         self.ausgeblendet = set()
         self._ausschluss = set(ausschliessen or ())
         self.title(titel or tr("dlg.attedit.titel", name=anzeigename(ref.block_name)))
@@ -2267,6 +2372,24 @@ class BlockAttributeDialog(tk.Toplevel):
         if not self._vars:
             ttk.Label(f, text=tr("dlg.attedit.keine"),
                       style="Hint.TLabel").grid(row=0, column=0)
+
+        if logo is not None:                         # logo field of a title block
+            ttk.Label(f, text=tr("dlg.pe.logo")).grid(
+                row=zeile, column=0, sticky=tk.W, pady=(10, 3), padx=(0, 10))
+            lf = ttk.Frame(f)
+            lf.grid(row=zeile, column=1, columnspan=2, sticky=tk.W, pady=(10, 3))
+            self._v_logo = tk.StringVar()
+            ttk.Label(lf, textvariable=self._v_logo).pack(side=tk.LEFT, padx=(0, 10))
+            if logo["projekt"]:
+                ttk.Label(lf, text=tr("dlg.attedit.logo.projekt"), style="Hint.TLabel",
+                          wraplength=260, justify=tk.LEFT).pack(side=tk.LEFT)
+            else:
+                ttk.Button(lf, text=tr("dlg.pe.logo.waehlen"),
+                           command=self._logo_waehlen).pack(side=tk.LEFT, padx=(0, 4))
+                ttk.Button(lf, text=tr("dlg.pe.logo.entfernen"),
+                           command=self._logo_entfernen).pack(side=tk.LEFT)
+            self._logo_text(logo["bild"])
+            zeile += 1
 
         # Device (block with electrical mask): main or auxiliary device
         self.rolle = None
@@ -2334,6 +2457,35 @@ class BlockAttributeDialog(tk.Toplevel):
         self._scroll.anpassen(max_h)
         _zentrieren(self, parent)
         self.wait_window(self)
+
+    def _logo_text(self, bild):
+        if bild:
+            self._v_logo.set(tr("dlg.pe.logo.vorhanden", b=bild.get("pw", 0), h=bild.get("ph", 0)))
+        else:
+            self._v_logo.set(tr("dlg.pe.logo.keins"))
+
+    def _logo_waehlen(self):
+        from relaycad.fileio import bild_import
+        titel = tr("dlg.pe.logo")
+        if not bild_import.PIL_OK:
+            messagebox.showwarning(titel, tr("txt.0094"), parent=self)
+            return
+        pfad = filedialog.askopenfilename(
+            parent=self, title=titel,
+            filetypes=[(tr("txt.0197"), bild_import.ENDUNGEN), (tr("txt.0198"), "*.*")])
+        if not pfad:
+            return
+        try:
+            bild = bild_import.lade_logo(pfad)
+        except RuntimeError as ex:
+            messagebox.showerror(titel, str(ex), parent=self)
+            return
+        self.logo_neu = bild
+        self._logo_text(bild)
+
+    def _logo_entfernen(self):
+        self.logo_neu = False
+        self._logo_text(None)
 
     def _ok(self):
         if self._v_variante is not None:
@@ -2956,22 +3108,19 @@ class SchriftenDialog(tk.Toplevel):
 
 class DokumentationDialog(tk.Toplevel):
     """Choose report sheets (cover sheet, table of contents, device list,
-    terminal diagram, cable plan) and project data.
+    terminal diagram, cable plan), title block template, font and sheet format.
+    The project data (plant, customer, ...) are only changed in the project properties.
 
     vorlagen: [(display_name, path|None)] - None = without title block
     einst:    saved settings {"berichte", "vorlage", "klemmen_geraete"}
-    daten:    project data {"anlage", "kunde", ...}
-    result:   {"berichte": [...], "daten": {...}, "vorlage": path|None,
-               "klemmen_geraete": bool} or None"""
+    result:   {"berichte": [...], "vorlage": path|None, "klemmen_geraete": bool,
+               "einpolig_auswerten": bool, "format": str, "schrift": str} or None"""
 
-    FELDER = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma",
-              "gezeichnet", "geprueft", "revision", "datum")
     STANDARD = ("deckblatt", "inhalt", "geraete", "klemmen", "kabel")
     TYPEN = STANDARD + ("verbindungen", "stueckliste", "querverweise",
                         "potenziale", "stecker", "etiketten", "revisionen", "sps")
 
-    def __init__(self, parent, vorlagen, einst, daten, projektname,
-                 vorlage_vorgabe=None):
+    def __init__(self, parent, vorlagen, einst, vorlage_vorgabe=None):
         super().__init__(parent)
         self.result = None
         self._pfade = [pf for _n, pf in vorlagen]
@@ -2998,22 +3147,6 @@ class DokumentationDialog(tk.Toplevel):
         self.v_klg = tk.BooleanVar(value=bool(einst.get("klemmen_geraete", True)))
         ttk.Checkbutton(f, text=tr("dlg.doku.klemmen_geraete"),
                         variable=self.v_klg).pack(anchor=tk.W, padx=10, pady=(4, 0))
-
-        ttk.Label(f, text=tr("dlg.doku.daten"), style="Title.TLabel").pack(
-            anchor=tk.W, pady=(12, 2))
-        g = ttk.Frame(f)
-        g.pack(fill=tk.X)
-        g.columnconfigure(1, weight=1)
-        self.v_f = {}
-        for i, k in enumerate(self.FELDER):
-            ttk.Label(g, text=tr("dlg.doku.f." + k)).grid(
-                row=i, column=0, sticky=tk.W, padx=(10, 8), pady=1)
-            wert = daten.get(k, "")
-            if k == "anlage" and not wert:
-                wert = projektname
-            self.v_f[k] = tk.StringVar(value=wert)
-            ttk.Entry(g, textvariable=self.v_f[k], width=34).grid(
-                row=i, column=1, sticky=tk.EW, pady=1)
 
         ttk.Label(f, text=tr("dlg.doku.vorlage"), style="Title.TLabel").pack(
             anchor=tk.W, pady=(12, 2))
@@ -3067,7 +3200,6 @@ class DokumentationDialog(tk.Toplevel):
         pfad = self._pfade[i] if 0 <= i < len(self._pfade) else None
         self.result = {
             "berichte": typen,
-            "daten": {k: v.get().strip() for k, v in self.v_f.items()},
             "vorlage": pfad,
             "klemmen_geraete": bool(self.v_klg.get()),
             "einpolig_auswerten": bool(self.v_ep.get()),
@@ -3115,6 +3247,19 @@ class ProjektEigenschaftenDialog(tk.Toplevel):
             ttk.Entry(g, textvariable=self.v_f[k], width=40).grid(
                 row=i, column=1, sticky=tk.EW, pady=1)
 
+        # company logo: valid for every sheet with a title block that has a logo field
+        ttk.Label(f, text=tr("dlg.pe.logo"), style="Title.TLabel").pack(anchor=tk.W, pady=(12, 2))
+        lg = ttk.Frame(f)
+        lg.pack(fill=tk.X, padx=(10, 0))
+        self._logo = self._daten.get("logo") if isinstance(self._daten.get("logo"), dict) \
+            and self._daten["logo"].get("daten") else None
+        self._logo_vorschau = None
+        self._lbl_logo = ttk.Label(lg, text="", style="Hint.TLabel")
+        self._lbl_logo.pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Button(lg, text=tr("dlg.pe.logo.waehlen"), command=self._logo_waehlen).pack(side=tk.LEFT, padx=2)
+        ttk.Button(lg, text=tr("dlg.pe.logo.entfernen"), command=self._logo_entfernen).pack(side=tk.LEFT, padx=2)
+        self._logo_anzeigen()
+
         ttk.Label(f, text=tr("dlg.pe.rev"), style="Title.TLabel").pack(
             anchor=tk.W, pady=(12, 2))
         r = ttk.Frame(f)
@@ -3144,11 +3289,57 @@ class ProjektEigenschaftenDialog(tk.Toplevel):
         _zentrieren(self, parent)
         self.wait_window(self)
 
+    def _logo_anzeigen(self):
+        b = self._logo
+        if not b:
+            self._lbl_logo.configure(text=tr("dlg.pe.logo.keins"), image="")
+            self._logo_vorschau = None
+            return
+        text = tr("dlg.pe.logo.vorhanden", b=b.get("pw", 0), h=b.get("ph", 0))
+        try:                                            # small preview
+            import base64
+            import io
+            from PIL import Image
+            from relaycad.fileio.bild_import import pil_bild
+            im = pil_bild(b["daten"]).convert("RGBA")
+            im.thumbnail((140, 50))
+            hg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+            hg.alpha_composite(im)
+            buf = io.BytesIO()
+            hg.convert("RGB").save(buf, "PNG")
+            self._logo_vorschau = tk.PhotoImage(data=base64.b64encode(buf.getvalue()))
+            self._lbl_logo.configure(text=text, image=self._logo_vorschau, compound=tk.LEFT)
+        except Exception:
+            self._logo_vorschau = None
+            self._lbl_logo.configure(text=text, image="")
+
+    def _logo_waehlen(self):
+        from relaycad.fileio import bild_import
+        pfad = filedialog.askopenfilename(
+            parent=self, title=tr("dlg.pe.logo"),
+            filetypes=[(tr("txt.0197"), bild_import.ENDUNGEN), (tr("txt.0198"), "*.*")])
+        if not pfad:
+            return
+        try:
+            self._logo = bild_import.lade_logo(pfad)
+        except RuntimeError as e:
+            messagebox.showerror(tr("dlg.pe.logo"), str(e), parent=self)
+            return
+        self._logo_anzeigen()
+
+    def _logo_entfernen(self):
+        self._logo = None
+        self._logo_anzeigen()
+
     def _ok(self):
         d = dict(self._daten)
         d.update({k: v.get().strip() for k, v in self.v_f.items()})
         d["rev"] = [{k: v.get().strip() for k, v in zeile.items()}
                     for zeile in self.v_rev]
+        if self._logo:
+            d["logo"] = self._logo
+        else:
+            d.pop("logo", None)
         self.result = d
         self.destroy()
 
@@ -5114,7 +5305,11 @@ class DachDialog(tk.Toplevel):
         feld("dlg.dach.firsthoehe", "first_var", d["firsthoehe"])
         feld("dlg.dach.traufe", "traufe_var", d["traufe"])
         feld("dlg.dach.giebel", "giebel_var", 0, text=", ".join(str(g) for g in d.get("giebel", [])))
-        ttk.Label(f, text=tr("dlg.etage")).grid(row=r, column=0, sticky=tk.W, pady=3)
+        self.hilfs_var = tk.BooleanVar(value=bool(d.get("hilfslinien", True)))
+        ttk.Checkbutton(f, text=tr("dlg.dach.hilfslinien"), variable=self.hilfs_var).grid(
+            row=r, column=0, columnspan=2, sticky=tk.W, pady=2)
+        r += 1
+        ttk.Label(f, text=tr("dlg.dach.etage")).grid(row=r, column=0, sticky=tk.W, pady=3)
         self.etage_var = tk.StringVar(value=str(int(d["etage"])))
         ttk.Entry(f, textvariable=self.etage_var, width=12).grid(row=r, column=1, sticky=tk.W, padx=8)
         r += 1
@@ -5145,7 +5340,8 @@ class DachDialog(tk.Toplevel):
             messagebox.showwarning(tr("dlg.dach.titel"), tr("dlg.dach.zahl"), parent=self)
             return
         self.result = {"neigung": neigung, "spitz": bool(self.spitz_var.get()), "firsthoehe": first,
-                       "traufe": traufe, "giebel": sorted(set(giebel)), "etage": etage}
+                       "traufe": traufe, "giebel": sorted(set(giebel)), "etage": etage,
+                       "hilfslinien": bool(self.hilfs_var.get())}
         self.destroy()
 
 
@@ -5153,9 +5349,10 @@ class EtageAnsichtDialog(tk.Toplevel):
     """View > Storey: choose "All" or one of the existing storeys. result = "gesamt", a storey
     number or None (cancelled)."""
 
-    def __init__(self, parent, etagen, aktuell=None):
+    def __init__(self, parent, etagen, aktuell=None, andockbar=False, dach_aus=False, dach_cb=None):
         super().__init__(parent)
         self.result = None
+        self.angedockt = False             # "Dock": the caller shows the docked storey bar
         self.title(tr("menu.ansicht.etage"))
         self.transient(parent)
         _modal(self)
@@ -5171,8 +5368,20 @@ class EtageAnsichtDialog(tk.Toplevel):
         if not etagen:
             ttk.Label(f, text=tr("dlg.etage_ansicht.leer"), style="Hint.TLabel", wraplength=300,
                       justify=tk.LEFT).grid(row=len(wahl), column=0, sticky=tk.W, pady=(8, 2))
-        ttk.Button(f, text=tr("dlg.abbrechen"), command=self.destroy).grid(
-            row=len(wahl) + 1, column=0, pady=(10, 0))
+        if dach_cb is not None:                       # roof surfaces on / off, applied at once
+            self.dach_var = tk.BooleanVar(value=bool(dach_aus))
+            ttk.Checkbutton(f, text=tr("txt.etage.dach_aus"), variable=self.dach_var,
+                            command=lambda: dach_cb(self.dach_var.get())).grid(
+                row=len(wahl) + 2, column=0, sticky=tk.W, pady=(8, 0))
+        bf = ttk.Frame(f)
+        bf.grid(row=len(wahl) + 1, column=0, pady=(10, 0))
+        ttk.Button(bf, text=tr("dlg.abbrechen"), command=self.destroy).pack(side=tk.LEFT, padx=3)
+        if andockbar:
+            def andocken_jetzt():
+                self.angedockt = True
+                self.destroy()
+            ttk.Button(bf, text=tr("dlg.bb.andocken"), command=andocken_jetzt).pack(
+                side=tk.LEFT, padx=3)
         self.bind("<Escape>", lambda ev: self.destroy())
         self.wait_window(self)
 

@@ -37,7 +37,8 @@ _REGELN = [
     (r"busbar|cable gland", KLEMME),
     (r"plc|ethernet", None),                              # decided below
     (r"safety|light curtain|two-hand|emergency stop|emergency rotary", SICHERHEIT),
-    (r"overload(?! relay contact)|thermistor relay(?! contact)|motor protection switch(?! trip)", SCHUTZ),
+    (r"ac relay|electromagnetic drive|electromechanical (drive|actuation)", SPULE),
+    (r"thermal relay|overload(?! relay contact)|thermistor relay(?! contact)|motor protection switch(?! trip)", SCHUTZ),
     (r"contactor|plug-in relay", SCHUETZ),
     (r"contact", KONTAKT),
     (r"coil|solenoid|solid-state relay|valve", SPULE),

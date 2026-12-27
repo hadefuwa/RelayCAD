@@ -2,7 +2,7 @@
 """
 relaycad/model/titleblock.py - Title block templates (no Tkinter).
 
-A title block template is an ordinary RelayCAD drawing (*.cadjson) that is
+A title block template is an ordinary RelayCAD drawing (*.kdraw, old: *.cadjson) that is
 stored in the folder ``title_blocks/`` (next to main.py, and/or in a folder
 ``title_blocks/`` inside the project folder).
 
@@ -23,6 +23,9 @@ Rules for a template drawing
     INSTALACION, TITULO / TITULO1..3, revision table REV1_INDICE/MODIFICACION/
     NOMBRE/FECHA or ESTADO1, MODIFICACION1(_NOMBRE/_FECHA) ...
     EINBAUORT / PLACE   installation location of the sheet (Sheet properties)
+    Logo fields (LOGOFELD, a frame for the company logo): in a project the logo of Project >
+    Project properties fills them on every sheet; without a project (sheet opened alone) the logo is
+    chosen per sheet (double click on the field).
     From Project > Project properties (on every sheet):
         GEZEICHNET / DRAWN (+ _DATUM / _DATE), GEPRUEFT / VERIFIED (+ _DATUM),
         ZEICHNUNGSNUMMER / DRAWINGNUMBER, FIRMA / COMPANY, KUNDE / CUSTOMER,
@@ -40,7 +43,7 @@ import datetime
 from relaycad.common.i18n import datum_text
 
 from relaycad.model.core import (
-    BlockReferenz, Viewport, Linie, Rechteck, Text, AttributDefinition,
+    BlockReferenz, Viewport, Linie, Rechteck, Text, AttributDefinition, LogoFeld,
     FARBEN, ZEICHEN_FARBE, massstab_text,
 )
 
@@ -225,9 +228,10 @@ def list_templates(folders):
             names = sorted(os.listdir(folder))
         except OSError:
             continue
-        for n in names:
-            if n.lower().endswith(".cadjson"):
-                found[os.path.splitext(n)[0]] = os.path.join(folder, n)
+        for ext in (".cadjson", ".kdraw"):          # the new format wins over an old one
+            for n in names:
+                if n.lower().endswith(ext):
+                    found[os.path.splitext(n)[0]] = os.path.join(folder, n)
     return sorted(found.items(), key=lambda kv: kv[0].lower())
 
 
@@ -370,8 +374,45 @@ def info_values(nr, total, sheet, project, lang="en", paper_format="", today=Non
     return out
 
 
+KEIN_PROJEKT = object()       # logo argument: no project -> logo fields stay as they are
+
+
+def make_logo(project):
+    """Company logo of the project for refresh_fields (dict or None), KEIN_PROJEKT without project."""
+    if project is None:
+        return KEIN_PROJEKT
+    b = (project.daten or {}).get("logo")
+    return b if isinstance(b, dict) and b.get("daten") else None
+
+
+def logo_felder(block):
+    """All logo fields of a title block (current content and every variant)."""
+    out = []
+    for liste in [block.elemente] + [els for _n, els in block.varianten]:
+        out += [c for c in liste if isinstance(c, LogoFeld)]
+    return out
+
+
+def standalone_defaults(lang="en", today=None):
+    """Start values of a sheet that is opened WITHOUT a project: they are only entered while the
+    field is still empty, so that everything can be changed by hand."""
+    date = datum_text(today or datetime.date.today(), lang)
+    out = {"PAGE": "1", "PAGES": "1", "SEITE": "1", "SEITEN": "1", "PAGINA": "1", "PAGINAS": "1",
+           "DATE": date, "FECHA": date}
+    return out
+
+
+def standalone_auto_tags():
+    """Tags that stay automatic on a sheet without a project (format, scale)."""
+    return set(FORMAT_TAGS) | {"SCALE", "ESCALA"}
+
+
 def make_info(project, sheet_index, lang="en", paper_format="", today=None):
-    """Values for the reserved tags (SCALE is determined per layout)."""
+    """Values for the reserved tags (SCALE is determined per layout).
+    Without a project only the paper format is automatic - everything else can be typed in."""
+    if project is None:
+        short = (paper_format or "").split(" ")[0]
+        return {t: short for t in FORMAT_TAGS}
     daten = None
     ort = None
     if project is not None:
@@ -387,24 +428,10 @@ def make_info(project, sheet_index, lang="en", paper_format="", today=None):
     return info_values(nr, total, sheet, proj, lang, paper_format, today, daten, ort)
 
 
-def feld_bericht(layout_elements):
-    """Text listing all fields of the title blocks of a layout and whether
-    they are filled in automatically (for the help menu)."""
-    zeilen = []
-    for el in layout_elements:
-        if not is_title_block(el):
-            continue
-        for ad in sorted(el.attribut_definitionen(), key=lambda a: (-a.y, a.x)):
-            pr = parse_rev_tag(ad.tag)
-            hinweis = ""
-            if pr:
-                hinweis = "  (Änderungsindex Zeile %d: %s)" % (pr[0], pr[1])
-            zeilen.append("%s  %s%s" % ("ja  " if is_auto_tag(ad.tag) else "NEIN", ad.tag, hinweis))
-    return "\n".join(zeilen)
-
-
-def refresh_fields(layout_elements, info, fallback_scale=""):
+def refresh_fields(layout_elements, info, fallback_scale="", logo=KEIN_PROJEKT, vorbelegen=None):
     """Writes the automatic values into all title blocks of a layout.
+    logo: dict / None = logo of the project for all logo fields of the title blocks (KEIN_PROJEKT:
+    leave them alone). vorbelegen: {TAG: value} entered only where the field is still empty.
     Returns the number of changed values."""
     vps = [e for e in layout_elements if isinstance(e, Viewport)]
     scale = massstab_text(vps[0].zoom) if vps else fallback_scale
@@ -414,11 +441,24 @@ def refresh_fields(layout_elements, info, fallback_scale=""):
     norm = {}
     for k, v in values.items():
         norm[norm_tag(k)] = (k, v)
+    vor = {norm_tag(k): v for k, v in (vorbelegen or {}).items()}
     changed = 0
     for el in layout_elements:
         if not is_title_block(el):
             continue
+        if logo is not KEIN_PROJEKT:
+            for liste in [el.elemente] + [els for _n, els in el.varianten]:
+                for c in liste:
+                    neu = dict(logo) if logo else None
+                    if isinstance(c, LogoFeld) and c.bild != neu:
+                        c.bild = neu
+                        el._cache = None
+                        changed += 1
         for ad in el.attribut_definitionen():
+            v0 = vor.get(norm_tag(ad.tag))
+            if v0 is not None and not str(el.attribute.get(ad.tag, "") or "").strip():
+                el.attribute[ad.tag] = v0
+                changed += 1
             hit = norm.get(norm_tag(ad.tag))
             if hit is None:
                 pr = parse_rev_tag(ad.tag)         # free spelling of a revision field

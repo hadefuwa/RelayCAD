@@ -7,7 +7,9 @@ Supported (DXF):
   LINE, CIRCLE, ARC, ELLIPSE, SPLINE, LWPOLYLINE, POLYLINE (2D/3D, with
   bulges), TEXT, MTEXT, ATTRIB, HATCH, SOLID/TRACE, 3DFACE, LEADER,
   MLEADER, DIMENSION (as geometry), INSERT/MINSERT (resolved,
-  also nested).
+  also nested). 3D entities (3DSOLID, BODY, REGION, MESH, POLYFACE,
+  POLYMESH, 3D polylines and 3D 3DFACE/SOLID/TRACE/LINE) are imported as
+  3D bodies (Koerper3D, art "netz"); flat geometry stays 2D as before.
 In addition: layer colours (ACI/RGB), layers off/frozen, line types,
 line weights, units ($INSUNITS -> mm), OCS (extrusion -Z),
 damaged files via ezdxf.recover.
@@ -26,6 +28,7 @@ from collections import Counter
 
 from relaycad.model.core import (
     FARBEN, ZEICHEN_FARBE, Layer, Linie, Kreis, Bogen, Polylinie, Text, Schraffur,
+    Koerper3D, Viewport, ZEICHNUNGSFORMATE,
 )
 
 try:
@@ -125,6 +128,44 @@ def _extrusion_z(e):
     return 1.0
 
 
+def _ocs_wcs(n, x, y, z):
+    """Transforms a point from the object coordinate system (normal `n`) into the world coordinate system."""
+    nx, ny, nz = (float(c) for c in n)
+    ln = (nx * nx + ny * ny + nz * nz) ** 0.5
+    if ln < 1e-12:
+        return (x, y, z)
+    nx, ny, nz = nx / ln, ny / ln, nz / ln
+    if abs(nx) + abs(ny) < 1e-9:                  # (0, 0, +-1)
+        return (x, y, z) if nz > 0 else (x, -y, -z)
+    inv = 1.0 / (nx * nx + ny * ny) ** 0.5        # u = (-ny, nx, 0) / |..|
+    ux, uy = -ny * inv, nx * inv
+    vx, vy, vz = -nz * uy, nz * ux, nx * uy - ny * ux   # v = n x u
+    return (ux * x + vx * y + nx * z,
+            uy * x + vy * y + ny * z,
+            nz * z)
+
+
+def _flach(punkte, tol=1e-7):
+    """True if all points lie in the plane z = 0 (within tolerance)."""
+    for p in punkte:
+        z = p[2] if len(p) > 2 else 0.0
+        if abs(z) > tol:
+            return False
+    return True
+
+
+def _kanten_aus_flaeche(flaeche):
+    """The edges of the given faces (each face: sequence of point indices), deduplicated and sorted."""
+    kanten = set()
+    for f in flaeche:
+        n = len(f)
+        for i in range(n):
+            a, b = f[i], f[(i + 1) % n]
+            if a != b:
+                kanten.add((a, b) if a < b else (b, a))
+    return [[a, b] for a, b in sorted(kanten)]
+
+
 # ============================================================
 # Converter
 # ============================================================
@@ -147,6 +188,7 @@ class DxfImporter:
                 self.faktor = 1.0
         self._layer_lt = {}
         self._layer_aus = set()
+        self._flaechen = {}               # 3DFACEs waiting to be joined to bodies: key -> [faces]
         self._layer_lesen()
 
     # ---- Layers ------------------------------------------------
@@ -228,6 +270,32 @@ class DxfImporter:
     def _p(self, v):
         return (float(v[0]) * self.faktor, float(v[1]) * self.faktor)
 
+    def _punkt3(self, e, v):
+        """3D point in world coordinates (respects the entity's OCS), scaled to mm."""
+        x, y = float(v[0]), float(v[1])
+        try:
+            z = float(v[2])
+        except (IndexError, TypeError):
+            z = 0.0
+        try:
+            if e.dxf.hasattr("extrusion"):
+                x, y, z = _ocs_wcs(e.dxf.extrusion, x, y, z)
+        except Exception:
+            pass
+        return (x * self.faktor, y * self.faktor, z * self.faktor)
+
+    def _netz3d(self, e, punkte, kanten=None, flaeche=None, bez=""):
+        """Free mesh as a 3D body (Koerper3D, art "netz")."""
+        if kanten is None:
+            kanten = _kanten_aus_flaeche(flaeche or [])
+        return self._add(Koerper3D(
+            "netz",
+            netzdaten={"p": [[float(c) for c in p] for p in punkte],
+                       "k": [[int(i), int(j)] for i, j in kanten],
+                       "f": [[int(i) for i in f] for f in (flaeche or [])
+                             if len(f) >= 3]},
+            bez=bez or self._typ(e), **self._attr(e)))
+
     # ---- Main loop ---------------------------------------------
     def importiere(self, entitaeten, tiefe=0):
         for e in entitaeten:
@@ -280,8 +348,11 @@ class DxfImporter:
         return True
 
     def _c_line(self, e):
-        s, en = self._p(e.dxf.start), self._p(e.dxf.end)
-        return self._add(Linie(s[0], s[1], en[0], en[1], **self._attr(e)))
+        s = self._punkt3(e, e.dxf.start)
+        en = self._punkt3(e, e.dxf.end)
+        if _flach((s, en)):
+            return self._add(Linie(s[0], s[1], en[0], en[1], **self._attr(e)))
+        return self._netz3d(e, [s, en], [[0, 1]])
 
     def _c_circle(self, e):
         c = e.dxf.center
@@ -362,38 +433,231 @@ class DxfImporter:
         return self._punkte_zu_poly(e, pts, e.closed)
 
     def _c_polyline(self, e):
-        if e.is_polygon_mesh or e.is_poly_face_mesh:
-            return False
+        if e.is_poly_face_mesh:
+            return self._c_polyface(e)
+        if e.is_polygon_mesh:
+            return self._c_polymesh(e)
         if e.is_2d_polyline and any(
                 abs(v.dxf.get("bulge", 0.0)) > 1e-9 for v in e.vertices):
             self.importiere(list(e.virtual_entities()), 1)
             return True
         try:
-            pts = list(e.points_in_wcs())
+            pts = [self._punkt3(e, v.dxf.location) for v in e.vertices]
         except Exception:
-            pts = [v.dxf.location for v in e.vertices]
-        return self._punkte_zu_poly(e, pts, e.is_closed)
+            pts = [(float(p[0]), float(p[1]),
+                    float(p[2]) if len(p) > 2 else 0.0)
+                   for p in e.points_in_wcs()]
+        if e.is_3d_polyline or not _flach(pts):
+            if len(pts) < 2:
+                return False
+            kanten = [[i, i + 1] for i in range(len(pts) - 1)]
+            if e.is_closed:
+                kanten.append([len(pts) - 1, 0])
+            return self._netz3d(e, pts, kanten)
+        return self._add(Polylinie([(p[0], p[1]) for p in pts],
+                                   geschlossen=bool(e.is_closed), **self._attr(e)))
+
+    def _c_polyface(self, e):
+        """POLYFACE: mesh of 3DFACE-like faces sharing vertices."""
+        try:
+            vertices, faces = e.indexed_faces()
+        except Exception:
+            return False
+        if not vertices:
+            return False
+        pts = [self._punkt3(e, v.dxf.location) for v in vertices]
+        flaeche = [[int(i) for i in f.indices] for f in faces
+                   if len(f.indices) >= 3]
+        if not flaeche:
+            return False
+        if _flach(pts):
+            ok = False
+            for f in flaeche:
+                ok = self._add(Polylinie([(pts[i][0], pts[i][1]) for i in f],
+                                         geschlossen=True, **self._attr(e))) or ok
+            return ok
+        return self._netz3d(e, pts, None, flaeche)
+
+    def _c_polymesh(self, e):
+        """POLYGON_MESH: regular (m x n) grid of quadrilateral faces."""
+        try:
+            cache = e.get_mesh_vertex_cache()
+            m_count = int(e.dxf.m_count)
+            n_count = int(e.dxf.n_count)
+        except Exception:
+            return False
+        if m_count < 1 or n_count < 1:
+            return False
+        idx = {}
+        pts = []
+        for m in range(m_count):
+            for n in range(n_count):
+                idx[(m, n)] = len(pts)
+                pts.append(self._punkt3(e, cache[m, n]))
+        m_bis = m_count - int(not e.is_m_closed)
+        n_bis = n_count - int(not e.is_n_closed)
+        flaeche = []
+        for m in range(m_bis):
+            for n in range(n_bis):
+                nm = (m + 1) % m_count
+                nn = (n + 1) % n_count
+                flaeche.append([idx[(m, n)], idx[(nm, n)],
+                                idx[(nm, nn)], idx[(m, nn)]])
+        if _flach(pts):
+            ok = False
+            for f in flaeche:
+                ok = self._add(Polylinie([(pts[i][0], pts[i][1]) for i in f],
+                                         geschlossen=True, **self._attr(e))) or ok
+            return ok
+        return self._netz3d(e, pts, None, flaeche)
 
     # ---- Areas -------------------------------------------------
     def _c_solid(self, e):
         d = e.dxf
         v = [d.vtx0, d.vtx1, d.vtx3 if d.hasattr("vtx3") else d.vtx2, d.vtx2]
-        pts = []
-        for p in v:
-            q = self._p(p)
-            if not pts or (abs(q[0] - pts[-1][0]) > 1e-12 or
-                           abs(q[1] - pts[-1][1]) > 1e-12):
-                pts.append(q)
-        if len(pts) < 3:
+        pts = [self._punkt3(e, p) for p in v]
+        sauber = []
+        for p in pts:
+            if not sauber or (abs(p[0] - sauber[-1][0]) > 1e-12 or
+                              abs(p[1] - sauber[-1][1]) > 1e-12 or
+                              abs(p[2] - sauber[-1][2]) > 1e-12):
+                sauber.append(p)
+        if len(sauber) < 3:
             return False
-        return self._add(Schraffur(pts, muster="solid", **self._attr(e)))
+        if _flach(sauber):
+            return self._add(Schraffur([(p[0], p[1]) for p in sauber],
+                                       muster="solid", **self._attr(e)))
+        fl = [[0, 1, 2]] if len(sauber) == 3 else [[0, 1, 2, 3]]
+        return self._netz3d(e, sauber, None, fl)
 
     _c_trace = _c_solid
 
     def _c_3dface(self, e):
         d = e.dxf
-        pts = [self._p(p) for p in (d.vtx0, d.vtx1, d.vtx2, d.vtx3)]
-        return self._add(Polylinie(pts, geschlossen=True, **self._attr(e)))
+        pts = [self._punkt3(e, p) for p in (d.vtx0, d.vtx1, d.vtx2, d.vtx3)]
+        if _flach(pts):
+            return self._add(Polylinie([(p[0], p[1]) for p in pts],
+                                       geschlossen=True, **self._attr(e)))
+        if pts[2] == pts[3]:                      # triangle: vtx3 == vtx2
+            pts = pts[:3]
+        # a 3D body consists of many single faces: they are collected and joined at the end
+        # (abschliessen()) - one body per connected surface instead of one per face
+        attr = self._attr(e)
+        schluessel = repr(sorted(attr.items()))
+        self._flaechen.setdefault(schluessel, (attr, []))[1].append(pts)
+        return True
+
+    def abschliessen(self):
+        """Joins the collected 3DFACEs: faces that share corners become ONE body (net) per layer
+        and colour. Called once after the last importiere()."""
+        sammlung, self._flaechen = self._flaechen, {}
+        for attr, faces in sammlung.values():
+            eltern = {}
+
+            def finde(a):
+                while eltern.setdefault(a, a) != a:
+                    eltern[a] = eltern[eltern[a]]
+                    a = eltern[a]
+                return a
+
+            punkt_nr = {}
+            netze = []
+            for f in faces:
+                nr = []
+                for p in f:
+                    k = (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+                    if k not in punkt_nr:
+                        punkt_nr[k] = len(punkt_nr)
+                    nr.append(punkt_nr[k])
+                netze.append(nr)
+                for a in nr[1:]:
+                    eltern[finde(a)] = finde(nr[0])
+            punkte = [None] * len(punkt_nr)
+            for k, i in punkt_nr.items():
+                punkte[i] = k
+            gruppen = {}
+            for nr in netze:
+                gruppen.setdefault(finde(nr[0]), []).append(nr)
+            for fl in gruppen.values():
+                lok, pl, fl2 = {}, [], []
+                for nr in fl:
+                    neu = []
+                    for i in nr:
+                        if i not in lok:
+                            lok[i] = len(pl)
+                            pl.append(punkte[i])
+                        neu.append(lok[i])
+                    fl2.append(neu)
+                self.elemente.append(Koerper3D(
+                    "netz",
+                    netzdaten={"p": [[float(c) for c in p] for p in pl],
+                               "k": [[int(i), int(j)] for i, j in _kanten_aus_flaeche(fl2)],
+                               "f": fl2},
+                    bez="3DFACE", **attr))
+
+    def _c_mesh(self, e):
+        """MESH: free mesh of vertices, edges and faces."""
+        try:
+            punkte = [self._punkt3(e, v) for v in e.vertices]
+        except Exception:
+            return False
+        if not punkte:
+            return False
+        flaeche = [[int(i) for i in f] for f in e.faces if len(f) >= 3]
+        kanten = [[int(i), int(j)] for i, j in e.edges]
+        if _flach(punkte):
+            ok = False
+            for f in flaeche:
+                ok = self._add(Polylinie([(punkte[i][0], punkte[i][1]) for i in f],
+                                         geschlossen=True, **self._attr(e))) or ok
+            if not flaeche:
+                for i, j in kanten:
+                    ok = self._add(Linie(punkte[i][0], punkte[i][1],
+                                         punkte[j][0], punkte[j][1],
+                                         **self._attr(e))) or ok
+            return ok
+        return self._netz3d(e, punkte, kanten, flaeche)
+
+    def _acis(self, e):
+        """3DSOLID / BODY / REGION via ezdxf.acis (SAT/SAB -> mesh)."""
+        try:
+            from ezdxf.acis.api import load_dxf, mesh_from_body
+            bodies = load_dxf(e)
+        except Exception:
+            return False
+        punkte, flaeche = [], []
+        for body in bodies:
+            try:
+                meshes = mesh_from_body(body)
+            except Exception:
+                continue
+            for mt in meshes:
+                basis = len(punkte)
+                for v in mt.vertices:
+                    punkte.append((v.x * self.faktor, v.y * self.faktor,
+                                   v.z * self.faktor))
+                for f in mt.faces:
+                    flaeche.append([basis + int(i) for i in f])
+        if not punkte:
+            return False
+        if _flach(punkte):
+            ok = False
+            for f in flaeche:
+                ok = self._add(Polylinie([(punkte[i][0], punkte[i][1]) for i in f],
+                                         geschlossen=True, **self._attr(e))) or ok
+            return ok
+        return self._netz3d(e, punkte, None, flaeche)
+
+    def _c_3dsolid(self, e):
+        return self._acis(e)
+
+    _c_body = _c_3dsolid
+    _c_region = _c_3dsolid
+    _c_planesurface = _c_3dsolid
+    _c_extrudedsurface = _c_3dsolid
+    _c_loftedsurface = _c_3dsolid
+    _c_revolvedsurface = _c_3dsolid
+    _c_sweepsurface = _c_3dsolid
 
     def _c_leader(self, e):
         return self._punkte_zu_poly(e, list(e.vertices), False)
@@ -515,16 +779,113 @@ def dwg_zu_dxf_doc(pfad):
 
 
 def _ezdwg_zu_dxf_doc(pfad):
-    """Converts a DWG with ezdwg into a DXF file and reads it with ezdxf."""
+    """Converts the MODEL SPACE of a DWG with ezdwg into a DXF file and reads it with ezdxf.
+    (The layouts are read separately by _ezdwg_papier(); a conversion of the whole file would put
+    the layouts into the model space.)"""
     import ezdwg
     with tempfile.TemporaryDirectory() as td:
         ziel = os.path.join(td, "out.dxf")
+        quelle = pfad
+        try:
+            quelle = ezdwg.read(pfad).modelspace()      # only the model space (ezdwg >= 0.2x)
+        except Exception:
+            quelle = pfad
         # No "types" filter: export everything ezdwg supports
         try:
-            ezdwg.to_dxf(pfad, ziel, dxf_version="R2010")
+            ezdwg.to_dxf(quelle, ziel, dxf_version="R2010")
         except TypeError:
-            ezdwg.to_dxf(pfad, ziel)
+            ezdwg.to_dxf(quelle, ziel)
         return dxf_lesen(ziel)[0]
+
+
+def _ezdwg_layout_nur(r, info, name):
+    """ezdwg Layout object that yields only the entities of ONE paper-space layout. ezdwg's own
+    paperspace() returns all layouts mixed; each entity has a placement (entmode, owner): the
+    layout that was current when saving has entmode 1 and no owner, every other layout names its
+    block record as owner. None if this ezdwg version does not allow it."""
+    from ezdwg.document import Layout
+    block = info.get("block_record_handle")
+    aktiv = bool(info.get("active"))
+    plaetze = {}
+    besucht = set()
+
+    def zugehoerig(handle):
+        pl = plaetze.get(handle)
+        if pl is None:
+            try:
+                pl = r.entity_placement(int(handle))
+            except Exception:
+                pl = None
+            plaetze[handle] = pl
+        if pl is None:
+            return False
+        modus, eigner = pl
+        if modus == 1:
+            return aktiv
+        if modus == 0 and eigner:
+            if eigner == block:
+                return True
+            if eigner != handle and handle not in besucht:    # ATTRIB / SEQEND -> their INSERT
+                besucht.add(handle)
+                return zugehoerig(eigner)
+        return False
+
+    class _Eins(Layout):
+        def _placement_filter(self):
+            return zugehoerig
+
+    return _Eins(r, "PAPERSPACE")
+
+
+def _ezdwg_papier(pfad):
+    """The layouts (paper space) of a DWG read with ezdwg: [(name, doc, viewports, paper, factor)].
+    `doc` is an ezdxf document whose MODEL SPACE holds the entities of the layout; `viewports` =
+    [dict(center, width, height, view_center, view_height)]; `paper` = (width, height) in mm;
+    the last value is the factor of the layout coordinates to mm (inches: 25.4)."""
+    import ezdwg
+    try:
+        r = ezdwg.read(pfad)
+        info = r.layouts()
+    except Exception:
+        return []
+    namen = [n for n, d in sorted(info.items(), key=lambda kv: kv[1].get("tab_order", 0))
+             if not d.get("model") and str(n).lower() != "model"]
+    aus = []
+    for name in namen:
+        d = info[name]
+        quelle = None
+        if len(namen) > 1:
+            try:
+                quelle = _ezdwg_layout_nur(r, d, name)
+            except Exception:
+                quelle = None
+        if quelle is None:
+            if aus:                       # several layouts and no way to tell them apart
+                break
+            quelle = r.paperspace()
+        try:
+            eintraege = list(quelle.iter_entities())
+        except Exception:
+            continue
+        vps = [dict(e.dxf) for e in eintraege if e.dxftype == "VIEWPORT"]
+        if not [e for e in eintraege if e.dxftype != "VIEWPORT"]:
+            continue
+        with tempfile.TemporaryDirectory() as td:
+            ziel = os.path.join(td, "papier.dxf")
+            try:
+                ezdwg.to_dxf(quelle, ziel, dxf_version="R2010")
+            except TypeError:
+                ezdwg.to_dxf(quelle, ziel)
+            doc = dxf_lesen(ziel)[0]
+        papier = None
+        if d.get("paper_width") and d.get("paper_height"):         # always millimetres
+            papier = (float(d["paper_width"]), float(d["paper_height"]))
+        f_papier = 25.4 if d.get("paper_units") == 0 else 1.0       # unit of the coordinates
+        # the first viewport of a layout is the overall viewport (the sheet itself)
+        aus.append((str(name), doc,
+                    [v for v in vps[1:] if v.get("view_height") and v.get("width")], papier,
+                    f_papier))
+    return aus
 
 
 # ============================================================
@@ -539,6 +900,17 @@ class ImportErgebnis:
         self.faktor = 1.0
         self.quelle = ""
         self.hinweise = []
+        self.layouts = []               # [ImportLayout] - the layouts (paper space) of the file
+
+
+class ImportLayout:
+    """A layout of the file as RelayCAD layout: name, paper format and elements (viewports
+    included) in sheet coordinates (mm, lower left corner = 0,0)."""
+
+    def __init__(self, name, format, elemente):
+        self.name = name
+        self.format = format
+        self.elemente = elemente
 
 
 def dwg_version(pfad):
@@ -551,27 +923,128 @@ def dwg_version(pfad):
         return ""
 
 
-def _papierbereich_nutzen(doc, imp, erg, n_modell):
-    """Nothing in the model space: many files keep their content in a layout (paper space).
-    Imports the fullest layout instead and tells what the file contains."""
+def _format_waehlen(papier, elemente):
+    """RelayCAD paper format for a layout: by the paper size of the file (+-3 mm, landscape or
+    portrait), else the smallest format that holds the content. -> (format name, exact)"""
+    formate = sorted(ZEICHNUNGSFORMATE.items(), key=lambda kv: kv[1][0])
+    if papier:
+        gross, klein = max(papier), min(papier)
+        for name, (fb, fh) in formate:
+            if abs(fb - gross) <= 3 and abs(fh - klein) <= 3:
+                return name, True
+    mx = my = 0.0
+    for el in elemente:
+        try:
+            b = el.bbox()
+            mx, my = max(mx, b[2]), max(my, b[3])
+        except Exception:
+            pass
+    for name, (fb, fh) in formate:
+        if mx <= fb and my <= fh:
+            return name, False
+    return formate[-1][0], False
+
+
+def _viewport(mitte, breite, hoehe, ansicht_mitte, ansicht_hoehe, f_papier, f_modell):
+    """RelayCAD viewport from the data of a DXF / DWG viewport (paper centre, size, the model
+    point in the middle and the visible model height)."""
+    pb, ph = float(breite) * f_papier, float(hoehe) * f_papier
+    mh = float(ansicht_hoehe) * f_modell
+    if pb <= 0 or ph <= 0 or mh <= 0:
+        return None
+    return Viewport(float(mitte[0]) * f_papier - pb / 2, float(mitte[1]) * f_papier - ph / 2,
+                    pb, ph,
+                    modell_zentrum_x=float(ansicht_mitte[0]) * f_modell,
+                    modell_zentrum_y=float(ansicht_mitte[1]) * f_modell,
+                    zoom=ph / mh)
+
+
+def _layout_importieren(name, entitaeten, doc, layers, erg, f_modell, papier, f_papier,
+                        viewports):
+    """One layout: its entities become elements (sheet coordinates), its viewports RelayCAD
+    viewports. Appended to erg.layouts."""
+    imp = DxfImporter(doc, layers, einheit_auto=False)
+    imp.faktor = f_papier
+    imp.importiere(entitaeten)
+    imp.abschliessen()
+    elemente = list(imp.elemente)
+    erg.uebersprungen.update(imp.uebersprungen)
+    erg.fehler += imp.fehler
+    erg.neue_layer += [n for n in imp.neue_layer if n not in erg.neue_layer]
+    n_vp = 0
+    for v in viewports:
+        try:
+            vp = _viewport(*v, f_papier, f_modell)
+        except Exception:
+            vp = None
+        if vp is not None:
+            elemente.append(vp)
+            n_vp += 1
+    if not elemente:
+        return
+    fmt, genau = _format_waehlen(papier, elemente)
+    erg.layouts.append(ImportLayout(name, fmt, elemente))
     from relaycad.common.i18n import tr
-    layouts = []
+    erg.hinweise.append(tr("msg.import.papierbereich", name=name,
+                           n=len(elemente) - n_vp, v=n_vp, format=fmt.split(" ")[0]))
+    if not genau and papier:
+        erg.hinweise.append(tr("msg.import.format_abweichend", name=name,
+                               b=int(round(papier[0])), h=int(round(papier[1])), format=fmt))
+
+
+def _layouts_aus_dxf(doc, layers, erg, f_modell):
+    """All layouts (paper space) with content of an ezdxf document."""
     try:
-        for lay in doc.layouts:
-            if getattr(lay, "is_modelspace", False) or str(getattr(lay, "name", "")).lower() == "model":
-                continue
-            n = len(lay)
-            if n:
-                layouts.append((n, lay))
+        liste = list(doc.layouts)
     except Exception:
-        pass
-    inhalt = ", ".join(f"{getattr(l, 'name', '?')} ({n})" for n, l in layouts) or "-"
-    erg.hinweise.append(tr("msg.import.inhalt", modell=n_modell, layouts=inhalt))
-    if layouts:
-        n, lay = max(layouts, key=lambda t: t[0])
-        imp.importiere(list(lay))
-        if imp.elemente:
-            erg.hinweise.append(tr("msg.import.papierbereich", name=getattr(lay, "name", "?")))
+        return
+    for lay in liste:
+        try:
+            if lay.name == "Model" or not lay.is_any_paperspace:
+                continue
+            ent = [e for e in lay if e.dxftype() != "VIEWPORT"]
+            vps = []
+            for v in lay.viewports():
+                d = v.dxf
+                if int(d.get("id", 0) or 0) == 1 or not d.get("view_height", 0):
+                    continue                                  # the overall viewport (the sheet)
+                vc = d.get("view_center_point", (0, 0, 0))
+                vps.append(((d.center[0], d.center[1]), d.width, d.height,
+                            (vc[0], vc[1]), d.view_height))
+            if not ent and not vps:
+                continue
+            papier, f_papier = None, 1.0
+            try:
+                pd = lay.dxf_layout.dxf
+                if float(pd.paper_width) > 1 and float(pd.paper_height) > 1:
+                    f_papier = 25.4 if int(pd.get("plot_paper_units", 1)) == 0 else 1.0
+                    papier = (float(pd.paper_width) * f_papier, float(pd.paper_height) * f_papier)
+            except Exception:
+                pass
+            _layout_importieren(lay.name, ent, doc, layers, erg, f_modell, papier, f_papier, vps)
+        except Exception as ex:
+            erg.fehler += 1
+            print(f"[Import] Layout nicht importiert: {type(ex).__name__}: {ex}")
+
+
+def _layouts_aus_dwg(pfad, layers, erg, f_modell):
+    """The layouts of a DWG file (read with ezdwg)."""
+    try:
+        liste = _ezdwg_papier(pfad)
+    except Exception as ex:
+        print(f"[Import] DWG-Layout nicht lesbar: {type(ex).__name__}: {ex}")
+        return
+    for name, pdoc, vps, papier, f_papier in liste:
+        vl = []
+        for v in vps:
+            try:
+                vc = v.get("view_center") or (0.0, 0.0)
+                vl.append(((v["center"][0], v["center"][1]), v["width"], v["height"],
+                           (vc[0], vc[1]), v["view_height"]))
+            except Exception:
+                pass
+        _layout_importieren(name, list(pdoc.modelspace()), pdoc, layers, erg, f_modell, papier,
+                            f_papier, vl)
 
 
 def importiere_datei(pfad, layers):
@@ -604,13 +1077,24 @@ def importiere_datei(pfad, layers):
     imp = DxfImporter(doc, layers)
     modell = list(doc.modelspace())
     imp.importiere(modell)
-    if not imp.elemente:
-        _papierbereich_nutzen(doc, imp, erg, len(modell))
+    imp.abschliessen()
     erg.elemente = imp.elemente
     erg.uebersprungen = imp.uebersprungen
     erg.fehler = imp.fehler
     erg.neue_layer = imp.neue_layer
     erg.faktor = imp.faktor
+    if ext == ".dwg" and erg.quelle == "ezdwg":          # the layouts (paper space)
+        _layouts_aus_dwg(pfad, layers, erg, imp.faktor)
+    elif ext != ".dwg" or erg.quelle != "ezdwg":
+        _layouts_aus_dxf(doc, layers, erg, imp.faktor)
+    if not erg.elemente and not erg.layouts:
+        from relaycad.common.i18n import tr
+        erg.hinweise.append(tr("msg.import.inhalt", modell=len(modell), layouts="-"))
+    n3d = sum(1 for el in imp.elemente if isinstance(el, Koerper3D))
+    if n3d:
+        erg.hinweise.append(
+            f"{n3d} Objekt(e) als 3D-Körper importiert "
+            "(in der 3D-Ansicht sichtbar).")
     if _r2007 and (erg.fehler or erg.uebersprungen):
         from relaycad.common.i18n import tr
         erg.hinweise.append(tr("msg.dwg.r2007_hinweis"))

@@ -13,6 +13,8 @@ from relaycad.model.core import (Wand, Oeffnung, Decke, Treppe, Dach, Koerper3D,
                                  Polylinie, Kreis, Bogen, Ellipse, ZUSAMMENGESETZT, bogen_punkte,
                                  bogen_sweep, profil_aus_element, extrusion)
 from relaycad.model import geom3d as G
+from relaycad.model import dachkappen as DK
+from relaycad.model.hutschiene import hutschiene_fangpunkte
 from relaycad.model.core import G_dot_tiefe as core_dot_tiefe
 
 KOERPER_TYPEN = (Koerper3D, Gruppe3D)
@@ -32,7 +34,13 @@ FLUEGEL_DICKE = {"tuer": 40.0, "fenster": 30.0}     # thickness of the door leaf
 def _wand_sig(el):
     if isinstance(el, Wand):
         return (tuple(tuple(p) for p in el.punkte), el.geschlossen, el.dicke, el.ausrichtung,
-                el.hoehe, tuple(tuple(o) for o in getattr(el, "_oeff3", [])), el._zbasis)
+                el.hoehe, tuple(tuple(o) for o in getattr(el, "_oeff3", [])), el._zbasis,
+                tuple((tuple(tuple(round(c, 1) for c in p) for p in q), h)
+                      for q, h in zip(getattr(el, "_abzug", []), getattr(el, "_abzug_h", []))),
+                tuple(r[0] for r in getattr(el, "_dach", [])), bool(getattr(el, "dach_kappen", True)),
+                tuple((tuple(tuple(round(c, 1) for c in p) for p in q), a,
+                       tuple(round(v, 6) for v in b) if isinstance(b, (tuple, list)) else b)
+                      for q, a, b in getattr(el, "_abzug3", [])))
     if isinstance(el, Decke):
         return (tuple(tuple(p) for p in el.punkte), el.art, el.dicke, el.hoehe, el._zbasis,
                 tuple(tuple(tuple(p) for p in l) for l in getattr(el, "_aussparungen", [])))
@@ -44,7 +52,7 @@ def _wand_sig(el):
                 el.dicke, el.bauweise, el.richtung, el.auge, el.r_innen, el.drehwinkel, el._zbasis,
                 el.gelaender, el.gelaender_hoehe, el.wangen)
     return (el.x, el.y, el.winkel, el.breite, el.hoehe, el.bruestung, el.dicke, el.ausrichtung, el._zbasis,
-            el.art, tuple(el._lage()))
+            el.art, tuple(el._lage()), el.modell, el.spiegeln, el.umkehren, el.anteil)
 
 
 def virtuelle_netze(el):
@@ -64,7 +72,13 @@ def virtuelle_netze(el):
     netze = []
     if isinstance(el, Wand):
         zb = el._zbasis
-        netze = wand_netze([(q, a + zb, b + zb) for q, a, b in el.stuecke3d() if b - a > 1e-6])
+        netze = wand_netze([(q, a + zb, DK.hoehe_verschoben(b, zb)) for q, a, b in el.stuecke3d()
+                            if isinstance(b, (tuple, list)) or b - a > 1e-6],
+                           [(q, h[0], h[1]) for q, h in zip(getattr(el, "_abzug", []),
+                                                            getattr(el, "_abzug_h", []))
+                            if h is not None]
+                           + [(q, a + zb, DK.hoehe_verschoben(b, zb))
+                              for q, a, b in getattr(el, "_abzug3", [])])
     elif isinstance(el, Treppe):
         zb = el._zbasis
         netze = wand_netze([(q, a + zb, b + zb) for q, a, b in el.stuecke3d()])
@@ -90,11 +104,49 @@ def virtuelle_netze(el):
         def pt(s, w):
             return (cx + ux * s + nx * (q + w), cy + uy * s + ny * (q + w))
 
-        quad = [pt(-h, -d), pt(h, -d), pt(h, d), pt(-h, d)]
         z0 = el._zbasis + el.bruestung + (LUFT_FLUEGEL if el.bruestung > 0 else 0.0)
-        netze.append(Koerper3D("prisma", profil=quad, z0=z0, hoehe=hz - (LUFT_FLUEGEL if el.bruestung > 0 else 0.0)).netz())
+        hh = hz - (LUFT_FLUEGEL if el.bruestung > 0 else 0.0)
+        for quad in _fluegel_quads(el, pt, q, ol, orr, h, d):
+            netze.append(Koerper3D("prisma", profil=quad, z0=z0, hoehe=hh).netz())
     el._netz3d = (sig, netze)
     return netze
+
+
+def _fluegel_quads(el, pt, qm, ol, orr, h, d):
+    """Plan outlines of the leaves for the 3D view. Windows and the roller shutter: one closed
+    pane. Doors: the leaves are shown OPEN (90 degrees, towards the swing side, like the arc in
+    the plan) so that direction and space needed can be judged; a sliding door is pushed aside
+    in front of the wall. pt(s, w) = point at s along the wall and w across it from the wall
+    middle (qm); h = half width, d = half thickness."""
+    if el.art != "tuer" or el.modell == "rolltor":
+        return [[pt(-h, -d), pt(h, -d), pt(h, d), pt(-h, d)]]
+    seite = -1.0 if el.umkehren else 1.0
+    flaeche = (ol if seite > 0 else -orr) - qm                   # wall face on the swing side (relative to qm)
+    if el.modell == "schiebe":
+        ri = 1.0 if el.spiegeln else -1.0
+        w0 = flaeche + seite * 25.0                              # a little in front of the wall face
+        w1 = w0 + seite * 2 * d
+        s0, s1 = -h + ri * 2 * h, h + ri * 2 * h
+        return [[pt(s0, w0), pt(s1, w0), pt(s1, w1), pt(s0, w1)]]
+
+    def offen(sh, richtung, b):
+        """Leaf hinged at sh, opened by 90 degrees to the swing side (its edge on the jamb)."""
+        b = max(1.0, b - LUFT_FLUEGEL)
+        t = 2 * d
+        ende = flaeche + seite * b                               # tip like the arc in the plan (from the wall face)
+        return [pt(sh, 0.0), pt(sh + richtung * t, 0.0),
+                pt(sh + richtung * t, ende), pt(sh, ende)]
+    H = el.breite / 2.0
+    if el.modell == "doppel":
+        return [offen(-H, 1, el.breite / 2.0), offen(H, -1, el.breite / 2.0)]
+    if el.modell == "doppel_ungleich":
+        gross = el.breite * el.anteil
+        klein = el.breite - gross
+        if el.spiegeln:
+            return [offen(H, -1, gross), offen(-H, 1, klein)]
+        return [offen(-H, 1, gross), offen(H, -1, klein)]
+    sh = H if el.spiegeln else -H
+    return [offen(sh, -1 if sh > 0 else 1, el.breite)]
 
 
 def dach_netze(el):
@@ -311,7 +363,7 @@ def _quad_ccw(q):
 def _im_stueck(p, st):
     x, y, z = p
     q, za, zb = st
-    if z < za - 1e-9 or z > zb + 1e-9:
+    if z < za - 1e-9 or z > DK.oberkante(zb, x, y) + 1e-9:
         return False
     pos = neg = False
     for i in range(len(q)):
@@ -322,13 +374,31 @@ def _im_stueck(p, st):
     return not (pos and neg)
 
 
-def wand_netze(stuecke):
+def _strikt_innen(p, st, rand=0.6):
+    """Point p inside the box st = (quad, z from, z to) with a margin (the faces and the top / bottom
+    plane of the box count as inside only if p is clearly inside the plan outline)."""
+    x, y, z = p
+    q, za, zb = st
+    if z < za - rand or z > DK.oberkante(zb, x, y) + rand:
+        return False
+    for i in range(len(q)):
+        (ax, ay), (bx, by) = q[i], q[(i + 1) % len(q)]
+        d = math.hypot(bx - ax, by - ay) or 1.0
+        if ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / d <= rand:
+            return False
+    return True
+
+
+def wand_netze(stuecke, abzug=None):
     """One mesh for the whole wall (all boxes) with only the REAL edges: edges inside a
     flat face (where two boxes meet in one plane) and inside the solid are left out, so the
     wall stays in one piece in the 3D view. Faces of all boxes are kept (hidden-line)."""
     if not stuecke:
         return []
     stuecke = [(_quad_ccw(q), a, b) for q, a, b in stuecke]
+    # bodies of OTHER walls (same storey): edges inside them are not drawn (where a wall ends in
+    # another one, its end and the top edges inside the other wall's top face stay away)
+    abzug = [(_quad_ccw(q), a, b) for q, a, b in (abzug or [])]
     nz = G.Netz()
     verts = []
     kanten = []                                   # (a, b, n1, n2)
@@ -339,23 +409,29 @@ def wand_netze(stuecke):
             (ax, ay), (bx, by) = q[i], q[(i + 1) % n]
             d = math.hypot(bx - ax, by - ay) or 1.0
             seit.append(((by - ay) / d, -(bx - ax) / d, 0.0))        # outward (counter-clockwise)
-        for z, nv in ((za, (0, 0, -1.0)), (zb, (0, 0, 1.0))):
-            idx = [nz.punkt((x, y, z)) for x, y in q]
-            if z == zb:
-                nz.flaeche(idx)
-            else:
-                nz.flaeche(list(reversed(idx)))
+        if isinstance(zb, (tuple, list)):                  # top cut by the roof: plane z = a*x + b*y + c
+            ln_ = math.sqrt(zb[0] ** 2 + zb[1] ** 2 + 1.0)
+            n_oben = (-zb[0] / ln_, -zb[1] / ln_, 1.0 / ln_)
+        else:
+            n_oben = (0, 0, 1.0)
+        for oben in (False, True):
+            hz = [DK.oberkante(zb, x, y) if oben else za for x, y in q]
+            idx = [nz.punkt((x, y, z)) for (x, y), z in zip(q, hz)]
+            nz.flaeche(idx if oben else list(reversed(idx)))
+            nv = n_oben if oben else (0, 0, -1.0)
             for i in range(n):
-                kanten.append(((*q[i], z), (*q[(i + 1) % n], z), nv, seit[i]))
+                kanten.append(((*q[i], hz[i]), (*q[(i + 1) % n], hz[(i + 1) % n]), nv, seit[i]))
         for i in range(n):
-            kanten.append(((*q[i], za), (*q[i], zb), seit[i - 1], seit[i]))
+            ti = DK.oberkante(zb, *q[i])
+            kanten.append(((*q[i], za), (*q[i], ti), seit[i - 1], seit[i]))
             j = (i + 1) % n
-            idx = [nz.punkt((*q[i], za)), nz.punkt((*q[j], za)), nz.punkt((*q[j], zb)),
-                   nz.punkt((*q[i], zb))]
+            tj = DK.oberkante(zb, *q[j])
+            idx = [nz.punkt((*q[i], za)), nz.punkt((*q[j], za)), nz.punkt((*q[j], tj)),
+                   nz.punkt((*q[i], ti))]
             nz.flaeche(idx)
         for x, y in q:
             verts.append((x, y, za))
-            verts.append((x, y, zb))
+            verts.append((x, y, DK.oberkante(zb, x, y)))
     eps = 0.6
     gesehen = set()
     neu = G.Netz()
@@ -381,11 +457,30 @@ def wand_netze(stuecke):
                 px, py, pz = a[0] + ex * t - v[0], a[1] + ey * t - v[1], a[2] + ez * t - v[2]
                 if px * px + py * py + pz * pz < 0.01:
                     ts.add(t)
+        for aq, za_, zb_ in abzug:                 # split where the edge enters / leaves another wall
+            for i in range(len(aq)):
+                (cx_, cy_), (dx_, dy_) = aq[i], aq[(i + 1) % len(aq)]
+                fx, fy = dx_ - cx_, dy_ - cy_
+                n_ = ex * fy - ey * fx
+                if abs(n_) > 1e-9:
+                    t = ((cx_ - a[0]) * fy - (cy_ - a[1]) * fx) / n_
+                    u = ((cx_ - a[0]) * ey - (cy_ - a[1]) * ex) / n_
+                    if 1e-6 < t < 1 - 1e-6 and -1e-6 <= u <= 1 + 1e-6:
+                        ts.add(t)
+            if abs(ez) > 1e-9:
+                for zz in (za_, zb_):
+                    if isinstance(zz, (tuple, list)):
+                        continue
+                    t = (zz - a[2]) / ez
+                    if 1e-6 < t < 1 - 1e-6:
+                        ts.add(t)
         ts = sorted(ts)
         for t0, t1 in zip(ts, ts[1:]):
             p0 = (a[0] + ex * t0, a[1] + ey * t0, a[2] + ez * t0)
             p1 = (a[0] + ex * t1, a[1] + ey * t1, a[2] + ez * t1)
             m = tuple((u + w) / 2 for u, w in zip(p0, p1))
+            if abzug and any(_strikt_innen(m, st) for st in abzug):
+                continue
             inn = []
             for s1 in (1, -1):
                 for s2 in (1, -1):
@@ -402,7 +497,78 @@ def wand_netze(stuecke):
                 continue
             gesehen.add(k)
             neu.kante(pkt(p0), pkt(p1))
+    # roof cut: where two pieces of the wall meet with different top planes (ridge / hip / the line
+    # where the roof reaches the wall top) the top surface has a crease - a real edge
+    schraeg = [st for st in stuecke if isinstance(st[2], (tuple, list))
+               or any(isinstance(o[2], (tuple, list)) for o in stuecke)]
+    if schraeg:
+        _knickkanten(stuecke, neu, pkt, gesehen)
+    # where a side face of this wall meets the face of another wall (T joint, wall ending in a wall):
+    # the vertical crease line there is not an edge of either box (it ends inside the other wall)
+    for q, za, zb in stuecke:
+        for aq, za2, zb2 in abzug:
+            z0 = max(za, za2)
+            if not isinstance(zb, (tuple, list)) and not isinstance(zb2, (tuple, list)):
+                z1 = min(zb, zb2)
+                if z1 - z0 < 1e-6:
+                    continue
+            for i in range(len(q)):
+                (ax, ay), (bx, by) = q[i], q[(i + 1) % len(q)]
+                for j in range(len(aq)):
+                    (cx, cy), (dx, dy) = aq[j], aq[(j + 1) % len(aq)]
+                    ex, ey, fx, fy = bx - ax, by - ay, dx - cx, dy - cy
+                    n = ex * fy - ey * fx
+                    if abs(n) < 1e-9 * (math.hypot(ex, ey) * math.hypot(fx, fy) or 1.0):
+                        continue
+                    t = ((cx - ax) * fy - (cy - ay) * fx) / n
+                    u = ((cx - ax) * ey - (cy - ay) * ex) / n
+                    # proper crossing only (corners are edges of the boxes anyway)
+                    if not (1e-4 < t < 1 - 1e-4 and 1e-4 < u < 1 - 1e-4):
+                        continue
+                    px, py = ax + ex * t, ay + ey * t
+                    z1 = min(DK.oberkante(zb, px, py), DK.oberkante(zb2, px, py))
+                    if z1 - z0 < 1e-6:
+                        continue
+                    mz = (z0 + z1) / 2.0
+                    if any(_strikt_innen((px, py, mz), st) for st in stuecke + abzug
+                           if st is not (q, za, zb) and st is not (aq, za2, zb2)
+                           and not (st[0] is q or st[0] is aq)):
+                        continue
+                    k = ((round(px, 1), round(py, 1), round(z0, 1)), (round(px, 1), round(py, 1), round(z1, 1)))
+                    if k in gesehen:
+                        continue
+                    gesehen.add(k)
+                    neu.kante(pkt((px, py, z0)), pkt((px, py, z1)))
     return [neu]
+
+
+def _knickkanten(stuecke, netz, pkt, gesehen):
+    """Top edges shared by two pieces whose tops differ in slope: drawn as edges of the wall."""
+    ringe = []
+    for q, za, zb in stuecke:
+        for i in range(len(q)):
+            a, b = q[i], q[(i + 1) % len(q)]
+            ringe.append((a, b, zb))
+    for i, (a1, b1, t1) in enumerate(ringe):
+        for a2, b2, t2 in ringe[i + 1:]:
+            if not ((math.hypot(a1[0] - b2[0], a1[1] - b2[1]) < 0.5
+                     and math.hypot(b1[0] - a2[0], b1[1] - a2[1]) < 0.5)):
+                continue
+            za1, zb1 = DK.oberkante(t1, *a1), DK.oberkante(t1, *b1)
+            za2, zb2 = DK.oberkante(t2, *a1), DK.oberkante(t2, *b1)
+            if abs(za1 - za2) > 0.5 or abs(zb1 - zb2) > 0.5:
+                continue                                    # a step, not a crease (handled by the probes)
+            pl1 = t1 if isinstance(t1, (tuple, list)) else (0.0, 0.0, t1)
+            pl2 = t2 if isinstance(t2, (tuple, list)) else (0.0, 0.0, t2)
+            if abs(pl1[0] - pl2[0]) < 1e-6 and abs(pl1[1] - pl2[1]) < 1e-6:
+                continue                                    # same slope: one surface
+            p0, p1 = (a1[0], a1[1], za1), (b1[0], b1[1], zb1)
+            k = tuple(sorted(((round(p0[0], 1), round(p0[1], 1), round(p0[2], 1)),
+                              (round(p1[0], 1), round(p1[1], 1), round(p1[2], 1)))))
+            if k in gesehen:
+                continue
+            gesehen.add(k)
+            netz.kante(pkt(p0), pkt(p1))
 
 
 def wand_treffer(elemente, kamera, cx, cy, mx, my):
@@ -479,12 +645,12 @@ def _front_aus_profil(korpus):
     return None if ln < 1e-6 else (dx / ln, dy / ln, 0.0)
 
 
-def _offen_richtung(teile):
-    """Cabinet without door: direction of its open front (None = closed / no cabinet).
-    Recognised by the part names of schrank.schrank_bauen: carcass + mounting plate, no door."""
+def _front_richtung(teile):
+    """Direction of the front of a cabinet block (None = no cabinet / unknown), whether or not
+    it has a door. Recognised by the part names of schrank.schrank_bauen."""
     namen = {getattr(t, "bez", None): t for t in teile if not isinstance(t, Gruppe3D)}
     korpus, platte = namen.get("Schaltschrank"), namen.get("Montageplatte")
-    if korpus is None or "Tür" in namen:
+    if korpus is None:
         return None
     if platte is None:                      # no mounting plate: the front edge tells the side
         return _front_aus_profil(korpus)
@@ -494,6 +660,46 @@ def _offen_richtung(teile):
     d = tuple(((bk[i] + bk[i + 3]) - (bp[i] + bp[i + 3])) / 2.0 for i in range(3))
     ln = math.sqrt(sum(c * c for c in d))
     return None if ln < 1e-6 else tuple(c / ln for c in d)
+
+
+def _offen_richtung(teile):
+    """Cabinet without door: direction of its open front (None = closed / no cabinet)."""
+    namen = {getattr(t, "bez", None) for t in teile if not isinstance(t, Gruppe3D)}
+    if "Schaltschrank" not in namen or "Tür" in namen:
+        return None
+    return _front_richtung(teile)
+
+
+def _offen_seiten(teile):
+    """Directions of the open SIDES of a cabinet block: a side without side panel is open
+    (see-through in the hidden-line view). [] = no cabinet or both side panels present."""
+    namen = {getattr(t, "bez", None): t for t in teile if not isinstance(t, Gruppe3D)}
+    korpus = namen.get("Schaltschrank")
+    if korpus is None:
+        return []
+    links, rechts = namen.get("Seitenwand links"), namen.get("Seitenwand rechts")
+    if links is not None and rechts is not None:
+        return []
+    bk = korpus.bbox3()
+    if not bk:
+        return []
+    mk = ((bk[0] + bk[3]) / 2.0, (bk[1] + bk[4]) / 2.0)
+
+    def richtung(t):                        # from the carcass centre to the side panel
+        b = t.bbox3()
+        if not b:
+            return None
+        dx, dy = (b[0] + b[3]) / 2.0 - mk[0], (b[1] + b[4]) / 2.0 - mk[1]
+        ln = math.hypot(dx, dy)
+        return None if ln < 1e-6 else (dx / ln, dy / ln, 0.0)
+
+    if links is not None or rechts is not None:         # one panel there: the other side is open
+        d = richtung(links if links is not None else rechts)
+        return [] if d is None else [(-d[0], -d[1], 0.0)]
+    f = _front_richtung(teile)                           # none: both sides, perpendicular to the front
+    if f is None:
+        return []
+    return [(f[1], -f[0], 0.0), (-f[1], f[0], 0.0)]
 
 
 TUER_TEILE = ("Tür", "Türgriff", "Schloss")
@@ -529,37 +735,67 @@ def ohne_tueren(elemente, aus=True):
 
 
 def koerper_netze_offen(elemente):
-    """Like koerper_netze, plus {id(mesh): direction} of the open sides (cabinets without door)."""
+    """Like koerper_netze, plus {id(mesh): (directions...)} of the open sides of cabinets: the front
+    without door, a side without side panel."""
     paare, offen = [], {}
 
     def sammeln(top, el):
         if isinstance(el, Gruppe3D):
             r = _offen_richtung(el.teile)
+            offene = ([r] if r is not None else []) + _offen_seiten(el.teile)
             for t in el.teile:
                 if isinstance(t, Gruppe3D):
                     sammeln(top, t)
                     continue
                 netze = t.netze()
                 paare.extend((top, nz) for nz in netze)
-                if r is not None and getattr(t, "bez", None) == "Schaltschrank" and netze:
-                    offen[id(netze[0])] = r
+                if offene and getattr(t, "bez", None) == "Schaltschrank" and netze:
+                    offen[id(netze[0])] = tuple(offene)
         else:
             paare.extend((top, nz) for nz in el.netze())
 
+    daecher = [(DK.verschoben(d.regionen(), getattr(d, "_zbasis", 0.0))) for d in elemente
+               if isinstance(d, Dach) and len(d.punkte) >= 3]
     for el in elemente:
         if ist_3d(el):
             sammeln(el, el)
+        elif daecher and isinstance(el, Wand):
+            paare.extend((el, _ohne_dachkanten(nz, daecher)) for nz in virtuelle_netze(el))
         else:
             paare.extend((el, nz) for nz in virtuelle_netze(el))
     return paare, offen
 
 
-def verdeckt_ergebnis(paare, offen, kamera, cx, cy, cache=None, signatur_extra=()):
+def _ohne_dachkanten(nz, daecher):
+    """Copy of a wall mesh without the edges that lie in the surface of a shown roof: where the
+    roof cuts a wall, its top edges run in the roof surface - they would show through it. The
+    faces stay (hidden-line), only those edges are left out. Meshes without such edges are
+    returned unchanged."""
+    def auf_dach(p):
+        return any(DK.auf_flaechen(reg, p) for reg in daecher)
+
+    weg = []
+    for k, (i, j) in enumerate(nz.kanten):
+        a, b = nz.punkte[i], nz.punkte[j]
+        m = tuple((a[c] + b[c]) / 2.0 for c in range(3))
+        if auf_dach(a) and auf_dach(b) and auf_dach(m):
+            weg.append(k)
+    if not weg:
+        return nz
+    neu = G.Netz()
+    neu.punkte = list(nz.punkte)
+    neu.flaechen = [list(f) for f in nz.flaechen]
+    skip = set(weg)
+    neu.kanten = [kk for n_, kk in enumerate(nz.kanten) if n_ not in skip]
+    return neu
+
+
+def verdeckt_ergebnis(paare, offen, kamera, cx, cy, cache=None, signatur_extra=(), grob=False):
     """Hidden-line run over [(element, mesh)] -> {id(element): (visible polylines, hidden polylines)}
     in pixels. `cache` is a one-element list holding (signature, result)."""
     sig = [round(kamera.yaw, 4), round(kamera.pitch, 4), tuple(round(v, 3) for v in kamera.ziel),
            round(kamera.abstand, 3), round(kamera.skala, 5), kamera.perspektive,
-           round(cx, 2), round(cy, 2), tuple(signatur_extra)]
+           round(cx, 2), round(cy, 2), tuple(signatur_extra), bool(grob)]
     gruppen, index = [], {}
     for el, nz in paare:
         if id(el) not in index:
@@ -572,8 +808,11 @@ def verdeckt_ergebnis(paare, offen, kamera, cx, cy, cache=None, signatur_extra=(
     if cache and cache[0] and cache[0][0] == sig:
         return cache[0][1]
     n_tri = sum(len(nz.dreiecke()) for _k, netze in gruppen for nz in netze)
-    erg = G.sichtbare_linien_je(gruppen, kamera, cx, cy, proben=10 if n_tri < 1500 else 5,
-                                offen=offen)
+    if grob:                                  # while turning: fewer samples, still hidden-line
+        erg = G.sichtbare_linien_je(gruppen, kamera, cx, cy, proben=3, min_px=40.0, offen=offen)
+    else:
+        erg = G.sichtbare_linien_je(gruppen, kamera, cx, cy, proben=10 if n_tri < 1500 else 5,
+                                    offen=offen)
     if cache is not None:
         cache[:] = [(sig, erg)]
     return erg
@@ -600,7 +839,11 @@ def flache_zuege(el):
         return [(bogen_punkte(el.cx, el.cy, el.r, el.start, el.ende, n), False)]
     if isinstance(el, ZUSAMMENGESETZT):
         out = []
+        rahmen = getattr(el, "_fp", None)            # XREF: the dashed footprint frame is for the 2D
+        rahmen = rahmen[1] if rahmen else None       # views only - in 3D the bodies are drawn
         for k in el.aufgeloest():
+            if rahmen is not None and k is rahmen:
+                continue
             out.extend(flache_zuege(k))
         return out
     return []
@@ -704,6 +947,8 @@ def drehen3d(auswahl, p0, achse, winkel_deg):
 
 def auswahl_zentrum3(auswahl):
     """Centre of the bounding box of the selection in 3D (2D shapes at z = 0)."""
+    if len(auswahl) == 1 and isinstance(auswahl[0], Gruppe3D) and auswahl[0].anker:
+        return tuple(auswahl[0].anker)                  # block with an insertion point (busbar ...)
     xs, ys, zs = [], [], []
     for el in auswahl:
         if ist_3d(el):
@@ -784,6 +1029,20 @@ def verschieben_achse(auswahl, achse, mm):
                 el.verschieben(a[0] * mm, a[1] * mm, a[2] * mm)
             elif achse != "z":
                 el.verschieben(a[0] * mm, a[1] * mm)
+
+
+def verschieben_vektor(auswahl, dx, dy, dz):
+    """Move the selection by a 3D vector (drag on a work plane). Flat elements only in X / Y."""
+    for el in auswahl:
+        if isinstance(el, Oeffnung):
+            if hasattr(el, "verschieben"):
+                el.verschieben(dx, dy)
+            continue
+        if hasattr(el, "verschieben"):
+            if ist_raum(el):
+                el.verschieben(dx, dy, dz)
+            else:
+                el.verschieben(dx, dy)
 
 
 def gruppe_bilden(elemente, auswahl, name="3D-Block"):
@@ -912,6 +1171,43 @@ def loch_setzen(koerper, x, y, r, tiefe=None):
 # --------------------------------------------------------------------------
 # Faces, work planes, sketches
 # --------------------------------------------------------------------------
+def _netz_offen(nz, richtungen):
+    """Copy of mesh `nz` without the faces whose outward normal points in one of the directions
+    (the open sides of a hollow body: they must not be hit or picked)."""
+    if not richtungen or not nz.punkte:
+        return nz
+    n_ = len(nz.punkte)
+    mitte = (sum(p[0] for p in nz.punkte) / n_, sum(p[1] for p in nz.punkte) / n_,
+             sum(p[2] for p in nz.punkte) / n_)
+    neu = G.Netz()
+    neu.punkte = list(nz.punkte)
+    neu.kanten = list(nz.kanten)
+    for fl in nz.flaechen:
+        pts = [nz.punkte[i] for i in fl]
+        nm = G._flaechen_normale(pts) if len(pts) >= 3 else None
+        ln = math.sqrt(sum(c * c for c in nm)) if nm else 0.0
+        if ln > 1e-12:
+            c = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts),
+                 sum(p[2] for p in pts) / len(pts))
+            if nm[0] * (c[0] - mitte[0]) + nm[1] * (c[1] - mitte[1]) + nm[2] * (c[2] - mitte[2]) < 0:
+                nm = (-nm[0], -nm[1], -nm[2])
+            if any((nm[0] * r[0] + nm[1] * r[1] + nm[2] * r[2]) / ln >= 0.9 for r in richtungen):
+                continue
+        neu.flaechen.append(list(fl))
+    return neu
+
+
+def _pick_netze(el):
+    """[(body, mesh)] of an element for face picking: the carcass of a cabinet block without its open
+    sides (front without door, side without side panel), so the mounting plate inside can be picked."""
+    if not isinstance(el, Gruppe3D):
+        return [(k, k.netz()) for k in el.koerper()]
+    r = _offen_richtung(el.teile)
+    offene = ([r] if r is not None else []) + _offen_seiten(el.teile)
+    return [(k, _netz_offen(k.netz(), offene) if offene and getattr(k, "bez", None) == "Schaltschrank"
+            else k.netz()) for k in el.koerper()]
+
+
 def flaeche_pick(elemente, kamera, cx, cy, mx, my, tol=10.0):
     """Face of a body under the screen point -> (body, plane, face points) or None.
     Directly on an edge or corner (no face is hit exactly) the visible face whose
@@ -921,8 +1217,7 @@ def flaeche_pick(elemente, kamera, cx, cy, mx, my, tol=10.0):
     for el in elemente:
         if not ist_3d(el):
             continue
-        for k in el.koerper():
-            nz = k.netz()
+        for k, nz in _pick_netze(el):
             tr_ = G.flaeche_treffer(nz, o, d)
             if tr_ is None or (best is not None and tr_[0] >= best[0]):
                 continue
@@ -937,8 +1232,7 @@ def flaeche_pick(elemente, kamera, cx, cy, mx, my, tol=10.0):
     for el in elemente:
         if not ist_3d(el):
             continue
-        for k in el.koerper():
-            nz = k.netz()
+        for k, nz in _pick_netze(el):
             zen = k.zentrum3()
             for f in nz.flaechen:
                 pts = [nz.punkte[i] for i in f]
@@ -1066,11 +1360,59 @@ def _el_fang(el, out):
         _zug_fang([(x, y, 0.0) for x, y in zug], closed, out)
 
 
+def _prisma_ringe(nz):
+    """Prism mesh (as built by prisma_netz): (n, ring0, ring1, set of the profile points with a vertical edge)
+    or None. Works for any orientation of the body (also on a tilted work plane)."""
+    if len(nz.punkte) < 6 or len(nz.punkte) % 2:
+        return None
+    n = len(nz.punkte) // 2
+    kset = set()
+    for i, j in nz.kanten:
+        kset.add((i, j) if i < j else (j, i))
+    if (0, n) not in kset:
+        return None
+    ring0, ring1 = nz.punkte[:n], nz.punkte[n:]
+    scharf = {i for i in range(n) if (i, i + n) in kset}
+    return n, ring0, ring1, scharf
+
+
+def _ring_rund(ring):
+    """True if the points lie on a circle (cylinder cap)."""
+    n = len(ring)
+    c = tuple(sum(p[k] for p in ring) / n for k in range(3))
+    r = [math.dist(p, c) for p in ring]
+    m = sum(r) / n
+    return m > 1e-9 and (max(r) - min(r)) / m < 0.02, c
+
+
 def fang_kandidaten(elemente):
     """Snap candidates [(3D point, kind)] with kind end / mitte / zentrum."""
     out = []
     for _el, nz in koerper_netze(elemente):
-        if ist_3d(_el) and len(nz.punkte) > 24:                       # round body: only the cap centres
+        pr = _prisma_ringe(nz) if len(nz.punkte) > 24 else None
+        if pr is not None:
+            n, ring0, ring1, scharf = pr
+            rund, c0 = _ring_rund(ring0)
+            if rund:                                              # cylinder: only the cap centres
+                out.append((c0, "zentrum"))
+                out.append((_ring_rund(ring1)[1], "zentrum"))
+                continue
+            # profile with rounded corners: only the sharp points (ends of the arcs) and the straight
+            # edges between two of them; the points inside an arc are no snap points
+            for i in sorted(scharf):
+                a, b = ring0[i], ring1[i]
+                out.append((a, "end"))
+                out.append((b, "end"))
+                out.append((((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), "mitte"))
+                j = (i + 1) % n
+                if j in scharf:
+                    for ring in (ring0, ring1):
+                        a2, b2 = ring[i], ring[j]
+                        if math.dist(a2, b2) < 3.0:             # tiny pieces between two arcs: no midpoint
+                            continue
+                        out.append((((a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2, (a2[2] + b2[2]) / 2), "mitte"))
+            continue
+        if ist_3d(_el) and len(nz.punkte) > 24:                       # other round body: only the cap centres
             zs = [p[2] for p in nz.punkte]
             z0, z1 = min(zs), max(zs)
             for zz in (z0, z1):
@@ -1084,18 +1426,69 @@ def fang_kandidaten(elemente):
         for i, j in nz.kanten:
             a, b = nz.punkte[i], nz.punkte[j]
             out.append((((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), "mitte"))
+    for el in elemente:                       # top-hat rail: centre of the underside (where devices are placed)
+        for t in (el.teile if isinstance(el, Gruppe3D) else [el]):
+            for pkt in hutschiene_fangpunkte(t):
+                out.append((pkt, "mitte"))
     for el in elemente:
         if not ist_3d(el):
             _el_fang(el, out)
     return out
 
 
-def fang_suche(elemente, kamera, cx, cy, mx, my, tol=12.0, filt=None):
+def _ebenen_segmente(elemente, ebene, grenze=600):
+    """Straight segments (local plane coordinates) of body edges and sketch lines lying in the plane."""
+    segs = []
+
+    def add(a, b):
+        la, lb = G.ebene_lokal(ebene, a), G.ebene_lokal(ebene, b)
+        if abs(la[2]) < 1e-3 and abs(lb[2]) < 1e-3 and (la[0] - lb[0]) ** 2 + (la[1] - lb[1]) ** 2 > 1e-9:
+            segs.append(((la[0], la[1]), (lb[0], lb[1])))
+    for el in elemente:
+        if len(segs) > grenze:
+            break
+        if ist_3d(el):
+            for nz in netze_von(el):
+                for i, j in nz.kanten:
+                    add(nz.punkte[i], nz.punkte[j])
+        elif isinstance(el, Skizze3D) and el.form not in ("kreis", "bogen", "ellipse", "spline"):
+            z = list(el.zug3())
+            for a_, b_ in zip(z, z[1:]) if len(z) < 200 else []:
+                add(a_, b_)
+            if el.geschlossen() and len(z) > 2 and len(z) < 200:
+                add(z[-1], z[0])
+    return segs
+
+
+def schnitt_kandidaten(elemente, ebene):
+    """Intersection points [(3D point, "schnitt")] of the straight edges / lines lying in `ebene`
+    (crossings and T-junctions inside the segments; shared end points are snapped as end points)."""
+    segs = _ebenen_segmente(elemente, ebene)
+    out, n = [], len(segs)
+    for i in range(n):
+        (x1, y1), (x2, y2) = segs[i]
+        for j in range(i + 1, n):
+            (x3, y3), (x4, y4) = segs[j]
+            d1x, d1y, d2x, d2y = x2 - x1, y2 - y1, x4 - x3, y4 - y3
+            den = d1x * d2y - d1y * d2x
+            if abs(den) < 1e-9 * (math.hypot(d1x, d1y) * math.hypot(d2x, d2y) + 1e-12):
+                continue
+            t = ((x3 - x1) * d2y - (y3 - y1) * d2x) / den
+            u = ((x3 - x1) * d1y - (y3 - y1) * d1x) / den
+            if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+                out.append((G.ebene_punkt(ebene, x1 + t * d1x, y1 + t * d1y), "schnitt"))
+    return out
+
+
+def fang_suche(elemente, kamera, cx, cy, mx, my, tol=12.0, filt=None, ebene=None):
     """Nearest snap candidate within `tol` pixels -> (point, kind) or None.
     Centres win over end points, end points over midpoints on a tie."""
-    rang = {"achse": 0, "zentrum": 0, "end": 1, "mitte": 2}
+    rang = {"achse": 0, "zentrum": 0, "end": 1, "schnitt": 1, "mitte": 2}
     best, bw = None, None
-    for p, art in fang_kandidaten(elemente):
+    kand = fang_kandidaten(elemente)
+    if ebene is not None:
+        kand = kand + schnitt_kandidaten(elemente, ebene)
+    for p, art in kand:
         if filt is not None and not filt(p):
             continue
         q = kamera.proj(p, cx, cy)
@@ -1442,6 +1835,7 @@ def strecken(elemente, i, seite, delta, tol=None, gross=0.5):
     if tol is None:                  # parts slightly set back (door, side panels) still count
         tol = max(5.0, 0.01 * gesamt)
     n_dehn = n_bew = n_fest = 0
+    alt, spaeter = [], []                # old boxes of the parts that moved / stretched, large parts left over
     for t in teile:
         b = t.bbox3() if hasattr(t, "bbox3") else None
         if not b:
@@ -1450,7 +1844,10 @@ def strecken(elemente, i, seite, delta, tol=None, gross=0.5):
         lo, hi = b[i], b[i + 3]
         beruehrt = hi >= C - tol if seite > 0 else lo <= C + tol
         if not beruehrt:
+            if isinstance(t, Koerper3D) and (hi - lo) >= gross * gesamt:
+                spaeter.append((t, b))
             continue
+        alt.append(b)
         gross_genug = (hi - lo) >= gross * gesamt
         if gross_genug and isinstance(t, Koerper3D):
             nlo, nhi = (lo, hi + delta) if seite > 0 else (lo + delta, hi)
@@ -1466,4 +1863,16 @@ def strecken(elemente, i, seite, delta, tol=None, gross=0.5):
             n_bew += 1
         else:
             n_fest += 1
+    # large parts that end exactly at a part that moved (frame rails between the posts) follow it
+    for t, b in spaeter:
+        lo, hi = b[i], b[i + 3]
+        kante = hi if seite > 0 else lo
+        for a_ in alt:
+            nahe = abs(a_[i] - kante) < 1e-6 if seite > 0 else abs(a_[i + 3] - kante) < 1e-6
+            quer = all(a_[k] <= b[k + 3] + 1e-6 and b[k] <= a_[k + 3] + 1e-6 for k in range(3) if k != i)
+            if nahe and quer:
+                nlo, nhi = (lo, hi + delta) if seite > 0 else (lo + delta, hi)
+                if _koerper_dehnen(t, i, lo, hi, nlo, nhi):
+                    n_dehn += 1
+                break
     return n_dehn, n_bew, n_fest

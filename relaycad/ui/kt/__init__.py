@@ -21,9 +21,46 @@ def gewuenscht():
     return "tk" if os.environ.get("RELAYCAD_UI", "").strip().lower() in ("tk", "tkinter") else "kivy"
 
 
+def _windows_dpi_aware():
+    """Windows: declare the process DPI-aware before any window is created. Without this,
+    Windows renders the window at 96 dpi and then bitmap-stretches it on every screen whose
+    scale is not 100 % (4K at 150 % etc.), so text and lines look blurry. Per-Monitor V2 also
+    keeps the window sharp when two monitors have different scales; then GetMonitorInfoW /
+    SetWindowPos (titelleiste.py) report physical pixels, which the layer already expects.
+    The Tk fallback (RELAYCAD_UI=tk) is covered as well, because this runs before either
+    interface is imported.
+    """
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        u32 = ctypes.WinDLL("user32")          # own instance, see KIVY_SCHICHT.md
+        fn = u32.SetProcessDpiAwarenessContext
+        fn.restype = ctypes.c_bool
+        fn.argtypes = [ctypes.c_void_p]
+        if fn(ctypes.c_void_p(-4)):            # DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+            return
+    except Exception:
+        pass
+    try:
+        import ctypes
+        sh = ctypes.WinDLL("shcore")
+        sh.SetProcessDpiAwareness.restype = ctypes.c_long   # HRESULT: S_OK == 0
+        if sh.SetProcessDpiAwareness(2) == 0:              # PROCESS_PER_MONITOR_DPI_AWARE
+            return
+    except Exception:
+        pass
+    try:
+        import ctypes
+        ctypes.WinDLL("user32").SetProcessDPIAware()       # system-aware fallback
+    except Exception:
+        pass
+
+
 def oberflaeche_waehlen():
     """Called by the start scripts before the user interface is imported. Without a usable
     Kivy (not installed, no OpenGL window) RelayCAD falls back to the Tk interface."""
+    _windows_dpi_aware()                 # before any window (Kivy or Tk) is created
     if gewuenscht() == "kivy":
         try:
             installieren()
@@ -39,10 +76,15 @@ def _kivy_vorbereiten():
     """
     os.environ.setdefault("KIVY_NO_ARGS", "1")            # the file argument is ours
     os.environ.setdefault("KIVY_NO_FILELOG", "1")
-    if sys.platform == "darwin" and not os.environ.get("RELAYCAD_RETINA"):
+    # a window in the SDL full screen mode must not minimise itself when another window takes the
+    # focus for a moment (SDL's default): the window would simply vanish (F11, issue #12)
+    os.environ.setdefault("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0")
+    from relaycad.ui.kt import _base
+    if sys.platform == "darwin" and not _base.retina_gewuenscht():
         # Kivy counts in real pixels, the program in points (like Tk): on a Retina display
         # everything would be half as big. Without the high-dpi mode both agree (text a bit
-        # softer). RELAYCAD_RETINA=1 keeps the high-dpi mode.
+        # softer). The high-dpi mode is on by default (off: RELAYCAD_RETINA=0 / Settings > Sharp display); the
+        # interface zoom (_base.ui_skala) then brings the points back.
         os.environ.setdefault("SDL_VIDEO_HIGHDPI_DISABLED", "1")
     os.environ.setdefault("KIVY_LOG_MODE", "PYTHON")
     if "KIVY_NO_CONSOLELOG" not in os.environ and not os.environ.get("RELAYCAD_KIVY_LOG"):
@@ -58,8 +100,20 @@ def _kivy_vorbereiten():
     Config.set("graphics", "maxfps", "60")
     # own title bar (titelleiste.py) - must be set before the window exists, so the module
     # (which needs the window) is not imported here
-    if os.environ.get("RELAYCAD_TITELLEISTE", "").strip().lower() != "system":
+    if _base.titelleiste_gewuenscht():
         Config.set("graphics", "custom_titlebar", "1")
+        # borderless=1 wurde versucht (Flickern beim Start vermeiden), kostet aber den
+        # nativen Rahmen: ohne WS_THICKFRAME kann das Fenster an den Raendern nicht mehr
+        # gezogen werden, Aero-Snap, Schatten und runde Ecken gehen ebenso verloren.
+        # Kivy selbst will unter Windows bei custom_titlebar borderless=False haben
+        # (kivy/core/window/window_sdl2.py: Aero-Snap + abgerundete Ecken).
+    # gemerkte Fensterlage (fenster_lage.py): vor dem Fenster-Existieren eintragen, damit das
+    # Fenster direkt mit Position / Groesse / maximiert gebaut wird
+    try:
+        from relaycad.common import fenster_lage
+        fenster_lage.kivy_config_anwenden(Config)
+    except Exception:
+        pass
     Config.set("kivy", "keyboard_mode", "system")
     try:                                        # window / Dock icon: RelayCAD logo, not the Kivy one
         _basen = [getattr(sys, "_MEIPASS", ""), os.path.dirname(sys.executable),
@@ -119,6 +173,14 @@ def installieren():
     from kivy.core.window import Window      # raises/exits without a usable window provider
     if Window is None:
         raise RuntimeError("no Kivy window")
+    # Das Fenster sofort wieder verdecken: es wird erst gezeigt, wenn die Oberflaeche
+    # aufgebaut ist (app.main). So gibt es beim Start kein Flackern und keine sichtbaren
+    # Zwischenzustaende (schwarzes leeres Fenster, einzeln auftauchende Widgets und die
+    # Lage-Korrekturen der Titelleiste laufen alle ungesesehen ab).
+    try:
+        Window.hide()
+    except Exception:
+        pass
     for k in echte:
         del sys.modules[k]
     from relaycad.ui.kt import tkmod, ttkmod, fontmod, dlgmod

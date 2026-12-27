@@ -17,7 +17,8 @@ from relaycad.model.core import (
     BlockDefinition, BlockReferenz, ZUSAMMENGESETZT, Linie, Kreis, Bogen,
     Rechteck, Polylinie, Text, Schraffur, Verbindungspunkt, bogen_punkte,
     _FestMaske)
-from relaycad.model.project import _UNGUELTIG, BLOCK_ENDUNG, BLOCK_ENDUNGEN
+from relaycad.model.project import (_UNGUELTIG, BLOCK_ENDUNG, BLOCK_ENDUNGEN, DATEITYP_BLOCK,
+                                     DATEITYP_ZEICHNUNG, datei_typ, neue_endung)
 
 # On-disk format ids keep upstream's spelling so files stay interchangeable with KatieCAD.
 FORMAT_KENNUNG = "katiecad-block"
@@ -35,7 +36,12 @@ def vorschlag_dateiname(blockname):
 
 
 def block_speichern(pfad, definition):
-    daten = {"format": FORMAT_KENNUNG, "version": FORMAT_VERSION,
+    """Writes the block file. An old name (.katieblock) becomes .kdraw; the old file is kept as
+    '<name>.kdraw.bak'. -> the path that was written."""
+    alt = None
+    if neue_endung(pfad) != pfad:
+        alt, pfad = pfad, neue_endung(pfad)
+    daten = {"dateityp": DATEITYP_BLOCK, "format": FORMAT_KENNUNG, "version": FORMAT_VERSION,
              "block": definition.to_dict()}
     try:
         os.makedirs(os.path.dirname(os.path.abspath(pfad)), exist_ok=True)
@@ -43,8 +49,11 @@ def block_speichern(pfad, definition):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(daten, f, indent=2, ensure_ascii=False)
         os.replace(tmp, pfad)
+        if alt and os.path.isfile(alt):
+            os.replace(alt, pfad + ".bak")
     except OSError as e:
         raise BlockDateiFehler(str(e))
+    return pfad
 
 
 def block_laden(pfad, element_factory):
@@ -54,7 +63,7 @@ def block_laden(pfad, element_factory):
             daten = json.load(f)
     except (OSError, ValueError) as e:
         raise BlockDateiFehler(str(e))
-    if not isinstance(daten, dict):
+    if not isinstance(daten, dict) or daten.get("dateityp") in (DATEITYP_ZEICHNUNG, "projekt"):
         raise BlockDateiFehler("kein_block")
     if daten.get("format") == FORMAT_KENNUNG:
         bd = daten.get("block")
@@ -127,10 +136,24 @@ def unterordner(pfad):
 
 
 def blockdateien(pfad):
-    """Sorted block files of a folder: [(file_name, full_path)]."""
+    """Sorted block files of a folder: [(file_name, full_path)]. Old .katieblock files and
+    .kdraw files of type "block" (drawings with the same extension are left out); if a block
+    exists in both formats only the new one counts."""
     try:
-        namen = [n for n in os.listdir(pfad)
-                 if n.lower().endswith(BLOCK_ENDUNGEN) and os.path.isfile(os.path.join(pfad, n))]
+        namen = os.listdir(pfad)
+        klein = {n.lower() for n in namen}
+        erg = []
+        for n in namen:
+            voll = os.path.join(pfad, n)
+            if not n.lower().endswith(BLOCK_ENDUNGEN) or not os.path.isfile(voll):
+                continue
+            if n.lower().endswith(BLOCK_ENDUNG):
+                if datei_typ(voll) != DATEITYP_BLOCK:
+                    continue
+            elif neue_endung(n).lower() in klein:
+                continue
+            erg.append((n, voll))
+        return sorted(erg, key=lambda t: t[0].lower())
     except OSError:
         return []
     # the same block saved with both extensions (old install next to the new one): list it once

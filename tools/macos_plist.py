@@ -12,11 +12,11 @@ pl["CFBundleVersion"] = ver
 pl["CFBundleName"] = "RelayCAD"
 pl["CFBundleDisplayName"] = "RelayCAD"
 pl["NSHumanReadableCopyright"] = "BSD 3-Clause License - Merecete"
-pl["CFBundleDocumentTypes"] = [        # double click on .cadjson / .katieprj opens RelayCAD
+pl["CFBundleDocumentTypes"] = [        # double click on .kdraw / .kproj (and the old names) opens RelayCAD
     {"CFBundleTypeName": "RelayCAD drawing", "CFBundleTypeRole": "Editor",
-     "CFBundleTypeExtensions": ["cadjson"], "LSHandlerRank": "Owner"},
+     "CFBundleTypeExtensions": ["kdraw", "cadjson"], "LSHandlerRank": "Owner"},
     {"CFBundleTypeName": "RelayCAD project", "CFBundleTypeRole": "Editor",
-     "CFBundleTypeExtensions": ["katieprj"], "LSHandlerRank": "Owner"},
+     "CFBundleTypeExtensions": ["kproj", "katieprj"], "LSHandlerRank": "Owner"},
 ]
 with open(pfad, "wb") as f:
     plistlib.dump(pl, f)

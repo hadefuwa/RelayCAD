@@ -10,6 +10,11 @@
 - Fixed: multi-line from single-line, the panel layout and the I/O list import put their symbols on the page, not below or beside it.
 - Fixed: the cable cross-section screen named the standard of the heat-load calculation.
 
+Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file formats and does not rename sheet files by itself:
+- New: DXF/DWG as real file formats (open, save, layouts and 3D bodies), control cabinet bar with cable duct, company logo in the title block, own file dialog, 15 more symbols.
+- New: Project > Export lists (Excel, OpenDocument, CSV) replaces the separate CSV and Excel commands.
+- Changed: faster 3D (graphics card), view cube with two rings, zoom in 3D; better trim and break; many fixes.
+
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.
 - Removed: the symbol Pilot lamp, a near duplicate of Indicator Lamp. Drawings that already contain it keep it.

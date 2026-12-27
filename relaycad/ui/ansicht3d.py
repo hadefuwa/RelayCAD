@@ -12,6 +12,7 @@ also pulls closed 2D shapes up or down into solids ("push/pull").
 """
 
 import math
+import os
 import re
 import time
 from copy import deepcopy
@@ -20,18 +21,24 @@ from tkinter import ttk
 from relaycad.ui import meldung as messagebox
 
 from relaycad.common.i18n import tr
-from relaycad.model.core import (FARBEN, UI_SCHRIFT, Wand, Oeffnung, Decke, Treppe, Dach, etage_basis, Koerper3D, Gruppe3D, Skizze3D, kanal_rechteck, kanal_kette, kanal_versatz, kanal_aus_koerper, kanal_formstueck, Bemassung3D, Text3D, Viewport,
+from relaycad.model.core import (XrefElement, FARBEN, UI_SCHRIFT, Wand, Oeffnung, Decke, Treppe, Dach, etage_basis, Koerper3D, Gruppe3D, Skizze3D, kanal_rechteck, kanal_kette, kanal_versatz, kanal_aus_koerper, kanal_formstueck, Bemassung3D, Text3D, Viewport,
                                  quader, zylinder, kegel, pyramide, kugel)
-VERDECKT_SCHNELL_S = 0.15      # hidden-line run faster than this (seconds): stay hidden while navigating
+VERDECKT_SCHNELL_S = 0.25      # hidden-line run faster than this (seconds): full quality while navigating
+VERDECKT_GROB_S = 1.5          # coarse run slower than this: wireframe while navigating (very big models)
 from relaycad.model import geom3d as G
 from relaycad.model import szene3d as S
 from relaycad.model import schrank as SCHR
+from relaycad.model import montage as MON
+from relaycad.model import hutschiene as HUT
+import numpy as np
+from relaycad.ui import gpu3d as GPU
 from relaycad.ui.dialogs import _modal, _LayoutNameDialog
 
 # basic 2D tools of the toolbar -> their 3D counterparts (drawing on the work plane / 3D dimension)
+PROFIL_3D = bool(os.environ.get("RELAYCAD_PROFIL"))     # timing line per frame (diagnosis)
 WERKZEUG_3D = {"linie": "linie", "polylinie": "poly", "kreis": "kreis", "rechteck": "rechteck",
                "bogen": "bogen", "ellipse": "ellipse", "spline": "spline",
-               "bemassung": "bem", "text": "text", "kanal": "kanal", "kanalverb": "kanalverb",
+               "bemassung": "bem", "text": "text", "kanal": "kanal", "kanal_sk": "kanal", "kanalverb": "kanalverb",
                "wand": "wand", "tuer": "tuer", "fenster": "fenster", "durchbruch": "durchbruch",
                "wandverb": "wandverb", "raum": "raum", "decke": "decke", "dach": "dach", "treppe": "treppe"}
 BAU_PUNKTE = ("wand", "raum", "decke", "dach")                       # building tools: corner points on the floor
@@ -42,8 +49,8 @@ BTN_MITTE, BTN_RECHTS = (("3", "2") if (__import__("sys").platform == "darwin"
                          and not tk.__name__.startswith("relaycad.ui.kt")) else ("2", "3"))
 
 ACHSEN_FARBE = {"x": "#ff4d4d", "y": "#3ddc84", "z": "#4da6ff"}
-WUERFEL_MITTE = (84, 96)         # distance from the upper right corner
-WUERFEL_GROESSE = 46
+WUERFEL_MITTE = (100, 108)        # distance from the upper right corner
+WUERFEL_GROESSE = 56
 PARAMETER = {                    # field keys per body type
     "quader": ("breite", "tiefe", "hoehe"),
     "zylinder": ("radius", "hoehe"),
@@ -71,19 +78,254 @@ def koerper_bauen(art, par, x, y, z):
         return SCHR.schrank_bauen(par["breite"], par["hoehe"], par["tiefe"], x, y, z,
                                   platte, par.get("sockel", 0.0), bool(par.get("tuer")),
                                   bool(par.get("seite_l")), bool(par.get("seite_r")),
-                                  bool(par.get("griff_links")))
+                                  bool(par.get("griff_links")), bool(par.get("rueckwand", 1)))
+    if art == "montageplatte":
+        return MON.montageplatte_bauen(par["breite"], par["hoehe"], x + par.get("seit", 0.0),
+                                       y - par.get("vorn", 0.0), z - par.get("ab", 0.0),
+                                       par.get("dicke", 3.0))
+    if art == "sammelschiene":
+        return MON.sammelschienen_bauen(
+            par["breite"], par["dicke"], par["laenge"], int(par.get("pole", 3)),
+            par.get("abstand", 60.0), bool(par.get("senkrecht")), bool(par.get("flach", 1)),
+            bool(par.get("traeger", 1)), x + par.get("seit", 0.0), y - par.get("vorn", 0.0),
+            z - par.get("ab", 0.0),
+            int(par.get("anzahl", 1)), par.get("traeger_tiefe", MON.TRAEGER_TIEFE))
     raise ValueError(art)
+
+
+class _BlockDialog(tk.Toplevel):
+    """Base of the block dialogs (mounting plate, busbars): two columns (block data | insertion),
+    result = (par, (x, y, z)) in mm. The insertion point is a defined corner of the
+    block; with 'place with click' it snaps onto a snap point and is then moved DOWN by the
+    entered height ('ab'), so nobody has to know absolute 3D coordinates."""
+    TITEL = ""
+    TITEL_BEARBEITEN = "d3.schiene.bearbeiten"
+
+    def __init__(self, parent, faktor, einheit, ort, werte=None):
+        super().__init__(parent)
+        self.result = None
+        self.werte = werte                  # (par, pos) of an existing block = edit mode (no click placement)
+        self.f, self.einheit = faktor, einheit
+        self.title(tr(self.TITEL if not werte else self.TITEL_BEARBEITEN))
+        self.transient(parent)
+        self.configure(bg=FARBEN["bg_mittel"])
+        self.resizable(False, False)
+        self.aussen = ttk.Frame(self, padding=12)
+        self.aussen.pack(fill=tk.BOTH, expand=True)
+        self.vars = {}
+        self.ort = ort
+        self.spalte(0)
+
+    def spalte(self, nr):
+        self.rahmen = ttk.Frame(self.aussen)
+        self.rahmen.grid(row=0, column=nr, sticky=tk.N, padx=(0 if nr == 0 else 14, 0))
+        self.zeile = 0
+
+    def liste(self, text, werte, start, befehl, breit=26):
+        ttk.Label(self.rahmen, text=text).grid(row=self.zeile, column=0, sticky=tk.W, pady=3)
+        v = tk.StringVar(value=start)
+        cb = ttk.Combobox(self.rahmen, textvariable=v, values=werte, width=breit, state="readonly",
+                          height=min(len(werte), 20))        # long lists: show all common entries
+        cb.grid(row=self.zeile, column=1, padx=8, pady=3)
+        cb.bind("<<ComboboxSelected>>", lambda e: befehl())
+        self.zeile += 1
+        return v
+
+    def feld(self, key, text, wert, einheit=True):
+        ttk.Label(self.rahmen, text=text + (f" ({self.einheit})" if einheit else "")
+                  ).grid(row=self.zeile, column=0, sticky=tk.W, pady=3)
+        v = tk.StringVar(value="%g" % wert)
+        self.vars[key] = v
+        e = ttk.Entry(self.rahmen, textvariable=v, width=12)
+        e.grid(row=self.zeile, column=1, sticky=tk.W, padx=8, pady=3)
+        self.zeile += 1
+        return e
+
+    def haken(self, key, text, wert):
+        v = tk.BooleanVar(value=wert)
+        self.vars[key] = v
+        ttk.Checkbutton(self.rahmen, text=text, variable=v
+                        ).grid(row=self.zeile, column=0, columnspan=2, sticky=tk.W, pady=2)
+        self.zeile += 1
+
+    def hinweis(self, text):
+        ttk.Label(self.rahmen, text=text, wraplength=330, justify=tk.LEFT
+                  ).grid(row=self.zeile, column=0, columnspan=2, sticky=tk.W, pady=(8, 2))
+        self.zeile += 1
+
+    def ort_felder(self):
+        """Absolute position (only without click; with click the insertion point is clicked and
+        the position relative to it is asked afterwards, see LageDialog)."""
+        self.pos_felder = [self.feld(key, tr("d3.dlg." + key), wert) for key, wert in (
+            ("x", self.ort[0] / self.f), ("y", self.ort[1] / self.f),
+            ("z", (self.ort[2] / self.f) if len(self.ort) > 2 else 0.0))]
+
+    def abschluss(self):
+        bt = ttk.Frame(self.aussen)
+        bt.grid(row=1, column=0, columnspan=2, pady=(10, 0))
+        ttk.Button(bt, text="OK", command=self._ok).pack(side=tk.LEFT, padx=6)
+        ttk.Button(bt, text=tr("dlg.abbrechen"), command=self.destroy).pack(side=tk.LEFT, padx=6)
+        self.bind("<Return>", lambda e: self._ok())
+        self.bind("<Escape>", lambda e: self.destroy())
+        _modal(self)
+
+    def _zahl(self, key):
+        return float(self.vars[key].get().strip().replace(",", "."))
+
+    def _setze(self, key, mm):
+        self.vars[key].set("%g" % round(mm / self.f, 3))
+
+    def _ok(self):
+        try:
+            par = self.parameter()
+            pos = (self._zahl("x") * self.f, self._zahl("y") * self.f, self._zahl("z") * self.f)
+        except ValueError:
+            messagebox.showerror(tr("d3.titel"), tr("d3.msg.zahl"), parent=self)
+            return
+        self.result = (par, pos)
+        self.destroy()
+
+
+class MontageplatteDialog(_BlockDialog):
+    """Mounting plate without cabinet: standard size or free dimensions."""
+    TITEL = "d3.neu.montageplatte"
+
+    def __init__(self, parent, faktor, einheit, ort):
+        super().__init__(parent, faktor, einheit, ort)
+        frei = tr("d3.schrank.frei")
+        self._namen = [frei] + [MON.platte_name(p) for p in MON.PLATTEN]
+        self.auswahl = self.liste(tr("d3.schrank.auswahl"), self._namen, self._namen[1],
+                                  self._gewaehlt)
+        self.feld("breite", tr("d3.dlg.breite"), 499)
+        self.feld("hoehe", tr("d3.dlg.hoehe"), 1496)
+        self.feld("dicke", tr("d3.platte.dicke"), 3)
+        self.spalte(1)
+        self.hinweis(tr("d3.einf.fest"))
+        self.ort_felder()
+        self.abschluss()
+        self._gewaehlt()
+
+    def _gewaehlt(self):
+        i = self._namen.index(self.auswahl.get())
+        if i:
+            self._setze("breite", MON.PLATTEN[i - 1][0])
+            self._setze("hoehe", MON.PLATTEN[i - 1][1])
+
+    def parameter(self):
+        par = {k: self._zahl(k) * self.f for k in ("breite", "hoehe", "dicke")}
+        if min(par.values()) <= 0:
+            raise ValueError
+        return par
+
+
+class SammelschienenDialog(_BlockDialog):
+    """Busbar set (flat copper): profile (also double), length, poles, pole pitch, direction,
+    distance to the housing (support height) and insertion point."""
+    TITEL = "d3.neu.sammelschiene"
+
+    def __init__(self, parent, faktor, einheit, ort, werte=None):
+        super().__init__(parent, faktor, einheit, ort, werte)
+        frei = tr("d3.schrank.frei")
+        self._profile = [(p, 1) for p in MON.PROFILE] + [(p, 2) for p in MON.PROFILE]
+        self._namen = [frei] + [MON.profil_name(p, n) + " mm" for p, n in self._profile]
+        self.auswahl = self.liste(tr("d3.schiene.profil"), self._namen,
+                                  MON.profil_name((30, 10)) + " mm", self._gewaehlt)
+        self.feld("breite", tr("d3.schiene.breite"), 30)
+        self.feld("dicke", tr("d3.schiene.dicke"), 10)
+        self._anz = [tr("d3.schiene.anz1"), tr("d3.schiene.anz2")]
+        self.anzahl = self.liste(tr("d3.schiene.anzahl"), self._anz, self._anz[0], lambda: None, 22)
+        self.feld("laenge", tr("d3.schiene.laenge"), 1000)
+        self.polwahl = self.liste(tr("d3.schiene.pole"),
+                                  [f"{n}  ({' '.join(MON.POLNAMEN[:n])})" for n in range(1, 6)],
+                                  f"3  ({' '.join(MON.POLNAMEN[:3])})", lambda: None)
+        self._sys = [frei] + [f"{a} mm" for a in MON.POL_ABSTAENDE]
+        self.system = self.liste(tr("d3.schiene.system"), self._sys, self._sys[1], self._system)
+        self.feld("abstand", tr("d3.schiene.abstand"), 60)
+        self.lage = self.liste(tr("d3.schiene.richtung"),
+                               [tr("d3.schiene.waagerecht"), tr("d3.schiene.senkrecht")],
+                               tr("d3.schiene.waagerecht"), lambda: None)
+        self.profillage = self.liste(tr("d3.schiene.lage"),
+                                     [tr("d3.schiene.flach"), tr("d3.schiene.hochkant")],
+                                     tr("d3.schiene.flach"), lambda: None)
+        self.spalte(1)
+        self.haken("traeger", tr("d3.schiene.traeger"), True)
+        self.feld("tiefe", tr("d3.schiene.tiefe"), MON.TRAEGER_TIEFE)
+        self.hinweis(tr("d3.einf.fest"))
+        self.ort_felder()
+        self.abschluss()
+        if werte:
+            self._vorbelegen(*werte)
+        else:
+            self._gewaehlt()
+
+    def _vorbelegen(self, par, pos):
+        """Edit mode: fill all fields with the values of the existing busbar set."""
+        self.auswahl.set(self._namen[0])
+        for k in ("breite", "dicke", "laenge", "abstand"):
+            self._setze(k, par[k])
+        self._setze("tiefe", par["traeger_tiefe"])
+        self.anzahl.set(self._anz[1 if par["anzahl"] > 1 else 0])
+        n = int(par["pole"])
+        self.polwahl.set(f"{n}  ({' '.join(MON.POLNAMEN[:n])})")
+        a = round(par["abstand"])
+        self.system.set(self._sys[1 + MON.POL_ABSTAENDE.index(a)]
+                        if a in MON.POL_ABSTAENDE and abs(par["abstand"] - a) < 1e-6 else self._sys[0])
+        self.lage.set(tr("d3.schiene.senkrecht" if par["senkrecht"] else "d3.schiene.waagerecht"))
+        self.profillage.set(tr("d3.schiene.flach" if par["flach"] else "d3.schiene.hochkant"))
+        self.vars["traeger"].set(bool(par["traeger"]))
+        for k, v in zip(("x", "y", "z"), pos):
+            self._setze(k, v)
+
+    def _gewaehlt(self):
+        i = self._namen.index(self.auswahl.get())
+        if i:
+            (b, d), n = self._profile[i - 1]
+            self._setze("breite", b)
+            self._setze("dicke", d)
+            self.anzahl.set(self._anz[1 if n > 1 else 0])
+
+    def _system(self):
+        i = self._sys.index(self.system.get())
+        if i:
+            self._setze("abstand", MON.POL_ABSTAENDE[i - 1] * self.f)
+
+    def parameter(self):
+        par = {k: self._zahl(k) * self.f for k in ("breite", "dicke", "laenge", "abstand", "tiefe")}
+        if min(par["breite"], par["dicke"], par["laenge"], par["abstand"]) <= 0 or par["tiefe"] < 0:
+            raise ValueError
+        par["traeger_tiefe"] = par.pop("tiefe")
+        par["pole"] = int(self.polwahl.get().split()[0])
+        par["anzahl"] = 2 if self.anzahl.get() == self._anz[1] else 1
+        par["senkrecht"] = 1 if self.lage.get() == tr("d3.schiene.senkrecht") else 0
+        par["flach"] = 1 if self.profillage.get() == tr("d3.schiene.flach") else 0
+        par["traeger"] = 1 if self.vars["traeger"].get() else 0
+        ext_p = MON.profil_ausdehnung(par["breite"], par["dicke"], par["anzahl"], par["flach"])[0]
+        if par["pole"] > 1 and par["abstand"] <= ext_p:
+            messagebox.showerror(tr("d3.titel"), tr("d3.schiene.abstand_zu_klein"), parent=self)
+            raise _Abbruch()
+        return par
+
+    def _ok(self):
+        try:
+            super()._ok()
+        except _Abbruch:
+            pass
+
+
+class _Abbruch(Exception):
+    pass
 
 
 class SchrankDialog(tk.Toplevel):
     """Standard control cabinet: pick a size or enter free dimensions. result as in
-    Koerper3DDialog = (par, (x, y, z), mit_klick) in mm."""
+    Koerper3DDialog = (par, (x, y, z)) in mm."""
 
-    def __init__(self, parent, faktor, einheit, ort):
+    def __init__(self, parent, faktor, einheit, ort, werte=None):
+        """werte = (par, pos) of an existing cabinet: edit mode (values preset, no click placement)."""
         super().__init__(parent)
         self.result = None
         self.f = faktor
-        self.title(tr("d3.neu.schrank"))
+        self.title(tr("d3.schrank.bearbeiten" if werte else "d3.neu.schrank"))
         self.transient(parent)
         self.configure(bg=FARBEN["bg_mittel"])
         self.resizable(False, False)
@@ -104,7 +346,7 @@ class SchrankDialog(tk.Toplevel):
                   ("tiefe", tr("d3.dlg.tiefe"), 300), ("pb", tr("d3.schrank.pb"), 499),
                   ("ph", tr("d3.schrank.ph"), 1696),
                   ("x", tr("d3.dlg.x"), ort[0] / faktor), ("y", tr("d3.dlg.y"), ort[1] / faktor),
-                  ("z", tr("d3.dlg.z"), 0.0)]
+                  ("z", tr("d3.dlg.z"), (ort[2] / faktor) if len(ort) > 2 else 0.0)]
         for key, text, wert in felder:
             ttk.Label(f, text=text + f" ({einheit})").grid(row=r, column=0, sticky=tk.W, pady=3)
             v = tk.StringVar(value="%g" % wert)
@@ -112,10 +354,11 @@ class SchrankDialog(tk.Toplevel):
             ttk.Entry(f, textvariable=v, width=12).grid(row=r, column=1, sticky=tk.W, padx=8, pady=3)
             r += 1
         self.platte = tk.BooleanVar(value=True)
+        self.rueckwand = tk.BooleanVar(value=True)
         self.tuer = tk.BooleanVar(value=False)
         self.seite_l = tk.BooleanVar(value=False)
         self.seite_r = tk.BooleanVar(value=False)
-        for var, key in ((self.platte, "platte"), (self.tuer, "tuer"),
+        for var, key in ((self.platte, "platte"), (self.rueckwand, "rueckwand"), (self.tuer, "tuer"),
                          (self.seite_l, "seite_l"), (self.seite_r, "seite_r")):
             ttk.Checkbutton(f, text=tr("d3.schrank." + key), variable=var
                             ).grid(row=r, column=0, columnspan=2, sticky=tk.W, pady=2)
@@ -128,13 +371,9 @@ class SchrankDialog(tk.Toplevel):
         r += 1
         ttk.Label(f, text=tr("d3.schrank.sockel")).grid(row=r, column=0, sticky=tk.W, pady=3)
         self.sockel = tk.StringVar(value=tr("d3.schrank.ohne"))
-        ttk.Combobox(f, textvariable=self.sockel, width=12, state="readonly",
+        ttk.Combobox(f, textvariable=self.sockel, width=12,          # list = suggestions, any height can be typed
                      values=[tr("d3.schrank.ohne")] + [f"{h} mm" for h in SCHR.SOCKEL_HOEHEN[1:]]
                      ).grid(row=r, column=1, sticky=tk.W, padx=8, pady=3)
-        r += 1
-        self.klick = tk.BooleanVar(value=True)
-        ttk.Checkbutton(f, text=tr("d3.dlg.klick"), variable=self.klick
-                        ).grid(row=r, column=0, columnspan=2, sticky=tk.W, pady=6)
         r += 1
         bt = ttk.Frame(f)
         bt.grid(row=r, column=0, columnspan=2, pady=(6, 0))
@@ -142,8 +381,30 @@ class SchrankDialog(tk.Toplevel):
         ttk.Button(bt, text=tr("dlg.abbrechen"), command=self.destroy).pack(side=tk.LEFT, padx=6)
         self.bind("<Return>", lambda e: self._ok())
         self.bind("<Escape>", lambda e: self.destroy())
-        self._gewaehlt()
+        if werte:
+            self._vorbelegen(*werte)
+        else:
+            self._gewaehlt()
         _modal(self)
+
+    def _vorbelegen(self, par, pos):
+        """Edit mode: show the values of an existing cabinet."""
+        for key in ("breite", "hoehe", "tiefe", "pb", "ph"):
+            self._setze(key, par[key])
+        for key, v in zip(("x", "y", "z"), pos):
+            self._setze(key, v)
+        self.platte.set(bool(par["platte"]))
+        self.rueckwand.set(bool(par["rueckwand"]))
+        self.tuer.set(bool(par["tuer"]))
+        self.seite_l.set(bool(par["seite_l"]))
+        self.seite_r.set(bool(par["seite_r"]))
+        self.griff.set(tr("d3.schrank.links" if par["griff_links"] else "d3.schrank.rechts"))
+        sk = par.get("sockel", 0.0)
+        self.sockel.set(f"{sk:g} mm" if sk > 0 else tr("d3.schrank.ohne"))
+        gleich = [i for i, s in enumerate(SCHR.SCHRAENKE)
+                  if (abs(s[1] - par["breite"]) < 1e-6 and abs(s[0] - par["hoehe"]) < 1e-6
+                      and abs(s[2] - par["tiefe"]) < 1e-6)]
+        self.auswahl.set(self._namen[gleich[0] + 1] if gleich else self._namen[0])
 
     def _setze(self, key, mm):
         self.vars[key].set("%g" % round(mm / self.f, 3))
@@ -165,24 +426,32 @@ class SchrankDialog(tk.Toplevel):
             if min(par.values()) <= 0:
                 raise ValueError
             par["platte"] = 1 if self.platte.get() else 0
+            par["rueckwand"] = 1 if self.rueckwand.get() else 0
             par["tuer"] = 1 if self.tuer.get() else 0
             par["griff_links"] = 1 if self.griff.get() == tr("d3.schrank.links") else 0
             par["seite_l"] = 1 if self.seite_l.get() else 0
             par["seite_r"] = 1 if self.seite_r.get() else 0
             if par["platte"] and (par["pb"] >= par["breite"] or par["ph"] >= par["hoehe"]):
                 raise ValueError
-            sk = self.sockel.get()
-            par["sockel"] = float(sk.split()[0]) if sk[:1].isdigit() else 0.0
+            sk = self.sockel.get().strip()
+            if sk.lower().endswith("mm"):
+                sk = sk[:-2].strip()
+            if not sk or sk.lower() == tr("d3.schrank.ohne").lower():
+                par["sockel"] = 0.0
+            else:
+                par["sockel"] = float(sk.replace(",", "."))               # typed height in mm
+                if par["sockel"] < 0 or par["sockel"] > 5000:
+                    raise ValueError
             pos = (self._zahl("x") * self.f, self._zahl("y") * self.f, self._zahl("z") * self.f)
         except ValueError:
             messagebox.showerror(tr("d3.titel"), tr("d3.msg.zahl"), parent=self)
             return
-        self.result = (par, pos, bool(self.klick.get()))
+        self.result = (par, pos)
         self.destroy()
 
 
 class Koerper3DDialog(tk.Toplevel):
-    """Parameters of a new 3D body. result = (par, (x, y, z), mit_klick) in mm."""
+    """Parameters of a new 3D body. result = (par, (x, y, z)) in mm."""
 
     def __init__(self, parent, art, faktor, einheit, ort):
         super().__init__(parent)
@@ -198,18 +467,15 @@ class Koerper3DDialog(tk.Toplevel):
         zeilen = list(PARAMETER[art])
         felder = [(k, tr("d3.dlg." + k), VORGABE[k]) for k in zeilen]
         felder += [("x", tr("d3.dlg.x"), ort[0] / faktor), ("y", tr("d3.dlg.y"), ort[1] / faktor),
-                   ("z", tr("d3.dlg.z"), 0.0)]
+                   ("z", tr("d3.dlg.z"), (ort[2] / faktor) if len(ort) > 2 else 0.0)]
         for r, (key, text, wert) in enumerate(felder):
             ttk.Label(f, text=text + (f" ({einheit})" if key != "ecken" else "")
                       ).grid(row=r, column=0, sticky=tk.W, pady=3)
             v = tk.StringVar(value=("%g" % wert))
             self.vars[key] = v
             ttk.Entry(f, textvariable=v, width=12).grid(row=r, column=1, padx=8, pady=3)
-        self.klick = tk.BooleanVar(value=True)
-        ttk.Checkbutton(f, text=tr("d3.dlg.klick"), variable=self.klick
-                        ).grid(row=len(felder), column=0, columnspan=2, sticky=tk.W, pady=6)
         bt = ttk.Frame(f)
-        bt.grid(row=len(felder) + 1, column=0, columnspan=2, pady=(6, 0))
+        bt.grid(row=len(felder), column=0, columnspan=2, pady=(6, 0))
         ttk.Button(bt, text="OK", command=self._ok).pack(side=tk.LEFT, padx=6)
         ttk.Button(bt, text=tr("dlg.abbrechen"),
             command=self.destroy).pack(side=tk.LEFT, padx=6)
@@ -234,7 +500,7 @@ class Koerper3DDialog(tk.Toplevel):
         except ValueError:
             messagebox.showerror(tr("d3.titel"), tr("d3.msg.zahl"), parent=self)
             return
-        self.result = (par, pos, bool(self.klick.get()))
+        self.result = (par, pos)
         self.destroy()
 
 
@@ -450,7 +716,7 @@ def _vorzeichen(k):
 
 
 class Ansicht3D(tk.Frame):
-    MODI = ("flaeche", "linie", "kreis", "rechteck", "poly", "bogen", "ellipse", "spline", "bem", "kanal", "kanalverb", "pivot", "text", "messen", "verschieben", "strecken", "drehen") + BAU_MODI
+    MODI = ("flaeche", "linie", "kreis", "rechteck", "poly", "bogen", "ellipse", "spline", "bem", "kanal", "kanalverb", "hutschiene", "pivot", "text", "messen", "verschieben", "strecken", "drehen") + BAU_MODI
     SKIZZEN = ("linie", "kreis", "rechteck", "poly", "bogen", "ellipse", "spline")
 
     def __init__(self, app, master=None):
@@ -464,10 +730,17 @@ class Ansicht3D(tk.Frame):
         if "verdeckt" not in z:
             z["verdeckt"] = tk.BooleanVar(value=False)
         self.verdeckt_var = z["verdeckt"]          # hide hidden edges
+        if "flaeche" not in z:
+            z["flaeche"] = tk.BooleanVar(value=False)
+        self.flaeche_var = z["flaeche"]            # "pick face (work plane)" is switched on
         self._verdeckt_cache = None                # (signature, result of the hidden-line run)
         self._verdeckt_aktuell = None              # result used by the current drawing
         self._verdeckt_dauer = None                # seconds of the last real hidden-line run
+        self._verdeckt_dauer_grob = None           # same for the coarse run (while turning)
         self._ruhe_id = None                       # wheel zoom: draw fast until it stops
+        self._gpu = None                           # GPU layer (ui/gpu3d.py) or None = classic drawing
+        self._gpu_versucht = False
+        self._gpu_jetzt = False                    # the current drawing came from the GPU layer
         self.breite, self.hoehe = 900, 600
         self._drag = None
         self._platz = None
@@ -501,24 +774,13 @@ class Ansicht3D(tk.Frame):
         a._umschalt_knopf(bar, "raster3d", farbe, self.raster_var, self.zeichne)
         a._umschalt_knopf(bar, "verdeckt3d", farbe, self.verdeckt_var, self.zeichne)
         a._befehl_knopf(bar, "iso3d", farbe, lambda: self.ansicht("iso_so"))
-        a._befehl_knopf(bar, "einpassen3d", farbe, self.einpassen)
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
         a._umschalt_knopf(bar, "hoehe3d", farbe, self.hoehe_var, lambda: None)
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
-        a._befehl_knopf(bar, "flaeche3d", farbe, lambda: self.modus_setzen("flaeche"))
-        a._befehl_knopf(bar, "ebene0", farbe, self.ebene_zuruecksetzen)
+        a._umschalt_knopf(bar, "flaeche3d", farbe, self.flaeche_var, self._flaeche_umschalten)
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
         a._befehl_knopf(bar, "mass3d", farbe, self.massdialog)
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
-        a._befehl_knopf(bar, "manip_pivot", farbe, lambda: self.modus_setzen("pivot"))
-        a._befehl_knopf(bar, "verschieben3d", farbe, lambda: self.punkt_verschieben(False))
-        a._befehl_knopf(bar, "drehen3d", farbe, self.drehen_dialog)
-        a._befehl_knopf(bar, "abrunden3d", farbe, self.abrunden_dialog)
-        ttk.Label(bar, text=tr("d3.wert"), style="Title.TLabel").pack(side=tk.LEFT, padx=(10, 4))
-        e = ttk.Entry(bar, textvariable=self.wert_var, width=10)
-        e.pack(side=tk.LEFT)
-        e.bind("<Return>", lambda ev: self.wert_anwenden())
-        ttk.Label(bar, text=tr("d3.wert.hinweis"), style="Hint.TLabel").pack(side=tk.LEFT, padx=8)
 
     def _binden(self):
         c = self.canvas
@@ -538,7 +800,6 @@ class Ansicht3D(tk.Frame):
         c.bind("<Button-5>", lambda e: self._zoom(1 / 1.12))
         c.bind("<Motion>", self.on_bewegt)
         c.bind("<Configure>", self.on_groesse)
-        c.bind("<Escape>", lambda e: self.abbrechen())
         c.bind("<Return>", lambda e: self._skizze_abschliessen())
         c.bind("<Key>", self.on_taste)
 
@@ -553,7 +814,7 @@ class Ansicht3D(tk.Frame):
         self.zeichne_spaeter()
 
     def einpassen(self, *_):
-        pts = S.szene_punkte(self.app.elemente)
+        pts = S.szene_punkte(self._sichtbare())
         if not pts:
             self.kamera.ziel = (0.0, 0.0, 0.0)
             self.kamera.skala = 2.0
@@ -610,7 +871,10 @@ class Ansicht3D(tk.Frame):
         if d and d["art"] in ("orbit", "pan"):
             self._drag = None
             if d.get("rechts") and abs(e.x - d["x0"]) + abs(e.y - d["y0"]) < 4:
-                self.kontextmenue(e)
+                if self._auf_wuerfel(e.x, e.y):
+                    self._wuerfel_menue(e)
+                else:
+                    self.kontextmenue(e)
             elif self.verdeckt_var.get():
                 self.zeichne_spaeter()            # full hidden-line drawing after the move
 
@@ -679,6 +943,19 @@ class Ansicht3D(tk.Frame):
                                     font=(UI_SCHRIFT, 9), tags=tag)
 
     def zeichne(self, *_):
+        if not PROFIL_3D:
+            return self._zeichne_roh()
+        t0 = time.perf_counter()
+        try:
+            return self._zeichne_roh()
+        finally:                                    # RELAYCAD_PROFIL=1: one line per frame on the console
+            dt = (time.perf_counter() - t0) * 1000
+            n = len(getattr(self.canvas, "_kt_items", ()))
+            print(f"[RelayCAD 3D] Aufbau {dt:6.1f} ms | Elemente {len(self.app.elemente)} | "
+                  f"Canvas-Objekte {n} | verdeckt {'an' if self._verdeckt_an() else 'aus'} | "
+                  f"Raster {'an' if self.raster_var.get() else 'aus'}", flush=True)
+
+    def _zeichne_roh(self):
         self._spaeter_id = None
         if self.app._ansicht3d is not self:
             # the 3D view of a tile that is not the active one: the program state is that of
@@ -693,11 +970,21 @@ class Ansicht3D(tk.Frame):
             c.configure(bg=self.app.bg_modell)
         except Exception:
             pass
-        if self.raster_var.get():
-            self._boden(*self._mitte())
-        else:
-            self._achsenkreuz()
-        elemente = [e for e in self.app.elemente if self._sichtbar(e)]
+        gpu = self._gpu_holen()
+        if gpu is not None:
+            # hidden-line at rest: the exact computation (every edge tested at its centre line);
+            # the GPU depth buffer is used while turning / panning / zooming, where speed counts
+            gpu_ruhe = bool(self.verdeckt_var.get()) and not self._navigiert()
+            gpu.sichtbar(not gpu_ruhe)
+            if gpu_ruhe:
+                gpu = None
+        self._gpu_jetzt = False
+        if gpu is None:
+            if self.raster_var.get():
+                self._boden(*self._mitte())
+            else:
+                self._achsenkreuz()
+        elemente = self._sichtbare()
         for el in elemente:
             if S.hat_netze(el):
                 continue
@@ -716,9 +1003,20 @@ class Ansicht3D(tk.Frame):
             for (a, b, t) in self._messungen:
                 self._linie(a, b, FARBEN["gelb"], 1, (4, 3), "szene")
                 self._text3(G.v_mul(G.v_add(a, b), 0.5), t, FARBEN["gelb"])
-        paare, offen = S.koerper_netze_offen(elemente)
-        erg = self._verdeckt_ergebnis(paare, offen) if self._verdeckt_an() else None
-        self._verdeckt_aktuell = erg
+        if gpu is not None:
+            try:
+                self._gpu_bild(gpu, elemente)
+                self._gpu_jetzt = True
+            except Exception as ex:                    # anything odd: back to the classic drawing
+                self._gpu_abschalten(ex)
+                self.zeichne_spaeter()
+                return
+            paare, offen, erg = [], {}, None
+            self._verdeckt_aktuell = None
+        else:
+            paare, offen = S.koerper_netze_offen(elemente)
+            erg = self._verdeckt_ergebnis(paare, offen, self._verdeckt_grob()) if self._verdeckt_an() else None
+            self._verdeckt_aktuell = erg
         if erg is not None:
             fertig = set()
             for el, _nz in paare:
@@ -741,36 +1039,169 @@ class Ansicht3D(tk.Frame):
         self._manip_zeichnen()
         self._hover_zeichnen()
 
+    # ---- GPU layer ---------------------------------------------------------
+    def _gpu_holen(self):
+        if self._gpu is None and not self._gpu_versucht:
+            self._gpu_versucht = True
+            self._gpu = GPU.GpuSzene.erstellen(self.canvas)
+        return self._gpu if (self._gpu is not None and self._gpu.aktiv) else None
+
+    def _gpu_abschalten(self, ex):
+        print(f"[RelayCAD] GPU-3D abgeschaltet ({type(ex).__name__}: {ex}) - klassische Darstellung")
+        g = self._gpu
+        if g is not None:
+            g.weg()
+        self._gpu = None
+        self._gpu_jetzt = False
+
+    def _gpu_bild(self, g, elemente):
+        """Brings the GPU layer up to date: body geometry only when it changed (never while the
+        view is being turned / zoomed - nothing can change then), floor when its grid changed,
+        the camera always."""
+        bg = GPU.hex_rgba(self.app.bg_modell, (0.07, 0.04, 0.12, 1.0))
+        g.hintergrund(bg)
+        verd = bool(self.verdeckt_var.get())
+        if not (self._navigiert() and g._geom is not None and g._geom[0] == verd):
+            self._gpu_koerper(g, elemente, verd, bg)
+        self._gpu_boden(g)
+        g.kamera(self.kamera, self.breite, self.hoehe, *self._mitte())
+
+    def _gpu_koerper(self, g, elemente, verd, bg):
+        paare, offen = S.koerper_netze_offen(elemente)
+        gewaehlt = set()
+        for el in self.app.auswahl:
+            gewaehlt.add(id(el))
+            if isinstance(el, XrefElement):
+                gewaehlt.update(id(k) for k in el.welt3d())
+        schl = [verd, tuple(bg)]
+        je_el = {}
+        for el, nz in paare:
+            if id(el) not in je_el:
+                sel = id(el) in gewaehlt or id(getattr(el, "xref_von", None)) in gewaehlt
+                je_el[id(el)] = (GPU.hex_rgba(FARBEN["cyan"]) if sel else GPU.hex_rgba(self._farbe(el)),
+                                 3.0 if sel else float(self._breite(el)))
+            f, br = je_el[id(el)]
+            schl.append((id(el), len(nz.punkte), len(nz.kanten), round(sum(c for p in nz.punkte for c in p), 2),
+                         offen.get(id(nz)), f, br))
+        schl = tuple(schl)
+        if g._geom == schl:
+            return
+        kanten, tris = [], ([] if verd else None)
+        lo = np.full(3, np.inf)
+        hi = np.full(3, -np.inf)
+        for el, nz in paare:
+            if not nz.punkte:
+                continue
+            pts = np.asarray(nz.punkte, dtype=np.float64)
+            lo = np.minimum(lo, pts.min(axis=0))
+            hi = np.maximum(hi, pts.max(axis=0))
+            f, br = je_el[id(el)]
+            if nz.kanten:
+                k = np.asarray(nz.kanten, dtype=np.intp)
+                kanten.append((pts[k[:, 0]], pts[k[:, 1]], f, br))
+            if verd:
+                d = nz.dreiecke(offen.get(id(nz)))
+                if d:
+                    tris.append(np.asarray(d, dtype=np.float64))
+        if np.isfinite(lo).all():
+            mitte, rad = (lo + hi) / 2.0, float(np.linalg.norm(hi - lo)) / 2.0 + 1.0
+            kugel = (tuple(mitte), rad, (tuple(lo), tuple(hi)))
+        else:
+            kugel = None
+        g.koerper_setzen(schl, kanten, tris, bg, kugel)
+
+    def _gpu_boden(self, g):
+        """Floor (grid or dots) and axes - rebuilt only when its grid or the axis length changed."""
+        k = self.kamera
+        raster = bool(self.raster_var.get())
+        L = 60.0 / k.skala
+        schl = ["boden", raster, round(L, 3)]
+        linien, punkte, kugel = [], None, (tuple(float(v) for v in k.ziel), L * 2.0)
+        if raster:
+            schritt = self._raster_mm()
+            radius = max(self.breite, self.hoehe) / k.skala / 2.0 * 1.3
+            while radius / schritt > 40:
+                schritt *= 2
+            gx, gy = k.ziel[0], k.ziel[1]
+            i0, i1 = int(math.floor((gx - radius) / schritt)), int(math.ceil((gx + radius) / schritt))
+            j0, j1 = int(math.floor((gy - radius) / schritt)), int(math.ceil((gy + radius) / schritt))
+            dot = self._punktiert()
+            schl += [dot, schritt, i0, i1, j0, j1]
+            kugel = ((gx, gy, 0.0), radius * 1.5 + L)
+        if g._boden == tuple(schl):
+            return
+        if raster:
+            if dot:
+                ii, jj = np.meshgrid(np.arange(i0, i1 + 1), np.arange(j0, j1 + 1), indexing="ij")
+                p = np.stack([ii.ravel() * schritt, jj.ravel() * schritt, np.zeros(ii.size)], axis=1)
+                punkte = (p, GPU.hex_rgba("#5b4a8a"), 3.0)
+            else:
+                f = GPU.hex_rgba("#2a2140")
+                ii = np.arange(i0, i1 + 1) * schritt
+                a = np.stack([ii, np.full(len(ii), j0 * schritt), np.zeros(len(ii))], axis=1)
+                b = np.stack([ii, np.full(len(ii), j1 * schritt), np.zeros(len(ii))], axis=1)
+                linien.append((a, b, f, 1.0))
+                jj = np.arange(j0, j1 + 1) * schritt
+                a = np.stack([np.full(len(jj), i0 * schritt), jj, np.zeros(len(jj))], axis=1)
+                b = np.stack([np.full(len(jj), i1 * schritt), jj, np.zeros(len(jj))], axis=1)
+                linien.append((a, b, f, 1.0))
+        for name, a in S.ACHSEN.items():
+            linien.append((np.zeros((1, 3)), np.array([[a[0] * L, a[1] * L, a[2] * L]]),
+                           GPU.hex_rgba(ACHSEN_FARBE[name]), 2.0))
+        g.boden_setzen(tuple(schl), linien, punkte, kugel)
+
     # ---- hidden edges ----------------------------------------------------
+    def _navigiert(self):
+        if self._ruhe_id is not None:
+            return True
+        d = self._drag
+        return bool(d and d.get("art") in ("orbit", "pan"))
+
+    def _verdeckt_grob(self):
+        """Coarse hidden-line run (fewer samples): while turning / zooming a model whose full run
+        is not quick."""
+        return (self._navigiert() and self._verdeckt_dauer is not None
+                and self._verdeckt_dauer >= VERDECKT_SCHNELL_S)
+
     def _verdeckt_an(self):
-        """Hidden edges are removed. While the view is turned or zoomed the fast wireframe is only
-        used when the hidden-line run is slow (big model); with a quick run (the usual case) the
-        view stays in hidden mode all the time - no flicker to wireframe and back."""
+        """Hidden edges are removed. The view stays in hidden mode while it is turned or zoomed:
+        in full quality when the run is quick, with a coarse run (fewer samples) when it is not.
+        Only for really big models (even the coarse run is slow) the fast wireframe is shown
+        while navigating."""
         if not self.verdeckt_var.get():
             return False
+        if not self._navigiert():
+            return True
         if self._verdeckt_dauer is None or self._verdeckt_dauer < VERDECKT_SCHNELL_S:
             return True
-        if self._ruhe_id is not None:
-            return False
-        d = self._drag
-        return not (d and d.get("art") in ("orbit", "pan"))
+        g = self._verdeckt_dauer_grob
+        return g is None or g < VERDECKT_GROB_S
 
     def _zug_px(self, pl, farbe, breite=1, tag="szene"):
         """Polyline given in pixels."""
         if len(pl) >= 2:
             self.canvas.create_line(*[v for p in pl for v in p], fill=farbe, width=breite, tags=tag)
 
-    def _verdeckt_ergebnis(self, paare, offen):
+    def _verdeckt_ergebnis(self, paare, offen, grob=False):
         """{id(element): (visible polylines, hidden polylines)} - cached as long as camera,
         window size and bodies stay the same."""
         alt = self._verdeckt_cache
         c = [alt] if alt else []
         t0 = time.perf_counter()
         erg = S.verdeckt_ergebnis(paare, offen, self.kamera, *self._mitte(), cache=c,
-                                  signatur_extra=(self.breite, self.hoehe))
+                                  signatur_extra=(self.breite, self.hoehe), grob=grob)
         self._verdeckt_cache = c[0] if c else None
         if self._verdeckt_cache is not alt:            # really computed (no cache hit)
-            self._verdeckt_dauer = time.perf_counter() - t0
+            dt = time.perf_counter() - t0
+            if os.environ.get("RELAYCAD_3DLOG"):
+                print("3D verdeckt: %.3f s (%s), %d Netze" % (dt, "grob" if grob else "fein", len(paare)))
+            if grob:
+                self._verdeckt_dauer_grob = dt
+            else:
+                # the fastest of the last runs counts: a single slow run (busy computer, first
+                # run) must not switch the whole view to a coarser mode while turning
+                self._verdeckt_dauern = (getattr(self, "_verdeckt_dauern", []) + [dt])[-3:]
+                self._verdeckt_dauer = min(self._verdeckt_dauern)
         return erg
 
     def _achsenkreuz(self):
@@ -842,8 +1273,13 @@ class Ansicht3D(tk.Frame):
 
     def _auswahl_zeichnen(self):
         farbe = FARBEN["cyan"]
-        for el in self.app.auswahl:
+        gewaehlt = []
+        for el in self.app.auswahl:                  # a selected reference: all its 3D copies
+            gewaehlt.extend(el.welt3d() if isinstance(el, XrefElement) else [el])
+        for el in gewaehlt:
             if S.hat_netze(el):
+                if self._gpu_jetzt:                        # drawn by the GPU layer (cyan, thick)
+                    continue
                 erg = self._verdeckt_aktuell
                 if erg is not None and id(el) in erg:      # only the visible edges
                     for pl in erg[id(el)][0]:
@@ -860,37 +1296,82 @@ class Ansicht3D(tk.Frame):
     def _wuerfel_mitte(self):
         return self.breite - WUERFEL_MITTE[0], WUERFEL_MITTE[1]
 
-    def _pfeile(self):
-        """Rotation arrows around the cube: key -> triangle points."""
-        mx, my = self._wuerfel_mitte()
-        R, a = WUERFEL_GROESSE * 1.0 + 20, 8
-        return {
-            "rechts": [(mx + R + a, my), (mx + R - a, my - a), (mx + R - a, my + a)],
-            "links": [(mx - R - a, my), (mx - R + a, my - a), (mx - R + a, my + a)],
-            "oben": [(mx, my - R - a), (mx - a, my - R + a), (mx + a, my - R + a)],
-            "unten": [(mx, my + R + a), (mx - a, my + R - a), (mx + a, my + R - a)],
-        }
-
     def _wuerfel_zeichnen(self):
         mx, my = self._wuerfel_mitte()
         c = self.canvas
-        for name, pts, mitte, q in G.wuerfel_zeichnung(self.kamera, mx, my, WUERFEL_GROESSE):
-            flat = [v for p in pts for v in p]
-            c.create_polygon(*flat, fill=FARBEN["bg_hell"], outline=FARBEN["cyan"], width=1,
-                             tags="wuerfel")
-            if q > 0.35:
-                c.create_text(mitte[0], mitte[1], text=tr("d3.ansicht." + name),
-                              fill=FARBEN["cyan"], font=(UI_SCHRIFT, 8, "bold"), tags="wuerfel")
-        for key, pts in self._pfeile().items():
-            flat = [v for p in pts for v in p]
-            c.create_polygon(*flat, fill=FARBEN["cyan"], outline=FARBEN["cyan"], tags="wuerfel")
+        self._wuerfel_flaechen_zeichnen(c, self.kamera, mx, my, WUERFEL_GROESSE, "wuerfel", 8)
+        self._ringe_zeichnen(c, mx, my, WUERFEL_GROESSE, "wuerfel",
+                             getattr(self, "_drag", None) and self._drag.get("ring"))
 
-    def _pfeil_treffer(self, x, y):
-        for key, pts in self._pfeile().items():
-            if G.punkt_in_polygon(x, y, pts) or math.hypot(
-                    x - sum(p[0] for p in pts) / 3, y - sum(p[1] for p in pts) / 3) < 11:
-                return key
-        return None
+    @staticmethod
+    def _wuerfel_flaechen_zeichnen(c, kamera, mx, my, groesse, tag, schriftgroesse):
+        """The faces of the cube: rounded corners and the names printed on them (turned and
+        foreshortened with the face)."""
+        for name, pts, mitte, q in G.wuerfel_zeichnung(kamera, mx, my, groesse):
+            cx, cy = mitte
+            innen = [(cx + (x - cx) * 0.94, cy + (y - cy) * 0.94) for x, y in pts]
+            flat = [v for p in G.abgerundet(innen, 0.22) for v in p]
+            c.create_polygon(*flat, fill=FARBEN["bg_hell"], outline=FARBEN["cyan"], width=1,
+                             tags=tag)
+            if q <= 0.25:
+                continue
+            text = tr("d3.ansicht." + name)
+            striche = G.wuerfel_schrift(kamera, name, text, mx, my, groesse)
+            if striche is None:
+                if q > 0.35:
+                    c.create_text(cx, cy, text=text, fill=FARBEN["text"],
+                                  font=(UI_SCHRIFT, schriftgroesse, "bold"), tags=tag)
+                continue
+            for zug in striche:
+                c.create_line(*[v for p in zug for v in p], fill=FARBEN["text"], width=1,
+                              capstyle="round", joinstyle="round", tags=tag)
+
+    @staticmethod
+    def _ringe_zeichnen(c, mx, my, groesse, tag, aktiv=None):
+        """The two rings around the cube: thin and dashed, the near half in the signal colour, the
+        far half dim (active ring thicker). Colours follow the colour scheme."""
+        for name, ring in G.wuerfel_ringe(mx, my, groesse).items():
+            pts = G.ring_punkte(ring)
+            lauf = [pts[0]]
+            for p in pts[1:] + [None]:
+                if p is None or p[2] != lauf[0][2]:
+                    if p is not None:
+                        lauf.append(p)               # the runs touch each other
+                    if len(lauf) > 1:
+                        nah = lauf[0][2]
+                        c.create_line(*[v for q in lauf for v in q[:2]],
+                                      width=2 if name == aktiv else 1, dash=(4, 3),
+                                      fill=FARBEN["orange"] if nah else FARBEN["text_dim"],
+                                      tags=tag)
+                    lauf = [p] if p is not None else []
+                else:
+                    lauf.append(p)
+        for name, (kx, ky) in G.wuerfel_kugeln(mx, my, groesse).items():      # click = this view
+            c.create_oval(kx - G.KUGEL_R, ky - G.KUGEL_R, kx + G.KUGEL_R, ky + G.KUGEL_R,
+                          fill=FARBEN["orange"], outline=FARBEN["bg_dunkel"], width=1, tags=tag)
+
+    def _auf_wuerfel(self, x, y):
+        """True when (x, y) is on the view cube (faces, balls, rings)."""
+        if not self.wuerfel_var.get():
+            return False
+        mx, my = self._wuerfel_mitte()
+        return math.hypot(x - mx, y - my) <= WUERFEL_GROESSE * G.RING_FAKTOR + G.KUGEL_R + 3
+
+    def _wuerfel_menue(self, e):
+        """Right click on the cube: all standard views and the 45 degree views in one menu."""
+        stil = dict(tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                    activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
+        m = tk.Menu(self, **stil)
+        for nm in G.MENUE_ANSICHTEN:
+            if nm == "-":
+                m.add_separator()
+            else:
+                m.add_command(label=tr("d3.vp." + nm), command=lambda n=nm: self.ansicht(n))
+        self.app._menue_zeigen(m, e.x_root, e.y_root)
+
+    def _ring_treffer(self, x, y):
+        mx, my = self._wuerfel_mitte()
+        return G.ring_treffer(mx, my, WUERFEL_GROESSE, x, y)
 
     def _pfeil_ausfuehren(self, key):
         k = self.kamera
@@ -983,6 +1464,8 @@ class Ansicht3D(tk.Frame):
             self.info_var.set(tr("d3.msg.verschieben_leer"))
             return
         self._verschiebe_kopie = bool(kopie)
+        self._kopie_n = 0
+        self._kopie_letzte = []                    # copies of the multiple copy (kept until ESC)
         self.modus_setzen("verschieben")
         self.info_var.set(tr("d3.modus.kopieren" if kopie else "d3.modus.verschieben"))
 
@@ -1051,6 +1534,16 @@ class Ansicht3D(tk.Frame):
         self.info_var.set(tr("d3.msg.gestreckt", achse="XYZ"[i], wert=f"{delta / f:.2f}",
                              einheit=self.app.einheit.get(), n=n_dehn, m=n_bew, k=n_fest))
 
+    def _flaeche_umschalten(self):
+        """Button "Pick face (work plane)": on = pick a face, the work plane stays until the button
+        is pressed again (ESC and other tools do not end it); off = back to the ground plane."""
+        if self.flaeche_var.get():
+            self.modus_setzen("flaeche")
+        else:
+            if self._modus == "flaeche":
+                self._modus_ende()
+            self.ebene_zuruecksetzen()
+
     def ebene_zuruecksetzen(self):
         self.zustand["plane"] = None
         self.zustand["auto"] = False
@@ -1080,25 +1573,66 @@ class Ansicht3D(tk.Frame):
         return None
 
     def _sichtbare(self):
+        """Everything that is drawn / snapped: the elements plus the 3D content of visible references."""
+        return self._eigene_sichtbar() + self._xref_kopien()
+
+    def _eigene_sichtbar(self):
         return [x for x in self.app.elemente if self._sichtbar(x)]
+
+    def _xref_kopien(self):
+        aus = []
+        for x in self.app.elemente:
+            if isinstance(x, XrefElement) and self._sichtbar(x):
+                aus.extend(x.welt3d())
+        return aus
+
+    def _waehlbar(self):
+        """What can be clicked / framed: the elements and the (read-only) copies of references."""
+        return self._sichtbare()
+
+    def _echt_oder_none(self, el):
+        return None if el is None else self._echt(el)
+
+    @staticmethod
+    def _echt(el):
+        """A copy from a reference stands for the reference element itself."""
+        return getattr(el, "xref_von", None) or el
+
+    def _echte(self, liste):
+        aus = []
+        for el in liste:
+            el = self._echt(el)
+            if el not in aus:
+                aus.append(el)
+        return aus
 
     def _flaeche_unter(self, e):
         """Face of a body under the mouse -> (ebene, pts) or None."""
         r = S.flaeche_pick(self._sichtbare(), self.kamera, *self._mitte(), e.x, e.y)
         return (r[1], r[2]) if r else None
 
-    def _fang_ebene(self, e, ebene):
-        """Snap in the plane `ebene` -> ((x, y), kind, 3D point) or None."""
+    def _fang_ebene(self, e, ebene, ausser=None):
+        """Snap in the plane `ebene` -> ((x, y), kind, 3D point) or None. `ausser`: elements
+        that are not snapped to (the ones being dragged)."""
         mx, my = self._mitte()
+        elemente = [x for x in self._sichtbare() if not ausser or x not in ausser]
 
         def in_ebene(p):
             return abs(G.ebene_lokal(ebene, p)[2]) < 1e-3
 
-        fp = (S.fang_suche(self._sichtbare(), self.kamera, mx, my, e.x, e.y, 12.0, in_ebene)
+        fp = (S.fang_suche(elemente, self.kamera, mx, my, e.x, e.y, 12.0, in_ebene, ebene)
               if self.app.osnap.get() else None)             # F3 / "OFANG" also applies in 3D
         if fp is not None:
             l = G.ebene_lokal(ebene, fp[0])
             return (l[0], l[1]), fp[1], fp[0]
+        if self.app.osnap.get():
+            # nothing lies IN the plane: snap to a point anywhere (e.g. a corner of a duct that is 40 mm
+            # above the plate, or the plate edge while the plane is the duct top); the sketch point is
+            # its projection onto the plane
+            fp = S.fang_suche(elemente, self.kamera, mx, my, e.x, e.y, 12.0, None, ebene)
+            if fp is not None:
+                l = G.ebene_lokal(ebene, fp[0])
+                return (l[0], l[1]), fp[1], G.ebene_punkt(ebene, l[0], l[1])
         p = S.punkt_auf_ebene(self.kamera, mx, my, e.x, e.y, ebene, self._raster_fang())
         if p is None:
             return None
@@ -1367,10 +1901,15 @@ class Ansicht3D(tk.Frame):
         out = []
         for el in elemente:
             b = None
+            if isinstance(el, Gruppe3D) and el.anker:     # block with an insertion point: that point first
+                out.append(tuple(el.anker))
             if isinstance(el, Gruppe3D):          # block: ignore thin parts (door, handle, plate)
-                bs = [t.bbox3() for t in el.teile if t.bbox3()]
-                dick = [q for q in bs if min(q[3] - q[0], q[4] - q[1], q[5] - q[2]) >= 20.0]
-                bs = dick or bs
+                if any(getattr(t, "bez", None) == "Gestell" for t in el.teile):   # cabinet: the outer shell
+                    bs = [t.bbox3() for t in el.teile if getattr(t, "bez", None) in SCHR.HUELLE and t.bbox3()]
+                else:
+                    bs = [t.bbox3() for t in el.teile if t.bbox3()]
+                    dick = [q for q in bs if min(q[3] - q[0], q[4] - q[1], q[5] - q[2]) >= 20.0]
+                    bs = dick or bs
                 if bs:
                     b = (min(q[0] for q in bs), min(q[1] for q in bs), min(q[2] for q in bs),
                          max(q[3] for q in bs), max(q[4] for q in bs), max(q[5] for q in bs))
@@ -1417,7 +1956,7 @@ class Ansicht3D(tk.Frame):
         auswahl = [x for x in self.app.auswahl if S.ist_raum(x)]
         if not auswahl:
             return mm, []
-        rest = [x for x in self._sichtbare() if x not in self.app.auswahl]
+        rest = [x for x in self._sichtbare() if self._echt(x) not in self.app.auswahl]
         eigene = [(c, "end") for c in self._ecken_von([x for x in auswahl if S.ist_3d(x)])]
         andere = S.fang_kandidaten(rest)
         tol = 12.0 / max(self.kamera.skala, 1e-6)
@@ -1451,6 +1990,9 @@ class Ansicht3D(tk.Frame):
             f = FARBEN["gelb"]
             if art in ("end", "achse"):
                 c.create_rectangle(x - 5, y - 5, x + 5, y + 5, outline=f, width=2, tags="hover")
+            elif art == "schnitt":
+                c.create_line(x - 6, y - 6, x + 6, y + 6, fill=f, width=2, tags="hover")
+                c.create_line(x - 6, y + 6, x + 6, y - 6, fill=f, width=2, tags="hover")
             elif art == "mitte":
                 c.create_polygon(x, y - 6, x - 6, y + 5, x + 6, y + 5, outline=f, fill="",
                                  width=2, tags="hover")
@@ -1468,8 +2010,7 @@ class Ansicht3D(tk.Frame):
     def _stil(self):
         try:
             kw = self.app._layer_daten()
-            kw["staerke"] = None
-            kw["eig_farbe"] = True
+            kw["staerke"] = None              # colour: as in the toolbar (default "By layer")
             return kw
         except Exception:
             return {}
@@ -1480,14 +2021,14 @@ class Ansicht3D(tk.Frame):
             self._bau_klick(e)
             return
         if m == "flaeche":
-            r = S.flaeche_pick([x for x in self.app.elemente if self._sichtbar(x)], self.kamera,
+            r = S.flaeche_pick(self._sichtbare(), self.kamera,
                                *self._mitte(), e.x, e.y)
             if r is None:
                 self.info_var.set(tr("d3.msg.keine_flaeche"))
                 return
             _k, ebene, pts = r
             self.zustand["plane"] = {"ebene": ebene, "pts": pts}
-            self.zustand["auto"] = True
+            self.zustand["auto"] = not self.flaeche_var.get()      # button on: the picked plane is fixed
             self._modus_ende()
             self.info_var.set(tr("d3.msg.ebene_gesetzt"))
             self.zeichne()
@@ -1495,6 +2036,8 @@ class Ansicht3D(tk.Frame):
             self._kanal_klick(e)
         elif m == "kanalverb":
             self._kanal_verb_klick(e)
+        elif m == "hutschiene":
+            self._hutschiene_klick(e)
         elif m in self.SKIZZEN:
             sk = self._skiz
             if sk is None and self.zustand.get("auto", True):
@@ -1614,16 +2157,22 @@ class Ansicht3D(tk.Frame):
         """Applies the move / copy by the vector d = (dx, dy, dz)."""
         ziele = [x for x in self.app.auswahl if hasattr(x, "verschieben")]
         self.app._snapshot()
-        if getattr(self, "_verschiebe_kopie", False):
+        mehrfach = getattr(self, "_verschiebe_kopie", False)
+        if mehrfach:                               # multiple copy: the originals stay selected
             neu = [deepcopy(x) for x in ziele]
             self.app.elemente.extend(neu)
             ziele = neu
-            self.app.auswahl = list(neu)
+            self._kopie_letzte = list(neu)
         for el in ziele:
             if S.ist_raum(el):
                 el.verschieben(d[0], d[1], d[2])
             else:
                 el.verschieben(d[0], d[1])
+        if mehrfach:                               # base point stays: next click = next copy
+            self._kopie_n = getattr(self, "_kopie_n", 0) + 1
+            self.app.redraw()
+            self.info_var.set(tr("d3.msg.kopie_mehrfach", n=self._kopie_n))
+            return
         self._skiz = None
         self._modus_ende()
         self.app.redraw()
@@ -1728,9 +2277,14 @@ class Ansicht3D(tk.Frame):
         """Each click after the first creates one straight duct piece (chain)."""
         sk = self._skiz
         if sk is None and self.zustand.get("auto", True):
-            fl = self._flaeche_unter(e)
-            if fl:
-                self.zustand["plane"] = {"ebene": fl[0], "pts": fl[1]}
+            r = S.flaeche_pick(self._sichtbare(), self.kamera, *self._mitte(), e.x, e.y)
+            if r:
+                if getattr(r[0], "kanal", None) and r[0].ebene:
+                    # clicked on another duct: the new duct lies in the SAME plane as that one (next to it,
+                    # on the plate) and not on its top face 40 mm above the plate
+                    self.zustand["plane"] = {"ebene": tuple(r[0].ebene), "pts": r[2]}
+                else:
+                    self.zustand["plane"] = {"ebene": r[1], "pts": r[2]}
         p = self._lokal_punkt(e)
         if p is None:
             self.info_var.set(tr("d3.msg.keine_ebene"))
@@ -1795,6 +2349,71 @@ class Ansicht3D(tk.Frame):
         self.info_var.set(tr("msg.kanal.formstueck_" + r["art"]))
         self.zeichne()
 
+    def xref_starten(self):
+        """Attach a drawing (e.g. a cabinet sheet of the project) as an external reference: choose the
+        file, then click the insertion point on the floor (snaps like a placed body); the reference
+        hangs on the mouse as a preview."""
+        if not self.app.xref_datei_waehlen():
+            return
+        self._xref_platzieren()
+
+    def _xref_platzieren(self):
+        """Starts placing the reference whose file the app has remembered (`_xref_neu_pfad`)."""
+        pfad = self.app._xref_neu_pfad
+        vor = XrefElement(0.0, 0.0, pfad, pfad_abs=os.path.abspath(pfad))
+        vor._laden(erzwingen=True)
+        self._modus_ende()
+        self._platz = {"art": "xref", "par": None, "z": 0.0, "maus": self._maus,
+                       "xref": vor}
+        self.info_var.set(tr("d3.modus.xref"))
+        self.zeichne()
+
+    def _xref_vorschau(self, pl, p):
+        off = (p[0], p[1], 0.0)
+        for _el, nz in S.koerper_netze(pl["xref"].welt3d()):
+            for (i, j) in nz.kanten:
+                self._linie(G.v_add(nz.punkte[i], off), G.v_add(nz.punkte[j], off),
+                            FARBEN["gelb"], 1, (4, 3), "vorschau")
+
+    def _hutschiene_klick(self, e):
+        """Top-hat rail: click the upper duct, then the lower one (parallel ducts on the same plate)
+        -> rail centred in the gap, as long as the ducts."""
+        vis = self._sichtbare()
+        r = S.flaeche_pick(vis, self.kamera, *self._mitte(), e.x, e.y)      # face (also the inside of a duct)
+        k = r[0] if r else None
+        if not (isinstance(k, Koerper3D) and k.kanal and k.ebene):
+            k = S.pick(vis, self.kamera, *self._mitte(), e.x, e.y)           # else: nearest edge
+        if not (isinstance(k, Koerper3D) and k.kanal and k.ebene):
+            self.info_var.set(tr("msg.hutschiene.kein_kanal"))
+            return
+        sk = self._skiz
+        if sk is None:
+            self._skiz = {"form": "hutschiene", "pts": [], "el": k}
+            self.app.auswahl = [k]
+            self.info_var.set(tr("msg.hutschiene.zweiter"))
+            self.app.redraw()
+            self.zeichne()
+            return
+        if k is sk["el"]:
+            self.info_var.set(tr("msg.hutschiene.kein_kanal"))
+            return
+        self._skiz = None
+        res = HUT.hutschiene_parameter(sk["el"], k)
+        if isinstance(res, str):
+            self.app.auswahl = []
+            self.app.redraw()
+            self.info_var.set(tr("msg.hutschiene." + res))
+            self.zeichne()
+            return
+        koerper = Koerper3D("prisma", HUT.PROFIL, 0.0, res["laenge"], bez=HUT.BEZ,
+                            glatt=HUT.GLATT, ebene=res["ebene"], **self._stil())
+        self.app._snapshot()
+        self.app.elemente.append(koerper)
+        self.app.auswahl = [koerper]
+        self.app.redraw()
+        self.info_var.set(tr("msg.hutschiene.erzeugt"))
+        self.zeichne()
+
     def _skizze_fertig(self, form, daten):
         self.app._snapshot()
         sk = Skizze3D({"poly": "polylinie"}.get(form, form), self._ebene(), daten, **self._stil())
@@ -1841,6 +2460,9 @@ class Ansicht3D(tk.Frame):
     def _skizze_abschliessen(self):
         """Enter: closes a polyline sketch / ends a spline."""
         sk = self._skiz
+        if self._platz is not None and self._platz.get("phase") == "mass":
+            self._masse_eingabe("")                      # Enter without sizes: the dialog
+            return
         if self._bau_abschliessen():
             return
         if sk and sk["form"] == "spline" and len(sk["pts"]) >= 2:
@@ -1867,10 +2489,18 @@ class Ansicht3D(tk.Frame):
             p, fang = self._platz_pos(pl["maus"], pl)
             if p is not None:
                 self._fang_marke(fang)
-                if pl.get("kopie"):
+                if pl["art"] == "xref":
+                    self._xref_vorschau(pl, p)
+                    koerper = []
+                elif pl.get("kopie"):
                     koerper = [b for b in self._kopie_bilden(pl, p) if hasattr(b, "netz") or hasattr(b, "netze")]
+                elif pl["par"] is None:                 # cabinet / plate / busbar: only the point
+                    koerper = []
                 else:
                     koerper = [koerper_bauen(pl["art"], pl["par"], p[0], p[1], p[2])]
+                if pl.get("neu") and pl["par"] is None:                  # insertion point = mouse: mark it clearly
+                    for d in ((60, 0, 0), (0, 60, 0), (0, 0, 60)):
+                        self._linie(G.v_sub(p, d), G.v_add(p, d), FARBEN["orange"], 2, None, "vorschau")
                 for body in koerper:
                     for nz in (body.netze() if hasattr(body, "netze") else [body.netz()]):
                         for (i, j) in nz.kanten:
@@ -2015,16 +2645,28 @@ class Ansicht3D(tk.Frame):
 
     def on_klick(self, e):
         self.canvas.focus_set()
+        if (self._platz is None and not self._modus and getattr(self.app, "_xref_neu_pfad", None)
+                and getattr(self.app, "_block_einfuege_name", None) == "__xref__"):
+            self._xref_platzieren()
         if self._platz is not None:
             self._platz_klick(e)
             return
         if self.wuerfel_var.get():
             mx, my = self._wuerfel_mitte()
-            pf = self._pfeil_treffer(e.x, e.y)
-            name = G.wuerfel_treffer(self.kamera, mx, my, WUERFEL_GROESSE, e.x, e.y)
-            if pf or name or math.hypot(e.x - mx, e.y - my) <= WUERFEL_GROESSE * 1.3:
+            name = (G.kugel_treffer(mx, my, WUERFEL_GROESSE, e.x, e.y)         # balls, then faces
+                    or G.wuerfel_treffer(self.kamera, mx, my, WUERFEL_GROESSE, e.x, e.y))
+            ring = None if name else self._ring_treffer(e.x, e.y)   # faces first, rings outside
+            if ring:
+                r = G.wuerfel_ringe(mx, my, WUERFEL_GROESSE)[ring]
                 self._drag = {"art": "wuerfel", "x": e.x, "y": e.y, "bewegt": False,
-                              "name": name, "pfeil": pf}
+                              "name": None, "ring": ring, "r": r,
+                              "w": G.ring_winkel(r, e.x, e.y),
+                              "schritt": G.ring_schritt(r, e.x, e.y, ring)}
+                self.zeichne()
+                return
+            if name or math.hypot(e.x - mx, e.y - my) <= WUERFEL_GROESSE * 1.3:
+                self._drag = {"art": "wuerfel", "x": e.x, "y": e.y, "bewegt": False,
+                              "name": name, "ring": None}
                 return
         if self._modus:
             self._modus_klick(e)
@@ -2041,8 +2683,8 @@ class Ansicht3D(tk.Frame):
                           "mm": 0.0, "bewegt": False}
             self._achse = achse
             return
-        el = S.pick([x for x in self.app.elemente if self._sichtbar(x)], self.kamera,
-                    *self._mitte(), e.x, e.y)
+        el = self._echt_oder_none(S.pick(self._waehlbar(), self.kamera,
+                    *self._mitte(), e.x, e.y))
         if el is None:
             # empty space: drag = selection window (like 2D), plain click = deselect
             self._drag = {"art": "rahmen", "x": e.x, "y": e.y, "bewegt": False,
@@ -2054,26 +2696,46 @@ class Ansicht3D(tk.Frame):
             else:
                 self.app.auswahl.append(el)
         else:
-            self.app.auswahl = [el]
+            einzeln = None
+            if el in self.app.auswahl and len(self.app.auswahl) > 1:
+                einzeln = el                        # a click without dragging narrows it down to this one
+            else:
+                self.app.auswahl = [el]
+            ebene = self._ebene()
+            r = self._fang_ebene(e, ebene, self.app.auswahl)
+            if r is not None:                       # drag the object itself on the work plane
+                self._drag = {"art": "objekt", "x": e.x, "y": e.y, "bewegt": False, "einzeln": einzeln,
+                              "ebene": ebene, "start": r[2], "angewandt": (0.0, 0.0, 0.0)}
         self._achse = None
         self.app.redraw()
         self.zeichne()
 
     def on_doppel(self, e):
+        if self._platz is None and self.wuerfel_var.get():
+            mx, my = self._wuerfel_mitte()
+            if (G.kugel_treffer(mx, my, WUERFEL_GROESSE, e.x, e.y)
+                    or G.wuerfel_treffer(self.kamera, mx, my, WUERFEL_GROESSE, e.x, e.y)
+                    or self._ring_treffer(e.x, e.y)):
+                self.on_klick(e)                    # a fast second click on the cube is a click
+                return
         if self._modus or self._platz is not None:
             # Tk reports a fast second click as <Double-Button-1> and would not call
             # on_klick: in drawing modes it must still count as an ordinary click.
             self.on_klick(e)
             return
-        el = S.pick([x for x in self.app.elemente if self._sichtbar(x)], self.kamera,
-                    *self._mitte(), e.x, e.y)
+        el = self._echt_oder_none(S.pick(self._waehlbar(), self.kamera,
+                    *self._mitte(), e.x, e.y))
         if el is None:
             return
         self.app.auswahl = [el]
         if isinstance(el, Text3D):
             self.text_bearbeiten(el)
             return
-        if S.parameter(el):
+        if SCHR.params_ermitteln(el) is not None:
+            self.schrank_bearbeiten(el)
+        elif MON.sammelschiene_params(el) is not None:
+            self.schiene_bearbeiten(el)
+        elif S.parameter(el):
             self.massdialog()
         else:
             self.app._element_bearbeiten(el)
@@ -2085,10 +2747,16 @@ class Ansicht3D(tk.Frame):
         if not d:
             return
         if d["art"] == "wuerfel":
-            if not d["bewegt"] and abs(e.x - d["x"]) + abs(e.y - d["y"]) < 4:
-                return
+            if not d["bewegt"] and abs(e.x - d["x"]) + abs(e.y - d["y"]) < 8:
+                return                      # a slightly wobbling click is still a click
             d["bewegt"] = True
-            self.kamera.orbit(e.x - d["x"], e.y - d["y"])
+            if d.get("ring"):
+                w = G.ring_winkel(d["r"], e.x, e.y)
+                self.kamera.yaw, self.kamera.pitch = G.ring_drehen(
+                    d["ring"], self.kamera.yaw, self.kamera.pitch, d["w"], w)
+                d["w"] = w
+            else:
+                self.kamera.orbit(e.x - d["x"], e.y - d["y"])
             d["x"], d["y"] = e.x, e.y
             self.zeichne()
         elif d["art"] == "rahmen":
@@ -2096,6 +2764,24 @@ class Ansicht3D(tk.Frame):
                 return
             d["bewegt"] = True
             self._rahmen_zeichnen(d, e)
+        elif d["art"] == "objekt":
+            if abs(e.x - d["x"]) + abs(e.y - d["y"]) < 4 and not d["bewegt"]:
+                return
+            r = self._fang_ebene(e, d["ebene"], self.app.auswahl)
+            if r is None:
+                return
+            delta = G.v_sub(r[2], d["start"])
+            if max(abs(c) for c in delta) > 1e6:                  # plane almost edge-on to the view
+                return
+            if not d["bewegt"]:
+                d["bewegt"] = True
+                self.app._snapshot()
+            alt = d["angewandt"]
+            S.verschieben_vektor(self.app.auswahl, delta[0] - alt[0], delta[1] - alt[1], delta[2] - alt[2])
+            d["angewandt"] = tuple(delta)
+            self.zeichne()
+            if r[1] != "raster":
+                self._fang_marke([(r[2], r[1])])
         elif d["art"] == "manip":
             if abs(e.x - d["x"]) + abs(e.y - d["y"]) < 3 and not d["bewegt"]:
                 return
@@ -2121,7 +2807,7 @@ class Ansicht3D(tk.Frame):
         c.create_rectangle(d["x"], d["y"], e.x, e.y, outline=farbe, width=2, dash=(5, 3),
                            tags="rahmen")
         r = (min(d["x"], e.x), min(d["y"], e.y), max(d["x"], e.x), max(d["y"], e.y))
-        for el in S.auswahl_im_rahmen([x for x in self.app.elemente if self._sichtbar(x)],
+        for el in S.auswahl_im_rahmen(self._waehlbar(),
                                       self.kamera, *self._mitte(), r, kreuz):
             for nz in S.netze_von(el):
                 for (i, j) in nz.kanten:
@@ -2141,8 +2827,8 @@ class Ansicht3D(tk.Frame):
                     self.app.auswahl = []
             else:
                 r = (min(d["x"], e.x), min(d["y"], e.y), max(d["x"], e.x), max(d["y"], e.y))
-                treffer = S.auswahl_im_rahmen([x for x in self.app.elemente if self._sichtbar(x)],
-                                              self.kamera, *self._mitte(), r, e.x < d["x"])
+                treffer = self._echte(S.auswahl_im_rahmen(self._waehlbar(),
+                                              self.kamera, *self._mitte(), r, e.x < d["x"]))
                 neu = list(self.app.auswahl) if d["add"] else []
                 for t in treffer:
                     if t not in neu:
@@ -2155,10 +2841,22 @@ class Ansicht3D(tk.Frame):
             return
         if d["art"] == "wuerfel":
             if not d["bewegt"]:
-                if d["pfeil"]:
-                    self._pfeil_ausfuehren(d["pfeil"])
+                if d.get("ring"):
+                    self._pfeil_ausfuehren(d["schritt"])
                 elif d["name"]:
                     self.ansicht(d["name"])
+            elif d.get("ring"):
+                self.zeichne()
+        elif d["art"] == "objekt":
+            if d["bewegt"]:
+                f = self.app._einh_faktor()
+                dx, dy, dz = (v / f for v in d["angewandt"])
+                self.info_var.set(tr("d3.msg.gezogen", dx=f"{dx:.2f}", dy=f"{dy:.2f}", dz=f"{dz:.2f}",
+                                     einheit=self.app.einheit.get()))
+            elif d.get("einzeln") is not None:
+                self.app.auswahl = [d["einzeln"]]
+            self.app.redraw()
+            self.zeichne()
         elif d["art"] == "manip":
             if d["bewegt"]:
                 if d.get("modus") == "extrudieren":
@@ -2225,6 +2923,9 @@ class Ansicht3D(tk.Frame):
 
     def on_bewegt(self, e):
         self._maus = e
+        if (self._platz is None and not self._modus and getattr(self.app, "_xref_neu_pfad", None)
+                and getattr(self.app, "_block_einfuege_name", None) == "__xref__"):
+            self._xref_platzieren()                   # file chosen in the XREF dialog / 2D: place it here
         if self._platz is not None:
             self._platz["maus"] = e
             self.zeichne()
@@ -2321,6 +3022,8 @@ class Ansicht3D(tk.Frame):
         'x,y' on the work plane; then circle: radius, rectangle: 'width,height' (or 'width x
         height'), line: 'length' or 'length<angle', polyline: 'x,y' or '@dx,dy'. -> True if used."""
         m = self._modus
+        if self._platz is not None and self._platz.get("phase") == "mass":
+            return self._masse_eingabe(text)
         if m in BAU_PUNKTE:
             return self._bau_eingabe(text)
         if m == "drehen":
@@ -2379,6 +3082,30 @@ class Ansicht3D(tk.Frame):
                 p = (float(a[0].replace(",", ".")) * f, float(a[1].replace(",", ".")) * f)
                 self._skiz = {"form": m, "pts": [p], "maus": p}
                 self.info_var.set(tr("d3.msg.skizze_" + m))
+            elif m == "poly" and re.fullmatch(r"-?[\d.,]+(\s*<\s*-?[\d.,]+)?", t):
+                # typed length (and angle) of the next segment, like a single line in 2D / 3D:
+                # the direction is that of the mouse from the last point (or the angle)
+                q = sk["pts"][-1]
+                if "<" in t:
+                    l, w = t.split("<", 1)
+                    L, W = zahl(l), math.radians(float(w.strip().replace(",", ".")))
+                    dx, dy = math.cos(W), math.sin(W)
+                else:
+                    L = zahl(t)
+                    mp = (self._lokal_punkt(self._maus) if self._maus is not None else None) or (q[0] + 1, q[1])
+                    dx, dy = mp[0] - q[0], mp[1] - q[1]
+                    n = math.hypot(dx, dy)
+                    if n < 1e-9:
+                        dx, dy, n = 1.0, 0.0, 1.0
+                    dx, dy = dx / n, dy / n
+                    if self.app.ortho.get():
+                        if abs(dx) >= abs(dy):
+                            dx, dy = (1.0 if dx >= 0 else -1.0), 0.0
+                        else:
+                            dx, dy = 0.0, (1.0 if dy >= 0 else -1.0)
+                if abs(L) < 1e-9:
+                    raise ValueError
+                sk["pts"].append((q[0] + dx * L, q[1] + dy * L))
             elif m in ("poly", "spline", "bogen", "ellipse"):
                 rel = t.startswith("@")
                 a = [v for v in re.split(r"[,;]\s*|\s+", t.lstrip("@")) if v]
@@ -2438,23 +3165,94 @@ class Ansicht3D(tk.Frame):
     # creating bodies
     # ------------------------------------------------------------------
     def neuer_koerper(self, art):
-        k = self.kamera
-        if art == "schrank":
-            dlg = SchrankDialog(self.app.root, self.app._einh_faktor(), self.app.einheit.get(),
-                                (k.ziel[0], k.ziel[1]))
-        else:
-            dlg = Koerper3DDialog(self.app.root, art, self.app._einh_faktor(),
-                                  self.app.einheit.get(), (k.ziel[0], k.ziel[1]))
-        self.app.root.wait_window(dlg)
-        if not dlg.result:
-            return
-        par, pos, mit_klick = dlg.result
+        """New body: like in 2D the FACE is clicked first (the horizontal face under the mouse,
+        else the ground plane). Then the sizes are typed in the input line of the main window
+        (box: length,width,height; cone: radius,height ...) -> Enter creates the body. Enter
+        without sizes or a wrong entry opens the dialog (position already filled in)."""
         self._modus_ende()
-        if mit_klick:
-            self._platz = {"art": art, "par": par, "z": pos[2], "maus": None}
-            self.info_var.set(tr("d3.msg.platzieren"))
+        par = None
+        if art in PARAMETER:
+            f = self.app._einh_faktor()
+            par = {k: (VORGABE[k] if k == "ecken" else VORGABE[k] * f) for k in PARAMETER[art]}
+        self._platz = {"art": art, "par": par, "z": 0.0, "maus": None,
+                       "neu": True, "phase": "klick", "pos": None}
+        self.info_var.set(tr("d3.msg.flaeche_klick"))
+        self.zeichne()
+
+    def _neu_basis(self, e):
+        """Base point of a new body: on the horizontal face under the mouse, else on the ground
+        plane (z = 0). -> (x, y, z) or None"""
+        z = 0.0
+        fl = self._flaeche_unter(e) if self.zustand.get("auto", True) else None
+        if fl:
+            o = fl[0]
+            n = G.ebene_basis(o)[2]
+            ln = math.sqrt(sum(c * c for c in n)) or 1.0
+            if abs(n[2]) / ln > 0.999:
+                z = o[2]
+        return self._bodenpunkt(e, z)
+
+    def _masse_lesen(self, art, text):
+        """Typed sizes 'a,b,c' / 'a;b;c' / 'a b c' / 'axbxc' (decimal point, or comma if the
+        values are separated otherwise) -> parameter dict in mm, or None if wrong."""
+        keys = PARAMETER[art]
+        t = re.sub(r"\s*,\s*", ",", text.strip().lower())
+        if not t:
+            return None
+        if re.search(r"[;x\s]", t):
+            teile = [v.replace(",", ".") for v in re.split(r"[;x\s]+", t) if v]
         else:
+            teile = [v for v in t.split(",") if v]
+            if len(teile) != len(keys) and len(keys) == 1:
+                teile = [t.replace(",", ".")]
+        if len(teile) != len(keys):
+            return None
+        f = self.app._einh_faktor()
+        par = {}
+        try:
+            for k, v in zip(keys, teile):
+                z = float(v)
+                if not math.isfinite(z):
+                    return None
+                par[k] = z if k == "ecken" else z * f
+        except ValueError:
+            return None
+        if "ecken" in par:
+            par["ecken"] = max(3, min(12, int(par["ecken"])))
+        for k in ("breite", "tiefe", "hoehe", "radius"):
+            if k in par and (par[k] == 0 or (k != "hoehe" and par[k] < 0)):
+                return None
+        return par
+
+    def _masse_eingabe(self, text):
+        """Input line while a new body waits for its sizes. -> True (always used)."""
+        pl = self._platz
+        art, pos = pl["art"], pl["pos"]
+        par = self._masse_lesen(art, text) if text.strip() else None
+        if par is not None:
+            self._platz = None
             self._erzeuge(art, par, pos)
+            return True
+        self._koerper_dialog(art, pos)
+        return True
+
+    def _koerper_dialog(self, art, pos):
+        """The known dialog of the body, position of the clicked face filled in."""
+        f, einh = self.app._einh_faktor(), self.app.einheit.get()
+        klasse = {"schrank": SchrankDialog, "montageplatte": MontageplatteDialog,
+                  "sammelschiene": SammelschienenDialog}.get(art)
+        if klasse:
+            dlg = klasse(self.app.root, f, einh, pos)
+        else:
+            dlg = Koerper3DDialog(self.app.root, art, f, einh, pos)
+        self.app.root.wait_window(dlg)
+        if not dlg.result:                       # cancelled: stay in the "enter sizes" state
+            self.info_var.set(tr("d3.msg.masse"))
+            self.zeichne()
+            return
+        par, p = dlg.result
+        self._platz = None
+        self._erzeuge(art, par, p)
 
     def _erzeuge(self, art, par, pos):
         body = koerper_bauen(art, par, pos[0], pos[1], pos[2])
@@ -2469,11 +3267,13 @@ class Ansicht3D(tk.Frame):
         self.zeichne()
         self.info_var.set(tr("d3.msg.erzeugt", art=tr("d3.neu." + art)))
 
-    def _platz_pos(self, e, pl):
+    def _platz_pos(self, e, pl, wahl=False):
         """Base point of a body being placed: grid, then OSNAP: a corner/centre of the new body
         snaps onto a snap point of an existing object (to line bodies up or join them).
         -> (position or None, [(snap point, kind)])"""
-        p = self._bodenpunkt(e, pl["z"])
+        if pl.get("phase") == "mass" and not wahl:
+            return pl["pos"], []                     # position already clicked
+        p = self._neu_basis(e) if pl.get("neu") else self._bodenpunkt(e, pl["z"])
         if p is None:
             return None, []
         if not self.app.osnap.get():
@@ -2481,6 +3281,8 @@ class Ansicht3D(tk.Frame):
         mx, my = self._mitte()
         if pl.get("kopie"):
             eigene = self._ecken_von(self._kopie_bilden(pl, p))
+        elif pl["art"] in ("montageplatte", "sammelschiene", "xref") or pl["par"] is None:
+            eigene = [p]                       # defined insertion point (not corners / centres)
         else:
             eigene = self._ecken_von([koerper_bauen(pl["art"], pl["par"], p[0], p[1], p[2])])
         andere = S.fang_kandidaten(self._sichtbare())
@@ -2503,11 +3305,28 @@ class Ansicht3D(tk.Frame):
 
     def _platz_klick(self, e):
         pl = self._platz
-        pos, _f = self._platz_pos(e, pl)
+        pos, _f = self._platz_pos(e, pl, wahl=True)
         if pos is None:
             self.info_var.set(tr("d3.msg.keine_ebene"))
             return
+        if pl.get("neu"):
+            pl["pos"] = pos
+            if pl["art"] not in PARAMETER:           # cabinet / plate / busbar: dialog right away
+                self._koerper_dialog(pl["art"], pos)
+                return
+            pl["phase"] = "mass"
+            self.info_var.set(tr("d3.msg.masse_" + pl["art"]))
+            try:
+                self.app.entry_eingabe.focus_set()
+            except Exception:
+                pass
+            self.zeichne()
+            return
         self._platz = None
+        if pl["art"] == "xref":
+            self.app._xref_einfuegen_an(pos[0], pos[1])
+            self.zeichne()
+            return
         if pl.get("kopie"):
             neu = self._kopie_bilden(pl, pos)
             self.app._snapshot()
@@ -2520,25 +3339,51 @@ class Ansicht3D(tk.Frame):
         self._erzeuge(pl["art"], pl["par"], pos)
 
     def abbrechen(self):
+        """ESC (called by the main window, also when the input line has the focus): discards what
+        is being drawn and ALWAYS leaves the tool -> back to Selection with ONE press."""
         if self._modus == "treppe" and self.app.letzter_punkt is not None:
             self.app.letzter_punkt = None
+            self._modus_ende()
             self.zeichne()
         elif self._modus in BAU_PUNKTE and self.app.aktuelle_polylinie:
             self.app.aktuelle_polylinie = []
             self.app.letzter_punkt = None
+            self._modus_ende()
+            self.zeichne()
+        elif self._modus == "verschieben" and getattr(self, "_verschiebe_kopie", False) \
+                and getattr(self, "_kopie_n", 0) > 0:
+            self.app.auswahl = list(self._kopie_letzte)        # end of the multiple copy
+            self._kopie_n = 0
+            self._skiz = None
+            self._modus_ende()
+            self.app.redraw()
+            self.zeichne()
+        elif self._skiz is not None and self._skiz.get("form") == "poly" and len(self._skiz["pts"]) >= 2:
+            # like in 2D: ESC ends the polyline (what is drawn stays) and leaves the tool
+            self._skizze_fertig("poly", [list(p) for p in self._skiz["pts"]])
+            self._modus_ende()
             self.zeichne()
         elif self._skiz is not None:
             self._skiz = None
+            self._modus_ende()
             self.zeichne()
         elif self._modus is not None:
             self._modus_ende()
             self.zeichne()
         elif self._platz is not None:
+            if self._platz["art"] == "xref":            # cancel the reference, too
+                self.app._xref_neu_pfad = None
+                self.app._block_einfuege_name = None
+                self.app._warte_auf_blockpunkt = False
             self._platz = None
             self.zeichne()
         elif self.app.auswahl:
             self.app.auswahl = []
             self.app.redraw()
+            self.zeichne()
+        elif self.zustand.get("plane") and not self.flaeche_var.get():   # nothing else to cancel: leave the picked face (not with the button on)
+            self.zustand["plane"] = None
+            self.info_var.set(tr("d3.msg.ebene_boden"))
             self.zeichne()
 
     # ------------------------------------------------------------------
@@ -2699,8 +3544,8 @@ class Ansicht3D(tk.Frame):
     # context menu
     # ------------------------------------------------------------------
     def kontextmenue(self, e):
-        el = S.pick([x for x in self.app.elemente if self._sichtbar(x)], self.kamera,
-                    *self._mitte(), e.x, e.y)
+        el = self._echt_oder_none(S.pick(self._waehlbar(), self.kamera,
+                    *self._mitte(), e.x, e.y))
         if el is not None and el not in self.app.auswahl:
             self.app.auswahl = [el]
             self.app.redraw()
@@ -2733,6 +3578,77 @@ class Ansicht3D(tk.Frame):
         m.add_command(label=tr("d3.ctx.layer_ein"), command=self._ctx_layer_ein)
         m.add_command(label=tr("d3.ctx.layer_dialog"), command=self.app.layer_verwalten)
         self.app._menue_zeigen(m, e.x_root, e.y_root)    # Linux/X11: own handling (menu stays open)
+
+    def schrank_bearbeiten(self, g):
+        """Change an existing cabinet (size, plate, rear wall, door, handle side, side panels, plinth,
+        position): same dialog as when inserting, preset with the current values. -> True if changed."""
+        erg = SCHR.params_ermitteln(g)
+        if erg is None:
+            self.info_var.set(tr("d3.msg.schrank_alt"))
+            return False
+        dlg = SchrankDialog(self.app.root, self.app._einh_faktor(), self.app.einheit.get(),
+                            (0.0, 0.0), werte=erg)
+        self.app.root.wait_window(dlg)
+        if not dlg.result:
+            return False
+        par, pos = dlg.result
+        alt_par, alt_pos = erg
+        # what is already there stays where it is: a plinth is added DOWNWARDS (floor level moves down), a
+        # different depth keeps the REAR (mounting side, plate, built-in parts) and moves the front -
+        # unless the position itself was changed in the dialog
+        if abs(pos[2] - alt_pos[2]) < 0.01 and abs(par.get("sockel", 0.0) - alt_par["sockel"]) > 1e-9:
+            pos = (pos[0], pos[1], alt_pos[2] - (par.get("sockel", 0.0) - alt_par["sockel"]))
+        if abs(pos[1] - alt_pos[1]) < 0.01 and abs(par["tiefe"] - alt_par["tiefe"]) > 1e-9:
+            pos = (pos[0], alt_pos[1] - (par["tiefe"] - alt_par["tiefe"]), pos[2])
+        neu = SCHR.schrank_aus_params(par, pos, alt=g)
+        for key in ("layer", "farbe", "linientyp", "eig_farbe", "staerke"):
+            for t in [neu] + list(neu.teile):
+                if hasattr(g, key):
+                    setattr(t, key, getattr(g, key))
+        self.app._snapshot()
+        i = self.app.elemente.index(g)
+        self.app.elemente[i] = neu
+        self.app.auswahl = [neu]
+        self.app.redraw()
+        self.zeichne()
+        self.info_var.set(tr("d3.msg.schrank_geaendert"))
+        return True
+
+    def schiene_bearbeiten(self, g):
+        """Change an existing busbar set (profile, bars per pole, length, poles, pitch, direction,
+        profile position, supports, position): same dialog as when inserting, preset with the current
+        values. -> True if changed."""
+        erg = MON.sammelschiene_params(g)
+        if erg is None:
+            self.info_var.set(tr("d3.msg.schiene_alt"))
+            return False
+        dlg = SammelschienenDialog(self.app.root, self.app._einh_faktor(), self.app.einheit.get(),
+                                   (0.0, 0.0), werte=erg)
+        self.app.root.wait_window(dlg)
+        if not dlg.result:
+            return False
+        par, pos = dlg.result
+        alt_par, alt_pos = erg
+        if (not par["senkrecht"] and not alt_par["senkrecht"] and abs(pos[0] - alt_pos[0]) < 0.01
+                and abs(par["laenge"] - alt_par["laenge"]) > 1e-9):
+            # horizontal bars: like the cabinet the LEFT end (smaller X) stays where it is and a longer / shorter
+            # set grows / shrinks towards +X. The insertion point is the middle of the length, so it moves by
+            # half the difference. (The X field of the dialog is rounded to 3 decimals, hence the tolerance
+            # of 0.01 mm; vertical bars start at the bottom and grow upwards anyway.)
+            pos = (alt_pos[0] + (par["laenge"] - alt_par["laenge"]) / 2.0, pos[1], pos[2])
+        neu = MON.sammelschiene_aus_params(par, pos)
+        for key in ("layer", "farbe", "linientyp", "eig_farbe", "staerke"):
+            if hasattr(g, key):
+                for t in [neu] + list(neu.teile):
+                    setattr(t, key, getattr(g, key))
+        self.app._snapshot()
+        i = self.app.elemente.index(g)
+        self.app.elemente[i] = neu
+        self.app.auswahl = [neu]
+        self.app.redraw()
+        self.zeichne()
+        self.info_var.set(tr("d3.msg.schiene_geaendert"))
+        return True
 
     def _ctx_eigenschaften(self):
         if len(self.app.auswahl) == 1:
@@ -2985,6 +3901,10 @@ class Ansicht3DMixin:
             w.drehen_dialog()
         elif cmd == "abrunden":
             w.abrunden_dialog()
+        elif cmd == "hutschiene":
+            w.modus_setzen("hutschiene")
+        elif cmd == "xref":
+            w.xref_starten()
         elif cmd == "pivot":
             w.modus_setzen("pivot")
         elif cmd == "pivot_zentrum":

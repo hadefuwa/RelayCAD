@@ -13,7 +13,7 @@ from relaycad.reports.seiten import FORMAT
 
 
 def blatt_daten(basis, seite, bg_layout=None):
-    """Drawing data (dict for the .cadjson file) of a report sheet:
+    """Drawing data (dict for the .kdraw file) of a report sheet:
     empty model, one A4 layout with the content, view = layout."""
     d = dict(basis)
     fmt = getattr(seite, "format", FORMAT)
@@ -103,4 +103,38 @@ def xlsx_exportieren(pfad, tabellen, namen, auswahl=None):
             continue
         sp = [(s.titel, s.key, s.ausr == "r") for s in spalten]
         blaetter.append((namen.get(typ, typ), sp, zeilen))
+    return xlsx_schreiben(pfad, blaetter)
+
+
+LISTEN_FORMATE = (".xlsx", ".ods", ".odt", ".csv")
+
+
+def listen_exportieren(pfad, tabellen, namen, auswahl=None):
+    """All (or the chosen) lists into the file `pfad`; the extension decides the format:
+    .xlsx / .ods (one sheet per list), .odt (heading + table per list), .csv (one file per list
+    next to `pfad`: <name>_<list>.csv). -> list of the names (sheets) or paths (CSV) written."""
+    endung = os.path.splitext(pfad)[1].lower()
+    if endung == ".csv":
+        basis = os.path.splitext(pfad)[0]
+        out = []
+        for typ, (spalten, zeilen) in tabellen.items():
+            if auswahl is not None and typ not in auswahl:
+                continue
+            ziel = "%s_%s.csv" % (basis, re.sub(r'[\\/*?:"<>|]', "-", namen.get(typ, typ)))
+            csv_schreiben(ziel, spalten, zeilen)
+            out.append(ziel)
+        return out
+    blaetter = []
+    for typ, (spalten, zeilen) in tabellen.items():
+        if auswahl is not None and typ not in auswahl:
+            continue
+        sp = [(s.titel, s.key, s.ausr == "r") for s in spalten]
+        blaetter.append((namen.get(typ, typ), sp, zeilen))
+    if endung == ".ods":
+        from relaycad.reports.odf import ods_schreiben
+        return ods_schreiben(pfad, blaetter)
+    if endung == ".odt":
+        from relaycad.reports.odf import odt_schreiben
+        return odt_schreiben(pfad, blaetter, os.path.splitext(os.path.basename(pfad))[0])
+    from relaycad.reports.xlsx import xlsx_schreiben
     return xlsx_schreiben(pfad, blaetter)

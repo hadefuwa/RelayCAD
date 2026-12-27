@@ -25,6 +25,8 @@ ARC_IN_RADIANTEN = False
 class SchreibBericht:
     def __init__(self):
         self.geschrieben = 0
+        self.layout = ""                    # name of the layout written to paper space ("" = none)
+        self.drei_d = 0                     # 3D faces written (3DFACE)
         self.uebersprungen = Counter()      # entity type -> count (not written)
         self.ersetzt = Counter()            # entity type -> count (written as lines / arcs)
         self.fehler = []                    # readable messages (first few)
@@ -32,6 +34,10 @@ class SchreibBericht:
 
     def text(self):
         t = [tr("msg.dwg.geschrieben", n=self.geschrieben, v=self.version)]
+        if self.drei_d:
+            t.append(f"3D: {self.drei_d} Flächen")
+        if self.layout:
+            t.append(f"Layout: {self.layout}")
         if self.ersetzt:
             t.append(tr("msg.dwg.ersetzt") + ", ".join(f"{k} {v}" for k, v in self.ersetzt.items()))
         if self.uebersprungen:
@@ -204,6 +210,46 @@ class _Schreiber:
         except Exception:
             self.b.uebersprungen[art] += 1
 
+    def mesh(self, raum, e, kw):
+        """ezdxf MESH -> ezdwg. ezdwg has no MESH: faces become 3DFACE (the solid's
+        surface); a mesh without faces exports its edges as 3D lines. Points are in
+        world coordinates."""
+        try:
+            verts = [(float(v[0]), float(v[1]), float(v[2])) for v in e.vertices]
+        except Exception:
+            self.b.uebersprungen["MESH"] += 1
+            return
+        try:
+            faces = [[int(i) for i in f] for f in e.faces]
+        except Exception:
+            faces = []
+        if faces:
+            for idx in faces:
+                pts = [verts[i] for i in idx if 0 <= i < len(verts)]
+                if len(pts) < 3:
+                    continue
+                if len(pts) == 3:                       # triangle -> degenerate quad
+                    pts.append(pts[2])
+                try:
+                    _aufruf(raum.add_3dface, pts, **kw)
+                    self.b.drei_d += 1
+                except Exception as ex:
+                    self.b.fehler.append(f"3DFACE: {ex}")
+            return
+        try:
+            edges = [(int(i), int(j)) for i, j in e.edges]
+        except Exception:
+            edges = []
+        if edges:
+            for i, j in edges:
+                if 0 <= i < len(verts) and 0 <= j < len(verts):
+                    try:
+                        _aufruf(raum.add_line, verts[i], verts[j], **kw)
+                    except Exception as ex:
+                        self.b.fehler.append(f"MESH-Kante: {ex}")
+            return
+        self.b.uebersprungen["MESH"] += 1
+
     # ---- dispatcher --------------------------------------------------------
     def element(self, raum, e, kw_ueberschreiben=None):
         art = e.dxftype()
@@ -229,6 +275,9 @@ class _Schreiber:
                 return self._gezaehlt(art)
             elif art == "POINT":
                 _aufruf(raum.add_point, _p(e.dxf.location), **kw)
+            elif art == "MESH":
+                self.mesh(raum, e, kw)
+                return self._gezaehlt(art)
             else:
                 self.b.uebersprungen[art] += 1
                 return
@@ -284,13 +333,47 @@ class _Schreiber:
                 self.b.fehler.append(f"Block {n}: {ex}")
 
 
+def _papier_layouts(doc):
+    """The layouts (paper space) of the document that contain something: [(name, layout)]."""
+    aus = []
+    try:
+        for lay in doc.layouts:
+            if lay.name == "Model" or not getattr(lay, "is_any_paperspace", False):
+                continue
+            if any(e.dxftype() != "VIEWPORT" for e in lay):
+                aus.append((lay.name, lay))
+    except Exception:
+        pass
+    return aus
+
+
+def _papiergroesse(lay):
+    try:
+        d = lay.dxf_layout.dxf
+        b, h = float(d.paper_width), float(d.paper_height)
+        if b > 1 and h > 1:
+            return b, h
+    except Exception:
+        pass
+    return 420.0, 297.0
+
+
 def dxf_doc_zu_dwg(doc, pfad, version="R2018"):
-    """Writes the ezdxf document as DWG. Returns a SchreibBericht, raises RuntimeError."""
+    """Writes the ezdxf document as DWG. Returns a SchreibBericht, raises RuntimeError.
+
+    What the writer (ezdwg) can do depends on the DWG version: the R2018 writer (AC1032) knows
+    model space only and drops 3D faces without a message; the R2000 writer (AC1015) writes 3D
+    faces and ONE layout (paper space). So a document with 3D bodies or a layout is written as
+    R2000 (everything is kept), any other as `version`."""
     try:
         import ezdwg
     except Exception as ex:
         raise RuntimeError(tr("msg.dwg.nicht_verfuegbar", ex=ex))
     ziel = VERSIONEN.get(str(version).upper(), "AC1032")
+    papier = _papier_layouts(doc)
+    hat_3d = any(e.dxftype() == "MESH" for e in doc.modelspace())
+    if hat_3d or papier:
+        ziel = "AC1015"
     letzter = None
     for v in ((ziel, "AC1015") if ziel != "AC1015" else ("AC1015",)):
         bericht = SchreibBericht()
@@ -303,6 +386,18 @@ def dxf_doc_zu_dwg(doc, pfad, version="R2018"):
             raum = drawing.modelspace()
             for e in doc.modelspace():
                 s.element(raum, e)
+            if papier and v == "AC1015":
+                name, lay = papier[0]
+                b, h = _papiergroesse(lay)
+                try:
+                    _aufruf(drawing.set_paper, b, h, name=name, margins=(0.0, 0.0, 0.0, 0.0))
+                except Exception as ex:
+                    bericht.fehler.append(f"Papier: {ex}")
+                pr = drawing.paperspace()
+                for e in lay:
+                    if e.dxftype() != "VIEWPORT":
+                        s.element(pr, e)
+                bericht.layout = name
             _aufruf(drawing.save, pfad, strict=False)     # unsupported parts were counted above
             return bericht
         except Exception as ex:                              # try the older format once

@@ -10,6 +10,7 @@ Coordinates of the drawings: 0..100 (y downwards).
 
 import io
 import math
+import sys
 
 try:
     from PIL import Image, ImageDraw
@@ -45,9 +46,11 @@ def _zeichne(name, d, c, f):
     elif name == "linie":
         L([(20, 80), (80, 20)]); P(20, 80); P(80, 20)
     elif name == "polylinie":
-        L([(14, 76), (36, 34), (58, 66), (86, 24)])
-        for x, y in ((14, 76), (36, 34), (58, 66), (86, 24)):
-            P(x, y, 5)
+        # right-angled path with hollow square corner markers (not to be mixed up with the spline)
+        for p, q in (((16, 28), (84, 28)), ((90, 34), (90, 64)), ((84, 70), (52, 70)), ((46, 64), (46, 52))):
+            L([p, q], 4.5)
+        for x, y in ((10, 28), (90, 28), (90, 70), (46, 70), (46, 46)):
+            d.rectangle([(x - 5.5) * f, (y - 5.5) * f, (x + 5.5) * f, (y + 5.5) * f], outline=c, width=max(1, int(3.5 * f)))
     elif name == "kreis":
         d.ellipse([18 * f, 18 * f, 82 * f, 82 * f], outline=c, width=int(w * f))
     elif name == "bogen":
@@ -78,10 +81,11 @@ def _zeichne(name, d, c, f):
         L([(14, 34), (66, 34), (66, 84)], 5); L([(14, 56), (44, 56), (44, 84)], 5)
         L([(14, 34), (14, 56)], 5); L([(66, 84), (44, 84)], 5)
     elif name == "tuer":
-        L([(10, 30), (30, 30)], 5); L([(10, 46), (30, 46)], 5)
-        L([(76, 30), (90, 30)], 5); L([(76, 46), (90, 46)], 5)
-        L([(30, 46), (30, 86)], 5)
-        L([(30 + 46 * math.sin(math.radians(a)), 86 - 46 * math.cos(math.radians(a)))
+        # as drawn in the plan: two wall pieces, the open leaf at the hinge, the quarter arc
+        L([(6, 58), (34, 58), (34, 74), (6, 74), (6, 58)], 4)
+        L([(66, 58), (94, 58), (94, 74), (66, 74), (66, 58)], 4)
+        L([(34, 58), (34, 26)], 4)
+        L([(34 + 32 * math.sin(math.radians(a)), 58 - 32 * math.cos(math.radians(a)))
            for a in range(0, 91, 10)], 4)
     elif name == "fenster":
         L([(10, 30), (28, 30)], 5); L([(10, 54), (28, 54)], 5)
@@ -97,7 +101,7 @@ def _zeichne(name, d, c, f):
         L([(14, 14), (14, 60), (62, 60)], 6); L([(34, 14), (34, 40), (62, 40)], 6)
         L([(14, 14), (34, 14)], 5); L([(62, 40), (62, 60)], 5)
         L([(70, 50), (90, 50)], 4); L([(82, 42), (90, 50), (82, 58)], 4)
-    elif name == "kanal":
+    elif name in ("kanal", "kanal_sk"):
         L([(10, 38), (90, 38)], 6); L([(10, 62), (90, 62)], 6)
         L([(10, 38), (10, 62)], 5); L([(90, 38), (90, 62)], 5); L([(50, 44), (50, 56)], 4)
     elif name == "kanalverb":
@@ -108,14 +112,15 @@ def _zeichne(name, d, c, f):
         L([(10, 82), (30, 82), (30, 64), (50, 64), (50, 46), (70, 46), (70, 28), (90, 28)], 5)
         L([(10, 82), (10, 82)], 5); L([(90, 28), (90, 82), (10, 82)], 4)
     elif name == "dach":
-        L([(8, 56), (50, 20), (92, 56)], 6); L([(50, 20), (50, 56)], 4)
-        L([(22, 56), (22, 82), (78, 82), (78, 56)], 5)
+        L([(6, 50), (50, 14), (94, 50), (6, 50)], 6)
+        L([(20, 50), (20, 86), (80, 86), (80, 50)], 6)
     elif name == "decke":
         L([(10, 40), (50, 24), (90, 40), (50, 56), (10, 40)], 5)
         L([(10, 40), (10, 54), (50, 70), (50, 56)], 5); L([(90, 40), (90, 54), (50, 70)], 5)
     elif name == "raum":
-        L([(14, 18), (86, 18), (86, 82), (14, 82), (14, 18)], 5)
-        L([(30, 40), (70, 40)], 5); L([(30, 54), (62, 54)], 4); L([(30, 68), (54, 68)], 4)
+        L([(10, 14), (90, 14), (90, 86), (10, 86), (10, 14)], 6)          # the room
+        L([(26, 26), (58, 26), (58, 58), (26, 58), (26, 26)], 5)          # text field with 3 lines
+        L([(31, 33), (53, 33)], 3.5); L([(31, 41), (49, 41)], 3.5); L([(31, 49), (41, 49)], 3.5)
     elif name == "brechen":
         L([(8, 50), (36, 50)]); L([(64, 50), (92, 50)])
         L([(30, 36), (42, 64)], 5); L([(58, 36), (70, 64)], 5)
@@ -154,10 +159,10 @@ def _zeichne(name, d, c, f):
         L([(10, 30), (10, 46)], 5); L([(50, 30), (50, 46)], 5)
         L([(10, 38), (50, 38)], 4)
     elif name == "manip":
-        L([(18, 78), (82, 78)]); L([(18, 78), (18, 14)])
-        d.polygon([(90 * f, 78 * f), (74 * f, 68 * f), (74 * f, 88 * f)], fill=c)
-        d.polygon([(18 * f, 6 * f), (8 * f, 22 * f), (28 * f, 22 * f)], fill=c)
-        d.rectangle([34 * f, 40 * f, 54 * f, 60 * f], outline=c, width=int(6 * f))
+        L([(8, 45), (74, 45)], 4.5); L([(51, 10), (51, 62)], 4.5)
+        L([(74, 37), (97, 45), (74, 53), (74, 37)], 4)              # arrow heads (open)
+        L([(43, 62), (51, 87), (59, 62), (43, 62)], 4)
+        P(51, 45, 7)
     elif name == "ftext":
         L([(14, 26), (86, 26)], 5); L([(14, 50), (70, 50)], 5); L([(14, 74), (50, 74)], 5)
         d.polygon([(62 * f, 62 * f), (92 * f, 74 * f), (62 * f, 86 * f)], fill=c)
@@ -171,7 +176,8 @@ def _zeichne(name, d, c, f):
         for gx, gy in ((14, 24), (40, 24), (66, 24), (14, 50), (66, 78)):
             P(gx, gy, 4)
     elif name == "verbindung":
-        L([(10, 50), (90, 50)]); L([(50, 10), (50, 90)]); P(50, 50, 13)
+        # junction as drawn in the diagram: line, branch going down, diagonal tap to a second line
+        L([(10, 30), (50, 30), (50, 72)]); L([(50, 52), (70, 30), (90, 30)])
     elif name == "querverweis":
         L([(8, 50), (58, 50)])
         d.polygon([(58 * f, 28 * f), (92 * f, 50 * f), (58 * f, 72 * f)], fill=c)
@@ -195,7 +201,8 @@ def _zeichne(name, d, c, f):
         hx = [(50, 8), (88, 29), (88, 71), (50, 92), (12, 71), (12, 29), (50, 8)]
         L(hx, 6)
         if name == "wuerfel":
-            d.polygon([(50 * f, 8 * f), (88 * f, 29 * f), (50 * f, 50 * f), (12 * f, 29 * f)], fill=c)
+            # view cube: the left-front side is filled (the face tool fills the top face)
+            d.polygon([(12 * f, 29 * f), (50 * f, 50 * f), (50 * f, 92 * f), (12 * f, 71 * f)], fill=c)
         L([(50, 50), (50, 92)], 5); L([(50, 50), (12, 29)], 5); L([(50, 50), (88, 29)], 5)
     elif name == "k_quader":
         d.rectangle([12 * f, 38 * f, 62 * f, 88 * f], outline=c, width=int(6 * f))
@@ -205,10 +212,23 @@ def _zeichne(name, d, c, f):
         d.rectangle([18 * f, 6 * f, 82 * f, 88 * f], outline=c, width=int(6 * f))
         d.rectangle([28 * f, 16 * f, 72 * f, 70 * f], outline=c, width=int(4 * f))
         L([(66, 40), (66, 54)], 6); L([(10, 94), (90, 94)], 6)
+    elif name == "k_montageplatte":
+        d.rectangle([14 * f, 8 * f, 86 * f, 90 * f], outline=c, width=int(6 * f))
+        for _cx, _cy in ((26, 20), (74, 20), (26, 78), (74, 78)):
+            d.ellipse([(_cx - 5) * f, (_cy - 5) * f, (_cx + 5) * f, (_cy + 5) * f], outline=c, width=int(4 * f))
+        L([(36, 40), (64, 40)], 4); L([(36, 58), (64, 58)], 4)
+    elif name == "k_hutschiene":
+        L([(8, 30), (92, 30)], 5); L([(8, 70), (92, 70)], 5)
+        d.rectangle([8 * f, 44 * f, 92 * f, 56 * f], outline=c, width=int(5 * f))
+        L([(30, 44), (30, 56)], 4); L([(70, 44), (70, 56)], 4)
+    elif name == "k_sammelschiene":
+        for _y in (22, 46, 70):
+            d.rectangle([8 * f, (_y - 7) * f, 92 * f, (_y + 7) * f], outline=c, width=int(5 * f))
+        L([(30, 8), (30, 90)], 5); L([(70, 8), (70, 90)], 5)
     elif name == "k_zylinder":
         d.ellipse([20 * f, 8 * f, 80 * f, 34 * f], outline=c, width=int(6 * f))
-        d.arc([20 * f, 62 * f, 80 * f, 90 * f], 0, 180, fill=c, width=int(6 * f))
-        L([(20, 21), (20, 76)], 6); L([(80, 21), (80, 76)], 6)
+        d.ellipse([20 * f, 64 * f, 80 * f, 90 * f], outline=c, width=int(6 * f))
+        L([(20, 21), (20, 77)], 6); L([(80, 21), (80, 77)], 6)
     elif name == "k_kegel":
         d.ellipse([14 * f, 62 * f, 86 * f, 90 * f], outline=c, width=int(6 * f))
         L([(50, 8), (14, 76)], 6); L([(50, 8), (86, 76)], 6)
@@ -224,9 +244,16 @@ def _zeichne(name, d, c, f):
         L([(50, 58), (50, 18)], 6)
         d.polygon([(50 * f, 6 * f), (34 * f, 26 * f), (66 * f, 26 * f)], fill=c)
     elif name == "loch":
-        d.rectangle([10 * f, 24 * f, 90 * f, 84 * f], outline=c, width=int(6 * f))
-        d.ellipse([34 * f, 38 * f, 66 * f, 62 * f], outline=c, width=int(6 * f))
-        L([(34, 50), (34, 84)], 4); L([(66, 50), (66, 84)], 4)
+        # section through a bore: hatched body on both sides, hole walls, dashed centre line
+        for x0, x1 in ((11, 24), (76, 89)):                           # hatching 45 degrees, inside the body
+            for k in range(-25, int(x1 - x0) + 1, 9):
+                a_, b_ = max(0, k), min(x1 - x0, k + 25)
+                if b_ - a_ > 3:
+                    L([(x0 + a_, 60 - (a_ - k)), (x0 + b_, 60 - (b_ - k))], 2)
+        d.rectangle([8 * f, 32 * f, 92 * f, 63 * f], outline=c, width=int(5 * f))
+        L([(27, 32), (27, 63)], 5); L([(73, 32), (73, 63)], 5)
+        for y0 in (12, 26, 66, 80):
+            L([(50, y0), (50, y0 + 8)], 4)
     elif name == "block3d":
         for a, b in (((8, 8), (30, 8)), ((70, 8), (92, 8)), ((8, 92), (30, 92)), ((70, 92), (92, 92)),
                      ((8, 8), (8, 30)), ((8, 70), (8, 92)), ((92, 8), (92, 30)), ((92, 70), (92, 92))):
@@ -269,21 +296,17 @@ def _zeichne(name, d, c, f):
         d.arc([14 * f, 14 * f, 86 * f, 86 * f], 180, 270, fill=c, width=int(7 * f))
         L([(14, 40), (14, 40)], 7); L([(50, 14), (86, 14)], 7); L([(86, 14), (86, 86)], 7)
         L([(14, 86), (60, 86)], 7)
+    elif name in ("undo", "redo"):
+        sp = (lambda x: x) if name == "undo" else (lambda x: 100 - x)
+        L([(sp(80), 82), (sp(80), 50), (sp(66), 36), (sp(34), 36)], 7)
+        d.polygon([(sp(12) * f, 36 * f), (sp(38) * f, 16 * f), (sp(38) * f, 56 * f)], fill=c)
     elif name == "manip_pivot":
         L([(14, 70), (70, 70)], 6); L([(14, 70), (14, 14)], 6)
         d.ellipse([58 * f, 58 * f, 82 * f, 82 * f], outline=c, width=int(6 * f))
         L([(70, 50), (70, 90)], 4); L([(50, 70), (90, 70)], 4)
-    elif name == "verschieben3d":
-        d.rectangle([10 * f, 52 * f, 40 * f, 86 * f], outline=c, width=int(5 * f))
-        L([(40, 52), (84, 18)], 5); L([(84, 18), (62, 20)], 5); L([(84, 18), (82, 40)], 5)
-        d.ellipse([34 * f, 46 * f, 46 * f, 58 * f], fill=c)
     elif name == "skizze_poly":
         L([(8, 78), (30, 52), (92, 52), (70, 78), (8, 78)], 4)
         L([(30, 46), (46, 12), (74, 30), (62, 46), (30, 46)], 6)
-    elif name == "ebene0":
-        L([(8, 74), (30, 46), (92, 46), (70, 74), (8, 74)], 5)
-        L([(40, 60), (40, 12)], 6)
-        d.polygon([(40 * f, 4 * f), (28 * f, 20 * f), (52 * f, 20 * f)], fill=c)
     elif name == "bem3d":
         L([(14, 80), (14, 36)], 4); L([(86, 80), (86, 36)], 4)
         L([(14, 48), (86, 48)], 5)
@@ -291,21 +314,19 @@ def _zeichne(name, d, c, f):
         d.polygon([(86 * f, 48 * f), (70 * f, 38 * f), (70 * f, 58 * f)], fill=c)
         L([(30, 90), (70, 90)], 4); L([(30, 84), (30, 96)], 3); L([(70, 84), (70, 96)], 3)
     elif name == "mass3d":
-        d.rectangle([14 * f, 38 * f, 62 * f, 86 * f], outline=c, width=int(6 * f))
-        L([(62, 38), (84, 16)], 5); L([(62, 86), (84, 64)], 5); L([(84, 16), (84, 64)], 5)
-        L([(14, 38), (36, 16), (84, 16)], 5)
-        L([(70, 50), (92, 50)], 4)
-        d.polygon([(96 * f, 50 * f), (84 * f, 42 * f), (84 * f, 58 * f)], fill=c)
+        # box (front face + right side), a line up from the right corner, double arrow for the size
+        L([(6, 48), (46, 48), (46, 92), (6, 92), (6, 48)], 5)
+        L([(46, 48), (60, 37), (60, 79), (46, 92)], 5)
+        L([(6, 48), (20, 37), (60, 37)], 5)                            # top face
+        L([(60, 37), (60, 8)], 4)
+        L([(83, 26), (83, 74)], 4.5)
+        d.polygon([(83 * f, 8 * f), (73 * f, 28 * f), (93 * f, 28 * f)], fill=c)
+        d.polygon([(83 * f, 92 * f), (73 * f, 72 * f), (93 * f, 72 * f)], fill=c)
     elif name == "persp":
         d.rectangle([6 * f, 14 * f, 94 * f, 86 * f], outline=c, width=int(5 * f))
         d.rectangle([36 * f, 38 * f, 64 * f, 62 * f], outline=c, width=int(5 * f))
         L([(6, 14), (36, 38)], 4); L([(94, 14), (64, 38)], 4)
         L([(6, 86), (36, 62)], 4); L([(94, 86), (64, 62)], 4)
-    elif name == "einpassen3d":
-        for pts in (((10, 34), (10, 10), (34, 10)), ((66, 10), (90, 10), (90, 34)),
-                    ((10, 66), (10, 90), (34, 90)), ((66, 90), (90, 90), (90, 66))):
-            L(list(pts), 6)
-        d.rectangle([34 * f, 34 * f, 66 * f, 66 * f], outline=c, width=int(5 * f))
     elif name == "iso3d":
         L([(50, 58), (50, 10)], 6); L([(50, 58), (12, 82)], 6); L([(50, 58), (88, 82)], 6)
         P(50, 58, 8)
@@ -319,14 +340,14 @@ def _zeichne(name, d, c, f):
 
 
 NAMEN = ("auswahl", "linie", "polylinie", "kreis", "bogen", "ellipse", "spline",
-         "rechteck", "text", "bemassung", "stutzen", "brechen", "wand", "tuer", "fenster", "durchbruch", "wandverb", "raum", "decke", "dach", "treppe", "kanal", "kanalverb",
+         "rechteck", "text", "bemassung", "stutzen", "brechen", "wand", "tuer", "fenster", "durchbruch", "wandverb", "raum", "decke", "dach", "treppe", "kanal", "kanal_sk", "kanalverb",
          "vpunkt", "leitung", "leitung_frei", "verbindung", "querverweis", "maske", "klemme", "kabel",
          "koordinatenfeld", "suchen", "zoom_plus", "zoom_minus",
          "zoom_grenzen", "reset", "ftext", "laenge", "manip",
-         "ansicht3d", "wuerfel", "k_quader", "k_schrank", "k_zylinder", "k_kegel", "k_pyramide",
+         "ansicht3d", "wuerfel", "k_quader", "k_schrank", "k_montageplatte", "k_sammelschiene", "k_hutschiene", "k_zylinder", "k_kegel", "k_pyramide",
          "k_kugel", "extrudieren", "loch", "block3d", "aufloesen3d", "persp",
-         "einpassen3d", "iso3d", "hoehe3d", "raster3d", "verdeckt3d", "flaeche3d", "skizze_kreis",
-         "skizze_rechteck", "skizze_linie", "skizze_poly", "ebene0", "bem3d", "mass3d", "drehen3d", "abrunden3d", "manip_pivot", "verschieben3d")
+         "iso3d", "hoehe3d", "raster3d", "verdeckt3d", "flaeche3d", "skizze_kreis",
+         "skizze_rechteck", "skizze_linie", "skizze_poly", "bem3d", "mass3d", "drehen3d", "abrunden3d", "manip_pivot", "undo", "redo")
 
 
 def icon_png(name, farbe, groesse=26):
@@ -334,11 +355,27 @@ def icon_png(name, farbe, groesse=26):
     without Pillow."""
     if not PIL_OK:
         return None
-    gross = groesse * SS
+    # UI zoom of the Kivy layer: draw the icon in the zoomed size (sharp); the PNG notes the
+    # factor, so the layer still counts it as `groesse` logical pixels
+    f = 1.0
+    kb = sys.modules.get("relaycad.ui.kt._base")
+    if kb is not None:
+        try:
+            f = float(kb.ui_skala())
+        except Exception:
+            f = 1.0
+    px = groesse if f == 1.0 else max(1, int(round(groesse * f)))
+    gross = px * SS
     img = Image.new("RGBA", (gross, gross), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     _zeichne(name, d, farbe, gross / 100.0)
-    img = img.resize((groesse, groesse), Image.LANCZOS)
+    img = img.resize((px, px), Image.LANCZOS)
     buf = io.BytesIO()
-    img.save(buf, "PNG")
+    if f == 1.0:
+        img.save(buf, "PNG")
+    else:
+        from PIL import PngImagePlugin
+        info = PngImagePlugin.PngInfo()
+        info.add_text("relaycad_skala", repr(f))
+        img.save(buf, "PNG", pnginfo=info)
     return buf.getvalue()

@@ -494,83 +494,105 @@ def trim_linie(x1, y1, x2, y2, treffer_punkte, klick_punkt):
     return stuecke
 
 
+def _pfad_mit_laengen(punkte, geschlossen):
+    """Vertices of the path (closed: first point repeated at the end) and the cumulated lengths."""
+    pts = [tuple(q) for q in punkte]
+    if geschlossen and len(pts) >= 3:
+        pts.append(pts[0])
+    cum = [0.0]
+    for i in range(len(pts) - 1):
+        cum.append(cum[-1] + math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]))
+    return pts, cum
+
+
+def _pfad_parameter(pts, cum, p, max_abstand=None):
+    """Path length of the point of the path nearest to `p` (None if farther than max_abstand)."""
+    best = None
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l2 = dx * dx + dy * dy
+        if l2 < 1e-18:
+            continue
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+        d = math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+        if best is None or d < best[0]:
+            best = (d, cum[i] + t * math.sqrt(l2))
+    if best is None or (max_abstand is not None and best[0] > max_abstand):
+        return None
+    return best[1]
+
+
+def _pfad_stueck(pts, cum, a, b):
+    """Vertices of the path between the path lengths a <= b."""
+    def punkt_bei(sv):
+        for i in range(len(pts) - 1):
+            if sv <= cum[i + 1] or i == len(pts) - 2:
+                l = cum[i + 1] - cum[i]
+                t = 0.0 if l < 1e-18 else max(0.0, min(1.0, (sv - cum[i]) / l))
+                return (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t,
+                        pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)
+    kette = [punkt_bei(a)]
+    for i in range(1, len(pts) - 1):
+        if a + TRIM_TOL < cum[i] < b - TRIM_TOL:
+            kette.append(pts[i])
+    kette.append(punkt_bei(b))
+    sauber = []
+    for q in kette:
+        if not sauber or math.hypot(q[0] - sauber[-1][0], q[1] - sauber[-1][1]) > TRIM_TOL:
+            sauber.append(q)
+    return sauber
+
+
 def trim_polylinie(punkte, geschlossen, treffer_punkte, klick_punkt):
+    """TRIM for polylines / rectangles: the part of the path around the click between the nearest
+    cut points on both sides is removed - also across vertices (the cuts may lie on other
+    segments than the click). Returns [(points, closed)]; unchanged if nothing can be trimmed."""
     if len(punkte) < 2:
         return [(punkte, geschlossen)]
-    segs = []
-    n = len(punkte)
-    for i in range(n - 1):
-        segs.append((punkte[i], punkte[i + 1], i, False))
-    if geschlossen and n >= 3:
-        segs.append((punkte[-1], punkte[0], n - 1, True))
-    schnitte = [[] for _ in segs]
-    for (px, py) in treffer_punkte:
-        for idx, (a, b, _i, _cl) in enumerate(segs):
-            erg = _punkt_auf_segment_param(px, py, a[0], a[1], b[0], b[1])
-            if erg is not None:
-                schnitte[idx].append(erg[0])
-    klick_seg = None
-    klick_t = None
-    klick_dist = None
-    for idx, (a, b, _i, _cl) in enumerate(segs):
-        L = math.hypot(b[0] - a[0], b[1] - a[1])
-        if L < TRIM_TOL:
-            continue
-        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-        t = ((klick_punkt[0] - a[0]) * ux + (klick_punkt[1] - a[1]) * uy)
-        if -TRIM_TOL <= t <= L + TRIM_TOL:
-            tt = max(0.0, min(1.0, t / L))
-            nx, ny = a[0] + (b[0] - a[0]) * tt, a[1] + (b[1] - a[1]) * tt
-            d = math.hypot(klick_punkt[0] - nx, klick_punkt[1] - ny)
-            if klick_dist is None or d < klick_dist:
-                klick_seg = idx
-                klick_t = tt
-                klick_dist = d
-    if klick_seg is None:
+    pts, cum = _pfad_mit_laengen(punkte, geschlossen)
+    gesamt = cum[-1]
+    if gesamt < TRIM_TOL:
         return [(punkte, geschlossen)]
-    ss = sorted(set(schnitte[klick_seg]))
-    links = max([w for w in ss if w <= klick_t] or [0.0])
-    rechts = min([w for w in ss if w >= klick_t] or [1.0])
-    if not geschlossen:
-        seg_a, seg_b, _i, _cl = segs[klick_seg]
-        links_p = (seg_a[0] + (seg_b[0] - seg_a[0]) * links,
-                   seg_a[1] + (seg_b[1] - seg_a[1]) * links)
-        rechts_p = (seg_a[0] + (seg_b[0] - seg_a[0]) * rechts,
-                    seg_a[1] + (seg_b[1] - seg_a[1]) * rechts)
+    zu = bool(geschlossen and len(pts) > len(punkte))
+    sk = _pfad_parameter(pts, cum, klick_punkt)
+    if sk is None:
+        return [(punkte, geschlossen)]
+    schnitte = []
+    for q in treffer_punkte:
+        sv = _pfad_parameter(pts, cum, q, max_abstand=max(TRIM_TOL * 10, 1e-4))
+        if sv is None:
+            continue
+        if zu and sv > gesamt - TRIM_TOL:
+            sv = 0.0                        # the closing point is the start point
+        if not any(abs(sv - w) <= TRIM_TOL for w in schnitte):
+            schnitte.append(sv)
+    schnitte.sort()
+    if not schnitte:
+        return [(punkte, geschlossen)]
+    if not zu:
+        davor = [w for w in schnitte if w < sk - 1e-9]
+        danach = [w for w in schnitte if w > sk + 1e-9]
+        links = davor[-1] if davor else None
+        rechts = danach[0] if danach else None
         teile = []
-        stueck1 = list(punkte[:klick_seg + 1])
-        if links > TRIM_TOL:
-            stueck1.append(links_p)
-        if len(stueck1) >= 2:
-            teile.append((stueck1, False))
-        if rechts < 1.0 - TRIM_TOL:
-            stueck2 = [rechts_p] + list(punkte[klick_seg + 1:])
-            if len(stueck2) >= 2:
-                teile.append((stueck2, False))
-        return teile
-    else:
-        seg_a, seg_b, seg_i, _cl = segs[klick_seg]
-        links_p = (seg_a[0] + (seg_b[0] - seg_a[0]) * links,
-                   seg_a[1] + (seg_b[1] - seg_a[1]) * links)
-        rechts_p = (seg_a[0] + (seg_b[0] - seg_a[0]) * rechts,
-                    seg_a[1] + (seg_b[1] - seg_a[1]) * rechts)
-        kette = [rechts_p]
-        idx = (seg_i + 1) % n
-        for _ in range(n + 1):
-            kette.append(punkte[idx])
-            if idx == klick_seg % n and len(kette) > 1:
-                break
-            idx = (idx + 1) % n
-        if len(kette) >= 2:
-            kette.append(links_p)
-        sauber = []
-        for p in kette:
-            if not sauber or (abs(p[0] - sauber[-1][0]) > TRIM_TOL or
-                              abs(p[1] - sauber[-1][1]) > TRIM_TOL):
-                sauber.append(p)
-        if len(sauber) >= 2:
-            return [(sauber, False)]
-        return []
+        if links is not None and links > TRIM_TOL:
+            teile.append(_pfad_stueck(pts, cum, 0.0, links))
+        if rechts is not None and gesamt - rechts > TRIM_TOL:
+            teile.append(_pfad_stueck(pts, cum, rechts, gesamt))
+        if links is None and rechts is None:
+            return [(punkte, geschlossen)]
+        return [(t, False) for t in teile if len(t) >= 2]
+    if len(schnitte) < 2:
+        return [(punkte, geschlossen)]      # a closed path needs two cuts
+    davor = [w for w in schnitte if w <= sk]
+    danach = [w for w in schnitte if w > sk]
+    links = davor[-1] if davor else schnitte[-1] - gesamt
+    rechts = danach[0] if danach else schnitte[0] + gesamt
+    pts2 = pts + pts[1:]
+    cum2 = cum + [gesamt + c for c in cum[1:]]
+    kette = _pfad_stueck(pts2, cum2, rechts, links + gesamt)
+    return [(kette, False)] if len(kette) >= 2 else []
 
 
 def trim_bogen(cx, cy, r, start, ende, treffer_punkte, klick_punkt):
@@ -611,6 +633,100 @@ def trim_bogen(cx, cy, r, start, ende, treffer_punkte, klick_punkt):
     if (sweep_end - sweep_start) - rechts_w > 1e-6:
         stuecke.append((norm360(sweep_start + rechts_w), norm360(sweep_end)))
     return stuecke
+
+
+def brechen_polylinie(punkte, geschlossen, p1, p2):
+    """BREAK for polylines / rectangles: the part of the path between the two points (each
+    projected onto the nearest point of the path) is removed. Returns [(points, closed)] (the
+    remaining pieces) or None if the points coincide / the path is unusable. A closed path
+    loses the shorter of the two ways between the points and stays one open polyline."""
+    pts = [tuple(q) for q in punkte]
+    if geschlossen and len(pts) >= 3:
+        pts = pts + [pts[0]]
+    if len(pts) < 2:
+        return None
+    cum = [0.0]
+    for i in range(len(pts) - 1):
+        cum.append(cum[-1] + math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]))
+    gesamt = cum[-1]
+    if gesamt < TRIM_TOL:
+        return None
+
+    def projekt(p):
+        best = None
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            l2 = dx * dx + dy * dy
+            if l2 < 1e-18:
+                continue
+            t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+            d = math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+            if best is None or d < best[0]:
+                best = (d, cum[i] + t * math.sqrt(l2))
+        return best[1] if best else None
+
+    def punkt_bei(sv):
+        for i in range(len(pts) - 1):
+            if sv <= cum[i + 1] or i == len(pts) - 2:
+                l = cum[i + 1] - cum[i]
+                t = 0.0 if l < 1e-18 else max(0.0, min(1.0, (sv - cum[i]) / l))
+                return (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t,
+                        pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)
+
+    def stueck(a, b):
+        kette = [punkt_bei(a)]
+        for i in range(1, len(pts) - 1):
+            if a + TRIM_TOL < cum[i] < b - TRIM_TOL:
+                kette.append(pts[i])
+        kette.append(punkt_bei(b))
+        sauber = []
+        for q in kette:
+            if not sauber or math.hypot(q[0] - sauber[-1][0], q[1] - sauber[-1][1]) > TRIM_TOL:
+                sauber.append(q)
+        return sauber
+
+    s1, s2 = projekt(p1), projekt(p2)
+    if s1 is None or s2 is None:
+        return None
+    if s1 > s2:
+        s1, s2 = s2, s1
+    if s2 - s1 < TRIM_TOL:
+        return None
+    teile = []
+    if not geschlossen:
+        if s1 > TRIM_TOL:
+            teile.append(stueck(0.0, s1))
+        if gesamt - s2 > TRIM_TOL:
+            teile.append(stueck(s2, gesamt))
+        return [(t, False) for t in teile if len(t) >= 2]
+    if s2 - s1 <= gesamt / 2.0:
+        kette = stueck(s2, gesamt) + stueck(0.0, s1)[1:] if s1 > TRIM_TOL else stueck(s2, gesamt)
+    else:
+        kette = stueck(s1, s2)
+    return [(kette, False)] if len(kette) >= 2 else []
+
+
+def brechen_bogen(cx, cy, start, ende, p1, p2):
+    """BREAK for arcs: the part between the angles of the two points is removed (points outside
+    the arc are moved to its nearest end). Returns [(start, end)] or None."""
+    sw = bogen_sweep(start, ende)
+    s0 = norm360(start)
+
+    def rel(p):
+        w = norm360(math.degrees(math.atan2(p[1] - cy, p[0] - cx)) - s0)
+        if w > sw:
+            w = 0.0 if (w - sw) > (360.0 - w) else sw
+        return w
+    a, b = sorted((rel(p1), rel(p2)))
+    if b - a < 1e-6:
+        return None
+    reste = []
+    if a > 1e-6:
+        reste.append((norm360(s0), norm360(s0 + a)))
+    if sw - b > 1e-6:
+        reste.append((norm360(s0 + b), norm360(s0 + sw)))
+    return reste
 
 
 def kreis_zu_bogen(cx, cy, r, p1, p2):
@@ -687,6 +803,10 @@ BEFEHLE = {
     "3D": "3d:oeffnen", "3DANSICHT": "3d:oeffnen", "3DVIEW": "3d:oeffnen",
     "QUADER": "3d:neu:quader", "BOX": "3d:neu:quader",
     "SCHRANK": "3d:neu:schrank", "CABINET": "3d:neu:schrank",
+    "MONTAGEPLATTE": "3d:neu:montageplatte", "MOUNTINGPLATE": "3d:neu:montageplatte",
+    "XREF3D": "3d:xref", "3DXREF": "3d:xref",
+    "HUTSCHIENE": "3d:hutschiene", "DINRAIL": "3d:hutschiene", "TH35": "3d:hutschiene",
+    "SAMMELSCHIENE": "3d:neu:sammelschiene", "BUSBAR": "3d:neu:sammelschiene",
     "PYRAMIDE": "3d:neu:pyramide", "PYRAMID": "3d:neu:pyramide",
     "ZYLINDER": "3d:neu:zylinder", "CYLINDER": "3d:neu:zylinder",
     "KEGEL": "3d:neu:kegel", "CONE": "3d:neu:kegel",
@@ -729,7 +849,9 @@ BEFEHLE = {
     "DECKE": "tool:decke", "BODEN": "tool:decke", "CEILING": "tool:decke", "FLOOR": "tool:decke",
     "KANAL": "tool:kanal", "KABELKANAL": "tool:kanal", "DUCT": "tool:kanal",
     "KANALVERBINDEN": "tool:kanalverb", "DUCTJOIN": "tool:kanalverb",
+    "KANALSCHRANK": "tool:kanal_sk", "DUCTCABINET": "tool:kanal_sk",
     "RECHTECK": "tool:rechteck", "REC": "tool:rechteck", "RECTANG": "tool:rechteck",
+    "LOGOFELD": "tool:logofeld", "LOGOFIELD": "tool:logofeld", "LOGO": "tool:logofeld",
     "TEXT": "tool:text", "T": "tool:text",
     "BEMASSUNG": "tool:bemassung", "BEM": "tool:bemassung", "DIM": "tool:bemassung",
     # NEW: special dimensioning radius / diameter
@@ -1467,12 +1589,13 @@ KANAL_LAYER = "CD"                           # cable ducts (own layer, red)
 KANAL_LAYER_FARBE = ("#ff3030", 0.35)
 WAND_AUSRICHTUNGEN = ("mitte", "links", "rechts")
 WAND_SCHRAFFUREN = ("", "schraeg", "kreuz", "voll")   # none / diagonal / cross-hatch / solid fill
-TUER_MODELLE = ("einfach", "doppel", "doppel_ungleich", "rolltor")   # single / double / double uneven / roller shutter
+TUER_MODELLE = ("einfach", "doppel", "doppel_ungleich", "rolltor", "schiebe")   # single / double / double uneven / roller shutter / sliding
 TUER_MODELL_VORGABE = {                       # width, height per door model (mm)
     "einfach": (1010.0, 2010.0),
     "doppel": (1760.0, 2010.0),
     "doppel_ungleich": (1500.0, 2010.0),
     "rolltor": (3000.0, 2500.0),
+    "schiebe": (1200.0, 2010.0),
 }
 ETAGE_MAX = 15                                 # highest storey number
 
@@ -1609,14 +1732,19 @@ class Wand(Polylinie):
     which is computed by wand_verknuepfen()."""
 
     def __init__(self, punkte, geschlossen=False, dicke=240.0, ausrichtung="mitte",
-                 schraffur="", schraffur_abstand=180.0, hoehe=WAND_HOEHE_STANDARD, etage=0, **kw):
+                 schraffur="", schraffur_abstand=180.0, hoehe=WAND_HOEHE_STANDARD, etage=0,
+                 dach_kappen=True, **kw):
         kw.pop("oeffnungen", None)
+        kw.pop("_dach", None)
+        kw.pop("_abzug3", None)
+        kw.pop("_stk", None)
         kw.pop("_zbasis", None)
         kw.pop("_oeff3", None)
         kw.pop("_netz3d", None)
         kw.pop("_luecken", None)
         kw.pop("_fenster", None)
         kw.pop("_abzug", None)
+        kw.pop("_abzug_h", None)
         kw.pop("_abzug_schr", None)
         super().__init__(punkte, geschlossen, **kw)
         self.typ = "wand"
@@ -1626,11 +1754,16 @@ class Wand(Polylinie):
         self.schraffur_abstand = max(5.0, float(schraffur_abstand))
         self.hoehe = max(1.0, float(hoehe))        # wall height (mm): the wall is a solid in 3D
         self.etage = _etage_klemmen(etage)            # storey (0 = ground floor, 1 = above ceiling 0, ...)
+        self.dach_kappen = bool(dach_kappen)         # a roof of the same storey cuts the wall (3D)
         self._zbasis = 0.0                         # runtime only: floor level of the storey (mm)
+        self._dach = []               # runtime only: [(signature, roof regions)] of the roofs of the storey
+        self._abzug3 = []             # runtime only: 3D pieces of neighbour walls that the roof cuts
+        self._stk = None              # runtime only: cache of stuecke3d()
         self._oeff3 = []              # runtime only: [(segment, t0, t1, z0, z1)] openings in 3D
         self._luecken = []            # runtime only: [(segment, t0, t1)] door gaps
         self._fenster = []            # runtime only: window openings (hatch stays free there)
         self._abzug = []              # runtime only: bodies of other walls (faces inside them vanish)
+        self._abzug_h = []            # runtime only: (z from, z to) of every quad in _abzug (3D view)
         self._abzug_schr = []         # runtime only: bodies of earlier hatched walls (no double hatch)
 
     def to_dict(self):
@@ -1638,15 +1771,48 @@ class Wand(Polylinie):
         d.pop("_luecken", None)
         d.pop("_fenster", None)
         d.pop("_abzug", None)
+        d.pop("_abzug_h", None)
         d.pop("_abzug_schr", None)
         d.pop("_oeff3", None)
         d.pop("_netz3d", None)
         d.pop("_zbasis", None)
+        d.pop("_dach", None)
+        d.pop("_abzug3", None)
+        d.pop("_stk", None)
         return d
 
     # ---- geometry -------------------------------------------------------
     def stuecke3d(self):
-        """The wall as boxes for the 3D view: [(quad, z_from, z_to)]. Every wall piece between
+        """The wall as solids for the 3D view: [(polygon, z_from, z_to)]. z_to is a number (flat
+        top) or a plane (a, b, c) when a roof of the storey cuts the wall (z = a*x + b*y + c).
+        Cached; without roof every piece is a box."""
+        roh = self._stuecke_roh()
+        if not (self.dach_kappen and self._dach) or min(
+                (r[2] for r in self._dach), default=1e18) >= self.hoehe:
+            return roh
+        sig = (tuple(roh_s for roh_s in ((tuple(map(tuple, q)), a, b) for q, a, b in roh)),
+               tuple(r[0] for r in self._dach))
+        c = self._stk
+        if c is not None and c[0] == sig:
+            return c[1]
+        from relaycad.model.dachkappen import kappen
+        out = []
+        for q, a, b in roh:
+            ergebnis = None
+            for _sig, reg, _tr in self._dach:
+                ergebnis = kappen(q, a, b, reg)
+                if ergebnis is not None:
+                    break
+            out += ergebnis if ergebnis is not None else [(q, a, b)]
+        self._stk = (sig, out)
+        return out
+
+    def dach_aktiv(self):
+        """True when the roof of the storey cuts this wall (3D view)."""
+        return any(isinstance(b, (tuple, list)) for _q, _a, b in self.stuecke3d())
+
+    def _stuecke_roh(self):
+        """The wall as boxes: [(quad, z_from, z_to)]. Every wall piece between
         the openings goes up to `hoehe`; over a door / under and over a window short pieces
         remain (openings from wand_verknuepfen: self._oeff3)."""
         segs = self._segmente()
@@ -1964,6 +2130,22 @@ class Oeffnung(Element):
         return (self.x, self.y, math.cos(a), math.sin(a), ol, orr)
 
     def prims(self):
+        out = self._prims_kern()
+        if self.art == "tuer":
+            # door frame: dashed lines across the opening on both wall faces (every door model)
+            cx, cy, ux, uy, ol, orr = self._lage()
+            nx, ny = -uy, ux
+            h = self.breite / 2.0
+            for q in (ol, -orr):
+                s_ = -h
+                while s_ < h - 1e-6:
+                    e_ = min(s_ + 150.0, h)
+                    out.append(([(cx + ux * s_ + nx * q, cy + uy * s_ + ny * q),
+                                 (cx + ux * e_ + nx * q, cy + uy * e_ + ny * q)], False))
+                    s_ = e_ + 100.0
+        return out
+
+    def _prims_kern(self):
         cx, cy, ux, uy, ol, orr = self._lage()
         nx, ny = -uy, ux
         h = self.breite / 2.0
@@ -1990,6 +2172,14 @@ class Oeffnung(Element):
             return out
         seite = -1.0 if self.umkehren else 1.0                   # swing side (+ = left of the wall direction)
         q0 = ol if seite > 0 else -orr
+        if self.modell == "schiebe":                             # sliding door: arrow along the wall
+            ri = 1.0 if self.spiegeln else -1.0                  # direction the leaf slides to
+            qa = q0 + seite * 150.0
+            a0, a1 = -ri * h * 0.8, ri * h * 0.8
+            kopf = min(150.0, h * 0.3)
+            out.append(([pt(a0, qa), pt(a1, qa)], False))
+            out.append(([pt(a1 - ri * kopf, qa + kopf * 0.45), pt(a1, qa), pt(a1 - ri * kopf, qa - kopf * 0.45)], False))
+            return out
 
         def fluegel(sh, richtung, b):
             """Leaf of width b hinged at sh (richtung +1/-1: towards the other jamb) + its arc."""
@@ -2159,6 +2349,58 @@ def kanal_kette(punkte, breite, geschlossen=False):
         c = a[1]
         a[1] = (c[0] + d1[0] * e, c[1] + d1[1] * e)
         b[0] = (c[0] - d2[0] * e, c[1] - d2[1] * e)
+    return [(tuple(a), tuple(b)) for a, b in seg]
+
+
+def kanal_kette_schrank(punkte, breite, geschlossen=False, vorhandene=()):
+    """Like kanal_kette(), but for the control cabinet: the pieces do NOT overlap. At every corner
+    the longer piece (the earlier one if equal) runs through to the outer corner; the other one
+    stops at its edge. `vorhandene` = [(p1, p2, width), ...] of existing straight ducts: a chain
+    end lying inside one of them is shortened to the edge of that duct (T junction; the existing
+    duct runs through). -> [(a, b), ...] like kanal_kette()."""
+    pts = [(float(x), float(y)) for x, y in punkte]
+    n = len(pts)
+    seg = [[pts[i], pts[i + 1]] for i in range(n - 1) if math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 1e-9]
+    if geschlossen and len(seg) > 2:
+        seg.append([seg[-1][1], seg[0][0]])
+    lang = [math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]) for s in seg]
+    gelenke = [(i, i + 1) for i in range(len(seg) - 1)]
+    if geschlossen and len(seg) > 2:
+        gelenke[-1] = (len(seg) - 2, len(seg) - 1)
+        gelenke.append((len(seg) - 1, 0))
+    for i, j in gelenke:
+        a, b = seg[i], seg[j]
+        d1 = _kn_einheit(a[1][0] - a[0][0], a[1][1] - a[0][1])
+        d2 = _kn_einheit(b[1][0] - b[0][0], b[1][1] - b[0][1])
+        phi = math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1[0] * d2[0] + d1[1] * d2[1])
+        if abs(phi) <= 1e-6:
+            continue
+        e = min(abs(math.tan(phi / 2.0)) * breite / 2.0, breite)         # through piece: to the outer corner
+        s = min((breite / 2.0) / max(abs(math.sin(phi)), 1e-3), breite)   # other piece: to the edge of the through piece
+        c = a[1]
+        if lang[i] >= lang[j]:                                            # a runs through
+            a[1] = (c[0] + d1[0] * e, c[1] + d1[1] * e)
+            b[0] = (c[0] + d2[0] * min(s, 0.45 * lang[j]), c[1] + d2[1] * min(s, 0.45 * lang[j]))
+        else:                                                              # b runs through
+            b[0] = (c[0] - d2[0] * e, c[1] - d2[1] * e)
+            a[1] = (c[0] - d1[0] * min(s, 0.45 * lang[i]), c[1] - d1[1] * min(s, 0.45 * lang[i]))
+    if seg and not geschlossen and vorhandene:
+        for si, ende in ((0, 0), (len(seg) - 1, 1)):
+            q, r = seg[si][ende], seg[si][1 - ende]
+            for p1, p2, w in vorhandene:
+                u = _kn_einheit(p2[0] - p1[0], p2[1] - p1[1])
+                nx, ny = -u[1], u[0]
+                laenge = math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+                t = (q[0] - p1[0]) * u[0] + (q[1] - p1[1]) * u[1]
+                sq = (q[0] - p1[0]) * nx + (q[1] - p1[1]) * ny
+                sr = (r[0] - p1[0]) * nx + (r[1] - p1[1]) * ny
+                if not (0.0 <= t <= laenge and abs(sq) < w / 2.0 - 1e-6) or abs(sr - sq) < 1e-9:
+                    continue
+                ziel = (w / 2.0 if sr > sq else -w / 2.0)
+                lam = (ziel - sq) / (sr - sq)
+                if 0.0 < lam < 0.95:
+                    seg[si][ende] = (q[0] + (r[0] - q[0]) * lam, q[1] + (r[1] - q[1]) * lam)
+                    break
     return [(tuple(a), tuple(b)) for a, b in seg]
 
 
@@ -2357,10 +2599,19 @@ def wand_verknuepfen(elemente):
             b = etage_basis(elemente, getattr(el, "etage", 0))
             el._zbasis = 0.0 if b is None else b
     decken_aussparungen(elemente)
+    daecher = [e for e in elemente if isinstance(e, Dach)]
     for w in waende:
         w._luecken = []
         w._fenster = []
         w._oeff3 = []
+        w._dach = []                       # every roof cuts the wall where it is under it (3D view)
+        if w.dach_kappen:
+            from relaycad.model.dachkappen import verschoben
+            for dch in daecher:
+                if len(dch.punkte) >= 3:
+                    dz = dch._zbasis - w._zbasis       # heights of the roof counted from the wall floor
+                    w._dach.append(((dch.regionen_signatur(), round(dz, 3)),
+                                    verschoben(dch.regionen(), dz), dch.traufe + dz))
     for o in oeff:
         o._geo = None
         treffer = []
@@ -2401,6 +2652,26 @@ def wand_verknuepfen(elemente):
     waende_bereinigen(waende)
 
 
+def etage_ausgeblendet(f, el, dach_aus=False):
+    """True for building parts of another storey while only storey f is shown (f None = all).
+    dach_aus: the roof surfaces are switched off (the walls stay cut by the roof)."""
+    if isinstance(el, Dach):
+        if dach_aus:
+            return True
+        return f is not None and getattr(el, "etage", None) is not None and el.etage != f
+    if f is None or getattr(el, "etage", None) is None:
+        return False
+    if isinstance(el, Decke):
+        # slabs: the floor of the storey (ceiling slab of the storey below, or its own floor slab)
+        # stays, the ceiling above it is hidden so the interior can be seen
+        if el.art == "decke":
+            return el.etage != f - 1
+        return el.etage != f
+    if isinstance(el, Treppe):              # the stair that arrives from below stays visible
+        return el.etage != f and not (el.etage == f - 1 and el.durchbruch)
+    return el.etage != f
+
+
 def etage_basis(elemente, n):
     """Floor level (mm) of storey n: 0 for the ground floor, otherwise the top of the ceiling
     over storey n-1. None while that ceiling does not exist."""
@@ -2424,7 +2695,7 @@ def waende_bereinigen(waende):
         boxen.append((min(x for x, _ in pts), min(y for _, y in pts),
                       max(x for x, _ in pts), max(y for _, y in pts)) if pts else None)
     for i, w in enumerate(waende):
-        w._abzug, w._abzug_schr = [], []
+        w._abzug, w._abzug_schr, w._abzug_h, w._abzug3 = [], [], [], []
         for j, v in enumerate(waende):
             if i == j or boxen[i] is None or boxen[j] is None or w.etage != v.etage:
                 continue
@@ -2432,6 +2703,11 @@ def waende_bereinigen(waende):
             if b[2] < a[0] or b[0] > a[2] or b[3] < a[1] or b[1] > a[3]:
                 continue
             w._abzug += koerper[j]
+            if v._dach and v.dach_aktiv():          # the roof cuts v: its real 3D pieces count
+                w._abzug_h += [None] * len(koerper[j])
+                w._abzug3 += [(q, a, b) for q, a, b in v.stuecke3d()]
+            else:
+                w._abzug_h += [(v._zbasis, v._zbasis + v.hoehe)] * len(koerper[j])   # z range per body quad (3D)
             if j < i and v.schraffur in ("schraeg", "kreuz") and v.schraffur_abstand == w.schraffur_abstand:
                 w._abzug_schr += koerper[j]
 
@@ -2452,13 +2728,43 @@ def _wand_t_anschluss(x, y):
     centre line of y (extended or trimmed in its own direction). -> dict or None."""
     if x.geschlossen or len(x.punkte) < 2:
         return None
+    # centre line of the BODY of y (for "links"/"rechts" walls the stored line is a face, not the
+    # middle: an end that is placed on the face leaves a gap at a slanted or thinner wall)
+    ypts = y.punkte
+    if y.ausrichtung != "mitte" and len(y.punkte) >= 2:
+        try:
+            ml, mr = y._versatz_ecken()
+            ypts = [((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0) for a, b in zip(ml, mr)]
+        except Exception:
+            ypts = y.punkte
     best = None
     schon = None
+    # an end that lies near a corner (inner vertex) of y can be joined to exactly that vertex: the
+    # extension of the end often runs parallel to one of the two segments and past the end of the
+    # other one, so the intersection search below would miss the corner and pick a far away
+    # segment instead (it is only used when it is not worse than the best intersection found)
+    tol = max(x.dicke, y.dicke)
+    reichweite = tol * 6.0
+    n_y = len(y.punkte)
+    ecke = None
+    for k in range(n_y):
+        if not y.geschlossen and k in (0, n_y - 1):
+            continue                                  # real ends: the corner join handles them
+        va = ypts[k - 1]
+        vb = ypts[(k + 1) % n_y]
+        if (math.hypot(ypts[k][0] - va[0], ypts[k][1] - va[1]) < tol
+                or math.hypot(ypts[k][0] - vb[0], ypts[k][1] - vb[1]) < tol):
+            continue                                  # tiny segments: no real corner
+        for idx in (0, -1):
+            e = x.punkte[idx]
+            d = math.hypot(ypts[k][0] - e[0], ypts[k][1] - e[1])
+            if d <= reichweite and (ecke is None or d < ecke[0]):
+                ecke = (d, idx, tuple(ypts[k]))
     for idx in (0, -1):
         e = x.punkte[idx]
         v = x.punkte[1] if idx == 0 else x.punkte[-2]
         for i, j in y._segmente():
-            a, b = y.punkte[i], y.punkte[j]
+            a, b = ypts[i], ypts[j]
             sl = math.hypot(b[0] - a[0], b[1] - a[1])
             if sl < max(y.dicke, 1e-9):
                 continue
@@ -2483,6 +2789,8 @@ def _wand_t_anschluss(x, y):
                 continue
             if best is None or d < best[0]:
                 best = (d, idx, ip)
+    if ecke is not None and (best is None or ecke[0] <= best[0]):
+        return {"modus": "t", "wand": x, "index": ecke[1], "punkt": ecke[2]}
     if best is None:
         best = schon                     # nothing left to attach
     if best is None:
@@ -3158,13 +3466,14 @@ class Bild(Element):
     The picture data is stored in the element (base64, `format` = jpeg|png)."""
 
     def __init__(self, x, y, breite, hoehe, daten="", format="jpeg",
-                 pw=1, ph=1, **kw):
+                 pw=1, ph=1, ohne_rahmen=False, **kw):
         super().__init__("bild", **kw)
         self.x, self.y = float(x), float(y)
         self.breite, self.hoehe = float(breite), float(hoehe)
         self.daten = daten
         self.format = format
         self.pw, self.ph = int(pw), int(ph)
+        self.ohne_rahmen = bool(ohne_rahmen)      # picture inside a logo field: no own frame
 
     def bbox(self):
         return (self.x, self.y, self.x + self.breite, self.y + self.hoehe)
@@ -3191,10 +3500,52 @@ class Bild(Element):
             self.y = y - self.hoehe / 2
 
 
+class LogoFeld(Rechteck):
+    """Logo field: a rectangle (size and position freely changeable like any rectangle) with an
+    optional picture (company logo) that is fitted into it, aspect ratio kept. `bild` is None or
+    {daten, format, pw, ph} as in Bild. Used on its own and in title block templates (there the
+    picture of the sheet / of the project is stored in the copy of the field of the title block)."""
+    RAND = 1.0                        # mm between frame and picture
+
+    def __init__(self, x1, y1, x2, y2, bild=None, **kw):
+        super().__init__(x1, y1, x2, y2, **kw)
+        self.typ = "logofeld"
+        self.bild = dict(bild) if isinstance(bild, dict) and bild.get("daten") else None
+
+    def bild_element(self):
+        """The picture fitted into the field as a Bild (or None without a picture)."""
+        b = self.bild
+        if not b:
+            return None
+        x1, y1, x2, y2 = self.bbox()
+        aw, ah = (x2 - x1) - 2 * self.RAND, (y2 - y1) - 2 * self.RAND
+        pw, ph = max(1, int(b.get("pw", 1))), max(1, int(b.get("ph", 1)))
+        if aw <= 0.1 or ah <= 0.1:
+            return None
+        f = min(aw / pw, ah / ph)
+        w, h = pw * f, ph * f
+        return Bild((x1 + x2) / 2 - w / 2, (y1 + y2) / 2 - h / 2, w, h, b["daten"],
+                    b.get("format", "png"), pw, ph, ohne_rahmen=True, layer=self.layer,
+                    farbe=self.farbe, linientyp=self.linientyp, eig_farbe=self.eig_farbe,
+                    staerke=self.staerke)
+
+    DUENN = 0.05                      # mm: line width of the frame on the screen (hairline)
+
+    def aufgeloest(self, umriss=True):
+        """Frame + picture. The frame is only a placement aid: very thin on the screen
+        (umriss=True) and not output at all in print / PDF (umriss=False)."""
+        bild = self.bild_element()
+        if not umriss:
+            return [bild] if bild is not None else []
+        rahmen = Rechteck(self.x1, self.y1, self.x2, self.y2, layer=self.layer, farbe=self.farbe,
+                          linientyp=self.linientyp, eig_farbe=self.eig_farbe, staerke=self.DUENN)
+        return [rahmen] + ([bild] if bild is not None else [])
+
+
 class Viewport(Element):
     def __init__(self, x, y, breite, hoehe,
                  modell_zentrum_x=0.0, modell_zentrum_y=0.0,
-                 zoom=1.0, gesperrt=False, ansicht3d=None, **kw):
+                 zoom=1.0, gesperrt=False, ansicht3d=None, etage=None, **kw):
         super().__init__("viewport", **kw)
         self.x, self.y = x, y
         self.breite, self.hoehe = breite, hoehe
@@ -3205,6 +3556,11 @@ class Viewport(Element):
         self.aktiv = False
         # None = normal 2D view; dict {"yaw", "pitch", "persp", "zielz", "abstand"} = 3D wireframe
         self.ansicht3d = dict(ansicht3d) if ansicht3d else None
+        # None = all storeys; n = only storey n is shown in this viewport (screen, print, export)
+        try:
+            self.etage = None if etage is None else int(etage)
+        except (TypeError, ValueError):
+            self.etage = None
 
     def bbox(self):
         return (self.x, self.y, self.x + self.breite, self.y + self.hoehe)
@@ -3512,6 +3868,9 @@ class BlockReferenz(Element):
             el.r *= self.skalierung
             el.start = (el.start + self.winkel) % 360.0
             el.ende = (el.ende + self.winkel) % 360.0
+        elif isinstance(el, LogoFeld) and abs(self.winkel / 90.0 - round(self.winkel / 90.0)) < 1e-9:
+            el.x1, el.y1 = self._welt_pts(el.x1, el.y1)       # stays a logo field (quarter turns)
+            el.x2, el.y2 = self._welt_pts(el.x2, el.y2)
         elif isinstance(el, Rechteck):
             # Rotated rectangle -> polyline (an axis-parallel rectangle
             # can no longer be represented as a rectangle after rotation)
@@ -3824,6 +4183,7 @@ XREF_LADER = None
 XREF_BASIS = None
 XREF_BASIS_STACK = []          # folders of files that are being read (nested references)
 _XREF_CACHE = {}               # abs path -> (mtime, elements)
+XREF_3D = {}                   # abs path -> 3D elements of the file (ready to draw, set by XREF_LADER)
 XREF_PRUEFSEKUNDEN = 1.0       # how often the file date is looked at (seconds)
 XREF_TIEFE_MAX = 5
 
@@ -3839,27 +4199,37 @@ def xref_netzpfad(pfad):
 def xref_pfad_aufloesen(pfad, pfad_abs=""):
     """Absolute path of a reference: relative paths are taken from the folder of the drawing /
     project (or of the file that contains the reference); if that does not exist, the absolute
-    path stored last is tried."""
+    path stored last is tried. A reference to an old name (.cadjson) finds the file again after
+    it was saved as .kdraw (the same name with the new extension)."""
+    def vorhanden(p):
+        if p and not os.path.exists(p) and p.lower().endswith(".cadjson"):
+            q = p[:-len(".cadjson")] + ".kdraw"
+            if os.path.exists(q):
+                return q
+        return p
+
     if pfad and os.path.isabs(pfad):
-        return os.path.normpath(pfad)
+        return vorhanden(os.path.normpath(pfad))
     basis = XREF_BASIS_STACK[-1] if XREF_BASIS_STACK else (XREF_BASIS() if XREF_BASIS else None)
-    kand = os.path.normpath(os.path.join(basis, pfad)) if (basis and pfad) else None
+    kand = vorhanden(os.path.normpath(os.path.join(basis, pfad))) if (basis and pfad) else None
     if kand and os.path.exists(kand):
         return kand
-    if pfad_abs and os.path.exists(pfad_abs):
-        return os.path.normpath(pfad_abs)
+    if pfad_abs and os.path.exists(vorhanden(pfad_abs)):
+        return os.path.normpath(vorhanden(pfad_abs))
     return kand or os.path.normpath(pfad_abs or pfad or "")
 
 
 def xref_cache_leeren(pfad=None):
     if pfad is None:
         _XREF_CACHE.clear()
+        XREF_3D.clear()
     else:
         _XREF_CACHE.pop(os.path.normpath(pfad), None)
+        XREF_3D.pop(os.path.normpath(pfad), None)
 
 
 class XrefElement(BlockReferenz):
-    """A reference to another drawing (.cadjson, .dxf, .dwg). Inserted like a block (position,
+    """A reference to another drawing (.kdraw, old: .cadjson, .dxf, .dwg). Inserted like a block (position,
     rotation, scale) but READ-ONLY: only the path is saved, the content is read from the file
     when it is needed and is updated when the file changes. Hidden layers of the referenced file
     are left out. Takes no part in the electrical evaluation (device list, cross references, ...).
@@ -3877,6 +4247,10 @@ class XrefElement(BlockReferenz):
         self.fehler = ""             # runtime: "" = ok, otherwise a short reason
         self._geladen_mtime = None
         self._geprueft = 0.0
+        self.elemente3d = []         # runtime: 3D elements of the referenced file (own coordinates)
+        self._gen3d = 0              # counts (re)loads: invalidates the placed copies
+        self._c3 = None
+        self._fp = None
         super().__init__(float(x), float(y), self.xname, [], skalierung=skalierung,
                          winkel=winkel, **kw)
         self.typ = "xref"
@@ -3906,6 +4280,7 @@ class XrefElement(BlockReferenz):
         except OSError:
             if self.fehler != "fehlt":
                 self.elemente, self._cache = [], None
+            self.elemente3d = []
             self.fehler = "fehlt"
             self._geladen_mtime = -1.0
             return
@@ -3922,10 +4297,14 @@ class XrefElement(BlockReferenz):
                 ent = (mt, XREF_LADER(ap))
                 _XREF_CACHE[ap] = ent
             self.elemente = ent[1]
+            self.elemente3d = list(XREF_3D.get(ap, ()))
+            self._gen3d += 1
             self.fehler = ""
         except Exception as ex:
             print(f"[RelayCAD] Referenz {ap}: {type(ex).__name__}: {ex}")
             self.elemente, self.fehler = [], "fehler"
+            self.elemente3d = []
+            self._gen3d += 1
         self._geladen_mtime = mt
         self._cache = None
         if not self.fehler:
@@ -3938,7 +4317,34 @@ class XrefElement(BlockReferenz):
 
     def anzahl(self):
         self._laden()
-        return len(self.elemente)
+        return len(self.elemente) + len(self.elemente3d)
+
+    def welt3d(self):
+        """The 3D elements of the referenced file placed like the reference (scale, rotation about Z,
+        insertion point; Z stays) - read-only copies for the 3D view / 3D viewports; they carry the
+        layer of the reference. Cached: the same objects are returned until something changes."""
+        if not self.sichtbar:
+            return []
+        self._laden()
+        if not self.elemente3d:
+            return []
+        schl = (self._gen3d, self.x, self.y, self.skalierung, self.winkel, self.layer)
+        if self._c3 is not None and self._c3[0] == schl:
+            return self._c3[1]
+        aus = []
+        for e in self.elemente3d:
+            alt = getattr(e, "xref_von", None)      # copy of a nested reference: do not copy that
+            c = deepcopy(e, {id(alt): alt}) if alt is not None else deepcopy(e)
+            if abs(self.skalierung - 1.0) > 1e-12:
+                c.skalieren(0.0, 0.0, self.skalierung)
+            if abs(self.winkel) > 1e-12:
+                c.drehen(0.0, 0.0, self.winkel)
+            c.verschieben(self.x, self.y, 0.0)
+            c.layer = self.layer
+            c.xref_von = self                       # marks it as a read-only copy
+            aus.append(c)
+        self._c3 = (schl, aus)
+        return aus
 
     # ---- read-only: no attributes, no device ------------------------------------
     def attribut_definitionen(self):
@@ -3955,13 +4361,48 @@ class XrefElement(BlockReferenz):
         if not self.sichtbar:
             return []
         self._laden()
-        return super().aufgeloest()
+        erg = super().aufgeloest()
+        rahmen = self._fussabdruck()
+        return erg + [rahmen] if rahmen is not None else erg
+
+    def _fussabdruck(self):
+        """Dashed frame of the 3D content seen from above - the 2D views draw no 3D bodies, so the
+        reference would be invisible (and not selectable / zoomable) there."""
+        w = self.welt3d()
+        if not w:
+            return None
+        if self._fp is not None and self._fp[0] is w:
+            return self._fp[1]
+        xs, ys = [], []
+        for e in w:
+            try:
+                b = e.bbox3()
+            except Exception:
+                continue
+            if b:
+                xs += [b[0], b[3]]
+                ys += [b[1], b[4]]
+        if not xs:
+            return None
+        pl = Polylinie([(min(xs), min(ys)), (max(xs), min(ys)), (max(xs), max(ys)),
+                        (min(xs), max(ys))], geschlossen=True, layer=self.layer,
+                       farbe=self.farbe, linientyp="Strichlinie (verdeckt)", eig_farbe=True)
+        self._fp = (w, pl)
+        return pl
 
     def bbox(self):
         if not self.sichtbar:
             return (self.x, self.y, self.x, self.y)
         self._laden()
-        return super().bbox()
+        bb = super().bbox() if self.elemente else None
+        for e in self.welt3d():                  # 3D content: its footprint
+            try:
+                b = e.bbox3()
+            except Exception:
+                continue
+            bb = (b[0], b[1], b[3], b[4]) if bb is None else (
+                min(bb[0], b[0]), min(bb[1], b[1]), max(bb[2], b[3]), max(bb[3], b[4]))
+        return bb or (self.x, self.y, self.x, self.y)
 
     def griffe(self):
         return [("p", self.x, self.y)]
@@ -5644,7 +6085,7 @@ def _ebene_tuple(e):
 
 
 class Koerper3D(Element):
-    """Simple 3D body for the wireframe view.
+    """3D body for the wireframe view.
 
     art "prisma":   base polygon `profil` extruded from z0 by `hoehe` (may be
                     negative = downwards): box, cylinder, extruded 2D shapes.
@@ -5991,9 +6432,12 @@ class Gruppe3D(Element):
     """'3D block': several 3D bodies handled as one object (overview only,
     NOT a device with an electrical function)."""
 
-    def __init__(self, teile=None, name="3D-Block", **kw):
+    def __init__(self, teile=None, name="3D-Block", anker=None, **kw):
         super().__init__("gruppe3d", **kw)
         self.name = name
+        # insertion point of the block (e.g. busbar: start of the bars); None = bounding box centre.
+        # It is the origin of the 3D manipulator and a snap point of the block.
+        self.anker = None if not anker else tuple(float(c) for c in anker[:3])
         self.teile = []
         for t in (teile or []):
             if isinstance(t, dict):
@@ -6041,22 +6485,32 @@ class Gruppe3D(Element):
         return out
 
     def verschieben(self, dx, dy, dz=0.0):
+        if self.anker:
+            self.anker = (self.anker[0] + dx, self.anker[1] + dy, self.anker[2] + dz)
         for t in self.teile:
             t.verschieben(dx, dy, dz)
 
     def drehen(self, cx, cy, winkel_deg):
+        if self.anker:
+            self.anker = tuple(punkte_drehen(self.anker[0], self.anker[1], cx, cy, winkel_deg)) + (self.anker[2],)
         for t in self.teile:
             t.drehen(cx, cy, winkel_deg)
 
     def drehen3(self, p0, achse, winkel_deg):
+        if self.anker:
+            self.anker = tuple(float(c) for c in punkt_rotieren(self.anker, p0, achse, winkel_deg))
         for t in self.teile:
             t.drehen3(p0, achse, winkel_deg)
 
     def skalieren(self, cx, cy, f):
+        if self.anker:
+            self.anker = tuple(_skal_pt(self.anker[0], self.anker[1], cx, cy, f)) + (self.anker[2] * f,)
         for t in self.teile:
             t.skalieren(cx, cy, f)
 
     def spiegeln(self, ax, ay, bx, by):
+        if self.anker:
+            self.anker = tuple(punkt_spiegeln(self.anker[0], self.anker[1], ax, ay, bx, by)) + (self.anker[2],)
         for t in self.teile:
             t.spiegeln(ax, ay, bx, by)
 
@@ -6489,7 +6943,7 @@ def ist_einpolig(el):
 
 
 ZUSAMMENGESETZT = (BlockReferenz, Querverweis, Verbindung, ElektroMaske, Klemme,
-                   Kabel, Koordinatenfeld, Koerper3D, Gruppe3D, Skizze3D, Bemassung3D, Text3D)
+                   Kabel, Koordinatenfeld, LogoFeld, Koerper3D, Gruppe3D, Skizze3D, Bemassung3D, Text3D)
 
 
 # ============================================================
@@ -7365,6 +7819,19 @@ def _gestrichelt(poly, strich=120.0, luecke=90.0):
     return out
 
 
+def _gestrichelt_linie(a, b, strich=120.0, luecke=90.0):
+    """Segment a-b as dashed segments [([p, q], False)]."""
+    ln = math.hypot(b[0] - a[0], b[1] - a[1])
+    out = []
+    pos = 0.0
+    while pos < ln - 1e-9:
+        e = min(pos + strich, ln)
+        out.append(([(a[0] + (b[0] - a[0]) * pos / ln, a[1] + (b[1] - a[1]) * pos / ln),
+                     (a[0] + (b[0] - a[0]) * e / ln, a[1] + (b[1] - a[1]) * e / ln)], False))
+        pos = e + luecke
+    return out
+
+
 def _rechtecke_vereinigen(rects):
     """Outline(s) of the union of axis-parallel rectangles (u0, v0, u1, v1): counter-clockwise
     polygons with the collinear points removed."""
@@ -7438,6 +7905,7 @@ _inst(Treppe, skalieren=_sk_treppe, spiegeln=_sp_treppe)
 DACH_LAYER = "Dächer"
 DACH_LAYER_FARBE = ("#c97b5a", 0.25)
 DACH_VORGABE = {"neigung": 35.0, "spitz": True, "firsthoehe": 2000.0, "traufe": WAND_HOEHE_STANDARD + 200.0}
+DACH_HILFSLINIEN = ((1000.0, 200.0, 100.0), (2000.0, 40.0, 80.0))     # height, dash, gap (plan view)
 
 
 class Dach(Polylinie):
@@ -7448,8 +7916,8 @@ class Dach(Polylinie):
     of the storey. Solid in the 3D view only; the plan shows outline, ridges, hips and valleys."""
 
     def __init__(self, punkte, geschlossen=True, neigung=35.0, spitz=True, firsthoehe=2000.0,
-                 traufe=WAND_HOEHE_STANDARD + 200.0, giebel=None, etage=0, **kw):
-        for k in ("_netz3d", "_zbasis", "_dachgeo"):
+                 traufe=WAND_HOEHE_STANDARD + 200.0, giebel=None, etage=0, hilfslinien=True, **kw):
+        for k in ("_netz3d", "_zbasis", "_dachgeo", "_regionen"):
             kw.pop(k, None)
         super().__init__(punkte, True, **kw)
         self.typ = "dach"
@@ -7460,11 +7928,12 @@ class Dach(Polylinie):
         self.giebel = sorted({int(g) for g in (giebel or []) if isinstance(g, (int, float)) and g == g
                               and 1 <= g <= max(1, len(self.punkte))})
         self.etage = _etage_klemmen(etage)
+        self.hilfslinien = bool(hilfslinien)       # plan: dashed lines where the slope is 1 m / 2 m high
         self._zbasis = 0.0
 
     def to_dict(self):
         d = super().to_dict()
-        for k in ("_zbasis", "_netz3d", "_dachgeo"):
+        for k in ("_zbasis", "_netz3d", "_dachgeo", "_regionen"):
             d.pop(k, None)
         return d
 
@@ -7489,6 +7958,26 @@ class Dach(Polylinie):
         self._dachgeo = (sig, g)
         return g
 
+    def regionen_signatur(self):
+        return (tuple(tuple(p) for p in self.punkte), self.neigung, self.spitz, self.firsthoehe,
+                self.traufe, tuple(self.giebel))
+
+    def regionen(self):
+        """Roof planes as regions for cutting walls (see dachkappen.py), cached."""
+        g = self.geometrie()
+        sig = (tuple(tuple(p) for p in self.punkte), self.neigung, self.spitz, self.firsthoehe,
+               self.traufe, tuple(self.giebel))
+        c = getattr(self, "_regionen", None)
+        if c is not None and c[0] == sig:
+            return c[1]
+        try:
+            from relaycad.model import dachkappen, geom3d
+            reg = dachkappen.regionen(self.punkte, g, self.traufe, geom3d.triangulieren)
+        except Exception:
+            reg = []
+        self._regionen = (sig, reg)
+        return reg
+
     def firsthoehe_berechnet(self):
         g = self.geometrie()
         zs = [z for _e, p in g["flaechen"] for _x, _y, z in p]
@@ -7505,6 +7994,7 @@ class Dach(Polylinie):
             out.append(([(a[0], a[1]), (b[0], b[1])], False))
         for pl in g["plateau"] or []:
             out.append(([(x, y) for x, y, _z in pl], True))
+        out += self._hilfslinien()
         for k in self.giebel:                                  # gable end: second line inside
             i, j = k - 1, k % n
             (ax, ay), (bx, by) = self.punkte[i], self.punkte[j]
@@ -7516,6 +8006,21 @@ class Dach(Polylinie):
                 nx, ny = -nx, -ny
             d = min(80.0, ln * 0.1)
             out.append(([(ax + nx * d, ay + ny * d), (bx + nx * d, by + ny * d)], False))
+        return out
+
+    def _hilfslinien(self):
+        """Dashed lines where the roof surface is 1 m / 2 m above the floor of the storey (usable
+        height of an attic room); only where the roof reaches that height above the eaves."""
+        if not self.hilfslinien or self.traufe >= DACH_HILFSLINIEN[-1][0]:
+            return []
+        from relaycad.model import dachkappen
+        reg = self.regionen()
+        out = []
+        for h, strich, luecke in DACH_HILFSLINIEN:
+            if h <= self.traufe + 1.0:
+                continue
+            for a, b in dachkappen.hoehenlinie(reg, h):
+                out.extend(_gestrichelt_linie(a, b, strich, luecke))
         return out
 
     def _auf_giebelkante(self, a, b):

@@ -36,6 +36,24 @@ KT_SCHICHT = True              # marks this module as the Kivy layer (app.py ask
 TclVersion = 8.6
 wantobjects = 1
 
+
+def _kleinste_groesse(breite, hoehe):
+    """Set Window.minimum_width / minimum_height.
+
+    Kivy binds both properties separately and warns as soon as only one of them is set - so the
+    first assignment always reports "Both ... must be bigger than 0", even though the second one
+    follows immediately and the limit really takes effect. The message is therefore silenced for
+    these two assignments.
+    """
+    from kivy.logger import Logger
+    alt = Logger.warning
+    Logger.warning = lambda *a, **kw: None
+    try:
+        Window.minimum_width = breite
+        Window.minimum_height = hoehe
+    finally:
+        Logger.warning = alt
+
 # ------------------------------------------------------------ constants
 N, S, W, E = "n", "s", "w", "e"
 NW, SW, NE, SE = "nw", "sw", "ne", "se"
@@ -574,22 +592,22 @@ class Misc:
         return True
 
     def winfo_screenwidth(self):
-        return int(Window.width)
+        return int(_base.logisch(_base.bildschirm_groesse()[0]))
 
     def winfo_screenheight(self):
-        return int(Window.height)
+        return int(_base.logisch(_base.bildschirm_groesse()[1]))
 
     def winfo_vrootx(self):
-        return 0
+        return int(_base.logisch(_base.virtueller_bildschirm()[0]))
 
     def winfo_vrooty(self):
-        return 0
+        return int(_base.logisch(_base.virtueller_bildschirm()[1]))
 
     def winfo_vrootwidth(self):
-        return int(Window.width)
+        return int(_base.logisch(_base.virtueller_bildschirm()[2]))
 
     def winfo_vrootheight(self):
-        return int(Window.height)
+        return int(_base.logisch(_base.virtueller_bildschirm()[3]))
 
     def winfo_pointerxy(self):
         return self._kt_root_._kt_maus_tk()
@@ -1114,6 +1132,102 @@ class Misc:
         fontmod.text_zeichnen(g, tex, farbe, (int(kx + x), int(ky + self._kt_h - y - th)), (tw, th))
 
 
+def _ui_zoom_einrichten():
+    """Zoom of the whole interface: everything Kivy draws in the window goes through one scale
+    matrix; mouse positions and window sizes are converted (_base.logisch / geraet). Nothing is
+    added without zoom, the program then runs exactly as before."""
+    f = _base.ui_skala()
+    if f == 1.0 or getattr(Window, "_kt_zoom_aktiv", False):
+        return
+    try:
+        Window.canvas.before.add(PushMatrix())
+        from kivy.graphics import Scale as _KScale
+        Window.canvas.before.add(_KScale(f, f, 1))
+        Window.canvas.after.add(PopMatrix())
+        Window._kt_zoom_aktiv = True
+    except Exception as e:
+        print(f"[RelayCAD] Oberflaechen-Zoom nicht moeglich: {e!r}")
+        _base._ui[0] = 1.0
+
+
+_zeiger = [None]
+
+
+def _zeiger_client():
+    """Windows: the system pointer in client coordinates of the Kivy window (as SDL reports
+    mouse positions), read right now; None elsewhere or if it cannot be read."""
+    if sys.platform != "win32":
+        return None
+    z = _zeiger[0]
+    if z is None:
+        try:
+            import ctypes
+            from ctypes import wintypes
+            u = ctypes.WinDLL("user32")         # own instance, see KIVY_SCHICHT.md
+            u.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+            u.ScreenToClient.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+            hwnd = int(Window.get_window_info().window)
+            z = _zeiger[0] = (u, hwnd, wintypes.POINT(), ctypes.byref)
+        except Exception:
+            _zeiger[0] = False
+            return None
+    elif z is False:
+        return None
+    u, hwnd, pt, ref = z
+    if not u.GetCursorPos(ref(pt)) or not u.ScreenToClient(hwnd, ref(pt)):
+        return None
+    return pt.x, pt.y
+
+
+def _maus_geraet_jetzt():
+    """Pointer position in device pixels of the Kivy window (like Window.mouse_pos), read from
+    the system right now where possible (Windows), else Window.mouse_pos."""
+    p = _zeiger_client()
+    if p is None:
+        return Window.mouse_pos
+    d = getattr(Window, "_density", 1.0) or 1.0
+    return p[0] * d, (Window.system_size[1] - 1 - p[1]) * d
+
+
+class _EigenerZeiger:
+    """Own pointer for widgets with cursor="none" (the drawing area): the system pointer is
+    hidden there and this small cross is drawn in the window instead, in the same frame as the
+    crosshair lines, so pointer and lines always move together. Looks like the system cross
+    cursor (thin white cross)."""
+
+    def __init__(self):
+        a = round(11 * _base.ui_skala())
+        self.t = Translate(0, 0)
+        self.g = InstructionGroup()
+        self.g.add(Color(1, 1, 1, 1))
+        self.g.add(PushMatrix())
+        self.g.add(self.t)
+        self.g.add(Line(points=[-a, 0, a + 1, 0], width=1))
+        self.g.add(Line(points=[0, -a, 0, a + 1], width=1))
+        self.g.add(PopMatrix())
+        self.an = False
+        Window.bind(on_draw=self._vor_zeichnen)
+
+    def zeigen(self, an):
+        if an == self.an:
+            return
+        self.an = an
+        if an:
+            Window.canvas.after.add(self.g)      # after the zoom PopMatrix: device pixels
+            self.setzen(*_maus_geraet_jetzt())
+        else:
+            Window.canvas.after.remove(self.g)
+
+    def setzen(self, mx, my):
+        xy = (int(mx) + 0.5, int(my) + 0.5)
+        if self.t.xy != xy:
+            self.t.xy = xy
+
+    def _vor_zeichnen(self, *_a):
+        if self.an:                              # latest position right before drawing
+            self.setzen(*_maus_geraet_jetzt())
+
+
 def _fh():
     """Height of the window as the layout knows it (Kivy's Window.height lags behind a
     size set by the program)."""
@@ -1278,6 +1392,18 @@ class _Interp:
 # Wm: methods of Tk and Toplevel
 # ============================================================
 TITEL_H = 28
+RAND_B = 1                      # width of the window frame of dialogs (thin)
+FENSTER_RAHMEN = {"farbe": None}   # shadow colour (set by the program per colour scheme)
+
+
+def fensterrahmen_setzen(farbe):
+    """Sets the shadow colour of the dialog windows (hex string) and redraws the open ones."""
+    FENSTER_RAHMEN["farbe"] = farbe
+    for w in list(_offene_toplevels):
+        w._kt_zeichnen_noetig = True
+
+
+_offene_toplevels = []
 
 
 class Wm:
@@ -1388,7 +1514,21 @@ class Wm:
             self._kt_attribute[str(k).lstrip("-")] = v
             if str(k).lstrip("-") == "topmost" and v:
                 self.lift()
+            if str(k).lstrip("-") == "fullscreen" and self is _base.ROOT[0]:
+                self._kt_vollbild_setzen(bool(v))
         return ""
+
+    def _kt_vollbild_setzen(self, an):
+        """wm attributes -fullscreen: the own title bar takes care of it (Windows / X11: borderless
+        over the whole monitor); with the system title bar the SDL full screen is used."""
+        try:
+            if self._kt_leiste is not None:
+                self._kt_leiste.vollbild(an)
+            else:
+                print(f"[RelayCAD] Vollbild {'an' if an else 'aus'}: SDL-Vollbild (Systemtitelleiste)")
+                Window.fullscreen = "auto" if an else False
+        except Exception:
+            pass
 
     wm_attributes = attributes
 
@@ -1488,6 +1628,7 @@ class Tk(Wm, Misc, GeometrieMixin):
         self._kt_knoepfe = set()
         self._kt_letzter_klick = (0, 0, 0, 0, 0)  # (zeit, x, y, num, anzahl)
         self._kt_cursor_name = None
+        self._kt_zeiger = None          # _EigenerZeiger, created on the first cursor="none"
         self._kt_titel_drag = None
         self._kt_popups = []
         self._kt_text_erlaubt = True
@@ -1504,29 +1645,42 @@ class Tk(Wm, Misc, GeometrieMixin):
         self._kt_lebt = True
         self._kt_titel_h = 0                # own title bar of the main window (titelleiste.py)
         self._kt_leiste = None
-        self._kt_fenster_w = int(Window.width)
-        self._kt_fenster_h = int(Window.height)
+        # zoom of the whole interface (RELAYCAD_UI_SKALA / setting): the program rechnet in
+        # "logical pixels", the window is drawn with this factor on top (see _ui_zoom_einrichten)
+        lw, lh = int(_base.logisch(Window.width)), int(_base.logisch(Window.height))
+        self._kt_fenster_w = lw
+        self._kt_fenster_h = lh
         self._kt_rand = (0, 0, 0, 0)        # maximised with own title bar: off-screen frame
-        self._kt_w, self._kt_h = int(Window.width), int(Window.height)
+        self._kt_w, self._kt_h = lw, lh
         # Kivy: our root surface + one layer for the Toplevels above it
-        self._kt_ebene = _Flaeche(size_hint=(None, None), size=Window.size, pos=(0, 0))
+        self._kt_ebene = _Flaeche(size_hint=(None, None), size=(lw, lh), pos=(0, 0))
         Window.add_widget(self._kt_k)
         Window.add_widget(self._kt_ebene)
         self._kt_k.pos = (0, 0)
-        self._kt_k.size = Window.size
+        self._kt_k.size = (lw, lh)
+        _ui_zoom_einrichten()
+        if _base.retina_gewuenscht() and os.environ.get("RELAYCAD_RETINALOG"):   # for bug reports
+            try:
+                from kivy.metrics import Metrics
+                print(f"[RelayCAD] Retina-Modus: Window.size={tuple(Window.size)} dpi={Window.dpi} "
+                      f"density={Metrics.density} Zoom={_base.ui_skala()}")
+            except Exception:
+                pass
         self._kt_eltern_k = Window
         self._kt_trigger_layout = Clock.create_trigger(self._kt_layout_tick, -1)
         self._kt_trigger_zeichnen = Clock.create_trigger(self._kt_zeichnen_tick, -1)
         self._kt_bewegung_offen = None
+        self._kt_bewegung_letz = 0.0
+        self._kt_bewegung_min = 0.004
         self._kt_trigger_bewegung = Clock.create_trigger(self._kt_bewegung_senden, -1)
         Window.bind(on_mouse_down=self._kt_k_maus_runter, on_mouse_up=self._kt_k_maus_hoch,
                     on_mouse_move=self._kt_k_maus_zug, mouse_pos=self._kt_k_maus_pos,
                     on_key_down=self._kt_k_taste_runter, on_key_up=self._kt_k_taste_hoch,
-                    on_textinput=self._kt_k_text, on_resize=self._kt_k_groesse,
+                    on_textinput=self._kt_k_text, on_resize=self._kt_k_geraete_groesse,
                     on_request_close=self._kt_k_schliessen, focus=self._kt_k_fenster_fokus,
                     on_cursor_leave=self._kt_k_maus_raus)
         # a size set by the program reaches us as a property change, not always as on_resize
-        Window.bind(size=lambda _w, gr: self._kt_k_groesse(Window, gr[0], gr[1]))
+        Window.bind(size=lambda _w, gr: self._kt_k_geraete_groesse(Window, gr[0], gr[1]))
         # file handed over by the system (macOS: double click / "Open with" arrives as a drop event)
         self._kt_offene_dateien = []
         try:
@@ -1544,6 +1698,29 @@ class Tk(Wm, Misc, GeometrieMixin):
             self._kt_h = self._kt_fenster_h - self._kt_titel_h
             Window.bind(focus=lambda _w, an: (setattr(self._kt_leiste, "aktiv", bool(an)),
                                                self._kt_leiste.zeichnen()))
+        # --- TEMP DIAGNOSE (RELAYCAD_DIAG=1) ---
+        if os.environ.get("RELAYCAD_DIAG"):
+            import time as _time
+            _t0 = _time.monotonic()
+            _o_max, _o_rest = Window.maximize, Window.restore
+            def _max(*a, **k):
+                print(f"[DIAG maximize] t={_time.monotonic()-_t0:.2f} size={tuple(Window.size)}", flush=True)
+                return _o_max(*a, **k)
+            def _rest(*a, **k):
+                print(f"[DIAG restore] t={_time.monotonic()-_t0:.2f} size={tuple(Window.size)}", flush=True)
+                return _o_rest(*a, **k)
+            Window.maximize, Window.restore = _max, _rest
+            def _poll(_dt):
+                el = _time.monotonic() - _t0
+                if el < 3.0:
+                    try:
+                        print(f"[DIAG poll] t={el:.2f} W.size={tuple(Window.size)} "
+                              f"pos=({Window.left},{Window.top})", flush=True)
+                    except Exception as e:
+                        print("[DIAG poll fail]", repr(e), flush=True)
+                    Clock.schedule_once(_poll, 0.15)
+            Clock.schedule_once(_poll, 0.15)
+        # --- END DIAGNOSE ---
         self._kt_layout_anfordern()
         from relaycad.ui.kt import klassen
         klassen.installieren(self)
@@ -1588,11 +1765,29 @@ class Tk(Wm, Misc, GeometrieMixin):
             w, h = self._kt_geo_gesetzt
             h += self._kt_titel_h             # geometry() means the content, as under Tk
             if self is _base.ROOT[0]:
-                w, h = _base.auf_bildschirm(w, h)       # macOS: never larger than the screen
+                pf = _base.punkt_faktor()                 # macOS: not larger than the screen (points)
+                gw, gh = _base.auf_bildschirm(w * pf, h * pf)
+                w, h = gw / pf, gh / pf
+            wunsch = (int(round(_base.geraet(w))), int(round(_base.geraet(h))))
+            d = _base.retina_dichte()
+            gesetzt = wunsch if d == 1.0 else (int(round(wunsch[0] / d)), int(round(wunsch[1] / d)))
             try:
-                Window.size = (w, h)
+                # macOS Retina: Window.size is read in pixels, the SDL window is set in points
+                Window.size = gesetzt
             except Exception:
                 pass
+            if d != 1.0 and self is _base.ROOT[0]:
+                def pruefen(_dt, wunsch=wunsch, gesetzt=gesetzt):
+                    # unit check: came out another size than wished -> correct once by the ratio
+                    try:
+                        ist = tuple(Window.size)
+                        if min(ist) > 0 and (abs(ist[0] - wunsch[0]) > 8 or abs(ist[1] - wunsch[1]) > 8):
+                            k = (ist[0] / float(gesetzt[0]), ist[1] / float(gesetzt[1]))
+                            if all(abs(x - 1.0) < 0.05 for x in k):      # set in pixels after all
+                                Window.size = wunsch
+                    except Exception:
+                        pass
+                Clock.schedule_once(pruefen, 0.4)
             self._kt_k_groesse(Window, w, h)
         if self._kt_pos_gesetzt:
             try:
@@ -1605,7 +1800,8 @@ class Tk(Wm, Misc, GeometrieMixin):
             return self._kt_minsize
         self._kt_minsize = (max(1, int(width)), max(1, int(height or 1)))
         try:
-            Window.minimum_width, Window.minimum_height = self._kt_minsize
+            _kleinste_groesse(int(round(self._kt_minsize[0] * _base.punkt_faktor())),
+                              int(round(self._kt_minsize[1] * _base.punkt_faktor())))
         except Exception:
             pass
 
@@ -1905,6 +2101,17 @@ class Tk(Wm, Misc, GeometrieMixin):
     # ---------------------------------------------------- hit test
     def _kt_maus_tk(self):
         mx, my = Window.mouse_pos
+        if _base.ui_skala() != 1.0:                     # device -> logical pixels
+            mx, my = _base.logisch(mx), _base.logisch(my)
+        return int(mx), int(_fh() - 1 - my)
+
+    def _kt_maus_tk_jetzt(self):
+        """Like _kt_maus_tk, but the pointer position of this very moment (Windows: read from
+        the system), not the one of the last input poll, which can be a whole frame old by the
+        time the window is drawn. Elsewhere the same as _kt_maus_tk."""
+        mx, my = _maus_geraet_jetzt()
+        if _base.ui_skala() != 1.0:
+            mx, my = _base.logisch(mx), _base.logisch(my)
         return int(mx), int(_fh() - 1 - my)
 
     def _kt_widget_bei(self, x, y, nur_grab=True):
@@ -2049,19 +2256,42 @@ class Tk(Wm, Misc, GeometrieMixin):
         if k != self._kt_cursor_name:
             self._kt_cursor_name = k
             try:
+                if k == "none":
+                    if self._kt_zeiger is None:
+                        self._kt_zeiger = _EigenerZeiger()
+                    Window.show_cursor = False
+                    self._kt_zeiger.zeigen(True)
+                    return
+                if self._kt_zeiger is not None:
+                    self._kt_zeiger.zeigen(False)
+                Window.show_cursor = True
                 Window.set_system_cursor(k)
             except Exception:
                 pass
 
-    # Motion compression like Tk: many pointer moves between two frames -> one Motion event
-    # with the latest position (the 3D view redraws the whole scene per Motion)
+    # Motion handling: a move is sent immediately, at most once per _kt_bewegung_min seconds.
+    # Moves inside that window stay pending and go out on the next Clock tick (latest position
+    # wins), so a fast pointer neither queues hundreds of events (the 3D view redraws the whole
+    # scene per Motion) nor leaves the drawing a whole frame behind the mouse.
     def _kt_k_maus_pos(self, _win, pos):
+        if self._kt_zeiger is not None and self._kt_zeiger.an:
+            self._kt_zeiger.setzen(*pos)
         self._kt_bewegung_offen = self._kt_bewegung_offen or "pos"
-        self._kt_trigger_bewegung()
+        self._kt_bewegung_verarbeiten()
 
     def _kt_k_maus_zug(self, _win, _x, _y, _mods):
+        if self._kt_zeiger is not None and self._kt_zeiger.an:
+            self._kt_zeiger.setzen(*Window.mouse_pos)
         self._kt_bewegung_offen = "zug"
-        self._kt_trigger_bewegung()
+        self._kt_bewegung_verarbeiten()
+
+    def _kt_bewegung_verarbeiten(self):
+        jetzt = time.perf_counter()
+        if jetzt - self._kt_bewegung_letz <= self._kt_bewegung_min:
+            self._kt_trigger_bewegung()
+            return
+        self._kt_bewegung_letz = jetzt
+        self._kt_bewegung_senden()
 
     def _kt_bewegung_senden(self, *_a):
         art, self._kt_bewegung_offen = self._kt_bewegung_offen, None
@@ -2352,6 +2582,10 @@ class Tk(Wm, Misc, GeometrieMixin):
         else:
             f._kt_ereignis("FocusIn")
 
+    def _kt_k_geraete_groesse(self, win, w, h):
+        """Kivy: the window size (device pixels) changed -> logical size."""
+        self._kt_k_groesse(win, _base.logisch(w), _base.logisch(h))
+
     def _kt_k_groesse(self, _win, w, h, erzwingen=False):
         """Kivy: the window size changed. The Tk size of the main window is the window minus the
         own title bar and minus the frame Windows puts off screen when maximised (_kt_rand);
@@ -2392,7 +2626,7 @@ _CURSOR = {"": "arrow", "arrow": "arrow", "left_ptr": "arrow", "crosshair": "cro
            "sb_v_double_arrow": "size_ns", "size_we": "size_we", "size_ns": "size_ns",
            "watch": "wait", "xterm": "ibeam", "ibeam": "ibeam", "no": "no",
            "size_nw_se": "size_nwse", "size_ne_sw": "size_nesw", "bottom_right_corner": "size_nwse",
-           "none": "arrow"}
+           "none": "none"}
 
 
 def _ist_in(w, top):
@@ -2434,6 +2668,7 @@ class Toplevel(Wm, BaseWidget):
         self._kt_titel = r._kt_titel or "tk"
         self._kt_titel_drag = None
         r._kt_toplevels.append(self)
+        _offene_toplevels.append(self)
         self._kt_anhaengen()
         self._kt_layout_planen()
 
@@ -2480,16 +2715,16 @@ class Toplevel(Wm, BaseWidget):
                 self._kt_root_._kt_fokus_zurueck()
 
     def _kt_client_dx(self):
-        return 0 if self._kt_ohne_rahmen else 1
+        return 0 if self._kt_ohne_rahmen else RAND_B
 
     def _kt_client_dy(self):
         return 0 if self._kt_ohne_rahmen else TITEL_H
 
     def _kt_aussen_w(self):
-        return self._kt_w + (0 if self._kt_ohne_rahmen else 2)
+        return self._kt_w + (0 if self._kt_ohne_rahmen else 2 * RAND_B)
 
     def _kt_aussen_h(self):
-        return self._kt_h + (0 if self._kt_ohne_rahmen else TITEL_H + 1)
+        return self._kt_h + (0 if self._kt_ohne_rahmen else TITEL_H + RAND_B)
 
     def winfo_rootx(self):
         return int(self._kt_x + self._kt_client_dx())
@@ -2554,14 +2789,19 @@ class Toplevel(Wm, BaseWidget):
             bg = self._kt_farbe_opt("background", (0.94, 0.94, 0.94, 1))
             if not self._kt_ohne_rahmen:
                 # shadow, frame, title bar
-                g.add(Color(0, 0, 0, 0.35))
-                g.add(Rectangle(pos=(kx + 4, ky - 4), size=(aw, ah)))
+                fc = FENSTER_RAHMEN["farbe"]
+                sf = _rgba(fc, None) if fc else None
+                if sf is not None:
+                    g.add(Color(sf[0], sf[1], sf[2], 0.85))      # tinted glow in the scheme colour
+                else:
+                    g.add(Color(0, 0, 0, 0.35))
+                g.add(Rectangle(pos=(kx + 6, ky - 6), size=(aw, ah)))
                 rand = _heller(bg, 1.9) if sum(bg[:3]) < 1.2 else _heller(bg, 0.6)
                 g.add(Color(*rand))
                 g.add(Rectangle(pos=(kx, ky), size=(aw, ah)))
                 titel_bg = _heller(bg, 0.7) if sum(bg[:3]) < 1.2 else _heller(bg, 0.9)
                 g.add(Color(*titel_bg))
-                g.add(Rectangle(pos=(kx + 1, ky + ah - TITEL_H), size=(aw - 2, TITEL_H - 1)))
+                g.add(Rectangle(pos=(kx + RAND_B, ky + ah - TITEL_H), size=(aw - 2 * RAND_B, TITEL_H - RAND_B)))
                 vg = (0.95, 0.95, 0.95, 1) if sum(bg[:3]) < 1.2 else (0.1, 0.1, 0.1, 1)
                 tex = fontmod.text_textur(self._kt_titel, "TkDefaultFont")
                 if tex is not None:
@@ -2573,7 +2813,7 @@ class Toplevel(Wm, BaseWidget):
                 g.add(Line(points=[cx - 5, cy - 5, cx + 5, cy + 5], width=1.2))
                 g.add(Line(points=[cx - 5, cy + 5, cx + 5, cy - 5], width=1.2))
                 g.add(Color(*bg))
-                g.add(Rectangle(pos=(kx + 1, ky + 1), size=(self._kt_w, self._kt_h)))
+                g.add(Rectangle(pos=(kx + RAND_B, ky + RAND_B), size=(self._kt_w, self._kt_h)))
             else:
                 g.add(Color(*bg))
                 g.add(Rectangle(pos=(kx, ky), size=(self._kt_w, self._kt_h)))
@@ -2607,6 +2847,8 @@ class Toplevel(Wm, BaseWidget):
         r = self._kt_root_
         if r._kt_grab is not None and _ist_in(r._kt_grab, self):
             r._kt_grab = None
+        if self in _offene_toplevels:
+            _offene_toplevels.remove(self)
         BaseWidget.destroy(self)
 
 
@@ -3164,6 +3406,7 @@ class PhotoImage(Image):
         self._kt_pil = None
         self._kt_tex = None
         self._kt_datei = None
+        png_info = {}
         from PIL import Image as _PI
         data = kw.get("data")
         datei = kw.get("file")
@@ -3175,13 +3418,21 @@ class PhotoImage(Image):
                 roh = base64.b64decode(roh, validate=False)
             except Exception:
                 pass
-            self._kt_pil = _PI.open(io.BytesIO(roh)).convert("RGBA")
+            roh_bild = _PI.open(io.BytesIO(roh))
+            png_info = dict(getattr(roh_bild, "info", {}) or {})
+            self._kt_pil = roh_bild.convert("RGBA")
         elif datei is not None:
             self._kt_datei = str(datei)
             self._kt_pil = _PI.open(self._kt_datei).convert("RGBA")
         else:
             w, h = int(kw.get("width", 1) or 1), int(kw.get("height", 1) or 1)
             self._kt_pil = _PI.new("RGBA", (w, h), (0, 0, 0, 0))
+        self._kt_sk = 1.0                    # UI zoom: PNG drawn zoomed (icons.icon_png)
+        if _base.ui_skala() != 1.0 and data is not None:
+            try:
+                self._kt_sk = max(1.0, float(png_info.get("relaycad_skala", 1.0)))
+            except Exception:
+                self._kt_sk = 1.0
         _BILDER[self.name] = self
 
     @classmethod
@@ -3189,6 +3440,7 @@ class PhotoImage(Image):
         p = cls.__new__(cls)
         _bild_zaehler[0] += 1
         p.name = f"pyimage{_bild_zaehler[0]}"
+        p._kt_sk = 1.0
         p._kt_pil = bild.convert("RGBA")
         p._kt_tex = None
         p._kt_datei = getattr(bild, "filename", None) or None
@@ -3199,10 +3451,12 @@ class PhotoImage(Image):
         return self.name
 
     def width(self):
-        return self._kt_pil.size[0]
+        w = self._kt_pil.size[0]
+        return int(round(w / self._kt_sk)) if self._kt_sk != 1.0 else w
 
     def height(self):
-        return self._kt_pil.size[1]
+        h = self._kt_pil.size[1]
+        return int(round(h / self._kt_sk)) if self._kt_sk != 1.0 else h
 
     def _kt_textur(self):
         if self._kt_tex is None:
@@ -3211,7 +3465,7 @@ class PhotoImage(Image):
             t = Texture.create(size=(w, h), colorfmt="rgba")
             t.blit_buffer(self._kt_pil.tobytes(), colorfmt="rgba", bufferfmt="ubyte")
             t.flip_vertical()
-            t.mag_filter = "nearest" if max(w, h) <= 64 else "linear"
+            t.mag_filter = "nearest" if max(w, h) <= 64 and _base.ui_skala() == 1.0 else "linear"
             self._kt_tex = t
         return self._kt_tex
 

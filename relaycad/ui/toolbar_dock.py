@@ -45,8 +45,8 @@ def spalten_zeilen(anzahl, hoehe_px):
     return max(6, min(anzahl, int(hoehe_px // ZELLE_PX)))
 
 
-LEISTEN = ("werkzeug", "bau", "elektro", "3d")            # order inside a docking area
-LEISTEN_ATTR = {"werkzeug": "tb1", "bau": "tbB", "elektro": "tbE", "3d": "tbD"}
+LEISTEN = ("werkzeug", "bau", "elektro", "schrank", "3d")            # order inside a docking area
+LEISTEN_ATTR = {"werkzeug": "tb1", "bau": "tbB", "elektro": "tbE", "schrank": "tbS", "3d": "tbD"}
 # workspace tabs (EPLAN style): each tab shows one bar
 WS_REIHE = ("2d", "elektro", "bau", "3d")
 WS_LEISTE = {"2d": "werkzeug", "elektro": "elektro", "bau": "bau", "3d": "3d"}
@@ -54,7 +54,7 @@ LEISTE_WS = {v: k for k, v in WS_LEISTE.items()}
 # menus / menu groups that belong to a tab (the shared menus are always shown)
 WS_MENUES = {"2d": ("bloecke",), "elektro": ("bloecke", "elektro"), "bau": ("bau",), "3d": ("3d",)}
 CONFIG_KEY = {"werkzeug": "toolbar_pos", "bau": "toolbar_pos_bau", "elektro": "toolbar_pos_elektro",
-              "3d": "toolbar_pos_3d"}
+              "schrank": "toolbar_pos_schrank", "3d": "toolbar_pos_3d"}
 
 
 class ToolbarDockMixin:
@@ -126,7 +126,7 @@ class ToolbarDockMixin:
     def toolbar_sichtbar(self, name):
         ws = self._ws_aktiv()
         if ws is not None:                       # workspace tab: only its bar is shown
-            return WS_LEISTE[ws] == name
+            return WS_LEISTE[ws] == name or (ws == "3d" and name == "schrank")
         return name not in self._tb_aus_liste()
 
     # ---- workspace tabs -------------------------------------------------

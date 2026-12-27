@@ -33,7 +33,10 @@ check(abs(t._lage()[0] - 2500) < 1e-9 and abs(w._luecken[0][1] - (2500 - 505) / 
 t.verschieben(0, 1000)
 wand_verknuepfen([w, t])
 check(w._luecken == [] and t._geo is None, "Tuer ausserhalb: keine Luecke, freies Symbol")
-check(len(t.prims()) == 4, "Tuer: 2 Laibungen, Blatt, Bogen")
+_tp = t.prims()
+check(len(_tp) > 4 and len(_tp[0][0]) == 2 and len(_tp[2][0]) == 2, "Tuer: Laibungen, Blatt, Bogen, Rahmenlinien")
+check(len(_tp[3][0]) == 17 or len(_tp[3][0]) > 2, "Tuer: Bogen")
+check(all(len(pl) == 2 for pl, _c in _tp[4:]) and len(_tp) - 4 >= 6, "Tuer: gestrichelter Rahmen auf beiden Wandseiten")
 check(len(f.prims()) == 4, "Fenster: 2 Laibungen + 2 Glaslinien")
 # flags: hinge and swing
 a = Oeffnung("tuer", 0, 0, 0.0, breite=1000, dicke=200)
@@ -235,8 +238,9 @@ _ein = core.Oeffnung("tuer", 0, 0, 0, breite=1500)
 _dp = core.Oeffnung("tuer", 0, 0, 0, breite=1500, modell="doppel")
 _du = core.Oeffnung("tuer", 0, 0, 0, breite=1500, modell="doppel_ungleich", anteil=0.67)
 _rt = core.Oeffnung("tuer", 0, 0, 0, breite=3000, modell="rolltor")
-check(len(_ein.prims()) == 4 and len(_dp.prims()) == 6 and len(_du.prims()) == 6, "Tuermodelle: Einfach 1, Doppel 2 Fluegel")
-_hoch = lambda o: max(p[1] for pl, _c in o.prims() for p in pl)
+_n_rahmen = len(_ein.prims()) - 4
+check(_n_rahmen >= 8 and len(_dp.prims()) == 6 + _n_rahmen and len(_du.prims()) == 6 + _n_rahmen, "Tuermodelle: Einfach 1, Doppel 2 Fluegel (+ Rahmenlinien)")
+_hoch = lambda o: max(p[1] for pl, _c in o._prims_kern() for p in pl)
 check(abs(_hoch(_ein) - (120 + 1500)) < 1e-6 and abs(_hoch(_dp) - (120 + 750)) < 1e-6
       and abs(_hoch(_du) - (120 + 1005)) < 1e-6, "Tuermodelle: Flügelbreiten (gleich / ungleich)")
 _ds = core.Oeffnung("tuer", 0, 0, 0, breite=1500, modell="doppel_ungleich", spiegeln=True)
@@ -312,5 +316,38 @@ for _w, _erw in ((0, 0), (90, 90), (180, 0), (270, 270), (45, 45), (135, 315)):
 _blk = core.BlockReferenz(0, 0, "T", [core.Text(10, 0, "E", 3.5)], winkel=180)
 _t = [e for e in _blk.aufgeloest() if isinstance(e, core.Text)][0]
 check(_t.einfuegepunkt == "oben_rechts" and abs(_t.x + 10) < 1e-6, "180 Grad: Anker gespiegelt, Position gedreht")
+
+# Wand verbinden: Ende am Eck (Innenpunkt) einer Wand -> genau an diesen Eckpunkt, nicht weiter weg
+_L = Wand([(-2000, 424), (504, 424), (504, 900), (1500, 1200)], dicke=240)
+for _dx, _dy in ((0, -124), (0, -620), (0, 0), (1, 0), (1, -620), (40, 60), (120, -124)):
+    _S = Wand([(504 + _dx, -400), (504 + _dx, 424 + _dy)], dicke=240)
+    _r = core.wand_verbinden(_S, _L)
+    check(isinstance(_r, dict) and _r.get("modus") == "t" and _r["index"] == -1
+          and abs(_r["punkt"][0] - 504) < 1e-6 and abs(_r["punkt"][1] - 424) < 1e-6,
+          f"Verbinden am Eck {_dx},{_dy}: {_r}")
+
+# T-Anschluss an eine Wand mit Ausrichtung "rechts": das Ende geht auf die Mitte des Wandkoerpers
+_R = Wand([(0, 0), (0, 5000)], dicke=240, ausrichtung="rechts")
+_Td = Wand([(3000, 2500), (10, 2500)], dicke=120)
+_r = core.wand_verbinden(_Td, _R)
+check(isinstance(_r, dict) and _r.get("modus") == "t" and abs(abs(_r["punkt"][0]) - 120.0) < 1e-6,
+      f"T an Wand 'rechts': Ende auf Koerpermitte {_r}")
+
+# Viewport mit eigener Etage: nur diese Etage wird gezeichnet (PDF/DXF/Druck)
+_vw = [core.Wand([(0, 0), (5000, 0), (5000, 4000), (0, 4000)], geschlossen=True, etage=0),
+       core.Wand([(0, 0), (5000, 0), (5000, 4000), (0, 4000)], geschlossen=True, etage=1)]
+core.wand_verknuepfen(_vw)
+_n = {}
+for _e in (None, 0, 1):
+    _vp = core.Viewport(10, 10, 150, 150, modell_zentrum_x=2500, modell_zentrum_y=2000, zoom=0.02, etage=_e)
+    _sp = core.PdfSeite(297, 210)
+    PDF._pdf_viewport(_sp, _vp, _vw, {}, True, False, 1.0, False)
+    _n[_e] = len(_sp.ops)
+check(_n[0] == _n[1] and _n[None] > _n[0], f"Viewport-Etage filtert im PDF {_n}")
+_vd = core.Viewport(1, 2, 3, 4, etage=1).to_dict(); _vd.pop("typ")
+check(core.Viewport(**_vd).etage == 1 and core.Viewport(1, 2, 3, 4).etage is None
+      and core.Viewport(1, 2, 3, 4, etage="x").etage is None, "Viewport.etage Round-Trip / alte Dateien")
+check(core.etage_ausgeblendet(None, _vw[0]) is False and core.etage_ausgeblendet(1, _vw[0]) is True,
+      "etage_ausgeblendet")
 
 print(f"test_wand - {ok} Checks bestanden")

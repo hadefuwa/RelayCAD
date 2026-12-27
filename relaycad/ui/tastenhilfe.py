@@ -13,6 +13,9 @@ from tkinter import ttk
 from relaycad.common.i18n import tr, SPRACHE
 from relaycad.model.core import BEFEHLE
 from relaycad.ui import tastenhilfe_es as ES
+from relaycad.ui import tastenhilfe_fr as FR
+
+_FREMD = {"es": ES, "fr": FR}   # languages with their own text files
 
 # --- Keys: (key, German, English) ------------------------------------------
 TASTEN = [
@@ -23,6 +26,7 @@ TASTEN = [
     ("F7", "Raster anzeigen ein/aus", "Show grid on/off"),
     ("F8", "Ortho ein/aus", "Ortho on/off"),
     ("F9", "Rasterfang ein/aus", "Grid snap on/off"),
+    ("F11", "Vollbild ein/aus", "Full screen on/off"),
     ("Esc", "Abbrechen / Auswahl aufheben", "Cancel / clear selection"),
     ("Entf", "Auswahl löschen", "Delete selection"),
     ("Strg+S", "Speichern (ohne Nachfrage, wenn die Zeichnung schon eine Datei hat / im Projekt)", "Save (without prompting when the drawing already has a file / in a project)"),
@@ -70,6 +74,10 @@ BESCHREIBUNG = {
     "3d:neu:kugel": ("3D: Kugel", "3D: sphere"),
     "3d:neu:pyramide": ("3D: Pyramide", "3D: pyramid"),
     "3d:neu:quader": ("3D: Quader", "3D: box"),
+    "3d:neu:montageplatte": ("3D: Montageplatte", "3D: mounting plate"),
+    "3d:hutschiene": ("3D: Hutschiene zwischen zwei Kanälen", "3D: DIN rail between two ducts"),
+    "3d:xref": ("3D: Externe Referenz (XREF) einfügen", "3D: insert external reference (XREF)"),
+    "3d:neu:sammelschiene": ("3D: Sammelschiene", "3D: busbar"),
     "3d:neu:schrank": ("3D: Schrank", "3D: cabinet"),
     "3d:neu:zylinder": ("3D: Zylinder", "3D: cylinder"),
     "3d:oeffnen": ("3D-Ansicht öffnen", "Open 3D view"),
@@ -144,8 +152,10 @@ BESCHREIBUNG = {
     "tool:dach": ("Dach", "Roof"),
     "tool:treppe": ("Treppe", "Stairs"),
     "tool:kanal": ("Kabelkanal zeichnen (2D/3D)", "Draw cable duct (2D/3D)"),
+    "tool:kanal_sk": ("Kabelkanal Schaltschrank (ohne Überlappung)", "Cable duct, cabinet (no overlap)"),
     "tool:kanalverb": ("Kabelkanäle verbinden", "Join cable ducts"),
     "tool:rechteck": ("Rechteck", "Rectangle"),
+    "tool:logofeld": ("Logo-Feld (Rahmen mit Bild)", "Logo field (frame with picture)"),
     "tool:spline": ("Spline", "Spline"),
     "tool:stutzen": ("Stutzen (Trim)", "Trim"),
     "tool:text": ("Text", "Text"),
@@ -162,11 +172,11 @@ BESCHREIBUNG = {
 
 
 def _taste(text, de):
-    """Key names as on the keyboard of the UI language (`de`: True/"de", "en" or "es")."""
+    """Key names as on the keyboard of the UI language (`de`: True/"de", "en", "es" or "fr")."""
     if de is True or de == "de":
         return text
-    if de == "es":
-        for a, b in ES.TASTEN_NAMEN:
+    if de in _FREMD:
+        for a, b in _FREMD[de].TASTEN_NAMEN:
             text = text.replace(a, b)
         return text
     for a, b in (("Strg", "Ctrl"), ("Umschalt", "Shift"), ("Entf", "Del"),
@@ -193,8 +203,8 @@ def befehle_zeilen(de=None):
         gruppen.setdefault(funktion, []).append(name)
     zeilen = []
     for funktion, namen in gruppen.items():
-        if de == "es" and funktion in ES.BESCHREIBUNG:
-            text = ES.BESCHREIBUNG[funktion]
+        if de in _FREMD and funktion in _FREMD[de].BESCHREIBUNG:
+            text = _FREMD[de].BESCHREIBUNG[funktion]
         else:
             text = BESCHREIBUNG.get(funktion, (funktion, funktion))[0 if de in (True, "de") else 1]
         namen = sorted(set(namen), key=lambda n: (len(n), n))
@@ -209,7 +219,7 @@ def abschnitte(de=None):
     i = 1 if de in (True, "de") else 2
 
     def text(t):
-        return ES.TASTEN.get(t[0], t[2]) if de == "es" else t[i]
+        return _FREMD[de].TASTEN.get(t[0], t[2]) if de in _FREMD else t[i]
     return [
         (tr("hilfe.tasten.tastatur"), [(_taste(t[0], de), text(t)) for t in TASTEN]),
         (tr("hilfe.tasten.maus"), [(_taste(t[0], de), text(t)) for t in MAUS]),

@@ -11,6 +11,7 @@ All angles in degrees, lengths in mm.
 """
 
 import math
+import numpy as np
 
 EPS = 1e-9
 
@@ -62,16 +63,27 @@ class Kamera:
 
     def basis(self):
         """(right, up, forward) unit vectors in world coordinates."""
+        c = self.__dict__.get("_basis_c")
+        if c is not None and c[0] == self.yaw and c[1] == self.pitch:
+            return c[2]
         e = self.richtung_zum_auge()
         f = v_mul(e, -1.0)
         y = math.radians(self.yaw)
         r = (math.cos(y), math.sin(y), 0.0)
         u = v_cross(r, f)
-        return r, v_norm(u), f
+        erg = (r, v_norm(u), f)
+        self.__dict__["_basis_c"] = (self.yaw, self.pitch, erg)
+        return erg
 
     def auge(self):
+        schl = (self.yaw, self.pitch, tuple(self.ziel), self.abstand)
+        c = self.__dict__.get("_auge_c")
+        if c is not None and c[0] == schl:
+            return c[1]
         r, u, f = self.basis()
-        return v_sub(self.ziel, v_mul(f, self.abstand))
+        erg = v_sub(self.ziel, v_mul(f, self.abstand))
+        self.__dict__["_auge_c"] = (schl, erg)
+        return erg
 
     # ---- projection ------------------------------------------------------
     def proj(self, p, cx, cy):
@@ -194,10 +206,12 @@ class Netz:
 
     def dreiecke(self, ohne_richtung=None, min_dot=0.9):
         """All faces as triangles (a, b, c) in world coordinates.
-        ohne_richtung: unit vector - faces whose outward normal points that way are left
-        out (an open side of a hollow body, e.g. the open front of a cabinet)."""
+        ohne_richtung: unit vector or list of unit vectors - faces whose outward normal points
+        that way are left out (open sides of a hollow body, e.g. the open front / sides of a cabinet)."""
         out = []
         mitte = None
+        if ohne_richtung is not None and ohne_richtung and not isinstance(ohne_richtung[0], (tuple, list)):
+            ohne_richtung = (ohne_richtung,)               # a single direction -> list of directions
         if ohne_richtung is not None and self.punkte:
             n_ = len(self.punkte)
             mitte = (sum(p[0] for p in self.punkte) / n_, sum(p[1] for p in self.punkte) / n_,
@@ -212,7 +226,7 @@ class Netz:
                          sum(p[2] for p in pts) / len(pts))
                     if nm[0] * (c[0] - mitte[0]) + nm[1] * (c[1] - mitte[1]) + nm[2] * (c[2] - mitte[2]) < 0:
                         nm = (-nm[0], -nm[1], -nm[2])
-                    if (nm[0] * ohne_richtung[0] + nm[1] * ohne_richtung[1] + nm[2] * ohne_richtung[2]) / ln >= min_dot:
+                    if any((nm[0] * r[0] + nm[1] * r[1] + nm[2] * r[2]) / ln >= min_dot for r in ohne_richtung):
                         continue
             for (i, j, k) in triangulieren(pts):
                 out.append((pts[i], pts[j], pts[k]))
@@ -555,23 +569,96 @@ def _tris_vorbereiten(netze, kamera, cx, cy, offen=None):
     tris = []
     for nz in netze:
         tris.extend(nz.dreiecke((offen or {}).get(id(nz))))
+    if not tris:
+        return []
+    T = np.asarray(tris, dtype=float)                      # (n, 3, 3)
+    pts = T.reshape(-1, 3)
+    sx, sy, ok = _proj_np(kamera, pts, cx, cy)
+    sx, sy, ok = sx.reshape(-1, 3), sy.reshape(-1, 3), ok.reshape(-1, 3).all(axis=1)
+    x0, x1 = sx.min(axis=1), sx.max(axis=1)
+    y0, y1 = sy.min(axis=1), sy.max(axis=1)
     out = []
-    for t in tris:
-        pj = [kamera.proj(p, cx, cy) for p in t]
-        if any(p is None for p in pj):
-            out.append((t, None))
-        else:
-            xs = [p[0] for p in pj]
-            ys = [p[1] for p in pj]
-            out.append((t, (min(xs), min(ys), max(xs), max(ys))))
+    for n, t in enumerate(tris):
+        out.append((t, (float(x0[n]), float(y0[n]), float(x1[n]), float(y1[n]))
+                    if ok[n] else None))
     return out
 
 
-def _sichtbarkeit(netze, tris, kamera, cx, cy, rad, proben, min_px):
+def _proj_np(kamera, P, cx, cy):
+    """Vectorised Kamera.proj for points P (m, 3) -> (sx, sy, ok): ok False = behind the camera."""
+    r, u, f = kamera.basis()
+    r, u, f = np.asarray(r, float), np.asarray(u, float), np.asarray(f, float)
+    if not kamera.perspektive:
+        v = P - np.asarray(kamera.ziel, float)
+        return (cx + kamera.skala * (v @ r), cy - kamera.skala * (v @ u),
+                np.ones(len(P), dtype=bool))
+    v = P - np.asarray(kamera.auge(), float)
+    z = v @ f
+    ok = z > kamera.abstand * 0.02
+    k = kamera.skala * kamera.abstand / np.where(ok, z, 1.0)
+    return cx + k * (v @ r), cy - k * (v @ u), ok
+
+
+RASTER_PX = 48.0
+
+
+def _tri_raster(tris):
+    """Screen grid over the triangle boxes: ({cell: [index]}, [index without box]). Finds the
+    triangles that can hide an edge without testing all of them (large models)."""
+    zellen, ohne = {}, []
+    for n, (_t, bb) in enumerate(tris):
+        if bb is None:
+            ohne.append(n)
+            continue
+        for cxi in range(int(bb[0] // RASTER_PX) - 0, int(bb[2] // RASTER_PX) + 1):
+            for cyi in range(int(bb[1] // RASTER_PX), int(bb[3] // RASTER_PX) + 1):
+                zellen.setdefault((cxi, cyi), []).append(n)
+    return zellen, ohne
+
+
+def _clip_box_np(x1, y1, x2, y2, BB):
+    """Vectorised _clip_box for the boxes BB (k, 4): (ta, tb, valid)."""
+    k = len(BB)
+    ta, tb = np.zeros(k), np.ones(k)
+    gut = np.ones(k, dtype=bool)
+    for a, d, lo, hi in ((x1, x2 - x1, BB[:, 0], BB[:, 2]), (y1, y2 - y1, BB[:, 1], BB[:, 3])):
+        if abs(d) < 1e-12:
+            gut &= ~((a < lo) | (a > hi))
+            continue
+        t0, t1 = (lo - a) / d, (hi - a) / d
+        ta = np.maximum(ta, np.minimum(t0, t1))
+        tb = np.minimum(tb, np.maximum(t0, t1))
+    return ta, tb, gut & (ta <= tb)
+
+
+def _sichtbarkeit(netze, tris, kamera, cx, cy, rad, proben, min_px, raster=None):
     """Visible / hidden parts of the edges of `netze` against the occluders `tris`.
-    -> (sichtbar, verdeckt): polylines [(sx, sy), ...] in pixels."""
+    -> (sichtbar, verdeckt): polylines [(sx, sy), ...] in pixels.
+    The ray tests of all samples of an edge against all candidate triangles run as numpy arrays."""
+    if raster is None and len(tris) > 60:
+        raster = _tri_raster(tris)
     r, u, f = kamera.basis()
     eye = kamera.auge()
+    F = np.asarray(f, float)
+    if tris:
+        T = np.asarray([t for t, _bb in tris], dtype=float)
+        TA = T[:, 0]
+        E1 = T[:, 1] - TA
+        E2 = T[:, 2] - TA
+        BB = np.array([bb if bb is not None else (np.nan,) * 4 for _t, bb in tris], dtype=float)
+        # per triangle: plane normal and the barycentric gradients, so a ray test is only dot
+        # products (matrix products for all samples x triangles at once)
+        NN = np.cross(E1, E2)
+        n2 = (NN * NN).sum(axis=1)
+        gut_t = n2 > 0.0
+        inv_n2 = 1.0 / np.where(gut_t, n2, 1.0)
+        G1 = np.cross(NN, E1) * inv_n2[:, None]          # v = (H - A) . G1
+        G2 = np.cross(E2, NN) * inv_n2[:, None]          # u = (H - A) . G2
+        NA = (NN * TA).sum(axis=1)
+        AG1 = (TA * G1).sum(axis=1)
+        AG2 = (TA * G2).sum(axis=1)
+        # one row per triangle: box | N | G1 | G2 | N.A, A.G1, A.G2 | usable  (one fancy index per edge)
+        PK = np.hstack([BB, NN, G1, G2, NA[:, None], AG1[:, None], AG2[:, None], gut_t[:, None]])
     sicht, verdeckt = [], []
     for nz in netze:
         for (i, j) in nz.kanten:
@@ -581,6 +668,8 @@ def _sichtbarkeit(netze, tris, kamera, cx, cy, rad, proben, min_px):
                 continue
             (x1, y1), (x2, y2) = seg
             laenge = math.hypot(x2 - x1, y2 - y1)
+            if laenge < 0.5:                         # edge seen end-on: nothing to draw
+                continue
             n = max(1, min(proben, int(laenge / min_px) + 1))
             if not tris:
                 sicht.append([(x1, y1), (x2, y2)])
@@ -588,60 +677,130 @@ def _sichtbarkeit(netze, tris, kamera, cx, cy, rad, proben, min_px):
             # only triangles whose screen box touches the edge can hide a part of it
             ex0, ex1 = min(x1, x2) - 1, max(x1, x2) + 1
             ey0, ey1 = min(y1, y2) - 1, max(y1, y2) + 1
-            kand = [(tri, bb) for tri, bb in tris
-                    if bb is None or not (bb[2] < ex0 or bb[0] > ex1 or bb[3] < ey0 or bb[1] > ey1)]
-            def frei(t):
-                """True = visible, False = hidden, None = not computable at parameter t."""
-                pm = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t,
-                      p[2] + (q[2] - p[2]) * t)
-                a = kamera.proj(pm, cx, cy)
-                if a is None:
-                    return None
-                if kamera.perspektive:
-                    o = eye
-                else:
-                    o = v_sub(pm, v_mul(f, rad))
-                d = v_sub(pm, o)
-                if v_len(d) < 1e-9:
-                    return None
-                for tri, bb in kand:
-                    if bb is not None and (a[0] < bb[0] - 1 or a[0] > bb[2] + 1
-                                           or a[1] < bb[1] - 1 or a[1] > bb[3] + 1):
-                        continue
-                    tt = _strahl_dreieck(o, d, tri)
-                    if tt is not None and tt > 1e-6 and tt < 1.0 - 1e-4:
-                        return False
-                return True
+            if raster is not None and (ex1 - ex0) * (ey1 - ey0) < 4e8:
+                zellen, ohne = raster
+                nums = set(ohne)
+                for cxi in range(int(ex0 // RASTER_PX), int(ex1 // RASTER_PX) + 1):
+                    for cyi in range(int(ey0 // RASTER_PX), int(ey1 // RASTER_PX) + 1):
+                        nums.update(zellen.get((cxi, cyi), ()))
+                idx = np.fromiter(sorted(nums), dtype=np.intp, count=len(nums))
+            else:
+                idx = np.arange(len(tris))
+            pk = PK[idx]
+            b = pk[:, :4]
+            with np.errstate(invalid="ignore"):          # boxes of triangles behind the camera are NaN: kept
+                weg = (b[:, 2] < ex0) | (b[:, 0] > ex1) | (b[:, 3] < ey0) | (b[:, 1] > ey1)
+            if weg.any():
+                pk = pk[~weg]
+            kBB = pk[:, :4]
+            nk = len(pk)
+            kN, kG1, kG2 = pk[:, 4:7], pk[:, 7:10], pk[:, 10:13]
+            kNA, kAG1, kAG2, kgut = pk[:, 13], pk[:, 14], pk[:, 15], pk[:, 16] > 0.5
+            pa = np.asarray(p, float)
+            qp = np.asarray(q, float) - pa
 
-            zust = [frei((k + 0.5) / n) for k in range(n)]
-            grenzen = [0.0]
-            for k in range(1, n):                    # refine the switch between two samples
-                lo, hi = (k - 0.5) / n, (k + 0.5) / n
-                zl, zh = zust[k - 1], zust[k]
-                if zl is not None and zh is not None and zl != zh:
-                    for _ in range(6):
-                        mi = (lo + hi) / 2
-                        zm = frei(mi)
-                        if zm is None:
-                            break
-                        if zm == zl:
-                            lo = mi
-                        else:
-                            hi = mi
-                    grenzen.append((lo + hi) / 2)
-                else:
-                    grenzen.append(k / n)
-            grenzen.append(1.0)
-            teile = []
-            for k in range(n):
-                if zust[k] is None:
-                    continue
-                t0, t1 = grenzen[k], grenzen[k + 1]
-                s0 = (x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0)
-                s1 = (x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1)
-                teile.append((zust[k], s0, s1))
-            _sammeln(teile, True, sicht)
-            _sammeln(teile, False, verdeckt)
+            def frei_viele(ts):
+                """Per parameter: 1 = visible, 0 = hidden, -1 = not computable."""
+                ts = np.asarray(ts, dtype=float)
+                if nk == 0:
+                    kette = [ts]
+                else:                                    # keep the m x k work arrays small
+                    teil = max(1, int(400000 // nk))
+                    kette = [ts[a:a + teil] for a in range(0, len(ts), teil)]
+                erg = []
+                for tt_ in kette:
+                    P = pa + qp * tt_[:, None]
+                    ax, ay, ok = _proj_np(kamera, P, cx, cy)
+                    if kamera.perspektive:
+                        O = np.broadcast_to(np.asarray(eye, float), P.shape)
+                    else:
+                        O = P - F * rad
+                    D = P - O
+                    ok = ok & (np.sqrt((D * D).sum(axis=1)) >= 1e-9)
+                    verd = np.zeros(len(P), dtype=bool)
+                    if nk:
+                        with np.errstate(invalid="ignore", divide="ignore"):
+                            # a triangle whose screen box does not contain the sample cannot cover it:
+                            # only these (sample, triangle) pairs get the ray test
+                            innen = ~((ax[:, None] < kBB[None, :, 0] - 1) | (ax[:, None] > kBB[None, :, 2] + 1)
+                                      | (ay[:, None] < kBB[None, :, 1] - 1) | (ay[:, None] > kBB[None, :, 3] + 1))
+                            si, ti = np.nonzero(innen)
+                            if len(si):
+                                Op, Dp = O[si], D[si]
+                                Np, G1p, G2p = kN[ti], kG1[ti], kG2[ti]
+                                dn = (Dp * Np).sum(axis=1)                       # N . D  (= -det)
+                                gueltig = (np.abs(dn) >= 1e-12) & kgut[ti]
+                                tt = (kNA[ti] - (Op * Np).sum(axis=1)) / np.where(gueltig, dn, 1.0)
+                                uu = (Op * G2p).sum(axis=1) + tt * (Dp * G2p).sum(axis=1) - kAG2[ti]
+                                vv = (Op * G1p).sum(axis=1) + tt * (Dp * G1p).sum(axis=1) - kAG1[ti]
+                                treffer = (gueltig & (uu >= -1e-9) & (uu <= 1 + 1e-9) & (vv >= -1e-9)
+                                           & (uu + vv <= 1 + 1e-9) & (tt > 1e-6) & (tt < 1.0 - 1e-4))
+                                verd[si[treffer]] = True
+                    erg.append(np.where(ok, np.where(verd, 0, 1), -1))
+                return np.concatenate(erg)
+
+            def frei(t):
+                return int(frei_viele([t])[0])
+
+            # samples: slightly inside both ends plus the middle of n equal parts; the ends are sampled too,
+            # so a piece shorter than half a sample distance that is hidden (e.g. where one duct butts
+            # against another) is not drawn
+            e_ = min(0.25, 2.0 / laenge)             # 2 pixels inside the end
+            ts = [e_] + [(k + 0.5) / n for k in range(n)] + [1.0 - e_]
+            # extra samples where another body can cover the edge on the screen (union of the screen boxes
+            # of the candidate triangles): a narrow body (e.g. a 50 mm duct) between two regular samples
+            # would otherwise be overlooked. Outside these ranges nothing can hide the edge.
+            mit_box = ~np.isnan(kBB[:, 0])
+            if mit_box.any():
+                ta, tb, gut = _clip_box_np(x1, y1, x2, y2, kBB[mit_box])
+                gut &= (tb - ta) > 1e-6
+                ta, tb = ta[gut], tb[gut]
+                if len(ta):
+                    o_ = np.argsort(ta, kind="stable")
+                    ta, tb = ta[o_], tb[o_]
+                    hoch = np.maximum.accumulate(tb)                  # union of the ranges
+                    anfang = np.concatenate(([True], ta[1:] > hoch[:-1]))
+                    ende = np.concatenate((anfang[1:], [True]))
+                    ua, ub = ta[anfang], hoch[ende]
+                    gesamt = float((ub - ua).sum()) * laenge
+                    schritt = max(5.0, gesamt / 160.0)           # at most ~160 extra samples per edge
+                    m = ((ub - ua) * laenge / schritt).astype(int) + 1
+                    start = np.repeat(ua, m)
+                    breit = np.repeat(ub - ua, m)
+                    mm = np.repeat(m, m)
+                    j = np.arange(len(mm)) - np.repeat(np.cumsum(m) - m, m)
+                    extra = start + breit * (j + 0.5) / mm
+                    extra = extra[(extra > e_) & (extra < 1.0 - e_)]
+                    ts = sorted(set(ts + extra.tolist()))
+            tsa = np.asarray(ts, dtype=float)
+            zust = frei_viele(tsa)
+            grenzen = np.concatenate(([0.0], (tsa[1:] + tsa[:-1]) / 2, [1.0]))
+            # refine the switch between two samples (bisection) where visible meets hidden
+            for k in (np.nonzero((zust[1:] != zust[:-1]) & (zust[1:] >= 0) & (zust[:-1] >= 0))[0] + 1).tolist():
+                lo, hi = ts[k - 1], ts[k]
+                zl = int(zust[k - 1])
+                for _ in range(8):
+                    mi = (lo + hi) / 2
+                    zm = frei(mi)
+                    if zm < 0:
+                        break
+                    if zm == zl:
+                        lo = mi
+                    else:
+                        hi = mi
+                grenzen[k] = (lo + hi) / 2
+            # runs of equal state -> one straight piece each (not computable samples are skipped)
+            gut = np.nonzero(zust >= 0)[0]
+            if len(gut):
+                zg = zust[gut]
+                wechsel = np.nonzero(zg[1:] != zg[:-1])[0] + 1
+                anf = np.concatenate(([0], wechsel))
+                end = np.concatenate((wechsel, [len(gut)])) - 1
+                for a_, e2 in zip(anf.tolist(), end.tolist()):
+                    t0, t1 = grenzen[gut[a_]], grenzen[gut[e2] + 1]
+                    stuck = [(x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0),
+                             (x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1)]
+                    (sicht if zg[a_] == 1 else verdeckt).append(stuck)
     return sicht, verdeckt
 
 
@@ -671,26 +830,12 @@ def sichtbare_linien_je(gruppen, kamera, cx, cy, proben=10, min_px=14.0, offen=N
     tris = _tris_vorbereiten(alle, kamera, cx, cy, offen)
     rad = _strahl_laenge(alle, kamera)
     out = {}
+    raster = _tri_raster(tris) if len(tris) > 60 else None
     for key, netze in gruppen:
-        s, v = _sichtbarkeit(netze, tris, kamera, cx, cy, rad, proben, min_px)
+        s, v = _sichtbarkeit(netze, tris, kamera, cx, cy, rad, proben, min_px, raster)
         a, b = out.get(key, ([], []))
         out[key] = (a + s, b + v)
     return out
-
-
-def _sammeln(teile, gewollt, ziel):
-    zug = []
-    for ok, s0, s1 in teile:
-        if ok == gewollt:
-            if not zug:
-                zug = [s0, s1]
-            else:
-                zug.append(s1)
-        elif zug:
-            ziel.append(zug)
-            zug = []
-    if zug:
-        ziel.append(zug)
 
 
 # --------------------------------------------------------------------------
@@ -731,6 +876,16 @@ WUERFEL_FLAECHEN = {          # view name -> (outward normal, 4 corners)
 }
 
 
+
+# Orientation of the text on a face: (right, up) in cube coordinates, so that it reads upright
+# when the face is seen from outside.
+WUERFEL_TEXT = {
+    "vorne": ((1, 0, 0), (0, 0, 1)), "hinten": ((-1, 0, 0), (0, 0, 1)),
+    "rechts": ((0, 1, 0), (0, 0, 1)), "links": ((0, -1, 0), (0, 0, 1)),
+    "oben": ((1, 0, 0), (0, 1, 0)), "unten": ((1, 0, 0), (0, -1, 0)),
+}
+
+
 def wuerfel_zeichnung(kamera, mx, my, groesse):
     """View cube centred at (mx, my) with half edge `groesse` pixels.
     -> [(name, [(x, y)...], (tx, ty), sichtbarkeit)] back to front; only
@@ -750,6 +905,48 @@ def wuerfel_zeichnung(kamera, mx, my, groesse):
     return out
 
 
+def abgerundet(pts, anteil=0.2, n=5):
+    """Polygon with rounded corners (quadratic curves); `anteil` = share of the edge length."""
+    out = []
+    k = len(pts)
+    for i in range(k):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[(i + 1) % k]
+        a = (p1[0] + (p0[0] - p1[0]) * anteil, p1[1] + (p0[1] - p1[1]) * anteil)
+        b = (p1[0] + (p2[0] - p1[0]) * anteil, p1[1] + (p2[1] - p1[1]) * anteil)
+        for j in range(n + 1):
+            t = j / n
+            out.append(((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * p1[0] + t * t * b[0],
+                        (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * p1[1] + t * t * b[1]))
+    return out
+
+
+def wuerfel_schrift(kamera, name, text, mx, my, groesse):
+    """Poly-lines of `text` as if printed on the cube face `name` (turned and foreshortened
+    with the face) -> [[(x, y), ...]] or None when the font has no glyph for a character."""
+    from relaycad.model import strichschrift
+    if not strichschrift.hat_glyphen(text):
+        return None
+    breite = strichschrift.text_breite(text, strichschrift.KAPPE)
+    if breite <= 0:
+        return []
+    linien = strichschrift.text_zuege(text, strichschrift.KAPPE)
+    nrm, _e = WUERFEL_FLAECHEN[name]
+    rechts, oben = WUERFEL_TEXT[name]
+    r, u, _f = kamera.basis()
+    s = groesse / math.sqrt(3.0)
+    k = min(1.5 / breite, 0.68 / 6.0)    # at most 75 % of the face wide and 34 % high (face = 2)
+    out = []
+    for zug in linien:
+        pts = []
+        for px, py in zug:
+            tx = (px - breite / 2.0) * k
+            ty = (py - 3.0) * k
+            p = tuple(nrm[i] + rechts[i] * tx + oben[i] * ty for i in range(3))
+            pts.append((mx + s * v_dot(p, r), my - s * v_dot(p, u)))
+        out.append(pts)
+    return out
+
+
 def punkt_in_polygon(px, py, pts):
     inside = False
     n = len(pts)
@@ -766,6 +963,103 @@ def wuerfel_treffer(kamera, mx, my, groesse, px, py):
         if punkt_in_polygon(px, py, pts):
             return name
     return None
+
+
+# Rings around the view cube: a horizontal one (turns the view around the vertical axis) and a
+# vertical one (tilts it). Both are drawn as flat ellipses on the screen, so they can always be
+# reached; the near half is drawn bright, the far half dim.
+RING_FAKTOR = 1.5             # ring radius in cube half edges
+RING_FLACH = 0.34             # minor / major axis of the ellipses
+
+
+def wuerfel_ringe(mx, my, groesse):
+    """-> {name: (mx, my, rx, ry)}; "wagerecht" turns (yaw), "senkrecht" tilts (pitch)."""
+    rad = groesse * RING_FAKTOR
+    return {"wagerecht": (mx, my, rad, rad * RING_FLACH),
+            "senkrecht": (mx, my, rad * RING_FLACH, rad)}
+
+
+def ring_punkte(ring, n=72):
+    """Points of a ring -> [(x, y, near)]; near = nearer half (below / right of the centre)."""
+    mx, my, rx, ry = ring
+    out = []
+    for i in range(n + 1):
+        t = 2.0 * math.pi * i / n
+        x, y = mx + rx * math.cos(t), my + ry * math.sin(t)
+        out.append((x, y, (math.sin(t) >= 0) if rx > ry else (math.cos(t) >= 0)))
+    return out
+
+
+def ring_winkel(ring, x, y):
+    """Angle (degrees) of the point (x, y) on the ellipse; screen y points down."""
+    mx, my, rx, ry = ring
+    return math.degrees(math.atan2((y - my) / ry, (x - mx) / rx))
+
+
+def ring_abstand(ring, x, y):
+    """Distance in pixels from (x, y) to the ring line."""
+    best = None
+    for px, py, _n in ring_punkte(ring, 90):
+        d = math.hypot(px - x, py - y)
+        if best is None or d < best:
+            best = d
+    return best
+
+
+# order of the right-click menu of the cube: standard views, then the 45 degree views
+MENUE_ANSICHTEN = ("oben", "unten", "rechts", "links", "vorne", "hinten", "-",
+                   "iso_so", "iso_sw", "iso_no", "iso_nw")
+
+KUGEL_R = 5.0                 # radius of the balls on the rings (pixels)
+
+# the view the cube rings lead to, view name -> ball position (rings are flat ellipses)
+KUGEL_ANSICHTEN = ("rechts", "links", "oben", "unten")
+
+
+def wuerfel_kugeln(mx, my, groesse):
+    """Balls on the rings: right / left on the horizontal, top / bottom on the vertical ring
+    -> {view name: (x, y)}; a click on one leads exactly to that view."""
+    rad = groesse * RING_FAKTOR
+    return {"rechts": (mx + rad, my), "links": (mx - rad, my),
+            "oben": (mx, my - rad), "unten": (mx, my + rad)}
+
+
+def kugel_treffer(mx, my, groesse, x, y, toleranz=KUGEL_R + 4.0):
+    """Name of the ball under (x, y) or None."""
+    best, name = toleranz, None
+    for k, (kx, ky) in wuerfel_kugeln(mx, my, groesse).items():
+        d = math.hypot(x - kx, y - ky)
+        if d <= best:
+            best, name = d, k
+    return name
+
+
+def ring_treffer(mx, my, groesse, x, y, toleranz=7.0):
+    """Name of the ring under (x, y) or None."""
+    best, name = toleranz, None
+    for k, ring in wuerfel_ringe(mx, my, groesse).items():
+        d = ring_abstand(ring, x, y)
+        if d <= best:
+            best, name = d, k
+    return name
+
+
+def ring_drehen(name, yaw, pitch, w0, w1):
+    """New (yaw, pitch) when the pointer moves on the ring from angle w0 to w1 (degrees); the
+    ring follows the pointer one to one."""
+    d = (w1 - w0 + 180.0) % 360.0 - 180.0
+    if name == "wagerecht":
+        return (yaw + d) % 360.0, pitch
+    return yaw, max(-90.0, min(90.0, pitch + d))
+
+
+def ring_schritt(ring, x, y, name):
+    """Key of the 90 / 45 degree step for a plain click on a ring: right / left half of the
+    horizontal ring, upper / lower half of the vertical ring."""
+    mx, my = ring[0], ring[1]
+    if name == "wagerecht":
+        return "rechts" if x >= mx else "links"
+    return "oben" if y <= my else "unten"
 
 
 # --------------------------------------------------------------------------

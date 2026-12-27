@@ -91,7 +91,7 @@ def _mac_fonts():
     import json
     ordner = ["/System/Library/Fonts", "/System/Library/Fonts/Supplemental", "/Library/Fonts",
               os.path.expanduser("~/Library/Fonts")]
-    stempel = []
+    stempel = [["v", 2, 0]]                      # 2: every font of a collection (.ttc) is listed
     for o in ordner:
         try:
             stempel.append([o, os.stat(o).st_mtime_ns, len(os.listdir(o))])
@@ -119,16 +119,29 @@ def _mac_fonts():
             if not n.lower().endswith((".ttf", ".otf", ".ttc")):
                 continue
             pfad = os.path.join(o, n)
-            try:
-                f = TTFont(pfad, fontNumber=0, lazy=True)
-                nm = f["name"]
-                fam = (nm.getDebugName(16) or nm.getDebugName(1) or "").strip()
-                stil = (nm.getDebugName(17) or nm.getDebugName(2) or "Regular").strip()
-                f.close()
-            except Exception:
-                continue
-            if fam:
-                erg.append((f"{fam} {stil}" if stil.lower() != "regular" else fam, pfad))
+            # a collection (.ttc, e.g. Helvetica Neue with Regular / Bold / Italic ...): all its
+            # fonts; the ones after the first are written as "file.ttc#N" (see _aufloesen)
+            nummern = (0,)
+            if n.lower().endswith(".ttc"):
+                try:
+                    from fontTools.ttLib import TTCollection
+                    c = TTCollection(pfad, lazy=True)
+                    nummern = tuple(range(len(c.fonts)))
+                    c.close() if hasattr(c, "close") else None
+                except Exception:
+                    nummern = (0,)
+            for nr in nummern:
+                try:
+                    f = TTFont(pfad, fontNumber=nr, lazy=True)
+                    nm = f["name"]
+                    fam = (nm.getDebugName(16) or nm.getDebugName(1) or "").strip()
+                    stil = (nm.getDebugName(17) or nm.getDebugName(2) or "Regular").strip()
+                    f.close()
+                except Exception:
+                    continue
+                if fam:
+                    erg.append((f"{fam} {stil}" if stil.lower() != "regular" else fam,
+                                pfad if nr == 0 else f"{pfad}#{nr}"))
     try:
         os.makedirs(os.path.dirname(cache), exist_ok=True)
         with open(cache, "w", encoding="utf-8") as f:
@@ -217,6 +230,27 @@ _registriert = {}
 _dateien = {}           # Kivy font name -> regular file (for the glyph coverage)
 
 
+def _aufloesen(p):
+    """A font from a collection ("file.ttc#N") as an own .ttf file in the cache folder (SDL_ttf
+    opens only the first font of a collection, so bold / italic would be missing). Other paths
+    unchanged; None if it cannot be written."""
+    if not p or "#" not in p:
+        return p
+    pfad, nr = p.rsplit("#", 1)
+    try:
+        ziel_ordner = os.path.join(os.path.expanduser("~"), "Library", "Caches", "RelayCAD", "fonts") \
+            if sys.platform == "darwin" else os.path.join(os.path.expanduser("~"), ".cache", "RelayCAD", "fonts")
+        ziel = os.path.join(ziel_ordner, "%s_%s.ttf" % (os.path.splitext(os.path.basename(pfad))[0], nr))
+        if not os.path.isfile(ziel):
+            os.makedirs(ziel_ordner, exist_ok=True)
+            from fontTools.ttLib import TTCollection
+            c = TTCollection(pfad)
+            c.fonts[int(nr)].save(ziel)
+        return ziel
+    except Exception:
+        return None
+
+
 def _kivy_name(familie):
     """Registers the family with Kivy (regular/bold/italic files) -> Kivy font name."""
     key = (familie or "").lower()
@@ -237,10 +271,10 @@ def _kivy_name(familie):
     if dateien is None:
         dateien = {"regular": _fallback_datei()}
     name = "kt_" + key.replace(" ", "_") if key else "kt_default"
-    reg = dateien["regular"]
+    reg = _aufloesen(dateien["regular"]) or _fallback_datei()
     try:
-        LabelBase.register(name, reg, dateien.get("italic"), dateien.get("bold"),
-                           dateien.get("bolditalic"))
+        LabelBase.register(name, reg, _aufloesen(dateien.get("italic")), _aufloesen(dateien.get("bold")),
+                           _aufloesen(dateien.get("bolditalic")))
     except Exception:
         LabelBase.register(name, _fallback_datei())
     _registriert[key] = name
@@ -557,22 +591,52 @@ def text_textur(text, spec):
     k = schluessel(spec)
     t = _tex_cache.get((text, k))
     if t is None:
+        f = _zoom()
+        # UI zoom: the text is rendered in the zoomed size (sharp), but counts in logical pixels
+        ks = k if f == 1.0 else (k[0], max(1, int(round(k[1] * f)))) + tuple(k[2:])
         try:
-            laeufe = None if _gdi() else _laeufe(text, k)
+            laeufe = None if _gdi() else _laeufe(text, ks)
             if laeufe is None:
-                t = _gdi_textur(text, k)
+                t = _gdi_textur(text, ks)
             elif len(laeufe) == 1:
                 lb = _label(text, laeufe[0][1])
                 lb.refresh()
                 t = lb.texture
             else:
                 t = _zusammensetzen(laeufe)
+            if t is not None and f != 1.0:
+                t = _SkTextur(t, f)
         except Exception:
             t = None
         if len(_tex_cache) > 6000:
             _tex_cache.clear()
         _tex_cache[(text, k)] = t
     return t
+
+
+def _zoom():
+    from relaycad.ui.kt import _base
+    return _base.ui_skala()
+
+
+class _SkTextur:
+    """Text texture rendered in the zoomed size: `size` and get_region() count in logical pixels
+    like an unzoomed texture, so the drawing code does not have to know about the zoom."""
+    __slots__ = ("tex", "f", "size")
+
+    def __init__(self, tex, f):
+        self.tex = tex
+        self.f = f
+        self.size = (tex.size[0] / f, tex.size[1] / f)
+
+    @property
+    def tex_coords(self):
+        return self.tex.tex_coords
+
+    def get_region(self, x, y, w, h):
+        f = self.f
+        return _SkTextur(self.tex.get_region(int(round(x * f)), int(round(y * f)),
+                                             max(1, int(round(w * f))), max(1, int(round(h * f)))), f)
 
 
 _fbos = []
@@ -606,6 +670,8 @@ def _blend_zurueck(_instr=None):
 def text_zeichnen(g, tex, farbe, pos, size, tex_coords=None):
     """Adds the instructions that draw text texture `tex` in colour `farbe` to group g."""
     from kivy.graphics import Color, Rectangle, Callback
+    if isinstance(tex, _SkTextur):
+        tex = tex.tex
     kw = {"texture": tex, "pos": pos, "size": size}
     if tex_coords is not None:
         kw["tex_coords"] = tex_coords

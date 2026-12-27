@@ -10,6 +10,11 @@
 - Behoben: Mehrpolig aus Einpolig, das Schaltschranklayout und der EA-Listenimport setzen ihre Symbole auf das Blatt, nicht darunter oder daneben.
 - Behoben: Das Fenster zum Kabelquerschnitt nannte die Norm der Verlustleistungsrechnung.
 
+Übernommen aus KatieCAD 1.2.4 bis 1.2.6 (© Merecete); die Dateiformate von RelayCAD bleiben, die Blattdateien werden nicht von selbst umbenannt:
+- Neu: DXF/DWG als echte Dateiformate (öffnen, speichern, Layouts und 3D-Körper), Schaltschrank-Leiste mit Kabelkanal, Firmenlogo im Schriftfeld, eigener Dateidialog, 15 weitere Symbole.
+- Neu: Projekt > Listen exportieren (Excel, OpenDocument, CSV) ersetzt die getrennten Befehle für CSV und Excel.
+- Geändert: 3D schneller (Grafikkarte), Würfel mit zwei Ringen, Zoom in 3D; Stutzen und Brechen verbessert; viele Fehlerbehebungen.
+
 ## 1.8.2 (RelayCAD)
 - Neu: Hilfe > Benutzerhandbuch öffnet das Handbuch (Englisch) in einem eigenen Fenster mit Kapiteln und Suche; es führt jetzt auch die neueren Projektfunktionen auf.
 - Entfernt: das Symbol Pilot lamp, fast ein Duplikat von Indicator Lamp. Zeichnungen, die es schon enthalten, behalten es.

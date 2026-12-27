@@ -14,10 +14,10 @@ from relaycad.ui import meldung as messagebox
 
 from relaycad.model.core import (
     ZEICHNUNGSFORMATE, MASSSTAEBE, LINIENTYPEN, PdfSeite,
-    Text, Bemassung, Viewport, schrift_fett, schrift_name,
+    Text, Bemassung, Viewport, etage_ausgeblendet, schrift_fett, schrift_name,
     Linie, Rechteck, Polylinie, Kreis, Bogen, Wand, Oeffnung, Kabelkanal, Raum, wand_verknuepfen,
     BlockReferenz, Schraffur, Bild, Querverweis, Verbindungspunkt,
-    Verbindung, ElektroMaske, Klemme, Koordinatenfeld, Kabel,
+    Verbindung, ElektroMaske, Klemme, Koordinatenfeld, LogoFeld, Kabel,
     pdf_mehrseitig,
     bogen_sweep, bogen_punkte,
     normmassstab_unter, massstab_text,
@@ -110,6 +110,12 @@ def _pdf_element_roh(seite, el, tf, zs, farbig, layers, einh_faktor, dezimalkomm
             _pdf_element(seite, kind, tf, zs, farbig, layers,
                          einh_faktor, dezimalkomma)
         return
+    if isinstance(el, LogoFeld):
+        # the frame of a logo field is only a placement aid: not printed, only the picture
+        for kind in el.aufgeloest(umriss=False):
+            _pdf_element(seite, kind, tf, zs, farbig, layers,
+                         einh_faktor, dezimalkomma)
+        return
     if isinstance(el, (BlockReferenz, Querverweis, Verbindung, Koordinatenfeld)):
         for kind in el.aufgeloest():
             _pdf_element(seite, kind, tf, zs, farbig, layers,
@@ -196,11 +202,15 @@ def _pdf_viewport_3d(seite, vp, elemente, layers, farbig, cxp, cyp):
     """3D wireframe view of the model inside a viewport."""
     from relaycad.model import szene3d as S
 
+    vp_etage = getattr(vp, "etage", None)
+
     def sichtbar(el):
         l = layers.get(el.layer)
-        return not (l and not l.sichtbar)
+        return not (l and not l.sichtbar) and not etage_ausgeblendet(vp_etage, el)
 
     kam = S.vp_kamera(vp, vp.zoom)
+    elemente = list(elemente) + [k for x in elemente if hasattr(x, "welt3d") and sichtbar(x)
+                                 for k in x.welt3d()]          # 3D content of references
     elemente = S.ohne_tueren(elemente, bool((vp.ansicht3d or {}).get("tueren_aus")))
     linien, texte = S.szene_segmente(elemente, kam, 0.0, 0.0, sichtbar,
                                    verdeckt=bool((vp.ansicht3d or {}).get("verdeckt")),
@@ -230,9 +240,12 @@ def _pdf_viewport(seite, vp, elemente, layers, farbig, rahmen,
     if getattr(vp, "ansicht3d", None):
         _pdf_viewport_3d(seite, vp, elemente, layers, farbig, cxp, cyp)
         elemente = []
+    vp_etage = getattr(vp, "etage", None)
     for me in elemente:
         l = layers.get(me.layer)
         if l and not l.sichtbar:
+            continue
+        if etage_ausgeblendet(vp_etage, me):
             continue
         b = me.bbox()
         ax, ay = tf(b[0], b[1])

@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**192 of 247 menu items are taught by at least one tutorial.**
+**195 of 261 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -114,9 +114,12 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Left (next to the sidebar) | - |
 | Top | - |
 | Right | - |
+| Control cabinet | 18 |
 | Restore the default layout | - |
 | Bottom | 3, 5, 7, 8, 10, 12, 13, 24, 33, 34, 35, 47 |
 | Tools | - |
+| Interface size | - |
+| Full screen | - |
 | Zoom extents (G, middle double-click) | 12, 14 |
 
 ## Format
@@ -152,6 +155,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Chain dimension (KETTE) | 17, 22 |
 | Circle | 3, 18, 22, 24, 27, 47 |
 | Line | 13, 22 |
+| Logo field (frame with picture) | - |
 | Polyline | 13, 22, 49 |
 | Radius dimension (DR) | 22 |
 | Frame + title block... | 3, 28 |
@@ -210,9 +214,9 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | New sheet | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Rename sheet... | - |
 | Sheet properties... (F2) | 3, 11 |
+| Match file names in project | - |
 | Create / update documentation... | 2, 4, 9, 16, 20, 21, 24, 25, 26, 31, 34 |
-| Export lists as CSV... | 20 |
-| Export lists as Excel file... | 20 |
+| Export lists... | 20 |
 | Wire list with lengths ... | 43 |
 | Print project... | 21, 44 |
 | Project properties... | 3, 21, 28, 40 |
@@ -262,17 +266,21 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Make 3D block (3DBLOCK) | 18 |
 | Rotate about axis… (3DDREHEN) | 18 |
 | Extrude selection (EXTRUDE) | 18 |
+| DIN rail (DINRAIL) | 17 |
 | Cone (CONE) | 18 |
 | Sphere (SPHERE) | 18 |
 | Hole / bore (HOLE) | 18 |
 | Change size (3DMASS) | 18 |
+| Mounting plate (MOUNTINGPLATE) | 18, 22, 43 |
 | 3D view on/off (3D) | 18 |
 | Move manipulator (3DPIVOT) | 18, 47 |
 | Centre manipulator | 18, 47 |
 | Pyramid (PYRAMID) | 18 |
 | Box (BOX) | 18 |
+| Busbar (BUSBAR) | - |
 | Control cabinet (CABINET) | 18 |
 | Merge 3D bodies (3DVERSCHMELZEN) | 18 |
+| External reference (XREF3D)... | 23, 29 |
 | Cylinder (CYLINDER) | 34 |
 
 ## Align
@@ -318,6 +326,10 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | As lines (looks the same everywhere) | - |
 | As text (ISO text style) | - |
 | Show drawing speed (measurement) | - |
+| MCP interface (assistant may draw along) | - |
+| MCP connection details… | - |
+| Sharp display (Retina) | - |
+| Own RelayCAD window frame | - |
 
 ## Interface style
 
@@ -353,18 +365,28 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | About | - |
 | Keyboard shortcuts and commands | 3 |
 
+## logo
+
+| Menu item | Tutorials |
+|---|---|
+| Remove logo | - |
+| Choose logo … | - |
+
 ## Not taught yet
 
-- **View:** Off; Dock left; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Manage fonts…; Show/hide side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools
+- **3D:** Busbar (BUSBAR)
+- **View:** Off; Dock left; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Manage fonts…; Show/hide side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Interface size; Full screen
 - **Align:** Centre horizontally; Centre vertically; Align right; Align bottom
 - **Edit:** Delete all; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy; Change dimension text...; Move (base point)
 - **Dimensions:** Decimal places
 - **Blocks:** Save block/device to file...; Add variant to block...
 - **File:** Quit
-- **Settings:** DXF export of the ISO font; As lines (looks the same everywhere); As text (ISO text style); Show drawing speed (measurement)
+- **Insert:** Logo field (frame with picture)
+- **Settings:** DXF export of the ISO font; As lines (looks the same everywhere); As text (ISO text style); Show drawing speed (measurement); MCP interface (assistant may draw along); MCP connection details…; Sharp display (Retina); Own RelayCAD window frame
 - **Colour scheme:** Black
 - **Help:** User guide; Using the command line (online guide); About
-- **Project:** Rename sheet...; Delete project...; Close project; CODESYS (PLCopen XML)…; Studio 5000 (CSV)…; TIA Portal (Excel)…; TwinCAT (global variables)…; Rename project...
+- **logo:** Remove logo; Choose logo …
+- **Project:** Rename sheet...; Match file names in project; Delete project...; Close project; CODESYS (PLCopen XML)…; Studio 5000 (CSV)…; TIA Portal (Excel)…; TwinCAT (global variables)…; Rename project...
 - **Language:** Deutsch; Español; Français
 - **Interface style:** EPLAN style (pages, device navigator)
 - **Walls (building):** Close wall (join start with end); Join walls (2 selected)

@@ -76,6 +76,26 @@ check(zmax(S.virtuelle_netze(W)[0]) == 3000 or max(zmax(x) for x in S.virtuelle_
 
 for sp in ("de", "en", "es", "fr"):
     check(i18n.TEXTE[sp].get("dlg.wand.hoehe"), "i18n " + sp)
+# Vollbild (F11): schaltet "-fullscreen" am Hauptfenster um und meldet es in der Statuszeile
+class _FakeRoot:
+    def __init__(self): self.at = {}
+    def attributes(self, k, v): self.at[k] = v
+class _FakeStatus:
+    def __init__(self): self.t = ""
+    def set(self, t): self.t = t
+import relaycad.ui.app as _AV
+_ca = _AV.CadApp.__new__(_AV.CadApp)
+_ca.root = _FakeRoot(); _ca.status = _FakeStatus()
+_ca.vollbild_umschalten()
+check(_ca.root.at.get("-fullscreen") is True and _ca.status.t, "Vollbild an")
+_ca.vollbild_umschalten()                      # second F11 right away (key repeat): ignored
+check(_ca.root.at.get("-fullscreen") is True, "Vollbild: zweiter Tastendruck sofort wird ignoriert")
+_ca._vollbild_zeit -= 5.0                      # a moment later: switches off
+_ca.vollbild_umschalten()
+check(_ca.root.at.get("-fullscreen") is False, "Vollbild aus")
+for _l in ("de", "en", "es", "fr"):
+    check(i18n.TEXTE[_l].get("menu.ansicht.vollbild") and i18n.TEXTE[_l].get("msg.vollbild_an"), "i18n Vollbild " + _l)
+
 print("test_wand3d OK", ok)
 # snap: wall centre line + corners also in 3D (join walls); long meshes must not collapse to cap centres
 _W2 = core.Wand([(0, 0), (4000, 0), (4000, 3000)], dicke=240)
@@ -275,8 +295,15 @@ S._el_fang(_r1, _fk)
 check(len(_fk) >= 6 and all(k == "end" for _p, k in _fk), "Dach: Fangpunkte (Traufe und First)")
 check(A3.BAU_PUNKTE.count("dach") == 1 and A3.WERKZEUG_3D["dach"] == "dach", "3D-Werkzeug dach")
 _ap2 = _A.CadApp.__new__(_A.CadApp); _ap2._etage_filter = 0
-check(_ap2._etage_ausgeblendet(_r1) and not _A.CadApp.__new__(_A.CadApp).__dict__.get("x"), "Dach in der Etagenansicht ausgeblendet")
+check(not _ap2._etage_ausgeblendet(_r1), "Dach der gewaehlten Etage bleibt in der Etagenansicht sichtbar")
+_ap2._etage_filter = 1
+check(_ap2._etage_ausgeblendet(_r1), "Dach einer anderen Etage ist in der Etagenansicht ausgeblendet")
+_ap2._etage_filter = 0
+_ap2._dach_ausblenden = True
+check(_ap2._etage_ausgeblendet(_r1), "Dachflaeche ausblenden: Dach weg in der Etagenansicht")
 _ap2._etage_filter = None
+check(_ap2._etage_ausgeblendet(_r1), "Dachflaeche ausblenden: Dach weg auch bei Gesamt")
+_ap2._dach_ausblenden = False
 check(not _ap2._etage_ausgeblendet(_r1), "Dach bei Gesamt sichtbar")
 check(core.BEFEHLE.get("DACH") == "tool:dach" and core.BEFEHLE.get("ROOF") == "tool:dach", "Befehl DACH")
 for sp in ("de", "en", "es", "fr"):
@@ -342,6 +369,32 @@ for _w in ("bogen", "ellipse", "spline"):
             check(i18n.TEXTE[_sp_].get(_k), f"i18n {_k} {_sp_}")
 print("test_wand3d 3D-Bogen/Ellipse/Spline OK", ok)
 
+# ---- doors in 3D: open leaves, sliding door, dashed frame in the plan ----
+def _ext(netze, i):
+    v = [q[i] for n in netze for q in n.punkte]
+    return min(v), max(v)
+_e1 = core.Oeffnung("tuer", 0, 0, 0, breite=1000, dicke=240)
+_n1 = S.virtuelle_netze(_e1)
+check(len(_n1) == 1 and _ext(_n1, 1)[0] >= -1e-6 and _ext(_n1, 1)[1] > 1000 and _ext(_n1, 0)[1] - _ext(_n1, 0)[0] < 60,
+      "Tuer 3D: Fluegel steht offen (90 Grad zur Aufschlagseite)")
+_e1.umkehren = True
+check(_ext(S.virtuelle_netze(_e1), 1)[1] < 1e-6 and _ext(S.virtuelle_netze(_e1), 1)[0] < -1000, "Tuer 3D: Aufschlag umkehren (Cache aktualisiert)")
+_e1.umkehren = False; _e1.spiegeln = True
+check(_ext(S.virtuelle_netze(_e1), 0)[0] > 400, "Tuer 3D: Scharnier spiegeln (Cache aktualisiert)")
+check(len(S.virtuelle_netze(core.Oeffnung("tuer", 0, 0, 0, breite=1500, dicke=240, modell="doppel"))) == 2, "Doppeltuer 3D: zwei offene Fluegel")
+_rt3 = S.virtuelle_netze(core.Oeffnung("tuer", 0, 0, 0, breite=3000, dicke=240, modell="rolltor"))
+check(len(_rt3) == 1 and _ext(_rt3, 1)[1] - _ext(_rt3, 1)[0] < 60, "Rolltor 3D bleibt geschlossen")
+_sc = core.Oeffnung("tuer", 0, 0, 0, breite=1200, dicke=240, modell="schiebe")
+_ns = S.virtuelle_netze(_sc)
+check("schiebe" in core.TUER_MODELLE and len(_ns) == 1 and _ext(_ns, 0)[1] <= -500 and 120 < _ext(_ns, 1)[0], "Schiebetuer 3D: neben der Oeffnung vor der Wand")
+_sp = _sc.prims()
+check(not any(len(pl) > 3 for pl, _c in _sp) and len(_sp) > 8 and max(p[1] for pl, _c in _sp for p in pl) < 120 + 400,
+      "Schiebetuer 2D: Laibungen, gestrichelter Rahmen, Pfeil - kein Bogen")
+check(all(i18n.TEXTE[_l].get(k) for _l in ("de", "en", "es", "fr") for k in ("dlg.wand.modell.schiebe", "dlg.wand.spiegeln_schiebe")), "i18n Schiebetuer")
+_fr = [pl for pl, _c in core.Oeffnung("tuer", 0, 0, 0, breite=1000, dicke=240).prims() if len(pl) == 2 and abs(pl[0][1] - pl[1][1]) < 1e-9 and abs(abs(pl[0][1]) - 120) < 1e-9]
+check({round(pl[0][1]) for pl in _fr} == {120, -120} and len(_fr) >= 8, "Tuer 2D: gestrichelter Rahmen an beiden Wandseiten")
+print("test_wand3d Tueren OK", ok)
+
 # ---- hardening: garbage from files must not hang or crash ----
 _nan = float("nan"); _inf = float("inf")
 _ts = core.Treppe(_nan, _inf, _nan, breite=_nan, hoehe=_inf, steigungen=10 ** 9, auftritt=-5, etage=10 ** 9, gelaender_hoehe=_nan)
@@ -379,4 +432,63 @@ _ap._etage_filter = None
 for sp in ("de", "en", "es", "fr"):
     for k in ("menu.ansicht.etage", "menu.ansicht.etage_gesamt", "menu.ansicht.etage_n", "dlg.etage_ansicht.leer", "msg.etage.alle", "msg.etage.nur"):
         check(i18n.TEXTE[sp].get(k), f"i18n {k} {sp}")
+# --- UI zoom (HiDPI): factor, conversion, icons drawn zoomed, menu texts ---
+import importlib.util
+_sp = importlib.util.spec_from_file_location(
+    "_kt_base_test", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                  "relaycad", "ui", "kt", "_base.py"))
+_kb = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_kb)
+_alt = os.environ.get("RELAYCAD_UI_SKALA")
+for _roh, _soll in (("150", 1.5), ("1,25", 1.25), ("200 %", 2.0), ("2", 2.0), ("50", 1.0),
+                    ("9000", 3.0), ("quatsch", 1.0), ("", None)):
+    os.environ["RELAYCAD_UI_SKALA"] = _roh
+    _w = _kb.ui_skala_lesen()
+    if _soll is not None:
+        check(abs(_w - _soll) < 1e-9, f"UI-Skala {_roh!r} -> {_soll}")
+    check(1.0 <= _w <= 3.0, "UI-Skala im Bereich")
+os.environ["RELAYCAD_UI_SKALA"] = "150"
+_kb._ui[0] = None
+check(_kb.ui_skala() == 1.5 and _kb.logisch(300) == 200 and _kb.geraet(100) == 150, "logisch/geraet")
+_kb._ui[0] = 1.0
+check(_kb.retina_gewuenscht() is False and _kb.retina_dichte() == 1.0, "Retina nur auf macOS")
+check(_kb.punkt_faktor() == 1.0, "punkt_faktor ohne Zoom = 1")
+check(_kb.logisch(37) == 37 and _kb.geraet(37) == 37, "ohne Zoom unveraendert (exakt)")
+if _alt is None:
+    os.environ.pop("RELAYCAD_UI_SKALA", None)
+else:
+    os.environ["RELAYCAD_UI_SKALA"] = _alt
+from relaycad.ui import icons as _ic
+if _ic.PIL_OK:
+    from PIL import Image as _PI
+    import io as _io
+    _k = type(sys)("relaycad.ui.kt._base"); _k.ui_skala = lambda: 2.0
+    _vor = sys.modules.get("relaycad.ui.kt._base")
+    sys.modules["relaycad.ui.kt._base"] = _k
+    try:
+        _b = _PI.open(_io.BytesIO(_ic.icon_png("linie", "#000000")))
+        check(_b.size == (52, 52) and _b.info.get("relaycad_skala") == "2.0", "Icon doppelt gross + Marke")
+    finally:
+        if _vor is None:
+            del sys.modules["relaycad.ui.kt._base"]
+        else:
+            sys.modules["relaycad.ui.kt._base"] = _vor
+    _b = _PI.open(_io.BytesIO(_ic.icon_png("linie", "#000000")))
+    check(_b.size == (26, 26) and "relaycad_skala" not in _b.info, "Icon ohne Zoom unveraendert")
+for _sp_ in ("de", "en", "es", "fr"):
+    check(i18n.TEXTE[_sp_].get("menu.ansicht.uiskala") and "{p}" in i18n.TEXTE[_sp_].get("msg.ui_skala", ""),
+          f"i18n UI-Skala {_sp_}")
+
+# ---- a wall ending in another wall: no edges inside the other wall's body / top face ------------
+from relaycad.model import szene3d as _S3
+_B = ([(0, -120), (4000, -120), (4000, 120), (0, 120)], 0.0, 2500.0)
+_A = ([(1900, 0), (2100, 0), (2100, 3000), (1900, 3000)], 0.0, 2500.0)
+def _kanten(netz):
+    return [(netz.punkte[a], netz.punkte[b]) for a, b in netz.kanten]
+_nA = _S3.wand_netze([_A], [_B])[0]
+_mid = [tuple((u + w) / 2 for u, w in zip(a, b)) for a, b in _kanten(_nA)]
+check(all(not _S3._strikt_innen(m, _B) for m in _mid), "Wandende: keine Kante im anderen Wandkoerper")
+check(any(abs(a[0] - 1900) < 1e-6 and abs(b[0] - 1900) < 1e-6 and abs(a[1] - 120) < 1e-6 and abs(b[1] - 120) < 1e-6
+          and abs(abs(a[2] - b[2]) - 2500) < 1e-6 for a, b in _kanten(_nA)), "Wandende: senkrechte Kante an der Anschlussflaeche bleibt")
+_nA0 = _S3.wand_netze([_A])[0]
+check(len(_kanten(_nA0)) > len(_kanten(_nA)), "ohne Nachbarwand bleiben alle Kanten")
 print("test_wand3d Etagenansicht OK", ok)

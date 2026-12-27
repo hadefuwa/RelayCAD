@@ -28,14 +28,57 @@ from kivy.uix.widget import Widget
 from relaycad.ui.kt import fontmod
 
 HOEHE = 32
+TOLERANZ = 4                            # px tolerated when verifying that fullscreen stuck
 KNOPF_B = 46                          # Windows: width of one button
 MAC = sys.platform == "darwin"
 
+_u32 = [None]
+
+
+def _user32():
+    """user32 with real ctypes signatures - own instance, so argtypes that other modules set on
+    the shared windll.user32 do not interfere (same reason as in _base.py).
+
+    Without argtypes ctypes passes the 64-bit window handle as a 32-bit integer, and Windows
+    then does nothing at all: SetWindowPos returns without effect and the borderless fullscreen
+    never reaches the monitor rectangle.
+    """
+    if _u32[0] is None:
+        import ctypes
+        from ctypes import wintypes as wt
+        u = ctypes.WinDLL("user32")
+        u.SetWindowPos.argtypes = [wt.HWND, wt.HWND, ctypes.c_int, ctypes.c_int,
+                                   ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+        u.SetWindowPos.restype = wt.BOOL
+        u.SendMessageW.argtypes = [wt.HWND, ctypes.c_uint, wt.WPARAM, wt.LPARAM]
+        u.SendMessageW.restype = ctypes.c_ssize_t
+        u.GetWindowRect.argtypes = [wt.HWND, ctypes.POINTER(wt.RECT)]
+        u.GetWindowRect.restype = wt.BOOL
+        u.GetWindowLongW.argtypes = [wt.HWND, ctypes.c_int]
+        u.GetWindowLongW.restype = ctypes.c_long
+        u.SetWindowLongW.argtypes = [wt.HWND, ctypes.c_int, ctypes.c_long]
+        u.SetWindowLongW.restype = ctypes.c_long
+        u.ShowWindow.argtypes = [wt.HWND, ctypes.c_int]
+        u.ShowWindow.restype = wt.BOOL
+        u.IsIconic.argtypes = [wt.HWND]
+        u.IsIconic.restype = wt.BOOL
+        u.IsZoomed.argtypes = [wt.HWND]
+        u.IsZoomed.restype = wt.BOOL
+        u.IsWindowVisible.argtypes = [wt.HWND]
+        u.IsWindowVisible.restype = wt.BOOL
+        u.SetForegroundWindow.argtypes = [wt.HWND]
+        u.SetForegroundWindow.restype = wt.BOOL
+        u.MonitorFromWindow.argtypes = [wt.HWND, ctypes.c_uint]
+        u.MonitorFromWindow.restype = wt.HANDLE
+        _u32[0] = u
+    return _u32[0]
+
 
 def gewuenscht():
-    """Own title bar? Default: yes on every system; RELAYCAD_TITELLEISTE=system uses the one of
-    the operating system."""
-    return os.environ.get("RELAYCAD_TITELLEISTE", "").strip().lower() != "system"
+    """Own title bar? Default: yes on every system; the one of the operating system with
+    RELAYCAD_TITELLEISTE=system or Settings > Own window frame switched off."""
+    from relaycad.ui.kt import _base
+    return _base.titelleiste_gewuenscht()
 
 
 _monitor_cache = [0.0, []]
@@ -138,7 +181,7 @@ def _fenster_rechteck(neu=None):
         import ctypes
         from ctypes import wintypes
         hwnd = Window.get_window_info().window
-        u = ctypes.windll.user32
+        u = _user32()
         if neu is not None:
             if neu is None or len(neu) != 4 or None in neu:
                 return None
@@ -149,6 +192,140 @@ def _fenster_rechteck(neu=None):
         return r.left, r.top, r.right, r.bottom
     except Exception:
         return None
+
+
+def _win_hwnd():
+    try:
+        return int(Window.get_window_info().window)
+    except Exception:
+        return None
+
+
+def _win_zustand():
+    """(sichtbar, minimiert, maximiert, Rechteck) of the main window (Windows), else None."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = _user32()
+        hwnd = _win_hwnd()
+        if not hwnd:
+            return None
+        r = wintypes.RECT()
+        u.GetWindowRect(hwnd, ctypes.byref(r))
+        return (bool(u.IsWindowVisible(hwnd)), bool(u.IsIconic(hwnd)), bool(u.IsZoomed(hwnd)),
+                (r.left, r.top, r.right, r.bottom))
+    except Exception:
+        return None
+
+
+def _win_setzen(hwnd, rect, oben=True):
+    """Move + resize the window exactly to `rect` and put it on top / back. Plain Win32."""
+    u = _user32()
+    if not u.IsWindowVisible(hwnd):
+        u.ShowWindow(hwnd, 5)                                   # SW_SHOW
+    x0, y0, x1, y1 = (int(v) for v in rect)
+    # HWND_TOPMOST (-1) / HWND_NOTOPMOST (-2); SWP_FRAMECHANGED | SWP_SHOWWINDOW
+    u.SetWindowPos(hwnd, -1 if oben else -2, x0, y0, x1 - x0, y1 - y0, 0x0020 | 0x0040)
+    if oben:
+        try:
+            u.SetForegroundWindow(hwnd)
+        except Exception:
+            pass
+    return True
+
+
+def _win_spannen(rect, oben=True, versuch=0):
+    """Spreads the window over `rect` with plain Win32 calls: restore if minimised / maximised,
+    show, move + resize, topmost (so it also covers the task bar) and bring to the front.
+
+    SW_RESTORE is asynchronous: until the window has really left the maximised / minimised state,
+    Windows snaps every SetWindowPos back. So the move is retried until IsZoomed / IsIconic are
+    false (at most half a second), then it is applied."""
+    from kivy.clock import Clock
+    u = _user32()
+    hwnd = _win_hwnd()
+    if not hwnd:
+        return False
+    if u.IsIconic(hwnd) or u.IsZoomed(hwnd):
+        u.ShowWindow(hwnd, 9)                                   # SW_RESTORE
+        if versuch < 10:
+            Clock.schedule_once(lambda _dt: _win_spannen(rect, oben, versuch + 1), 0.05)
+            return True
+    return _win_setzen(hwnd, rect, oben)
+
+
+def _win_primaer():
+    try:
+        u = _user32()
+        return 0, 0, int(u.GetSystemMetrics(0)), int(u.GetSystemMetrics(1))
+    except Exception:
+        return None
+
+
+def _base_logisch(v):
+    from relaycad.ui.kt import _base
+    return _base.logisch(v)
+
+
+def _base_ui_skala():
+    from relaycad.ui.kt import _base
+    return _base.punkt_faktor()
+
+
+def _monitor_voll():
+    """Rectangle (left, top, right, bottom) of the WHOLE monitor the window is on (with task bar
+    and so on): Windows via the monitor info, X11 via xrandr. None elsewhere (Wayland, macOS)."""
+    rect = _fenster_rechteck()
+    if rect is None:
+        return None
+    cx, cy = (rect[0] + rect[2]) / 2.0, (rect[1] + rect[3]) / 2.0
+    if sys.platform.startswith("win"):
+        try:
+            import ctypes
+            from ctypes import wintypes
+            u = _user32()
+            hwnd = Window.get_window_info().window
+
+            class _MI(ctypes.Structure):
+                _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                            ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+            hm = u.MonitorFromWindow(hwnd, 2)                      # MONITOR_DEFAULTTONEAREST
+            mi = _MI()
+            mi.cbSize = ctypes.sizeof(_MI)
+            if hm and u.GetMonitorInfoW(hm, ctypes.byref(mi)):
+                r = mi.rcMonitor
+                return r.left, r.top, r.right, r.bottom
+        except Exception:
+            return None
+        return None
+    if _x11():
+        try:
+            for m in monitore():
+                if m[0] <= cx < m[2] and m[1] <= cy < m[3]:
+                    return tuple(m)
+        except Exception:
+            pass
+    return None
+
+
+def _arbeitsbereich(rect):
+    """Work area (without task bar) of the monitor on which most of `rect` lies; None if unknown."""
+    cx, cy = (rect[0] + rect[2]) / 2.0, (rect[1] + rect[3]) / 2.0
+    liste = monitore()
+    if not liste:
+        return None
+    for m in liste:
+        if m[0] <= cx < m[2] and m[1] <= cy < m[3]:
+            return m
+    return liste[0]
+
+
+def _monitor_voll_aktiv(win):
+    """True while the SDL full screen mode of Kivy is on (not our borderless variant)."""
+    try:
+        return win.fullscreen in (True, "auto", "1", 1)
+    except Exception:
+        return False
 
 
 def _heller(f, faktor):
@@ -164,6 +341,11 @@ class Titelleiste(Widget):
         self.gedrueckt = None
         self.aktiv = True
         self.maximiert = False
+        self.man_max = None            # rectangle before a maximising done by hand
+        self.max_zaehler = 0           # counts the maximise / restore events of the system
+        self.versteckt = False         # full screen: no title bar
+        self.voll = False
+        self._voll_vorher = None       # (rect, maximised) before the full screen
         self.gespannt = False          # spread over all monitors
         self._vorher = None            # (left, top, width, height, maximised) before that
         self._g = InstructionGroup()
@@ -184,6 +366,8 @@ class Titelleiste(Widget):
         return k
 
     def knopf_bei(self, x, y):
+        if self.versteckt:
+            return None
         y -= self.root_tk._kt_rand[1]
         if y < 0 or y >= HOEHE:
             return None
@@ -195,6 +379,9 @@ class Titelleiste(Widget):
     def in_drag_area(self, x, y):
         """Called by Kivy/SDL for the system hit test (Kivy coordinates, y from the bottom):
         True = this point moves the window (the bar outside of our buttons)."""
+        if self.versteckt:
+            return False
+        x, y = _base_logisch(x), _base_logisch(y)          # SDL gives device pixels (UI zoom)
         ty = self.root_tk._kt_fenster_h - y
         return 0 <= ty - self.root_tk._kt_rand[1] < HOEHE and self.knopf_bei(x, ty) is None
 
@@ -222,8 +409,8 @@ class Titelleiste(Widget):
         dx, dy = x - self.mac_zug[0], y - self.mac_zug[1]
         if dx or dy:
             try:
-                Window.left += dx
-                Window.top += dy
+                Window.left += dx * _base_ui_skala()
+                Window.top += dy * _base_ui_skala()
             except Exception:
                 pass
         return True
@@ -240,14 +427,208 @@ class Titelleiste(Widget):
             if name == "min":
                 Window.minimize()
             elif name == "max":
-                self.gespannt = False
-                Window.restore() if self.maximiert else Window.maximize()
+                self.max_umschalten()
             elif name == "alle":
                 self.alle_umschalten()
             elif name == "zu":
                 self.root_tk._kt_k_schliessen()     # asks about unsaved changes like Alt+F4
         except Exception:
             pass
+
+    def max_umschalten(self):
+        """Maximise / restore. Some systems ignore the SDL request silently (no window event
+        comes, the size stays): then the window is spread over the work area of its monitor
+        by hand and restored from the remembered rectangle."""
+        from kivy.clock import Clock
+        self.gespannt = False
+        if self.man_max is not None:                     # was maximised by hand
+            rect, self.man_max = self.man_max, None
+            _fenster_rechteck(rect)
+            self.maximiert = False
+            self.root_tk._kt_rand_setzen(False)
+            self.zeichnen()
+            return
+        vor_zaehler = self.max_zaehler
+        vor_rect = _fenster_rechteck()
+        war_max = self.maximiert
+        try:
+            Window.restore() if war_max else Window.maximize()
+        except Exception:
+            pass
+
+        def pruefen(_dt):
+            if self.max_zaehler != vor_zaehler or war_max or self.versteckt:
+                return                                   # the system did it (event arrived)
+            jetzt = _fenster_rechteck()
+            if vor_rect is None or jetzt is None:
+                return
+            if abs((jetzt[2] - jetzt[0]) - (vor_rect[2] - vor_rect[0])) > 40 or \
+                    abs((jetzt[3] - jetzt[1]) - (vor_rect[3] - vor_rect[1])) > 40:
+                return                                   # size changed: it worked
+            flaeche = _arbeitsbereich(jetzt)
+            if flaeche is None:
+                return
+            self.man_max = vor_rect
+            _fenster_rechteck(flaeche)
+            self.maximiert = True
+            self.root_tk._kt_rand_setzen(False)
+            self.zeichnen()
+        Clock.schedule_once(pruefen, 0.6)
+
+    def _bar_zeigen(self, an):
+        """Full screen: bar and its space off / on; the content area grows to the whole window."""
+        self.versteckt = not an
+        self.root_tk._kt_titel_h = HOEHE if an else 0
+        if not an:
+            self.root_tk._kt_rand = (0, 0, 0, 0)
+        self.zeichnen()
+        try:
+            self.root_tk._kt_k_groesse(Window, self.root_tk._kt_fenster_w,
+                                       self.root_tk._kt_fenster_h, erzwingen=True)
+        except Exception:
+            pass
+
+    def vollbild(self, an):
+        """Full screen on / off. Windows and X11: the borderless window is spread over the whole
+        monitor (also over the task bar); elsewhere (Wayland, macOS) the SDL full screen. The
+        title bar disappears and comes back; the earlier window state is restored."""
+        from kivy.clock import Clock
+        an = bool(an)
+        if an == self.voll:
+            return
+        if an:
+            if self.gespannt:                      # spread over all monitors: first back
+                self.alle_umschalten()
+            win = sys.platform.startswith("win")
+            sdl = os.environ.get("RELAYCAD_VOLLBILD", "").strip().lower() == "sdl"
+            rect = None if sdl else _monitor_voll()
+            if rect is None and win and not sdl:
+                rect = _win_primaer()
+            self._voll_vorher = (_fenster_rechteck(), self.maximiert)
+            self.voll = True
+            self._voll_start = time.monotonic()
+            print(f"[RelayCAD] Vollbild an: Fenster={self._voll_vorher[0]} maximiert={self.maximiert} "
+                  f"Monitor={rect} alle_Monitore={monitore()} dpi={getattr(Window, 'dpi', None)} "
+                  f"zustand={_win_zustand() if win else None} "
+                  f"-> {'randloses Fenster' if rect is not None else 'SDL-Vollbild'}")
+            if rect is None:
+                self._bar_zeigen(False)
+                Window.fullscreen = "auto"
+                return
+
+            def neu_zeichnen(_dt=None):
+                # after the size change: layout and picture once more (black window otherwise)
+                try:
+                    if self.voll:
+                        self._bar_zeigen(False)
+                        self.root_tk._kt_alles_ungueltig()
+                        Window.canvas.ask_update()
+                except Exception:
+                    pass
+
+            def abbrechen(grund):
+                # never leave the user with a vanished window: back to the normal window
+                print(f"[RelayCAD] Vollbild abgebrochen: {grund}")
+                self.voll = False
+                vorher = self._voll_vorher
+                self._voll_vorher = None
+                try:
+                    if win:
+                        u = _user32()
+                        hwnd = _win_hwnd()
+                        u.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)  # NOTOPMOST
+                        u.ShowWindow(hwnd, 9)
+                    self._bar_zeigen(True)
+                    if vorher and vorher[0] is not None:
+                        _fenster_rechteck(vorher[0])
+                    if win:
+                        _win_spannen(_win_zustand()[3], oben=False)
+                except Exception:
+                    pass
+                try:
+                    self.root_tk._kt_alles_ungueltig()
+                    Window.canvas.ask_update()
+                except Exception:
+                    pass
+
+            def kontrolle(nr):
+                def f(_dt=None):
+                    if not self.voll:
+                        return
+                    if win:
+                        z = _win_zustand()
+                        if z is None:
+                            print(f"[RelayCAD] Vollbild Kontrolle {nr}: Fenster nicht erreichbar")
+                        else:
+                            abweichung = max(abs(a - b) for a, b in zip(z[3], rect))
+                            ok = z[0] and not z[1] and not z[2] and abweichung <= TOLERANZ
+                            print(f"[RelayCAD] Vollbild Kontrolle {nr}: zustand={z} soll={rect} "
+                                  f"-> {'ok' if ok else 'weicht ab (%d px)' % abweichung}")
+                            if ok:
+                                return
+                        if nr >= 3:
+                            abbrechen("Fenster laesst sich nicht auf den Monitor spannen")
+                            return
+                        try:
+                            if z is not None and z[2]:
+                                Window.restore()               # still maximised: really back first
+                            _win_spannen(rect)                 # hidden / minimised / moved back: again
+                            self._bar_zeigen(False)
+                        except Exception:
+                            pass
+                        return
+                    ist = _fenster_rechteck()
+                    ok = ist is not None and \
+                        max((abs(p - q) for p, q in zip(ist, rect)), default=99) <= TOLERANZ
+                    print(f"[RelayCAD] Vollbild Kontrolle: ist={ist} soll={rect} -> "
+                          f"{'ok' if ok else 'weicht ab'}")
+                    if not ok:
+                        try:
+                            self._bar_zeigen(False)
+                            Window.fullscreen = "auto"
+                        except Exception:
+                            pass
+                return f
+
+            try:
+                self._bar_zeigen(False)
+                if win:
+                    _win_spannen(rect)
+                else:
+                    if self.maximiert:
+                        Window.restore()
+                    _fenster_rechteck(rect)
+                self._bar_zeigen(False)
+                Clock.schedule_once(neu_zeichnen, 0.2)
+                Clock.schedule_once(neu_zeichnen, 0.7)
+                for nr, t in ((1, 0.4), (2, 1.0), (3, 2.0)):
+                    Clock.schedule_once(kontrolle(nr), t)
+            except Exception:
+                import traceback
+                print("[RelayCAD] Vollbild fehlgeschlagen:\n" + traceback.format_exc())
+                abbrechen("Ausnahme")
+            return
+        print("[RelayCAD] Vollbild aus")
+        self.voll = False
+        rect, maxi = self._voll_vorher or (None, False)
+        self._voll_vorher = None
+        if _monitor_voll_aktiv(Window):
+            Window.fullscreen = False
+
+        def zurueck(_dt=None):
+            try:
+                if sys.platform.startswith("win") and not _monitor_voll_aktiv(Window):
+                    _user32().SetWindowPos(_win_hwnd(), -2, 0, 0, 0, 0,
+                                           0x0001 | 0x0002 | 0x0010)   # NOTOPMOST
+                self._bar_zeigen(True)
+                if rect is not None:
+                    _fenster_rechteck(rect)
+                if maxi:
+                    Clock.schedule_once(lambda dt: Window.maximize(), 0.05)
+            except Exception:
+                import traceback
+                print("[RelayCAD] Vollbild beenden fehlgeschlagen:\n" + traceback.format_exc())
+        Clock.schedule_once(zurueck, 0.05)
 
     def alle_umschalten(self):
         """Spreads the window over all monitors / restores the size it had before."""
@@ -322,6 +703,10 @@ class Titelleiste(Widget):
         / Linux: symbol and title left, buttons right. When maximised Windows puts the window
         frame partly off screen - the bar is drawn below that strip (`_kt_rand`).
         """
+        if self.versteckt:                               # full screen: nothing to draw
+            self._g.clear()
+            self.size = (1, 1)
+            return
         W, H = int(self.root_tk._kt_fenster_w), int(self.root_tk._kt_fenster_h)   # (Kivy lags)
         l, t, r, _b = self.root_tk._kt_rand
         H -= t                                           # maximised: frame strip above the bar
@@ -343,16 +728,16 @@ class Titelleiste(Widget):
                 g.add(Color(*c))
                 g.add(Ellipse(pos=((x0 + x1) / 2 - 6, y0 + HOEHE / 2 - 6), size=(12, 12), segments=24))
                 if self.hover in ("zu", "min", "max"):                # symbols on hover, like macOS
-                    g.add(Color(0.3, 0.1, 0.1, 0.8))
+                    g.add(Color(0.28, 0.08, 0.08, 0.9))
                     cx, cy = (x0 + x1) / 2, y0 + HOEHE / 2
                     if name == "zu":
-                        g.add(Line(points=[cx - 3, cy - 3, cx + 3, cy + 3], width=1))
-                        g.add(Line(points=[cx - 3, cy + 3, cx + 3, cy - 3], width=1))
+                        g.add(Line(points=[cx - 3, cy - 3, cx + 3, cy + 3], width=0.95))
+                        g.add(Line(points=[cx - 3, cy + 3, cx + 3, cy - 3], width=0.95))
                     elif name == "min":
-                        g.add(Line(points=[cx - 3.5, cy, cx + 3.5, cy], width=1))
+                        g.add(Line(points=[cx - 3.5, cy, cx + 3.5, cy], width=0.95))
                     else:
-                        g.add(Line(points=[cx - 3, cy, cx + 3, cy], width=1))
-                        g.add(Line(points=[cx, cy - 3, cx, cy + 3], width=1))
+                        g.add(Line(points=[cx - 3, cy, cx + 3, cy], width=0.95))
+                        g.add(Line(points=[cx, cy - 3, cx, cy + 3], width=0.95))
             if tex is not None:
                 fontmod.text_zeichnen(g, tex, text, (int(W / 2 - tex.size[0] / 2),
                                                      int(y0 + HOEHE / 2 - tex.size[1] / 2)), tex.size)
@@ -397,6 +782,105 @@ class Titelleiste(Widget):
                         g.add(Rectangle(pos=(px + i, py + 10 - i), size=(1, 1)))
 
 
+def _rahmen_zurueck():
+    """Kivy's set_custom_titlebar() makes the window borderless (SDL_SetWindowBordered(False)):
+    without the native frame (WS_THICKFRAME) the window can no longer be resized at the edges,
+    Aero-Snap, the shadow and the rounded corners are lost. Restore the frame the way Kivy
+    itself does when it recreates the window (kivy/core/window/window_sdl2.py, create_window):
+    SDL_SetWindowBordered(True) + SWP_FRAMECHANGED. The client area keeps covering the whole
+    window (WM_NCCALCSIZE -> 0), so only this title bar stays visible."""
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        u32 = _user32()
+        Window._win.set_border_state(False)              # -> SDL_SetWindowBordered(win, True)
+        hwnd = Window._win.get_window_info().window
+        dat = None
+        try:
+            from relaycad.common import fenster_lage
+            dat = fenster_lage.lage_laden()
+        except Exception:
+            pass
+        if dat and dat.get("maximiert"):
+            # Das Fenster war maximiert. Kivy/SDL uebernimmt bei window_state=maximized den
+            # 8px-Ueberlauf nicht und platziert das Fenster leicht versetzt (z. B. (0,23)
+            # statt (-8,-8)) - das wirkt beim Start komisch. Erst wiederherstellen und dann
+            # nativ maximieren, dann sitzt die korrekte maximierte Geometrie.
+            u32 = _user32()
+            u32.SendMessageW(hwnd, 0x0112, 0xF120, 0)    # WM_SYSCOMMAND SC_RESTORE
+            u32.SendMessageW(hwnd, 0x0112, 0xF030, 0)    # WM_SYSCOMMAND SC_MAXIMIZE
+            return
+        x, y = Window._win.get_window_pos()
+        w, h = Window.system_size
+        # Die gemerkte Lage wurde als Fenster-Rechteck (GetWindowRect) gespeichert. SDL setzt
+        # den Rahmen mit leichter Verzoegerung und wuerde das Fenster dabei um die Rahmenbreite
+        # vergroessern: direkt auf das gemerkte Rechteck setzen und gleich danach nachziehen.
+        gemerkt = bool(dat)
+        if gemerkt:
+            x, y, w, h = dat["x"], dat["y"], dat["w"], dat["h"]
+        u32.SetWindowPos(
+            hwnd,
+            0,                                           # HWND_TOP
+            x, y, w, h,
+            0x0020)                                      # SWP_FRAMECHANGED
+        if not gemerkt:
+            return
+        # SDL fuegt den Rahmen asynchron hinzu und wuerde das Fenster sonst um die Rahmenbreite
+        # wuerzlich vergroessern: kurz danach nachpruefen und auf das gemerkte Rechteck ziehen.
+        from kivy.clock import Clock
+        from ctypes import wintypes as _wt
+        ziel = (dat["x"], dat["y"], dat["w"], dat["h"])
+        def _gerade(_dt):
+            try:
+                if u32.IsZoomed(hwnd):
+                    return                               # user maximized - nicht eingreifen
+                rr = _wt.RECT()
+                u32.GetWindowRect(hwnd, ctypes.byref(rr))
+                if (rr.left, rr.top, rr.right - rr.left, rr.bottom - rr.top) == ziel:
+                    return                               # sitzt genau - nichts zu tun
+                u32.SetWindowPos(
+                    hwnd, 0, ziel[0], ziel[1], ziel[2], ziel[3], 0x0020)
+            except Exception:
+                pass
+        Clock.schedule_once(_gerade, 0.35)
+        Clock.schedule_once(_gerade, 1.0)
+    except Exception:
+        pass
+
+
+def zurueckgeschnitten():
+    """Nach dem Wiederherstellen aus dem maximierten Zustand: ragt das Fenster ueber die
+    Arbeitsbereiche der Monitore heraus (z. B. weil ein maximierter Start die maximierte
+    Geometrie gemerkt hat), wird es zurueckgesetzt und passt ganz auf die Monitore.
+    Fenster, die absichtlich ueber mehrere Monitore gehen, bleiben unangetastet - zur
+    Korrektur dient nur das Vereinigungsrechteck aller Arbeitsbereiche."""
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = _user32()
+        hwnd = _win_hwnd()
+        if not hwnd or u.IsIconic(hwnd) or u.IsZoomed(hwnd):
+            return
+        r = wintypes.RECT()
+        u.GetWindowRect(hwnd, ctypes.byref(r))
+        flaeche = alle_monitore()
+        if flaeche is None:
+            return
+        x0, y0, x1, y1 = r.left, r.top, r.right, r.bottom
+        neu = (max(x0, flaeche[0]), max(y0, flaeche[1]),
+               min(x1, flaeche[2]), min(y1, flaeche[3]))
+        if (neu[0], neu[1], neu[2], neu[3]) == (x0, y0, x1, y1) or neu[2] - neu[0] < 200 \
+                or neu[3] - neu[1] < 150:
+            return
+        u.SetWindowPos(hwnd, 0, neu[0], neu[1], neu[2] - neu[0], neu[3] - neu[1],
+                       0x0004 | 0x0010)                   # NOZORDER | NOACTIVATE
+    except Exception:
+        pass
+
+
 def einrichten(root):
     """-> Titelleiste or None (system title bar)."""
     if not gewuenscht() or not getattr(Window, "custom_titlebar", False):
@@ -410,13 +894,32 @@ def einrichten(root):
     except Exception:
         Window.remove_widget(leiste)
         return None
+    _rahmen_zurueck()
 
     def maximiert(an):
         leiste.maximiert = an
+        leiste.max_zaehler += 1
+        leiste.man_max = None
         root._kt_rand_setzen(an)
         leiste.zeichnen()
+        if not an:
+            # Wiederhergestellt: ragt das Fenster ueber den Monitor (z. B. nach Start im
+            # maximierten Zustand), wird es zurueckgeschnitten.
+            from kivy.clock import Clock
+            Clock.schedule_once(lambda _dt: zurueckgeschnitten(), 0.2)
+
+    def minimiert(*_a):
+        # full screen just started and the system minimised the window (the window "vanishes",
+        # e.g. because another window took the focus for a moment): bring it back
+        if leiste.voll and time.monotonic() - getattr(leiste, "_voll_start", 0.0) < 5.0:
+            print("[RelayCAD] Vollbild: Fenster wurde minimiert - wird wiederhergestellt")
+            try:
+                Window.restore()
+                Window.raise_window()
+            except Exception:
+                pass
 
     Window.bind(on_maximize=lambda *_a: maximiert(True), on_restore=lambda *_a: maximiert(False),
-                on_minimize=lambda *_a: None, size=leiste.zeichnen)
+                on_minimize=minimiert, size=leiste.zeichnen)
     leiste.zeichnen()
     return leiste

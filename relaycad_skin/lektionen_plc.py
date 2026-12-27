@@ -2636,38 +2636,23 @@ def l19(w):
           nur_wenn=lambda: _aktives_blatt_bericht(t) != "stueckliste",
           fertig=lambda: _aktives_blatt_bericht(t) == "stueckliste",
           knoepfe=ueber)
-    z = {"csv": False, "xls": False}
+    z = {"listen": False}
 
-    def csv_fertig():
-        z["csv"] = z["csv"] or _meldung_gezeigt(a, "msg.doku.csv_fertig")
-        return z["csv"]
+    def listen_fertig():
+        z["listen"] = z["listen"] or _meldung_gezeigt(a, "msg.doku.listen_fertig")
+        return z["listen"]
 
-    def xls_fertig():
-        z["xls"] = z["xls"] or _meldung_gezeigt(a, "msg.doku.excel_fertig")
-        return z["xls"]
-
-    w.add(titel=_x("Export the lists as CSV", "Die Listen als CSV exportieren"),
-          text=_x("Choose {menu.projekt} > {menu.projekt.doku_csv} and pick a folder. The lists of the "
-                  "project, such as the device list and the parts list, are written there as CSV files "
-                  "that any spreadsheet program opens.",
-                  "Wähle {menu.projekt} > {menu.projekt.doku_csv} und wähle einen Ordner. Die Listen des "
-                  "Projekts, etwa Geräteliste und Stückliste, werden dort als CSV-Dateien geschrieben, die "
-                  "jedes Tabellenprogramm öffnet."),
+    w.add(titel=_x("Export the lists", "Die Listen exportieren"),
+          text=_x("Choose {menu.projekt} > {menu.projekt.doku_listen}, tick the lists you want (at least the "
+                  "parts list), press OK and choose a file name. The file type decides the format: one Excel "
+                  "or OpenDocument workbook with a sheet per list, or one CSV file per list.",
+                  "Wähle {menu.projekt} > {menu.projekt.doku_listen}, hake die gewünschten Listen an "
+                  "(mindestens die Stückliste), bestätige mit OK und wähle einen Dateinamen. Der Dateityp "
+                  "bestimmt das Format: eine Excel- oder OpenDocument-Mappe mit einem Blatt je Liste oder "
+                  "eine CSV-Datei je Liste."),
           ziel=lambda: t._rect_menue(1),
-          vorher=lambda: z.update(csv=False),
-          fertig=csv_fertig,
-          knoepfe=ueber)
-    w.add(titel=_x("Export the lists to Excel", "Die Listen nach Excel exportieren"),
-          text=_x("Choose {menu.projekt} > {menu.projekt.doku_excel}, tick the lists you want (at least the "
-                  "parts list), press OK and choose a file name. All ticked lists land in one workbook, "
-                  "one sheet each: ready for purchasing or a tender.",
-                  "Wähle {menu.projekt} > {menu.projekt.doku_excel}, hake die gewünschten Listen an "
-                  "(mindestens die Stückliste), bestätige mit OK und wähle einen Dateinamen. Alle "
-                  "angehakten Listen landen in einer Arbeitsmappe, je Liste ein Blatt: bereit für Einkauf "
-                  "oder Ausschreibung."),
-          ziel=lambda: t._rect_menue(1),
-          vorher=lambda: z.update(xls=False),
-          fertig=xls_fertig,
+          vorher=lambda: z.update(listen=False),
+          fertig=listen_fertig,
           knoepfe=ueber)
     w.ende(("Parts specified", "Bauteile festgelegt"),
            ("Last lesson: check, document and export the whole project.",

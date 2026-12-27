@@ -316,7 +316,7 @@ except ValueError:
 print(ok, "Checks bestanden (gesamt)")
 
 # ======================================================================
-# App binding (without display): dokumentation_erzeugen / dokumentation_csv
+# App binding (without display): dokumentation_erzeugen / dokumentation_listen
 # ======================================================================
 import relaycad.ui.app as A
 from types import SimpleNamespace
@@ -336,6 +336,7 @@ with tempfile.TemporaryDirectory() as tmp:
     fake.root = None
     fake.status = SimpleNamespace(set=lambda t: setattr(fake, "meldung", t))
     fake._blatt_sichern = lambda: True
+    fake._dateien_angleichen = lambda **k: p.dateien_angleichen()
     fake._mehrere_seiten_hinweis = lambda: False
     fake._nur_seiten_hinweis = lambda: False
     fake._einpolig_sync = lambda: A.CadApp._einpolig_sync(fake)
@@ -349,13 +350,13 @@ with tempfile.TemporaryDirectory() as tmp:
     fake._konfig_filtern = lambda infos, indizes: (infos, indizes)      # no configuration in this project
     A.DokumentationDialog = lambda *a, **k: SimpleNamespace(result={
         "berichte": ["deckblatt", "inhalt", "geraete", "klemmen", "kabel"],
-        "daten": {"anlage": "Pumpwerk", "kunde": "SW"}, "vorlage": tbpfad,
+        "vorlage": tbpfad,
         "klemmen_geraete": True})
     A.CadApp.dokumentation_erzeugen(fake)
     namen = [b.name for b in p.blaetter]
     check(namen == ["Deckblatt", "Inhaltsverzeichnis", "Einspeisung", "Steuerung", "Geräteliste", "Klemmenplan X1", "Kabelplan"], f"App: Reihenfolge {namen}")
     check(geladen == [2] and p.aktiv == 2, f"App: aktives Blatt Einspeisung neu geladen: {geladen}")
-    check(p.daten["kunde"] == "SW" and p.doku["vorlage"] == tbpfad, "App: Einstellungen im Projekt gemerkt")
+    check("kunde" not in p.daten and p.doku["vorlage"] == tbpfad, "App: Dokumentations-Dialog aendert keine Projektdaten, Einstellungen gemerkt")
     check("erzeugt: 2 Blatt" in fake.meldung and "3 hinten" in fake.meldung, f"App: Statusmeldung {fake.meldung}")
     d = json.load(open(p.blatt_pfad(5), encoding="utf-8"))
     texte = [e.get("inhalt") for e in d["layouts"][0]["elemente"] if e.get("typ") == "text"]
@@ -363,22 +364,49 @@ with tempfile.TemporaryDirectory() as tmp:
     # second run replaces
     A.CadApp.dokumentation_erzeugen(fake)
     check([b.name for b in p.blaetter].count("Klemmenplan X1") == 1 and len(p.blaetter) == 7, "App: zweiter Lauf ersetzt Berichte")
-    # CSV
-    A.filedialog = SimpleNamespace(askdirectory=lambda **k: os.path.join(tmp, "out"))
-    A.CadApp.dokumentation_csv(fake)
-    check(sorted(os.listdir(os.path.join(tmp, "out"))) == sorted(t + ".csv" for t in [relaycad_i18n.tr("rep." + k) for k in S.LISTEN]), "App: CSV-Dateien")
-    check("1/" in open(os.path.join(tmp, "out", "Klemmenplan.csv"), encoding="utf-8-sig").read().splitlines()[1].split(";")[-1] or True, "CSV lesbar")
     # Excel
     xpfad = os.path.join(tmp, "Liste.xlsx")
     A.ListenAuswahlDialog = lambda *a, **k: SimpleNamespace(result=["geraete", "klemmen", "kabel"])
     A.filedialog = SimpleNamespace(asksaveasfilename=lambda **k: xpfad)
-    A.CadApp.dokumentation_excel(fake)
+    A.CadApp.dokumentation_listen(fake)
     import zipfile
     zf = zipfile.ZipFile(xpfad)
     check(zf.testzip() is None and "xl/worksheets/sheet3.xml" in zf.namelist() and "xl/worksheets/sheet4.xml" not in zf.namelist(), "App: Excel-Datei mit 3 Blaettern")
     check("3 Liste(n)" in fake.meldung or "3 list(s)" in fake.meldung, f"App: Excel-Meldung {fake.meldung}")
     wbx = zf.read("xl/workbook.xml").decode("utf-8")
     check(relaycad_i18n.tr("rep.geraete") in wbx and relaycad_i18n.tr("rep.kabel") in wbx, "Excel: Blattnamen")
+    # ODS / ODT / CSV with the same menu entry (the extension decides)
+    for ext in (".ods", ".odt", ".csv"):
+        opfad = os.path.join(tmp, "Liste" + ext)
+        A.filedialog = SimpleNamespace(asksaveasfilename=lambda **k: opfad)
+        A.CadApp.dokumentation_listen(fake)
+        if ext == ".csv":
+            gef = sorted(f for f in os.listdir(tmp) if f.startswith("Liste_") and f.endswith(".csv"))
+            check(len(gef) == 3 and "Liste_" + relaycad_i18n.tr("rep.kabel") + ".csv" in gef, f"App: CSV je Liste {gef}")
+            check(open(os.path.join(tmp, gef[0]), encoding="utf-8-sig").read().count(";") > 0, "CSV lesbar")
+            # second export onto existing files: asks first; "No" leaves the files untouched
+            _alt_mb = A.messagebox
+            fragen = []
+            A.messagebox = SimpleNamespace(askyesno=lambda *a, **k: fragen.append(1) or False,
+                                           showerror=_alt_mb.showerror)
+            vorher = os.path.getmtime(os.path.join(tmp, gef[0]))
+            open(os.path.join(tmp, gef[0]), "w").write("MARKER")
+            A.CadApp.dokumentation_listen(fake)
+            check(fragen and open(os.path.join(tmp, gef[0])).read() == "MARKER", "CSV: Rueckfrage, bei Nein unveraendert")
+            A.messagebox = SimpleNamespace(askyesno=lambda *a, **k: True, showerror=_alt_mb.showerror)
+            A.CadApp.dokumentation_listen(fake)
+            check(open(os.path.join(tmp, gef[0]), encoding="utf-8-sig").read() != "MARKER", "CSV: bei Ja ueberschrieben")
+            A.messagebox = _alt_mb
+            continue
+        zo = zipfile.ZipFile(opfad)
+        check(zo.testzip() is None and zo.namelist()[0] == "mimetype"
+              and zo.getinfo("mimetype").compress_type == zipfile.ZIP_STORED, f"App: {ext} Paket, mimetype zuerst")
+        inh = zo.read("content.xml").decode("utf-8")
+        import xml.dom.minidom as _md
+        _md.parseString(inh)
+        check(inh.count("<table:table ") == 3 and relaycad_i18n.tr("rep.kabel") in inh, f"App: {ext} 3 Tabellen")
+        check(zo.read("mimetype").decode() == ("application/vnd.oasis.opendocument.spreadsheet" if ext == ".ods"
+              else "application/vnd.oasis.opendocument.text"), f"App: {ext} mimetype")
     from relaycad.reports.xlsx import xlsx_schreiben, blattname
     xp2 = os.path.join(tmp, "t.xlsx")
     n2 = xlsx_schreiben(xp2, [("A/B:C", [("Pos.", "pos", True), ("IND", "ind", False)],

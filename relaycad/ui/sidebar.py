@@ -32,8 +32,6 @@ class Seitenleiste(ttk.Frame):
         super().__init__(parent, padding=(6, 6))
         self.app = app
         self._sync = False          # suppresses selection events
-        self._undo_ok = False
-        self._redo_ok = False
         self._wrap_labels = []
         self.breite = self._begrenzen(breite or BREITE_STANDARD)
         self.configure(width=self.breite)
@@ -129,6 +127,8 @@ class Seitenleiste(ttk.Frame):
         self._wrap_labels = []
         app = self.app
 
+        self._undo_ok = False
+        self._redo_ok = False
         # --- Undo / Redo ---
         zeile = ttk.Frame(self)
         zeile.pack(fill=tk.X)
@@ -198,6 +198,11 @@ class Seitenleiste(ttk.Frame):
                                          fill=tk.X, padx=1)
         ttk.Button(self.f_blaetter, text=tr("sb.drucken"),
                    command=app.projekt_drucken).pack(fill=tk.X, pady=(6, 0))
+        ttk.Label(self.f_blaetter, text=tr("sb.ansicht_beim_wechsel")).pack(anchor=tk.W, pady=(8, 0))
+        for wert, schl in (("gespeichert", "sb.ansicht_gespeichert"), ("modell", "sb.ansicht_modell"),
+                           ("layout", "sb.ansicht_layout")):
+            ttk.Radiobutton(self.f_blaetter, text=tr(schl), value=wert, variable=app.blatt_ansicht,
+                            command=app.blatt_ansicht_speichern).pack(anchor=tk.W)
         self._wrap_label(self.f_blaetter, text=tr("sb.hinweis"),
                          style="Hint.TLabel").pack(anchor=tk.W, pady=(6, 0))
 
@@ -231,7 +236,6 @@ class Seitenleiste(ttk.Frame):
             self._geraete_takt()
 
         self.aktualisieren()
-        self.undo_redo_setzen(self._undo_ok, self._redo_ok)
 
     def neu_beschriften(self):
         """After a language change: rebuild everything."""

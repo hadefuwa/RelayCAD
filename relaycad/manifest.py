@@ -13,7 +13,7 @@ MODULE = {
     "relaycad.ui.widgets":        "Platform-independent buttons / colour swatches (macOS-safe)",
     "relaycad.ui.kt":             "Tkinter-compatible layer on Kivy (OpenGL user interface)",
     "relaycad.model.core":        "Data model, geometry, electrical elements, PDF writer",
-    "relaycad.model.project":     "Project management (folder, sheet list, *.katieprj)",
+    "relaycad.model.project":     "Project management (folder, sheet list, *.kproj)",
     "relaycad.model.titleblock": "Title block templates (title_blocks/), frame geometry, automatic fields",
     "relaycad.model.blocks":      "Block / device files (*.relayblock) read/write",
     "relaycad.electrical.logic":  "Electrical logic: cross references, device references, wires",
