@@ -3,7 +3,8 @@
 relaycad/ui/kt/dlgmod.py - filedialog, colorchooser, messagebox and simpledialog for the
 Kivy layer (BSD-3-Clause).
 
-File and colour dialogs stay the native ones of the system: they are opened through the
+File and colour dialogs stay the native ones of the system (on the Mac the file dialog is
+RelayCAD's own, see below): they are opened through the
 real tkinter (an invisible Tk root), exactly the dialogs the Tk version showed. The Kivy
 window simply waits meanwhile, as it did under Tk. simpledialog is rebuilt with the layer's
 own widgets, looking like Tk's plain dialog.
@@ -112,26 +113,28 @@ def _mac_aufraeumen():
 
 
 # ------------------------------------------------------------ filedialog
-# RelayCAD's own file dialog (ui/dateidialog.py), the same on every system.
-def _fd(modus):
+# Windows and Linux: the system's own file dialogs. macOS cannot start Tk inside the Kivy
+# process (see above) and shows RelayCAD's dialog (ui/dateidialog.py) instead.
+def _fd(modus, funktion):
     def f(**kw):
+        if sys.platform != "darwin":
+            return _nativ("tkinter.filedialog", funktion, kw)
         from relaycad.ui.dateidialog import datei_dialog
         eltern = kw.pop("parent", None) or T._base.ROOT[0]
         try:
             return datei_dialog(eltern, modus, **kw)
         finally:
-            root = T._base.ROOT[0]
-            if root is not None:
-                root._kt_knoepfe.clear()
-                root._kt_maus_ziel = None
-    f.__name__ = modus
+            _mac_aufraeumen()
+    f.__name__ = funktion
     return f
 
 
 filedialog = _modul(
     "tkinter.filedialog",
-    askopenfilename=_fd("open"), askopenfilenames=_fd("openmultiple"),
-    asksaveasfilename=_fd("save"), askdirectory=_fd("folder"))
+    askopenfilename=_fd("open", "askopenfilename"),
+    askopenfilenames=_fd("openmultiple", "askopenfilenames"),
+    asksaveasfilename=_fd("save", "asksaveasfilename"),
+    askdirectory=_fd("folder", "askdirectory"))
 
 
 # ------------------------------------------------------------ colorchooser

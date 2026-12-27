@@ -379,7 +379,7 @@ def projektendung(app_modul):
         if typen:
             kw["filetypes"] = [(t, m.replace("*" + PROJEKT_ENDUNG,
                                              f"*{PROJEKT_ENDUNG} *{ALTE_ENDUNG}"))
-                               if isinstance(m, str) else (t, m) for t, m in typen]
+                               if isinstance(m, str) and ALTE_ENDUNG not in m else (t, m) for t, m in typen]
         return orig_ask(*a, **kw)
 
     fd.askopenfilename = askopenfilename

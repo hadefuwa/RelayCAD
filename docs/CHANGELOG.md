@@ -11,7 +11,7 @@
 - Behoben: Das Fenster zum Kabelquerschnitt nannte die Norm der Verlustleistungsrechnung.
 
 Übernommen aus KatieCAD 1.2.4 bis 1.2.6 (© Merecete); die Dateiformate von RelayCAD bleiben, die Blattdateien werden nicht von selbst umbenannt:
-- Neu: DXF/DWG als echte Dateiformate (öffnen, speichern, Layouts und 3D-Körper), Schaltschrank-Leiste mit Kabelkanal, Firmenlogo im Schriftfeld, eigener Dateidialog, 15 weitere Symbole.
+- Neu: DXF/DWG als echte Dateiformate (öffnen, speichern, Layouts und 3D-Körper), Schaltschrank-Leiste mit Kabelkanal, Firmenlogo im Schriftfeld, 15 weitere Symbole.
 - Neu: Projekt > Listen exportieren (Excel, OpenDocument, CSV) ersetzt die getrennten Befehle für CSV und Excel.
 - Geändert: 3D schneller (Grafikkarte), Würfel mit zwei Ringen, Zoom in 3D; Stutzen und Brechen verbessert; viele Fehlerbehebungen.
 - Behoben: Die Lektionen setzten Geräte über das Blatt hinaus, wenn sie auf einem größeren Blatt gestartet wurden als dem, auf dem gezeichnet wird.
