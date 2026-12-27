@@ -2005,6 +2005,15 @@ def l43(w):
              None, lambda: bool(getattr(t.app, "_plattenbericht_offen", False)),
              vorher=lambda: setattr(t.app, "_plattenbericht_offen", False),
              dialog=("Look at both tabs, then close the window.", "Sieh dir beide Reiter an und schließe das Fenster."))
+    _schritt(w, ("The example projects", "Die Beispielprojekte"),
+             ("Finished projects come with the program, from a lamp circuit to reversing contactors. Choose "
+              "{menu.projekt} > {menu.projekt.beispiele} and pick one; a copy opens from your Documents folder. "
+              "Each passes the project check.",
+              "Dem Programm liegen fertige Projekte bei, von der Lampenschaltung bis zur Wendeschützschaltung. "
+              "Wähle {menu.projekt} > {menu.projekt.beispiele} und eines davon; eine Kopie aus deinem "
+              "Dokumente-Ordner wird geöffnet. Jedes besteht die Projektprüfung."),
+             None, lambda: bool(getattr(t.app, "_beispiel_geoeffnet", False)),
+             vorher=lambda: setattr(t.app, "_beispiel_geoeffnet", False))
     w.ende(("From diagram to cabinet", "Vom Plan zum Schrank"),
            ("Lengths are estimates (path along the plate plus loops): add your own margin for the final cut. "
             "Run the layout again after you add devices: footprints you already moved stay where they are.",

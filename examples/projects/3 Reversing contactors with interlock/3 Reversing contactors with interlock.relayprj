@@ -1,0 +1,16 @@
+{
+  "dateityp": "projekt",
+  "format": "katiecad-projekt",
+  "version": 1,
+  "name": "3 Reversing contactors with interlock",
+  "aktiv": 0,
+  "naechste_id": 2,
+  "blaetter": [
+    {
+      "name": "Control circuit",
+      "datei": "Blatt_001.cadjson"
+    }
+  ],
+  "daten": {},
+  "doku": {}
+}

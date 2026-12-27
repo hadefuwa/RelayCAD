@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**195 of 261 menu items are taught by at least one tutorial.**
+**198 of 265 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -87,10 +87,10 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 |---|---|
 | Layout background... | 28 |
 | Model background... | 28 |
-| Block browser bar | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 48 |
-| Off | - |
+| Block browser bar | - |
+| Collapsed | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 48 |
 | Dock left | - |
-| Dock right | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 48 |
+| Dock right | - |
 | Storey | 29 |
 | All | 29 |
 | Colour scheme | 12 |
@@ -104,7 +104,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Reset grid colour (default) | - |
 | Reset view | 12, 14 |
 | Manage fonts… | - |
-| Show/hide side bar (F4) | - |
+| Collapse/expand side bar (F4) | - |
 | Place toolbars (symbols) | - |
 | 3D | - |
 | Show all toolbars | - |
@@ -116,7 +116,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Right | - |
 | Control cabinet | 18 |
 | Restore the default layout | - |
-| Bottom | 3, 5, 7, 8, 10, 12, 13, 24, 33, 34, 35, 47 |
+| Bottom | 3, 5, 7, 8, 12, 13, 24, 33, 34, 35, 47 |
 | Tools | - |
 | Interface size | - |
 | Full screen | - |
@@ -136,7 +136,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 
 | Menu item | Tutorials |
 |---|---|
-| Select | 3, 4, 5, 6, 7, 13, 14, 15, 18, 19, 20, 22, 23, 24, 25, 29, 32, 33, 35, 38, 39, 40, 41, 42, 45, 47, 48 |
+| Select | 3, 4, 5, 6, 7, 13, 14, 15, 18, 19, 20, 22, 23, 24, 25, 29, 32, 33, 35, 38, 39, 40, 41, 42, 43, 45, 47, 48 |
 | Dimension | 17, 22, 49 |
 | Linear dimension | 22 |
 | Explode block (X) | 23 |
@@ -209,6 +209,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Menu item | Tutorials |
 |---|---|
 | Parts catalogue... | 2, 20, 33, 40, 41, 43, 45 |
+| Example projects | 43 |
 | Duplicate sheet... | 11 |
 | Delete sheet | 11 |
 | New sheet | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
@@ -228,6 +229,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Catalogue part for selection ... | 20, 45 |
 | Configurations ... | 39 |
 | Compare sheet with a copy ... | 45 |
+| Short circuit and selectivity ... | 43 |
 | Terminal strip from template ... | 42 |
 | Delete project... | - |
 | Multi-line from single-line | 37 |
@@ -235,13 +237,15 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Export netlist (XML) ... | 45 |
 | Compare with netlist ... | 45 |
 | Number devices automatically | 3, 6, 16, 21 |
-| Open project... | 25, 38, 39, 40, 41, 42 |
+| Open project... | 25, 38, 39, 40, 41, 42, 43 |
 | Generate panel layout | 43 |
+| Panel report ... | 43 |
 | Arrange layout on mounting plate ... | 43 |
 | Check project… | 7, 8, 21, 33, 34, 38 |
 | Revision cloud around the selection | 40 |
 | Close project | - |
 | Snapshots ... | 21, 40 |
+| Safety function (ISO 13849) ... | 43 |
 | Save project | 30 |
 | Sheet locks ... | 45 |
 | CODESYS (PLCopen XML)… | - |
@@ -375,7 +379,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 ## Not taught yet
 
 - **3D:** Busbar (BUSBAR)
-- **View:** Off; Dock left; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Manage fonts…; Show/hide side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Interface size; Full screen
+- **View:** Block browser bar; Dock left; Dock right; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Manage fonts…; Collapse/expand side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Interface size; Full screen
 - **Align:** Centre horizontally; Centre vertically; Align right; Align bottom
 - **Edit:** Delete all; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy; Change dimension text...; Move (base point)
 - **Dimensions:** Decimal places

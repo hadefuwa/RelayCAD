@@ -23,6 +23,7 @@ Merged from KatieCAD 1.2.4 to 1.2.6 (© Merecete); RelayCAD keeps its file forma
 - New: wiring checklist for the workshop, as a documentation sheet and table export.
 - New: panel report with duct fill, heat map, drill list and NC program (Project > Panel report).
 - New: design aids for short circuit/selectivity and safety functions (ISO 13849), and an IEC 60364-6 test record in the documentation.
+- New: three example projects of rising difficulty under examples/projects.
 
 ## 1.8.2 (RelayCAD)
 - New: Help > User guide opens the guide (English) in its own window, with chapters and search; the guide now lists the newer project tools.

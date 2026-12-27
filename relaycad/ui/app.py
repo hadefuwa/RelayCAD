@@ -74,6 +74,7 @@ from relaycad.ui.io_import import IoImportMixin
 from relaycad.ui.klemmenvorlage import KlemmenvorlageMixin
 from relaycad.ui.plattenbericht_ui import PlattenberichtMixin
 from relaycad.ui.nachweise_ui import NachweiseMixin
+from relaycad.ui.beispiele_ui import BeispieleMixin, beispiele
 from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.ui.navigator_ui import NavigatorMixin
 from relaycad.ui.systeme_ui import SystemeMixin
@@ -347,7 +348,7 @@ def _raster_von(app):
         return 5.0
 
 
-class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, PlattenberichtMixin, NachweiseMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
+class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, RechnenMixin, SchnappschussMixin, VorplanungMixin, UebersetzenMixin, IoImportMixin, KlemmenvorlageMixin, PlattenberichtMixin, NachweiseMixin, BeispieleMixin, MehrpoligMixin, NavigatorMixin, SystemeMixin, SchaltschrankMixin, DrahtlisteMixin, KatalogMixin, NeutralMixin, SperrenMixin, RevisionsmarkeMixin, SymbolAssistentMixin, AendernMixin, Ansicht3DMixin, ToolbarDockMixin):
     def __init__(self, root):
         self.root = root
         if _MAC:
@@ -1603,6 +1604,10 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         m_projekt.add_command(label=tr("menu.datei.export_projekt"),
                               command=self.projekt_dxf_exportieren)
         m_projekt.add_separator()
+        m_bsp = tk.Menu(m_projekt, tearoff=0)
+        for name, ordner in beispiele():
+            m_bsp.add_command(label=name, command=lambda o=ordner: self.beispiel_oeffnen(o))
+        m_projekt.add_cascade(label=tr("menu.projekt.beispiele"), menu=m_bsp)
         m_projekt.add_command(label=tr("menu.projekt.nummerieren"),
                               command=self.geraete_nummerieren)
         m_projekt.add_command(label=tr("menu.projekt.bauteile"),

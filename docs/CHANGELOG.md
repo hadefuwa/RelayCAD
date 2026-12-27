@@ -23,6 +23,7 @@
 - Neu: Verdrahtungs-Checkliste für die Werkstatt als Dokumentationsblatt und Tabellenexport.
 - Neu: Schaltschrankbericht mit Kanalfüllung, Wärmebild, Bohrliste und NC-Programm (Projekt > Schaltschrankbericht).
 - Neu: Bemessungshilfen für Kurzschluss/Selektivität und Sicherheitsfunktionen (ISO 13849) sowie ein Prüfprotokoll nach IEC 60364-6 in der Dokumentation.
+- Neu: drei Beispielprojekte mit steigendem Schwierigkeitsgrad unter examples/projects.
 
 ## 1.8.2 (RelayCAD)
 - Neu: Hilfe > Benutzerhandbuch öffnet das Handbuch (Englisch) in einem eigenen Fenster mit Kapiteln und Suche; es führt jetzt auch die neueren Projektfunktionen auf.

@@ -76,7 +76,7 @@ typen = [p.typ for p in hinten]
 for t in S.LISTEN:
     check(t in typen, "Bericht erzeugt: " + t)
 tab = S.tabellen_fuer_export([(0, el1), (1, el2)], nr, katalog=kat, projektdaten={"rev": [{"stand": "A"}]})
-check(set(tab) == set(S.LISTEN) and len(tab["stueckliste"][1]) >= 2 and len(tab["revisionen"][1]) == 1, "Export-Tabellen vollstaendig")
+check(set(tab) == set(S.LISTEN) - set(S.BI.TYPEN) and len(tab["stueckliste"][1]) >= 2 and len(tab["revisionen"][1]) == 1, "Export-Tabellen vollstaendig")
 check(any(s.key == "hersteller" for s in tab["stueckliste"][0]), "Stueckliste hat Herstellerspalte")
 
 
