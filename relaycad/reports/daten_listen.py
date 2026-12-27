@@ -16,6 +16,7 @@ from relaycad.electrical.logic import felder_aus_elementen, feld_an, _pos
 from relaycad.reports.netz import (natuerlich, ziele_texte, knoten_text,
                                    wert_gesetzt)
 from relaycad.reports import daten as D
+from relaycad.electrical.klemmenleiste import zubehoer as klemmen_zubehoer
 
 
 def _felder(blaetter):
@@ -89,7 +90,7 @@ def katalog_dict(katalog):
     return out
 
 
-def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None):
+def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=None):
     """Parts list: devices, single terminals and cables grouped by TYP.
     Manufacturer: the MAN field of the device, otherwise the catalogue entry of the TYP;
     order number / description come from the catalogue. The same TYP from different
@@ -138,9 +139,31 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None):
                        "masse": str(e.get("masse", "") or ""),
                        "kennzeichen": sorted(g["kz"], key=natuerlich)})
     zeilen.sort(key=lambda r: (r["typ"] == "", natuerlich(r["typ"]), natuerlich(r["hersteller"])))
+    if zubehoer and netz is not None:          # end stops, end plates, partitions: after the parts
+        zeilen += _zubehoer_zeilen(netz, zubehoer)
     for i, z in enumerate(zeilen, 1):
         z["pos"] = str(i)
     return zeilen
+
+
+def _zubehoer_zeilen(netz, namen):
+    """Parts list rows of the terminal strip accessories; namen: {"halter" / "platte" / "trenn": article}."""
+    leisten = {}
+    for kl in netz.klemmen:
+        k = kl["obj"]
+        if getattr(k, "ebene", 1) > 1:            # the upper levels belong to the terminal below
+            continue
+        leisten.setdefault(kl["leiste"], []).append(
+            (wert_gesetzt(k.werte.get("NUM"), "NUM"), wert_gesetzt(k.werte.get("TYP"), "TYP"),
+             kl["blatt"], k.x))
+    for v in leisten.values():
+        v.sort(key=lambda e: (e[2], e[3]))        # the order on the sheet is the order on the rail
+    stueck = klemmen_zubehoer([(n, [(e[0], e[1]) for e in v])
+                               for n, v in sorted(leisten.items(), key=lambda i: natuerlich(i[0]))])
+    leer = dict.fromkeys(("hersteller", "bestellnr", "spannung", "strom", "leistung", "verlust", "masse"), "")
+    return [dict(leer, anzahl=str(len(stueck[a])), typ=namen[a], beschreibung="",
+                 kennzeichen=sorted(set(stueck[a]), key=natuerlich))
+            for a in ("halter", "platte", "trenn") if stueck[a]]
 
 
 def typen_der_projekte(blaetter, nummer, netz):

@@ -311,7 +311,9 @@ def listen_zeilen(typ, blaetter, nummer, netz=None, klemmen_in_geraeteliste=True
     if typ == "verbindungen":
         return DL.verbindungsliste(netz, blaetter, nummer, einbauorte)
     if typ == "stueckliste":
-        return DL.stueckliste(blaetter, nummer, netz, katalog, einbauorte)
+        namen = ({a: tr("rep.zub." + a) for a in ("halter", "platte", "trenn")}
+                 if (projektdaten or {}).get("klemmenzubehoer") else None)
+        return DL.stueckliste(blaetter, nummer, netz, katalog, einbauorte, namen)
     if typ == "querverweise":
         return DL.querverweisliste(netz, blaetter, nummer)
     if typ == "potenziale":

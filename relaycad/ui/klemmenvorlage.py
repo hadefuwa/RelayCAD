@@ -93,8 +93,20 @@ class KlemmenvorlageMixin:
             name.set(n.strip())
             zeigen()
 
+        zub = tk.BooleanVar(value=bool(daten.get(KL.ZUBEHOER)))
+
+        def zubehoer_merken():
+            if self.projekt is None:
+                zub.set(False)
+                self.status.set(tr("msg.projekt.kein_projekt"))
+                return
+            self.projekt.daten[KL.ZUBEHOER] = bool(zub.get())
+            self.projekt.speichern()
+        ttk.Checkbutton(f, text=tr("dlg.kvorl.zubehoer"), variable=zub, command=zubehoer_merken).grid(
+            row=5, column=0, columnspan=2, sticky="w")
+
         leiste = ttk.Frame(f)
-        leiste.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        leiste.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         ttk.Button(leiste, text=tr("dlg.kvorl.platzieren"), command=platzieren).pack(side="left", padx=(0, 4))
         ttk.Button(leiste, text=tr("dlg.kvorl.speichern"), command=speichern_als).pack(side="left")
 

@@ -125,3 +125,40 @@ def ebene_text(num, ebene):
     """Text of a terminal number for the lists: '3' on level 1, '3 (E2)' on level 2 ..."""
     num = str(num or "")
     return num if ebene <= 1 else ("%s (E%d)" % (num, ebene)).strip()
+
+
+# ------------------------------------------------------------------
+# Accessories of a terminal strip: end stops, end plates, partitions
+# ------------------------------------------------------------------
+ZUBEHOER = "klemmenzubehoer"        # project setting: count the accessories in the parts list
+_NETZ = ("L", "L1", "L2", "L3", "N", "U", "V", "W")
+_STEUER = ("24V", "+24V", "0V", "M", "24VDC", "+24VDC")
+
+
+def spannungsart(num):
+    """'netz' or 'steuer' from the terminal's name, "" if it does not say (PE, plain numbers)."""
+    n = str(num or "").strip().upper().replace(" ", "")
+    return "netz" if n in _NETZ else "steuer" if n in _STEUER else ""
+
+
+def zubehoer(leisten):
+    """leisten: [(strip name, [(number, type)] in the order of the strip)].
+    Per named strip: an end stop at both ends; an end plate closing the strip and one wherever the terminal
+    type changes; a partition wherever mains terminals meet 24 V control terminals.
+    -> {"halter": [strip names], "platte": [...], "trenn": [...]}, one entry per piece."""
+    out = {"halter": [], "platte": [], "trenn": []}
+    for name, klemmen in leisten:
+        if not name or not klemmen:
+            continue
+        out["halter"] += [name, name]
+        out["platte"].append(name)
+        art = ""
+        for i, (num, typ) in enumerate(klemmen):
+            if i and str(typ).strip().upper() != str(klemmen[i - 1][1]).strip().upper() \
+                    and RESERVE not in (str(typ).upper(), str(klemmen[i - 1][1]).upper()):
+                out["platte"].append(name)
+            neu = spannungsart(num)
+            if neu and art and neu != art:
+                out["trenn"].append(name)
+            art = neu or art
+    return out

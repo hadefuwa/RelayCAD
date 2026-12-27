@@ -1713,6 +1713,16 @@ def l42(w):
              vorher=lambda: z.update(vorlagen=eigene_vorlagen()),
              dialog=("With the terminals selected press {dlg.kvorl.speichern} and name the template.",
                      "Drücke bei gewählten Klemmen {dlg.kvorl.speichern} und nenne die Vorlage."))
+    _schritt(w, ("End stops and plates", "Endwinkel und Platten"),
+             ("Open {menu.projekt} > {menu.projekt.kvorl} again and tick {dlg.kvorl.zubehoer}. The parts list "
+              "now counts two end stops per strip, the end plates, and a partition wherever mains terminals "
+              "meet 24 V terminals. You do not draw them.",
+              "Öffne noch einmal {menu.projekt} > {menu.projekt.kvorl} und setze den Haken "
+              "{dlg.kvorl.zubehoer}. Die Stückliste zählt jetzt je Leiste zwei Endwinkel, die "
+              "Abschlussplatten und eine Trennplatte, wo Netzklemmen auf 24-V-Klemmen treffen. Gezeichnet "
+              "werden sie nicht."),
+             None, lambda: bool(getattr(t.app.projekt, "daten", {}).get("klemmenzubehoer")),
+             dialog=("Tick {dlg.kvorl.zubehoer}.", "Setze den Haken {dlg.kvorl.zubehoer}."))
     _schritt(w, ("Stack terminals", "Klemmen stapeln"),
              ("Select the two reserve terminals and choose {menu.projekt} > {menu.projekt.stapel}. They become "
               "the levels of one terminal with the same strip and number, marked E2 in the box. The terminal "
