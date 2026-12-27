@@ -11,7 +11,8 @@ the one above it, so facing pins line up and the red wires draw themselves.  Wir
 """
 
 from relaycad.electrical.logic import verbindungspunkte
-from relaycad.model.core import BlockReferenz, Kabel, Klemme, Koordinatenfeld
+from relaycad.model.core import (BlockReferenz, Kabel, Klemme, Koordinatenfeld, Kreis, Linie,
+                                 Polylinie)
 from relaycad_skin.lektionen import Geraet as G, berichte, netz_ok, projekt, sub, wert
 
 # symbol folders
@@ -1246,23 +1247,22 @@ def l10(w):
 
 
 # ================================================================== 11
-@lektion(11, ("motor protection and sheets", "Motorschutz und Blätter"),
-         ("motor feeder, copy with base point, duplicate, rename and delete sheets",
-          "Motorabgang, Kopieren mit Basispunkt, Blätter duplizieren, umbenennen und löschen"))
+@lektion(11, ("motor protection and variants", "Motorschutz und Varianten"),
+         ("motor feeder, copy with base point, one block with several variants",
+          "Motorabgang, Kopieren mit Basispunkt, ein Block mit mehreren Varianten"))
 def l10(w):
     t = w.t
-    w.intro(("Lesson 11: motor protection and sheets", "Lektion 11: Motorschutz und Blätter"),
-            ("The hydraulic pump gets a motor feeder and a thermistor relay. Electrically that is quick: "
-             "the lesson is about handling drawings. You copy a feeder with a base point, then duplicate, "
-             "rename and delete a sheet. About ten minutes.",
-             "Die Hydraulikpumpe bekommt einen Motorabgang und ein Thermistor-Relais. Elektrisch ist das "
-             "schnell erledigt: In der Lektion geht es um den Umgang mit Zeichnungen. Du kopierst einen "
-             "Abgang mit Basispunkt und duplizierst, benennst und löschst dann ein Blatt. Etwa zehn "
-             "Minuten."))
+    w.intro(("Lesson 11: motor protection and block variants", "Lektion 11: Motorschutz und Blockvarianten"),
+            ("The hydraulic pump gets a motor feeder, a thermistor relay and a symbol of its own. You copy a "
+             "feeder with a base point, then make one pump block with two variants and switch between them. "
+             "About ten minutes.",
+             "Die Hydraulikpumpe bekommt einen Motorabgang, ein Thermistor-Relais und ein eigenes Symbol. Du "
+             "kopierst einen Abgang mit Basispunkt, machst dann einen Pumpenblock mit zwei Varianten und "
+             "schaltest zwischen ihnen um. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("Motor protection", "Motorschutz")
     w.blockleiste()
-    z = {"c0": None, "n0": 0, "orig": None, "kopie": None, "name0": ""}
+    z = {"c0": None, "n0": 0, "kreise": 0, "linien": 0}
     a = t.app
 
     def hat_wendestarter():
@@ -1318,93 +1318,81 @@ def l10(w):
             "das Leitungs-Werkzeug und bleibt in dieser Lektion weg."),
            ziel=lambda: t._rect_mm(*rel.rahmen(), pad=8))
 
-    # ---- the feature: duplicate, rename and delete a sheet
-    def blaetter():
-        p = projekt(t)
-        return [b for b in p.blaetter if not getattr(b, "bericht", False)] if p is not None else []
+    # ---- the feature: one block with two variants
+    def kopien():
+        """Plain blocks on the sheet (devices carry a mask)."""
+        return [b for b in _bloecke(t) if b.geraet_maske() is None]
 
-    def aktives_blatt():
-        p = projekt(t)
-        if p is None or not (0 <= p.aktiv < len(p.blaetter)):
-            return None
-        return p.blaetter[p.aktiv]
+    def anz(*klassen):
+        return sum(1 for e in t._liste() if type(e) in klassen)
 
-    def im_projekt(b):
-        return b is not None and any(x is b for x in blaetter())
+    def merken():
+        z.update(kreise=anz(Kreis), linien=anz(Linie, Polylinie), n0=len(kopien()))
 
-    def kopie_da():
-        b = aktives_blatt()
-        if b is None or z["orig"] is None or b is z["orig"] or len(blaetter()) != z["n0"] + 1:
-            return False
-        z["kopie"] = b
-        return True
+    def hat_varianten():
+        lib = getattr(a, "block_bibliothek", None)
+        return lib is not None and any(getattr(lib.get(b.block_name), "varianten", None) for b in kopien())
 
-    w.info(("Sheets are the unit of a project", "Blätter sind die Einheit eines Projekts"),
-           ("A project is a set of sheets. {menu.projekt} has the commands to duplicate, rename and delete "
-            "them. You practise on a copy of this sheet, which you delete again at the end.",
-            "Ein Projekt ist eine Menge von Blättern. {menu.projekt} hat die Befehle, sie zu duplizieren, "
-            "umzubenennen und zu löschen. Du übst an einer Kopie dieses Blatts, die du am Ende wieder "
-            "löschst."),
-           ziel=lambda: t._rect_menue("menu.projekt"))
-    w.add(titel=_x("Duplicate the sheet", "Das Blatt duplizieren"),
-          text=_x("Open this lesson's sheet, then choose {menu.projekt} > {menu.projekt.blatt_duplizieren}. "
-                  "A dialog suggests a name for the copy. Press OK: the copy appears in the sheet list "
-                  "right after the original, and it opens at once.",
-                  "Öffne das Blatt dieser Lektion und wähle {menu.projekt} > "
-                  "{menu.projekt.blatt_duplizieren}. Ein Dialog schlägt einen Namen für die Kopie vor. "
-                  "Bestätige mit OK: Die Kopie erscheint in der Blattliste direkt hinter dem Original und "
-                  "wird gleich geöffnet."),
-          dialog_text=_x("Keep the suggested name or type another, then press OK.",
-                         "Behalte den vorgeschlagenen Namen oder tippe einen anderen und bestätige mit OK."),
-          ziel=lambda: t._rect_menue("menu.projekt"),
-          vorher=lambda: z.update(orig=aktives_blatt(), n0=len(blaetter()), kopie=None),
-          fertig=kopie_da,
+    w.info(("One symbol, several versions", "Ein Symbol, mehrere Ausführungen"),
+           ("A hydraulic pump comes with a fixed or a variable displacement. Instead of two blocks that you "
+            "have to tell apart, one block holds both as variants, and each copy shows the one you pick.",
+            "Eine Hydraulikpumpe gibt es mit festem oder verstellbarem Fördervolumen. Statt zwei Blöcken, "
+            "die du auseinanderhalten musst, trägt ein Block beide als Varianten, und jede Kopie zeigt die, "
+            "die du wählst."))
+    w.add(titel=_x("Draw the pump", "Die Pumpe zeichnen"),
+          text=_x("In the free lower part of the sheet draw a circle of about 10 mm radius. Inside it, at the "
+                  "top, draw a small triangle pointing up: draw it as one polyline and close it.",
+                  "Zeichne im freien unteren Teil des Blatts einen Kreis mit etwa 10 mm Radius. Setze oben "
+                  "hinein ein kleines Dreieck mit der Spitze nach oben: Zeichne es als eine Polylinie und "
+                  "schließe sie."),
+          vorher=merken,
+          fertig=lambda: anz(Kreis) > z["kreise"] and anz(Linie, Polylinie) > z["linien"],
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("Rename the copy", "Die Kopie umbenennen"),
-          text=_x("Choose {menu.projekt} > {menu.projekt.blatt_umbenennen_f2} (or press F2). The dialog "
-                  "holds the sheet name and its further properties. Give the copy a new name, for example "
-                  "\"Spare pump\", and press OK. The sheet list shows the new name.",
-                  "Wähle {menu.projekt} > {menu.projekt.blatt_umbenennen_f2} (oder drücke F2). Der Dialog "
-                  "enthält den Blattnamen und weitere Eigenschaften. Gib der Kopie einen neuen Namen, "
-                  "zum Beispiel \"Reservepumpe\", und bestätige mit OK. Die Blattliste zeigt den neuen "
-                  "Namen."),
-          dialog_text=_x("Change the sheet name, then press OK.", "Ändere den Blattnamen und bestätige mit OK."),
-          nur_wenn=lambda: z["kopie"] is not None and im_projekt(z["kopie"]),
-          ziel=lambda: t._rect_menue("menu.projekt"),
-          vorher=lambda: z.update(name0=z["kopie"].name if z["kopie"] is not None else ""),
-          fertig=lambda: z["kopie"] is not None and z["kopie"].name != z["name0"],
+    w.add(titel=_x("Make it a block", "Einen Block daraus machen"),
+          text=_x("Drag a window around the circle and the triangle and press B ({menu.bloecke} > "
+                  "{menu.einfuegen.block_erzeugen}). Click the centre of the circle as base point. Name the "
+                  "block \"Pump\", leave the box for saving it as a file ticked, and press OK. This is "
+                  "variant A.",
+                  "Ziehe ein Fenster um Kreis und Dreieck und drücke B ({menu.bloecke} > "
+                  "{menu.einfuegen.block_erzeugen}). Klicke den Kreismittelpunkt als Basispunkt. Nenne den "
+                  "Block \"Pumpe\", lass das Häkchen zum Speichern als Datei gesetzt und bestätige mit OK. "
+                  "Das ist Variante A."),
+          ziel=lambda: t._rect_menue("menu.bloecke"),
+          vorher=merken,
+          fertig=lambda: len(kopien()) > z["n0"],
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-
-    def delete_hinweis():
-        k = z["kopie"]
-        if k is None or not im_projekt(k):
-            return ""
-        if aktives_blatt() is not k:
-            return _x("The copy is not the open sheet. Click it in the sheet list first: the command acts "
-                      "on the sheet that is selected there.",
-                      "Die Kopie ist nicht das geöffnete Blatt. Klicke sie zuerst in der Blattliste an: Der "
-                      "Befehl wirkt auf das Blatt, das dort ausgewählt ist.")
-        return ""
-
-    w.add(titel=_x("Delete the copy", "Die Kopie löschen"),
-          text=_x("The copy has the same device names as the original, so it is only for practice. With the "
-                  "copy open, choose {menu.projekt} > {menu.projekt.blatt_loeschen}. RelayCAD asks first and "
-                  "names the sheet: read the name, it must be the copy. Confirm with Yes.",
-                  "Die Kopie hat dieselben Gerätenamen wie das Original, sie ist also nur zum Üben. "
-                  "Wähle bei geöffneter Kopie {menu.projekt} > {menu.projekt.blatt_loeschen}. RelayCAD "
-                  "fragt vorher nach und nennt das Blatt: Lies den Namen, es muss die Kopie sein. "
-                  "Bestätige mit Ja."),
-          nur_wenn=lambda: z["kopie"] is not None and im_projekt(z["kopie"]),
-          ziel=lambda: t._rect_menue("menu.projekt"),
-          hinweis=delete_hinweis,
-          fertig=lambda: z["kopie"] is not None and not im_projekt(z["kopie"]),
+    w.add(titel=_x("Draw the second version", "Die zweite Ausführung zeichnen"),
+          text=_x("Start from a copy: select the pump, press Ctrl+D, move the copy clear of the first and "
+                  "press X to explode it. Then draw a line slanting right across the circle, the sign for "
+                  "variable displacement.",
+                  "Beginne mit einer Kopie: Wähle die Pumpe, drücke Strg+D, schiebe die Kopie neben die "
+                  "erste und löse sie mit X auf. Zeichne dann eine schräge Linie quer über den Kreis, das "
+                  "Zeichen für verstellbares Fördervolumen."),
+          vorher=merken,
+          fertig=lambda: anz(Kreis) > z["kreise"] and anz(Linie, Polylinie) >= z["linien"] + 2,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.info(("Back on your sheet", "Zurück auf deinem Blatt"),
-           ("After a delete another sheet opens. Click the sheet of this lesson in the sheet list to carry on "
-            "with it.",
-            "Nach dem Löschen öffnet sich ein anderes Blatt. Klicke in der Blattliste das Blatt dieser "
-            "Lektion an, um damit weiterzumachen."),
-           ziel=lambda: t._rect_baum())
+    w.add(titel=_x("Add it as variant B", "Als Variante B hinzufügen"),
+          text=_x("Drag a window around the loose circle, triangle and line. Choose {menu.bloecke} > "
+                  "{menu.bloecke.variante} and click the centre of the circle, the same base point as "
+                  "before. Choose the file of your pump block, keep the name B and press OK.",
+                  "Ziehe ein Fenster um den losen Kreis, das Dreieck und die Linie. Wähle {menu.bloecke} > "
+                  "{menu.bloecke.variante} und klicke den Kreismittelpunkt, denselben Basispunkt wie "
+                  "vorher. Wähle die Datei deines Pumpenblocks, behalte den Namen B und bestätige mit OK."),
+          dialog_text=_x("Pick the pump's block file, then keep the name B.",
+                         "Wähle die Blockdatei der Pumpe und behalte dann den Namen B."),
+          ziel=lambda: t._rect_menue("menu.bloecke"),
+          fertig=hat_varianten,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Switch the variant", "Die Variante umschalten"),
+          text=_x("The loose drawing is still there: select it and press Del. Then double-click your first "
+                  "pump, choose B in the Variant list and press OK. Only this copy changes, and you can "
+                  "switch back at any time.",
+                  "Die lose Zeichnung ist noch da: Wähle sie und drücke Entf. Doppelklicke dann deine erste "
+                  "Pumpe, wähle in der Liste Variante das B und bestätige mit OK. Nur diese Kopie ändert "
+                  "sich, und du kannst jederzeit zurückschalten."),
+          dialog_text=_x("Choose B under Variant, then press OK.", "Wähle bei Variante das B und bestätige mit OK."),
+          fertig=lambda: any(b.varianten and b.variante == 1 for b in kopien()),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.ende(("Motor protection done", "Motorschutz fertig"),
            ("Next: the PLC, and the view settings that change how the drawing looks on your screen.",
             "Als Nächstes: die SPS, und die Ansichtseinstellungen, die ändern, wie die Zeichnung auf "

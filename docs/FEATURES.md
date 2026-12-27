@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**198 of 265 menu items are taught by at least one tutorial.**
+**197 of 265 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -45,7 +45,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Delete selection (Del) | 15 |
 | Rotate... | 18, 22 |
 | Rotate (base point) | 18, 22 |
-| Duplicate (Ctrl+D, with offset) | 7, 11, 21, 39 |
+| Duplicate (Ctrl+D, with offset) | 7, 21, 39 |
 | Match properties (MA) | 22 |
 | Properties… (Ctrl+1) | - |
 | Paste (Ctrl+V, interactive) | - |
@@ -136,12 +136,12 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 
 | Menu item | Tutorials |
 |---|---|
-| Select | 3, 4, 5, 6, 7, 13, 14, 15, 18, 19, 20, 22, 23, 24, 25, 29, 32, 33, 35, 38, 39, 40, 41, 42, 43, 45, 47, 48 |
+| Select | 3, 4, 5, 6, 7, 11, 13, 14, 15, 18, 19, 20, 22, 23, 24, 25, 29, 32, 33, 35, 38, 39, 40, 41, 42, 43, 45, 47, 48 |
 | Dimension | 17, 22, 49 |
 | Linear dimension | 22 |
 | Explode block (X) | 23 |
 | Insert block/device... (I) | 1, 23, 24 |
-| Create block... (B) | 23 |
+| Create block... (B) | 11, 23 |
 | Block list... (BL) | 23 |
 | Arc | 13, 22 |
 | Roof (slope, height)… | 29 |
@@ -153,10 +153,10 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Cable duct (2D/3D)... | 18, 19 |
 | Join cable ducts | 19 |
 | Chain dimension (KETTE) | 17, 22 |
-| Circle | 3, 18, 22, 24, 27, 47 |
+| Circle | 3, 11, 18, 22, 24, 27, 47 |
 | Line | 13, 22 |
 | Logo field (frame with picture) | - |
-| Polyline | 13, 22, 49 |
+| Polyline | 11, 13, 22, 49 |
 | Radius dimension (DR) | 22 |
 | Frame + title block... | 3, 28 |
 | Room (number, name, area) | 29 |
@@ -181,7 +181,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Load block/device from file... | 23 |
 | Save block/device to file... | - |
 | Symbol wizard ... | 35 |
-| Add variant to block... | - |
+| Add variant to block... | 11 |
 | External references (XREF)... | 23, 29 |
 | Attach reference... | 23, 29 |
 
@@ -210,11 +210,11 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 |---|---|
 | Parts catalogue... | 2, 20, 33, 40, 41, 43, 45 |
 | Example projects | 43 |
-| Duplicate sheet... | 11 |
-| Delete sheet | 11 |
+| Duplicate sheet... | - |
+| Delete sheet | - |
 | New sheet | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Rename sheet... | - |
-| Sheet properties... (F2) | 3, 11 |
+| Sheet properties... (F2) | 3 |
 | Match file names in project | - |
 | Create / update documentation... | 2, 4, 9, 16, 20, 21, 24, 25, 26, 31, 34 |
 | Export lists... | 20 |
@@ -383,14 +383,14 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 - **Align:** Centre horizontally; Centre vertically; Align right; Align bottom
 - **Edit:** Delete all; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy; Change dimension text...; Move (base point)
 - **Dimensions:** Decimal places
-- **Blocks:** Save block/device to file...; Add variant to block...
+- **Blocks:** Save block/device to file...
 - **File:** Quit
 - **Insert:** Logo field (frame with picture)
 - **Settings:** DXF export of the ISO font; As lines (looks the same everywhere); As text (ISO text style); Show drawing speed (measurement); MCP interface (assistant may draw along); MCP connection details…; Sharp display (Retina); Own RelayCAD window frame
 - **Colour scheme:** Black
 - **Help:** User guide; Using the command line (online guide); About
 - **logo:** Remove logo; Choose logo …
-- **Project:** Rename sheet...; Match file names in project; Delete project...; Close project; CODESYS (PLCopen XML)…; Studio 5000 (CSV)…; TIA Portal (Excel)…; TwinCAT (global variables)…; Rename project...
+- **Project:** Duplicate sheet...; Delete sheet; Rename sheet...; Match file names in project; Delete project...; Close project; CODESYS (PLCopen XML)…; Studio 5000 (CSV)…; TIA Portal (Excel)…; TwinCAT (global variables)…; Rename project...
 - **Language:** Deutsch; Español; Français
 - **Interface style:** EPLAN style (pages, device navigator)
 - **Walls (building):** Close wall (join start with end); Join walls (2 selected)

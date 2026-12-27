@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+- Geändert: Tutorial 11 lehrt Blockvarianten statt Blätter zu duplizieren, umzubenennen und zu löschen.
+- Behoben: Ein Block mit Varianten, aber ohne Attribute öffnet sich beim Doppelklick, auch eine vor der Variante gesetzte Kopie.
+
 ## 1.8.3 (RelayCAD)
 - Geändert: Das Info-Fenster sagt, dass RelayCAD ein Fork von KatieCAD (© Merecete) ist.
 - Neu: SVG-Export für das offene Blatt (Datei > Exportieren) und für das ganze Projekt (eine Datei je Blatt).

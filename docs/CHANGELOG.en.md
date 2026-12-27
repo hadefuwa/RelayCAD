@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+- Changed: tutorial 11 teaches block variants instead of duplicating, renaming and deleting sheets.
+- Fixed: a block with variants but no attributes opens on double-click, also a copy placed before the variant was added.
+
 ## 1.8.3 (RelayCAD)
 - Changed: the About window says that RelayCAD is a fork of KatieCAD (© Merecete).
 - New: SVG export of the open sheet (File > Export) and of the whole project (one file per sheet).

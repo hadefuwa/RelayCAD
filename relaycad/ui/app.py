@@ -6359,7 +6359,9 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         if isinstance(el, LogoFeld):
             self.logo_waehlen(el)
             return
-        if isinstance(el, BlockReferenz) and el.attribut_definitionen():
+        if isinstance(el, BlockReferenz):
+            self._varianten_abgleichen(el)
+        if isinstance(el, BlockReferenz) and (el.attribut_definitionen() or el.varianten):
             self.attribute_bearbeiten(el)
             return
         if isinstance(el, Verbindungspunkt):
@@ -11654,7 +11656,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                           command=lambda: self._op_start("mirror"))
             m.add_cascade(label=tr("menu.bearbeiten.reihenfolge"),
                           menu=self._reihenfolge_menue(m, **stil))
-            if any(isinstance(e, BlockReferenz) and e.attribut_definitionen()
+            if any(isinstance(e, BlockReferenz) and (e.attribut_definitionen() or e.varianten)
                    for e in self.auswahl):
                 m.add_command(label=tr("menu.bloecke.attedit"),
                               command=self.attribute_bearbeiten)
@@ -13292,6 +13294,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             if not kandidaten:
                 self.status.set(tr("msg.attedit.keine_auswahl"))
                 return
+            for e in kandidaten:
+                self._varianten_abgleichen(e)
             mit = [e for e in kandidaten if e.attribut_definitionen() or e.varianten]
             if not mit:
                 self.status.set(tr("msg.attedit.keine_attribute"))
