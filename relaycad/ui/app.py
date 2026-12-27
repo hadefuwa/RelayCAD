@@ -75,6 +75,7 @@ from relaycad.ui.klemmenvorlage import KlemmenvorlageMixin
 from relaycad.ui.plattenbericht_ui import PlattenberichtMixin
 from relaycad.ui.nachweise_ui import NachweiseMixin
 from relaycad.ui.beispiele_ui import BeispieleMixin, beispiele
+from relaycad.ui import projektmenue as PM
 from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.ui.navigator_ui import NavigatorMixin
 from relaycad.ui.systeme_ui import SystemeMixin
@@ -1571,85 +1572,57 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                             bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
                             activebackground=FARBEN["cyan"],
                             activeforeground=FARBEN["bg_dunkel"])
-        m_projekt.add_command(label=tr("menu.projekt.erstellen"),
-                              command=self.projekt_erstellen)
-        m_projekt.add_command(label=tr("menu.projekt.oeffnen"),
-                              command=self.projekt_oeffnen)
-        m_projekt.add_command(label=tr("menu.projekt.speichern"),
-                              command=self.projekt_speichern)
-        m_projekt.add_command(label=tr("menu.projekt.schliessen"),
-                              command=self.projekt_schliessen)
-        m_projekt.add_command(label=tr("menu.projekt.umbenennen"),
-                              command=self.projekt_umbenennen)
-        m_projekt.add_command(label=tr("menu.projekt.eigenschaften"),
-                              command=self.projekt_eigenschaften)
-        m_projekt.add_command(label=tr("menu.projekt.tbfelder"),
-                              command=self.schriftkopf_felder_pruefen)
-        m_projekt.add_command(label=tr("menu.projekt.pruefen"),
-                              command=self.projekt_pruefen)
-        m_projekt.add_separator()
-        m_projekt.add_command(label=tr("menu.projekt.blatt_neu"),
-                              command=self.blatt_neu)
-        m_projekt.add_command(label=tr("menu.projekt.blatt_duplizieren"),
-                              command=self.blatt_duplizieren)
-        m_projekt.add_command(label=tr("menu.projekt.blatt_umbenennen_f2"),
-                              command=self.blatt_umbenennen)
-        m_projekt.add_command(label=tr("menu.projekt.blatt_loeschen"),
-                              command=self.blatt_loeschen)
-        m_projekt.add_command(label=tr("menu.projekt.dateien"),
-                              command=lambda: self._dateien_angleichen(melden=True))
-        m_projekt.add_separator()
-        m_projekt.add_command(label=tr("menu.projekt.drucken"),
-                              command=self.projekt_drucken)
-        m_projekt.add_command(label=tr("menu.datei.export_projekt"),
-                              command=self.projekt_dxf_exportieren)
-        m_projekt.add_separator()
-        m_bsp = tk.Menu(m_projekt, tearoff=0)
-        for name, ordner in beispiele():
-            m_bsp.add_command(label=name, command=lambda o=ordner: self.beispiel_oeffnen(o))
-        m_projekt.add_cascade(label=tr("menu.projekt.beispiele"), menu=m_bsp)
-        m_projekt.add_command(label=tr("menu.projekt.nummerieren"),
-                              command=self.geraete_nummerieren)
-        m_projekt.add_command(label=tr("menu.projekt.bauteile"),
-                              command=self.bauteilkatalog)
-        m_projekt.add_command(label=tr("menu.projekt.vorplan"), command=self.vorplanung_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.io"), command=self.io_liste_importieren)
-        m_projekt.add_command(label=tr("menu.projekt.kvorl"), command=self.klemmenvorlage_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.stapel"), command=self.klemmen_stapeln)
-        m_projekt.add_command(label=tr("menu.projekt.revmarke"), command=self.revisionsmarke_setzen)
-        m_projekt.add_command(label=tr("menu.projekt.mehr"), command=self.mehrpolig_erzeugen)
-        m_projekt.add_command(label=tr("menu.projekt.nav"), command=self.navigator_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.panel"), command=self.schaltschrank_layout_erzeugen)
-        m_projekt.add_command(label=tr("menu.projekt.platte"), command=self.schaltschrank_anordnen)
-        m_projekt.add_command(label=tr("menu.projekt.draht"), command=self.drahtliste_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.pber"), command=self.plattenbericht_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.katteil"), command=self.katalogteil_waehlen)
-        m_sps = tk.Menu(m_projekt, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
-                        activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
-        for _fmt in ("tia", "studio", "twincat", "codesys"):
-            m_sps.add_command(label=tr("menu.projekt.sps_" + _fmt),
-                              command=lambda f=_fmt: self.sps_variablen_exportieren(f))
-        m_projekt.add_cascade(label=tr("menu.projekt.sps_export"), menu=m_sps)
-        m_projekt.add_command(label=tr("menu.projekt.etiketten"), command=self.etiketten_exportieren)
-        m_projekt.add_command(label=tr("menu.projekt.netz_export"), command=self.netzliste_exportieren)
-        m_projekt.add_command(label=tr("menu.projekt.netz_vergleich"), command=self.netzliste_vergleichen)
-        m_projekt.add_command(label=tr("menu.projekt.sperren"), command=self.sperren_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.kopie_vergleich"), command=self.blatt_mit_kopie_vergleichen)
-        m_projekt.add_command(label=tr("menu.projekt.sys"), command=self.systeme_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.konf"), command=self.konfiguration_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.uebers"), command=self.uebersetzen_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.schnapp"), command=self.schnappschuesse_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.waerme"), command=self.waermelast_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.kabel"), command=self.kabelberechnung_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.kurz"), command=self.kurzschluss_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.sich"), command=self.sicherheit_dialog)
-        m_projekt.add_command(label=tr("menu.projekt.doku"),
-                              command=self.dokumentation_erzeugen)
-        m_projekt.add_command(label=tr("menu.projekt.doku_listen"),
-                              command=self.dokumentation_listen)
-        m_projekt.add_separator()
-        m_projekt.add_command(label=tr("menu.projekt.loeschen"),
-                              command=self.projekt_loeschen)
+        befehle = {
+            "erstellen": self.projekt_erstellen, "oeffnen": self.projekt_oeffnen,
+            "speichern": self.projekt_speichern, "schliessen": self.projekt_schliessen,
+            "umbenennen": self.projekt_umbenennen, "eigenschaften": self.projekt_eigenschaften,
+            "tbfelder": self.schriftkopf_felder_pruefen, "pruefen": self.projekt_pruefen,
+            "blatt_neu": self.blatt_neu, "blatt_duplizieren": self.blatt_duplizieren,
+            "blatt_umbenennen_f2": self.blatt_umbenennen, "blatt_loeschen": self.blatt_loeschen,
+            "dateien": lambda: self._dateien_angleichen(melden=True), "drucken": self.projekt_drucken,
+            "export_projekt": self.projekt_dxf_exportieren, "nummerieren": self.geraete_nummerieren,
+            "bauteile": self.bauteilkatalog, "vorplan": self.vorplanung_dialog,
+            "io": self.io_liste_importieren, "kvorl": self.klemmenvorlage_dialog,
+            "stapel": self.klemmen_stapeln, "revmarke": self.revisionsmarke_setzen,
+            "mehr": self.mehrpolig_erzeugen, "nav": self.navigator_dialog,
+            "panel": self.schaltschrank_layout_erzeugen, "platte": self.schaltschrank_anordnen,
+            "draht": self.drahtliste_dialog, "pber": self.plattenbericht_dialog,
+            "katteil": self.katalogteil_waehlen, "etiketten": self.etiketten_exportieren,
+            "netz_export": self.netzliste_exportieren, "netz_vergleich": self.netzliste_vergleichen,
+            "sperren": self.sperren_dialog, "kopie_vergleich": self.blatt_mit_kopie_vergleichen,
+            "sys": self.systeme_dialog, "konf": self.konfiguration_dialog, "uebers": self.uebersetzen_dialog,
+            "schnapp": self.schnappschuesse_dialog, "waerme": self.waermelast_dialog,
+            "kabel": self.kabelberechnung_dialog, "kurz": self.kurzschluss_dialog,
+            "sich": self.sicherheit_dialog, "doku": self.dokumentation_erzeugen,
+            "doku_listen": self.dokumentation_listen, "loeschen": self.projekt_loeschen}
+        farben = dict(tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                      activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"])
+
+        def fuellen(menue, eintraege):
+            for e in eintraege:
+                if e is PM.TRENNER:
+                    menue.add_separator()
+                    continue
+                if isinstance(e, tuple):                      # a group
+                    unter = tk.Menu(menue, **farben)
+                    fuellen(unter, e[1])
+                    menue.add_cascade(label=tr("menu.projekt." + e[0]), menu=unter)
+                    continue
+                if e == "beispiele":
+                    unter = tk.Menu(menue, **farben)
+                    for name, ordner in beispiele():
+                        unter.add_command(label=name, command=lambda o=ordner: self.beispiel_oeffnen(o))
+                elif e == "sps_export":
+                    unter = tk.Menu(menue, **farben)
+                    for _fmt in ("tia", "studio", "twincat", "codesys"):
+                        unter.add_command(label=tr("menu.projekt.sps_" + _fmt),
+                                          command=lambda f=_fmt: self.sps_variablen_exportieren(f))
+                else:
+                    menue.add_command(label=tr(PM.schluessel(e)), command=befehle[e])
+                    continue
+                menue.add_cascade(label=tr("menu.projekt." + e), menu=unter)
+
+        fuellen(m_projekt, PM.AUFBAU)
         menubar.add_cascade(label=tr("menu.projekt"), menu=m_projekt)
 
         # Edit

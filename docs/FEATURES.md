@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**197 of 265 menu items are taught by at least one tutorial.**
+**202 of 271 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -51,7 +51,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Paste (Ctrl+V, interactive) | - |
 | Chamfer (CHAMFER) | 49 |
 | Copy (Ctrl+C) | - |
-| Copy with base point (Ctrl+Shift+C) | 11 |
+| Copy with base point (Ctrl+Shift+C) | - |
 | Copy | - |
 | Copy precisely (base point, multiple) | 8 |
 | Change length (LAENGE) | 49 |
@@ -114,7 +114,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Left (next to the sidebar) | - |
 | Top | - |
 | Right | - |
-| Control cabinet | 18 |
+| Control cabinet | 18, 41, 43 |
 | Restore the default layout | - |
 | Bottom | 3, 5, 7, 8, 12, 13, 24, 33, 34, 35, 47 |
 | Tools | - |
@@ -224,6 +224,12 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Evaluate single-pole representation too | 9, 25 |
 | Create project... | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
 | Export labels… | 16 |
+| Sheets | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 |
+| Export and compare | 16, 20, 27, 36, 45 |
+| Devices and terminals | 3, 6, 16, 20, 21, 36, 37, 38, 39, 40, 41, 42, 45 |
+| Calculations | 40, 41, 43 |
+| Control cabinet | 18, 41, 43 |
+| Project settings | 3, 21, 28, 39, 40, 44, 45 |
 | Import I/O list ... | 36 |
 | Calculate cable cross-section ... | 41 |
 | Catalogue part for selection ... | 20, 45 |
@@ -282,7 +288,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Pyramid (PYRAMID) | 18 |
 | Box (BOX) | 18 |
 | Busbar (BUSBAR) | - |
-| Control cabinet (CABINET) | 18 |
+| Control cabinet (CABINET) | 18, 41, 43 |
 | Merge 3D bodies (3DVERSCHMELZEN) | 18 |
 | External reference (XREF3D)... | 23, 29 |
 | Cylinder (CYLINDER) | 34 |
@@ -381,7 +387,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 - **3D:** Busbar (BUSBAR)
 - **View:** Block browser bar; Dock left; Dock right; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Manage fonts…; Collapse/expand side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Interface size; Full screen
 - **Align:** Centre horizontally; Centre vertically; Align right; Align bottom
-- **Edit:** Delete all; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy; Change dimension text...; Move (base point)
+- **Edit:** Delete all; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy with base point (Ctrl+Shift+C); Copy; Change dimension text...; Move (base point)
 - **Dimensions:** Decimal places
 - **Blocks:** Save block/device to file...
 - **File:** Quit

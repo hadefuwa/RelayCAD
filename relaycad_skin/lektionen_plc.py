@@ -216,9 +216,9 @@ def l3(w):
 
     # ---- 5 a second sheet
     w.add(titel=_x("Add a second sheet", "Zweites Blatt hinzufügen"),
-          text=_x("Press the + button under the sheet list (or Project > New sheet) and name the sheet "
+          text=_x("Press the + button under the sheet list (or Project > Sheets > New sheet) and name the sheet "
                   "\"24 V supply\". Lesson 4 draws on it, and every later lesson adds one more sheet to this project.",
-                  "Klicke den Knopf + unter der Blattliste (oder Projekt > Neues Blatt) und nenne das "
+                  "Klicke den Knopf + unter der Blattliste (oder Projekt > Blätter > Neues Blatt) und nenne das "
                   "Blatt \"24-V-Versorgung\". Lektion 4 zeichnet darauf, und jede weitere Lektion ergänzt dieses Projekt um ein Blatt."),
           ziel=lambda: t._rect_baum(),
           # two drawing sheets (report sheets such as the cover do not count); this also
@@ -557,12 +557,12 @@ def l6(w):
     w.info(("The devices renumbered themselves", "Die Geräte haben sich selbst umnummeriert"),
            lambda: _x("The copy has new device names, so no two devices in the project share a name: %s. "
                       "RelayCAD takes the next free number of each letter. Look at the device list under "
-                      "the sheets and at the status line. Project > Number devices automatically does the "
+                      "the sheets and at the status line. Project > Devices and terminals > Number devices automatically does the "
                       "same for a whole project."
                       % (", ".join(sorted({wert(b, "IND") for b in _bloecke(t) if wert(b, "IND")})) or "-"),
                       "Die Kopie hat neue Gerätenamen, damit kein Name im Projekt doppelt vorkommt: %s. "
                       "RelayCAD nimmt je Buchstabe die nächste freie Nummer. Sieh in die Geräteliste unter "
-                      "den Blättern und in die Statuszeile. Projekt > Geräte automatisch nummerieren "
+                      "den Blättern und in die Statuszeile. Projekt > Geräte und Klemmen > Geräte automatisch nummerieren "
                       "macht dasselbe für ein ganzes Projekt."
                       % (", ".join(sorted({wert(b, "IND") for b in _bloecke(t) if wert(b, "IND")})) or "-")),
            ziel=lambda: t._rect_baum())

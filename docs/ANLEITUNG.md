@@ -231,7 +231,7 @@ Ohne Projekt arbeitest du in einer einzelnen Zeichnung (Menü **Datei**: Neu,
   Vorlage. Eigene Schriftköpfe sind normale Zeichnungen (`*.cadjson`) im Ordner
   `title_blocks/`; ihr Nullpunkt ist die untere rechte Ecke des Blattrandes. Felder
   wie `PAGE`, `PAGES`, `SHEET`, `PROJECT`, `DATE`, `SCALE`, `FORMAT` füllen sich
-  automatisch. Mit **Projekt > Projekteigenschaften…** trägst du Kunde, Gezeichnet/Geprüft,
+  automatisch. Mit **Projekt > Projekteinstellungen > Projekteigenschaften…** trägst du Kunde, Gezeichnet/Geprüft,
   Zeichnungsnummer und den Änderungsindex (4 Zeilen mit Stand, Änderung, Name, Datum) einmal
   ein; sie erscheinen in den Schriftköpfen aller Blätter. Der Titel besteht aus Kunde,
   Projektname und Blattname; das Blattformat folgt dem gewählten Layout-Format. Die

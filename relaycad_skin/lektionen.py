@@ -18,6 +18,7 @@ polling) is in tutorial.py.
 import os
 import re
 
+from relaycad.ui.projektmenue import menu_pfad
 from relaycad.common.i18n import tr
 from relaycad.model.blocks import block_laden, symbol_ordner
 from relaycad.electrical.logic import E_LINES
@@ -34,7 +35,10 @@ def _t(en, de):
 
 
 def sub(text):
-    """{menu.projekt.doku} -> the interface word in the current language."""
+    """{menu.projekt.doku} -> the interface word in the current language. "{menu.projekt} > {entry}" also names
+    the sub menu the entry sits in."""
+    text = re.sub(r"\{menu\.projekt\} > \{(menu\.[a-z_0-9.]+)\}",
+                  lambda m: "%s > %s" % (tr("menu.projekt"), menu_pfad(m.group(1))), text)
     return re.sub(r"\{([a-z_0-9.]+)\}", lambda m: tr(m.group(1)), text)
 
 
@@ -312,9 +316,9 @@ class Werkbank:
         t = self.t
         self.add(titel=_t("Start with an empty sheet", "Mit einem leeren Blatt beginnen"),
                  text=_t("This drawing already has content. Open File > New for a blank drawing, or "
-                         "Project > New sheet to add a sheet to your project.",
+                         "Project > Sheets > New sheet to add a sheet to your project.",
                          "Diese Zeichnung ist nicht leer. Öffne Datei > Neu für eine leere Zeichnung "
-                         "oder Projekt > Neues Blatt, um ein Blatt zum Projekt hinzuzufügen."),
+                         "oder Projekt > Blätter > Neues Blatt, um ein Blatt zum Projekt hinzuzufügen."),
                  ziel=lambda: t._rect_menue(0),
                  nur_wenn=lambda: _inhalt(t) > 0,
                  fertig=lambda: _inhalt(t) == 0)
@@ -339,10 +343,10 @@ class Werkbank:
         name = _t(name_en, name_de)
         self.add(titel=_t("A sheet for this lesson", "Ein Blatt für diese Lektion"),
                  text=_t("Every lesson adds to the same project. Press the + button under the sheet list "
-                         "(or Project > New sheet) to add a sheet for this lesson, then press F2 and call it "
+                         "(or Project > Sheets > New sheet) to add a sheet for this lesson, then press F2 and call it "
                          "\"%s\"." % name,
                          "Jede Lektion ergänzt dasselbe Projekt. Klicke den Knopf + unter der Blattliste "
-                         "(oder Projekt > Neues Blatt), um ein Blatt für diese Lektion anzulegen, drücke dann "
+                         "(oder Projekt > Blätter > Neues Blatt), um ein Blatt für diese Lektion anzulegen, drücke dann "
                          "F2 und nenne es \"%s\"." % name),
                  ziel=lambda: t._rect_baum(),
                  nur_wenn=lambda: not aktiv_ok(),
@@ -442,10 +446,10 @@ class Werkbank:
 
         self.add(titel=_p(titel) if titel else _t("Create the report", "Den Bericht erzeugen"),
                  text=_t("Choose Project > %s, tick %s%s and press %s."
-                         % (tr("menu.projekt.doku"), namen,
+                         % (menu_pfad("menu.projekt.doku"), namen,
                             (" (%s)" % zusatz[0]) if zusatz else "", tr("dlg.doku.erzeugen")),
                          "Wähle Projekt > %s, hake %s an%s und drücke %s."
-                         % (tr("menu.projekt.doku"), namen,
+                         % (menu_pfad("menu.projekt.doku"), namen,
                             (" (%s)" % zusatz[1]) if zusatz else "", tr("dlg.doku.erzeugen"))),
                  ziel=lambda: t._rect_menue(1),
                  fertig=lambda: gewuenscht <= berichte(t),

@@ -17,6 +17,7 @@ The engine (ring, card, polling) is in tutorial.py; this module only defines the
 
 import os
 
+from relaycad.ui.projektmenue import menu_pfad
 from relaycad.common.i18n import tr
 from relaycad.model.blocks import block_laden, symbol_ordner
 from relaycad.model.core import BlockReferenz, E_LINES, Querverweis, Verbindung
@@ -244,9 +245,9 @@ def schritte(t):
     s.append(dict(
         titel=_t("Add a second sheet", "Zweites Blatt hinzufügen"),
         text=_t("Real projects have many sheets: power circuits, control circuits and so on. Choose "
-                "Project > New sheet. The new sheet opens at once and appears in the side bar.",
+                "Project > Sheets > New sheet. The new sheet opens at once and appears in the side bar.",
                 "Echte Projekte haben viele Blätter: Hauptstromkreise, Steuerstromkreise und so weiter. "
-                "Wähle Projekt > Neues Blatt. Das neue Blatt öffnet sich sofort und erscheint in der "
+                "Wähle Projekt > Blätter > Neues Blatt. Das neue Blatt öffnet sich sofort und erscheint in der "
                 "Seitenleiste."),
         ziel=lambda: t._rect_menue(1),
         nur_wenn=lambda: _projekt(t) is None or len(_projekt(t).blaetter) < 2,
@@ -482,11 +483,11 @@ def schritte(t):
         text=_t("The catalogue holds manufacturer, order number and description for every type. Choose "
                 "Project > %s, press \"%s\", then fill in the order number and "
                 "description for your breaker and your motor, and press OK."
-                % (tr("menu.projekt.bauteile"), tr("txt.0247")),
+                % (menu_pfad("menu.projekt.bauteile"), tr("txt.0247")),
                 "Der Katalog enthält Hersteller, Bestellnummer und Beschreibung zu jedem Typ. Wähle "
                 "Projekt > %s, drücke \"%s\", trage Bestellnummer und "
                 "Beschreibung für Schutzschalter und Motor ein und bestätige mit OK."
-                % (tr("menu.projekt.bauteile"), tr("txt.0247"))),
+                % (menu_pfad("menu.projekt.bauteile"), tr("txt.0247"))),
         ziel=lambda: t._rect_menue(1),
         fertig=katalog_fertig))
 
@@ -535,14 +536,14 @@ def schritte(t):
     s.append(dict(
         titel=_t("Your project is documented", "Dein Projekt ist dokumentiert"),
         text=_t("Change a part, add a sheet or a device, then run Project > %s again: the report sheets "
-                "are rebuilt each time (your own sheets stay untouched). Project > Export lists as Excel "
+                "are rebuilt each time (your own sheets stay untouched). Project > Export and compare > Export lists as Excel "
                 "file... gives you the parts list for ordering. The contactor K1 has no type yet, so its row "
                 "is empty: fill it in the same way.\n\nNext idea: a control circuit on the second sheet "
                 "with a coil K1. Its contacts will show which sheet the coil is on."
                 % tr("menu.projekt.doku"),
                 "Ändere ein Bauteil, füge ein Blatt oder ein Gerät hinzu und starte Projekt > %s erneut: "
                 "Die Berichtsblätter werden jedes Mal neu gebaut (deine eigenen Blätter bleiben "
-                "unberührt). Projekt > Listen als Excel-Datei exportieren... liefert dir die Stückliste "
+                "unberührt). Projekt > Export und Vergleich > Listen als Excel-Datei exportieren... liefert dir die Stückliste "
                 "zum Bestellen. Das Schütz K1 hat noch keinen Typ, seine Zeile ist deshalb leer: Trage ihn "
                 "genauso ein.\n\nNächste Idee: ein Steuerstromkreis auf dem zweiten Blatt mit einer "
                 "Spule K1. Ihre Kontakte zeigen, auf welchem Blatt die Spule liegt." % tr("menu.projekt.doku")),

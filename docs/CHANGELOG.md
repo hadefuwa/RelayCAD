@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.8.6 (in Arbeit, noch nicht veröffentlicht)
+- Geändert: das Menü Projekt ist in Untermenüs gegliedert (Blätter, Geräte und Klemmen, Schaltschrank, Berechnungen, Export und Vergleich, Projekteinstellungen).
+
 ## 1.8.5 (RelayCAD)
 - Behoben: Tutorial 11 erklärt den Basispunkt und führt nach dem Kopieren zu deinem Blatt zurück, statt ein neues zu verlangen.
 - Behoben: Ein mit Zurück erreichter Tutorial-Schritt bietet Weiter an.

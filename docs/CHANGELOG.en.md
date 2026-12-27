@@ -1,5 +1,8 @@
 # Changes
 
+## 1.8.6 (in progress, not released)
+- Changed: the Project menu is grouped into sub menus (Sheets, Devices and terminals, Control cabinet, Calculations, Export and compare, Project settings).
+
 ## 1.8.5 (RelayCAD)
 - Fixed: tutorial 11 explains the base point and sends you back to your sheet after copying, instead of asking for a new one.
 - Fixed: a tutorial step reached with Back offers Next.
