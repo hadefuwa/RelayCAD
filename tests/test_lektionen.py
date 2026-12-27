@@ -256,7 +256,9 @@ for versatz in ((0.0, 0.0), (15.0, -10.0)):
         for n in drahtnummern.netze(liste6):
             check(len(n["pfeile"]) <= 1, "Lektion 6: Kurzschluss %s" % n["pins"])
         befunde6 = pruefe([(5, "5", [symbol(g) for g in alle_geraete[5]]), (6, "6", liste6)])   # K1 coil is there
-        rest = [f for f in befunde6 if "K3" in f.text or f.stufe == "fehler"]
+        # without auto-wiring (the program always does it) nothing joins K1 to the K3 coil above it, and the check rightly says so
+        rest = [f for f in befunde6 if ("K3" in f.text or f.stufe == "fehler")
+                and (automatisch or not f.schluessel.startswith("pr.netz.offen"))]
         check(not rest, "Lektion 6 (%s, auto=%s): %s" % (versatz, automatisch, rest))
 
 

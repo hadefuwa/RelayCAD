@@ -58,7 +58,15 @@ def _n3_befunde(t):
 def _n3_befund_da(t, *teile):
     """True when the project check window lists a finding whose text holds all of these parts."""
     b = _n3_befunde(t)
-    return b is not None and any(all(x in f.text for x in teile) for f in b)
+    return b is not None and any(all(x in f.text for x in teile) for f in b
+                                 # the lessons wait for the rule they teach, not for the loose pins of a half-wired sheet
+                                 if not str(getattr(f, "schluessel", "")).startswith(("pr.netz.offen", "pr.netz.lose")))
+
+
+def _offen_wort():
+    """The words of the unconnected-pins finding in the language in use."""
+    from relaycad.common.i18n import tr
+    return tr("pr.netz.offen", ind="X", pins="Y").split(":")[1].strip()
 
 
 def _n3_regel_da(t, regel):
@@ -376,6 +384,16 @@ def l32(w):
           hinweis=lambda: (_x("Open the check window with the project menu first.",
                               "Öffne zuerst das Prüffenster über das Projektmenü.")
                            if _n3_befunde(t) is None else ""),
+          knoepfe=_ueberspringen())
+
+    w.add(titel=_x("Find a loose pin", "Einen offenen Anschluss finden"),
+          text=_x("The check also lists pins that no wire joins to anything: the top of the button and the bottom "
+                  "of the coil still are open here. Double-click one of those warnings to jump to the device.",
+                  "Die Prüfung listet auch Anschlüsse, die keine Leitung mit etwas verbindet: Hier sind noch der "
+                  "Anschluss oben am Taster und unten an der Spule offen. Doppelklicke eine dieser Warnungen, um "
+                  "zum Gerät zu springen."),
+          ziel=lambda: t._rect_mm(*spalte[0].rahmen(), pad=6),
+          fertig=lambda: _offen_wort() in str(a.status.get()),
           knoepfe=_ueberspringen())
 
     # ---- rule: protective device (Q60 breaker above S61 main switch above motor M60)

@@ -79,6 +79,10 @@ qx, _ = pfeil("A1", 50, 50)
 qy, _ = pfeil("B2", 50, 20)
 check(P.netz_befunde([qx, qy, Leitung(*qx.basis_punkt(), *qy.basis_punkt())]) == [], "Verweisnamen sind keine Potentiale")
 
+# the circuits below are deliberately half wired: leave the unconnected-pin rule (tests/test_offen.py) out
+_alle = P.netz_befunde
+P.netz_befunde = lambda els, regeln=tuple(r for r in P.ALLE_REGELN if r != P.REGEL_OFFEN), katalog=None: _alle(els, regeln, katalog)
+
 # --- rule 2: two PLC outputs on one net
 d1 = place("10 PLC/PLC channel DO.relayblock", 0, 0, "-A1")
 d2 = place("10 PLC/PLC channel DO.relayblock", 20, 0, "-A2")

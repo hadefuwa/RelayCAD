@@ -818,11 +818,11 @@ def l7(w):
            ziel=lambda: t._rect_menue("menu.elektro"))
     w.info(("Run the project check", "Die Projektprüfung starten"),
            ("Choose {menu.projekt} > {menu.projekt.pruefen}. It looks for open pins, duplicate names and "
-            "contacts without a coil. A reverse starter is a good test: it should find nothing on this "
-            "sheet. If it lists something, double-click the entry to jump to the device.",
+            "contacts without a coil. On a reverse starter, a pin you have not wired shows up here too. "
+            "Double-click an entry to jump to the device.",
             "Wähle {menu.projekt} > {menu.projekt.pruefen}. Sie sucht offene Anschlüsse, doppelte Namen "
-            "und Kontakte ohne Spule. Ein Wendestarter ist ein guter Test: Auf diesem Blatt sollte sie "
-            "nichts finden. Listet sie etwas auf, springt ein Doppelklick auf den Eintrag zum Gerät."),
+            "und Kontakte ohne Spule. Beim Wendestarter zeigt sich hier auch ein Anschluss, den du nicht "
+            "verdrahtet hast. Ein Doppelklick auf einen Eintrag springt zum Gerät."),
            ziel=lambda: t._rect_menue(1))
     w.ende(("Forward and reverse", "Rechts- und Linkslauf"),
            ("Next: the star-delta starter for bigger motors.",
@@ -1033,11 +1033,11 @@ def l8(w):
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.info(("Check what you built", "Prüfen, was du gebaut hast"),
            ("Choose {menu.projekt} > {menu.projekt.pruefen}. Every contact now has its coil and every "
-            "coil its contacts, so nothing on this sheet should be listed. If something is, double-click "
+            "coil its contacts. A pin you left without a wire is listed: double-click "
             "the entry to jump to it.",
             "Wähle {menu.projekt} > {menu.projekt.pruefen}. Jeder Kontakt hat jetzt seine Spule und jede "
-            "Spule ihre Kontakte, zu diesem Blatt sollte also nichts gelistet sein. Falls doch, springt "
-            "ein Doppelklick auf den Eintrag dorthin."),
+            "Spule ihre Kontakte. Ein Anschluss ohne Leitung wird gelistet: Ein "
+            "Doppelklick auf den Eintrag springt dorthin."),
            ziel=lambda: t._rect_menue(1))
     w.ende(("A complete star-delta starter", "Ein vollständiger Stern-Dreieck-Anlauf"),
            ("Supply, power circuit and control circuit on one sheet. Next: a soft starter, which "

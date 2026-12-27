@@ -18,10 +18,12 @@ REGEL_AUSGANG = "ausgang"
 REGEL_SCHUTZ = "schutz"
 REGEL_SPANNUNG = "spannung"
 REGEL_SPULE = "spule"           # coil and contact pairing (needs the whole project: see spulen_befunde)
-ALLE_REGELN = (REGEL_KURZSCHLUSS, REGEL_AUSGANG, REGEL_SCHUTZ, REGEL_SPANNUNG, REGEL_SPULE)
+REGEL_OFFEN = "offen"           # unconnected pins and wire ends that only seem to be connected
+ALLE_REGELN = (REGEL_KURZSCHLUSS, REGEL_AUSGANG, REGEL_SCHUTZ, REGEL_SPANNUNG, REGEL_SPULE, REGEL_OFFEN)
 # severity of a rule's finding ("fehler" unless listed): a missing protective device is a warning, because the
 # protection may sit on another sheet or in the supply
-STUFE = {REGEL_SCHUTZ: "warnung", REGEL_SPANNUNG: "warnung", REGEL_SPULE: "warnung"}
+STUFE = {REGEL_SCHUTZ: "warnung", REGEL_SPANNUNG: "warnung", REGEL_SPULE: "warnung",
+         REGEL_OFFEN: "warnung", "lose": "warnung"}
 
 # potential names: mains phases, neutral, protective earth, DC rails
 _POTENTIAL = re.compile(r"^(L[123]|N|PE|PEN|[+-]?\d+(\.\d+)?V(DC|AC)?|0V|L\+|L-|[+-]\d+V\d*)$", re.IGNORECASE)
@@ -58,7 +60,46 @@ def netz_befunde(elemente, regeln=ALLE_REGELN, katalog=None):
         out.extend(schutz_befunde(elemente))
     if REGEL_SPANNUNG in regeln and katalog:
         out.extend(spannungs_befunde(elemente, katalog))
+    if REGEL_OFFEN in regeln:
+        out.extend(offen_befunde(elemente))
     return out
+
+
+def offen_befunde(elemente):
+    """Rule 6: a device pin from which no wire leads to another pin, terminal or cross reference (one finding per
+    device, naming its pins), and a wire end that lies on another wire without a junction: it looks connected and
+    is not. Connections are those of the reports (reports.netz), so what is listed there is what counts here.
+    A sheet without any wire is not a wired diagram and is left alone.
+    -> [(REGEL_OFFEN, {"ind", "pins"}, (x, y)) or ("lose", {"x", "y"}, (x, y))]"""
+    from relaycad.model.core import Leitung
+    from relaycad.reports.netz import Netz, natuerlich
+    leitungen = [l for l in elemente if isinstance(l, Leitung)]
+    if not leitungen:
+        return []
+    netz = Netz()
+    netz.blatt_hinzufuegen(0, elemente)         # one sheet: every cross reference stays an end point
+    geraete = {}
+    for n in netz.knoten:
+        if n.art == "pin" and n.bes is not None and not netz.ziele(n):
+            geraete.setdefault(id(n.bes), []).append(n)
+    out = []
+    for pins in geraete.values():
+        namen = sorted({n.name or "?" for n in pins}, key=natuerlich)
+        out.append((REGEL_OFFEN, {"ind": pins[0].kennz, "pins": ", ".join(namen)}, (pins[0].x, pins[0].y)))
+    for n in netz.knoten:
+        if n.art == "frei" and len(n.kanten) == 1 and any(_mitten_drauf(n.x, n.y, l) for l in leitungen):
+            out.append(("lose", {"x": round(n.x, 1), "y": round(n.y, 1)}, (n.x, n.y)))
+    return out
+
+
+def _mitten_drauf(x, y, l, tol=0.4):
+    """(x, y) lies on the wire l, away from both of its ends."""
+    dx, dy = l.x2 - l.x1, l.y2 - l.y1
+    laenge = (dx * dx + dy * dy) ** 0.5
+    if laenge <= 2 * tol:
+        return False
+    t = ((x - l.x1) * dx + (y - l.y1) * dy) / laenge            # distance along the wire
+    return tol < t < laenge - tol and abs((x - l.x1) * dy - (y - l.y1) * dx) / laenge <= tol
 
 
 _NUM_POT = re.compile(r"^[+-]?(\d+(?:\.\d+)?)V(DC|AC)?$", re.IGNORECASE)
