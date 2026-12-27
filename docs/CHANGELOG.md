@@ -16,6 +16,7 @@
 - Geändert: 3D schneller (Grafikkarte), Würfel mit zwei Ringen, Zoom in 3D; Stutzen und Brechen verbessert; viele Fehlerbehebungen.
 - Behoben: Die Lektionen setzten Geräte über das Blatt hinaus, wenn sie auf einem größeren Blatt gestartet wurden als dem, auf dem gezeichnet wird.
 - Neu: Die Tutorials umranden auch den Menüeintrag selbst, sobald das Menü offen ist, nicht nur die Menüüberschrift.
+- Behoben: verstümmelter Satz auf der ersten Karte von Lektion 10.
 
 ## 1.8.2 (RelayCAD)
 - Neu: Hilfe > Benutzerhandbuch öffnet das Handbuch (Englisch) in einem eigenen Fenster mit Kapiteln und Suche; es führt jetzt auch die neueren Projektfunktionen auf.

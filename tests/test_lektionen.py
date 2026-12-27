@@ -116,6 +116,12 @@ check(any("Selbsthaltung" in text_von(st, "titel") or "Selbsthalte" in (text_von
           for st in L.schritte_fuer(t, 5)), "Lektion 5 auf Deutsch")
 I.SPRACHE["aktuell"] = "en"
 
+# lesson 10: the first card reads as a sentence
+for sprache, teil in (("en", "and then compare it with"), ("de", "und vergleichst ihn dann")):
+    I.SPRACHE["aktuell"] = sprache
+    check(teil in L.schritte_fuer(fake_tutorial(10), 10)[0]["text"], "Lektion 10 Einleitung " + sprache)
+I.SPRACHE["aktuell"] = "en"
+
 # devices: the symbol file exists, position is set and on the 5 mm grid, no two devices share a spot
 for nr, geraete in alle_geraete.items():
     check(geraete or nr in (3, 18, 19, 21, 35) + tuple(range(22, 31)) + tuple(range(36, 50)), "Lektion %d hat Geraete" % nr)      # 3 and 20 are about the project

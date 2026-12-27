@@ -1141,10 +1141,10 @@ def l10(w):
     t = w.t
     a = t.app
     w.intro(("Lesson 10: VFD control", "Lektion 10: Frequenzumrichter-Steuerung"),
-            ("You place a variable frequency drive, power part and control terminals, and then use "
-             "then compare it with the soft starter by showing both sheets side by side. About ten minutes.",
-             "Du setzt einen Frequenzumrichter, Leistungsteil und Steuerklemmen, und findest mit "
-             "und vergleichst ihn dann mit dem Sanftstarter, indem du beide Blätter nebeneinander zeigst. Etwa zehn Minuten."))
+            ("You place a variable frequency drive, power part and control terminals, and then "
+             "compare it with the soft starter by showing both sheets side by side. About ten minutes.",
+             "Du setzt einen Frequenzumrichter, Leistungsteil und Steuerklemmen, und "
+             "vergleichst ihn dann mit dem Sanftstarter, indem du beide Blätter nebeneinander zeigst. Etwa zehn Minuten."))
     w.projekt()
     w.blatt("VFD control", "Frequenzumrichter")
     w.blockleiste()
