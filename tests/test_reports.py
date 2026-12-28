@@ -415,6 +415,8 @@ with tempfile.TemporaryDirectory() as tmp:
     sh = zipfile.ZipFile(xp2).read("xl/worksheets/sheet1.xml").decode("utf-8")
     check("<v>7</v>" in sh and ">007<" in sh and "a&lt;&amp;&gt;b" in sh, "Excel: Zahl/Text/Escape")
     check(blattname("x" * 40, set()) == "x" * 31, "Excel: Name max. 31 Zeichen")
+    zf.close()      # Windows: an open file keeps the temp folder from being deleted
+    zo.close()
     # no project
     fake.projekt = None
     A.CadApp.dokumentation_erzeugen(fake)

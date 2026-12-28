@@ -78,6 +78,9 @@ def _datei_oeffnen(verzeichnis, kopf):
     global _datei, _pfad
     import os
     try:
+        if _datei is not None:       # Windows cannot rename a file that is still open
+            _datei.close()
+            _datei = None
         os.makedirs(verzeichnis, exist_ok=True)
         pf = os.path.join(verzeichnis, DATEINAME)
         if os.path.exists(pf):

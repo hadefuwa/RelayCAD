@@ -5,6 +5,9 @@
 - Behoben: Ein Block mit nur einer Variante behält deren Namen, statt nach dem Hinzufügen der nächsten „A“ zu zeigen.
 - Neu: Bibliothekssymbol „Hydropumpe“ (16 Fluid power) mit 15 Varianten: konstant und verstellbar, zwei Förderrichtungen, Leckölanschluss, druckgeregelt, Load-Sensing, Pumpe-Motor, mit Elektromotor, Handpumpe, Doppelpumpe und Verdichter. Doppelklick auf die Pumpe wählt aus; die Namen folgen der Oberflächensprache.
 
+## 1.8.7 (in Arbeit, noch nicht veröffentlicht)
+- Behoben: eine noch offene Protokolldatei wird vor dem Neuanlegen geschlossen (unter Windows ließ sie sich nicht umbenennen). Drei Tests, die unter Windows fehlschlugen, laufen durch.
+
 ## 1.8.6 (RelayCAD)
 - Geändert: das Menü Projekt ist in Untermenüs gegliedert (Blätter, Geräte und Klemmen, Schaltschrank, Berechnungen, Export und Vergleich, Projekteinstellungen).
 

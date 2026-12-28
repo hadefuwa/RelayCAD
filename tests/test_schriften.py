@@ -19,7 +19,10 @@ check(abs(core.pdf_textbreite("Hallo", 10) - core.pdf_textbreite("Hallo", 10, Fa
 gef = SF.scan()
 gef = {n: e for n, e in gef.items() if e["regular"] and not e["cff"]}
 if gef:
-    name = sorted(gef)[0]
+    # a normal text font: the alphabetically first one can be a symbol font (AutoCAD GD&T),
+    # whose text cannot be read back from the PDF
+    text_fonts = ("Calibri", "Verdana", "Tahoma", "Segoe UI", "DejaVu Sans", "Liberation Sans")
+    name = next((n for n in text_fonts if n in gef), sorted(gef)[0])
     check(SF.aktiviere([name], gef) == [name] and SF.ist_zusatz(name), "aktiviert")
     core.schriftarten_aktualisieren()
     check(core.SCHRIFTARTEN[-1] == name and core.SCHRIFTARTEN[:len(SF.STANDARD_SCHRIFTEN)] == SF.STANDARD_SCHRIFTEN, "Liste erweitert")

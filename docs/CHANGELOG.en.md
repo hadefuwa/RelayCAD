@@ -5,6 +5,9 @@
 - Fixed: a block with a single variant keeps that variant's own name instead of showing "A" after the next one is added.
 - New: library symbol "Hydraulic pump" (16 Fluid power) with 15 variants: fixed and variable, reversible, case drain, pressure compensated, load sensing, pump-motor, electric motor driven, hand pump, double pump and compressor. Double-click the pump to choose; the names follow the interface language.
 
+## 1.8.7 (in progress, not released)
+- Fixed: a log file that is still open is closed before a new one is started (Windows could not rename it). Three tests that failed on Windows now pass.
+
 ## 1.8.6 (RelayCAD)
 - Changed: the Project menu is grouped into sub menus (Sheets, Devices and terminals, Control cabinet, Calculations, Export and compare, Project settings).
 
