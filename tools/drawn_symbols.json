@@ -613,5 +613,15 @@
   "symbol": "16 Fluid power/Directional valve 5_3.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Cylinder single-acting.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Cylinder double-acting.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]
