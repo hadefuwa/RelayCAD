@@ -568,5 +568,10 @@
   "symbol": "16 Fluid power/Valve 5_3 closed centre solenoid spring.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Hydraulic pump.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]

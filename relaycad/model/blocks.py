@@ -118,6 +118,15 @@ def anzeigename(name):
     return _ANZEIGE.get(name, name)
 
 
+def variantenanzeige(name):
+    """A variant's name as shown in the interface. Library blocks store German variant names; those
+    with a text "var.<name>" are shown translated, all others (the user's own) as they are."""
+    from relaycad.common.i18n import tr
+    schluessel = "var." + name
+    text = tr(schluessel)
+    return name if text == schluessel else text
+
+
 def symbol_ordner():
     """Symbol library shipped with the program: <program folder>/symbols."""
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

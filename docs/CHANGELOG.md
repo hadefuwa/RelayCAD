@@ -1,5 +1,8 @@
 # Änderungen
 
+## Unveröffentlicht
+- Neu: Bibliothekssymbol „Hydropumpe“ (16 Fluid power) mit 15 Varianten: konstant und verstellbar, zwei Förderrichtungen, Leckölanschluss, druckgeregelt, Load-Sensing, Pumpe-Motor, mit Elektromotor, Handpumpe, Doppelpumpe und Verdichter. Doppelklick auf die Pumpe wählt aus; die Namen folgen der Oberflächensprache.
+
 ## 1.8.6 (RelayCAD)
 - Geändert: das Menü Projekt ist in Untermenüs gegliedert (Blätter, Geräte und Klemmen, Schaltschrank, Berechnungen, Export und Vergleich, Projekteinstellungen).
 

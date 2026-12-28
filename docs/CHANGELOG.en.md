@@ -1,5 +1,8 @@
 # Changes
 
+## Unreleased
+- New: library symbol "Hydraulic pump" (16 Fluid power) with 15 variants: fixed and variable, reversible, case drain, pressure compensated, load sensing, pump-motor, electric motor driven, hand pump, double pump and compressor. Double-click the pump to choose; the names follow the interface language.
+
 ## 1.8.6 (RelayCAD)
 - Changed: the Project menu is grouped into sub menus (Sheets, Devices and terminals, Control cabinet, Calculations, Export and compare, Project settings).
 

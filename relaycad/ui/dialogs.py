@@ -18,7 +18,7 @@ from tkinter import ttk, colorchooser, filedialog
 from relaycad.ui import meldung as messagebox
 
 from relaycad.common.i18n import tr, SPRACHE
-from relaycad.model.blocks import anzeigename
+from relaycad.model.blocks import anzeigename, variantenanzeige
 from relaycad.electrical import suchen as SU
 from relaycad.model.core import (
     FARBEN, ZEICHNUNGSFORMATE, LINIENTYPEN, LINIENSTAERKEN, DECKE_VORGABE, TREPPE_ARTEN, TREPPE_BAUWEISEN, TREPPE_GELAENDER,
@@ -2338,12 +2338,13 @@ class BlockAttributeDialog(tk.Toplevel):
         self.variante = None
         self._v_variante = None
         if getattr(ref, "varianten", None):
-            namen = ref.variantennamen()
+            namen = [variantenanzeige(n) for n in ref.variantennamen()]
             self._v_variante = tk.StringVar(value=namen[ref.variante])
             ttk.Label(f, text=tr("dlg.attedit.variante")).grid(
                 row=zeile, column=0, sticky=tk.W, pady=(3, 8), padx=(0, 10))
             self._cb_variante = ttk.Combobox(f, textvariable=self._v_variante, values=namen,
-                                             state="readonly", width=30)
+                                             state="readonly", width=34,
+                                             height=len(namen))
             self._cb_variante.grid(row=zeile, column=1, columnspan=2, sticky=tk.W, pady=(3, 8))
             self._variantennamen = namen
             zeile += 1
