@@ -11,6 +11,7 @@ potential reaches the whole net the arrow sits on. Which pins are outputs is dec
 (PLC outputs Q0.0, sensor OUT); function definitions (plan item C3) will replace the name list.
 Nets are per sheet: wires joined at their ends and through junctions (relaycad_skin.drahtnummern.netze).
 """
+from relaycad.electrical import kennzeichen as KZ
 import re
 
 REGEL_KURZSCHLUSS = "kurzschluss"
@@ -41,11 +42,14 @@ def ist_ausgang(pin_name):
     return bool(_AUSGANG.match(str(pin_name or "").strip()))
 
 
-def netz_befunde(elemente, regeln=ALLE_REGELN, katalog=None):
-    """-> [(regel, params, (x, y))] for one sheet's elements. params feed the message text."""
+def netz_befunde(elemente, regeln=ALLE_REGELN, katalog=None, blatt=("", "")):
+    """-> [(regel, params, (x, y))] for one sheet's elements. params feed the message text.
+    blatt: (function, location) of the sheet. Where a device has one, params["_voll"] holds the values
+    to show instead (full designations); the other params name the finding, e.g. to ignore it."""
     from relaycad_skin import drahtnummern
     out = []
-    for n in drahtnummern.netze(elemente):
+    voll = lambda a: KZ.zusammen(*KZ.struktur(a, blatt), str(a.get("IND", "")).strip())
+    for n in drahtnummern.netze(elemente, voll):
         seg = n["segmente"][0] if n["segmente"] else None
         pos = (seg.x1, seg.y1) if seg is not None else (0.0, 0.0)
         if REGEL_KURZSCHLUSS in regeln:
@@ -55,14 +59,34 @@ def netz_befunde(elemente, regeln=ALLE_REGELN, katalog=None):
         if REGEL_AUSGANG in regeln:
             quellen = [p for p in n["pins"] if ist_ausgang(p.rsplit(":", 1)[-1])]
             if len(quellen) > 1:
-                out.append((REGEL_AUSGANG, {"pins": ", ".join(quellen)}, pos))
+                lang = [p for p in n["pins_voll"] if ist_ausgang(p.rsplit(":", 1)[-1])]
+                kw = {"pins": ", ".join(quellen)}
+                if lang != quellen:
+                    kw["_voll"] = {"pins": ", ".join(lang)}
+                out.append((REGEL_AUSGANG, kw, pos))
     if REGEL_SCHUTZ in regeln:
         out.extend(schutz_befunde(elemente))
     if REGEL_SPANNUNG in regeln and katalog:
         out.extend(spannungs_befunde(elemente, katalog))
     if REGEL_OFFEN in regeln:
         out.extend(offen_befunde(elemente))
-    return out
+    return _mit_struktur(out, elemente, blatt)
+
+
+def _mit_struktur(befunde, elemente, blatt):
+    """Adds the full designation to findings that name one device by its tag."""
+    lang = {}
+    for el in elemente:
+        werte = KZ.werte_von(el)
+        tag = str((werte or {}).get("IND", "")).strip()
+        if tag:
+            voll = KZ.zusammen(*KZ.struktur(werte, blatt), tag)
+            if voll != tag:
+                lang.setdefault(tag, voll)
+    for _regel, kw, _pos in befunde:
+        if kw.get("ind") in lang:
+            kw["_voll"] = {"ind": lang[kw["ind"]]}
+    return befunde
 
 
 def offen_befunde(elemente):
@@ -227,6 +251,14 @@ def schutz_befunde(elemente, tabelle=None):
     return out
 
 
+def _spule_kw(art, el, wo):
+    ind = el.attribute.get("IND", "").strip()
+    kw = {"art": art, "ind": ind}
+    if any(wo):
+        kw["_voll"] = {"ind": KZ.zusammen(*wo, ind)}
+    return kw
+
+
 def spulen_befunde(blaetter, einbauorte=None, tabelle=None, funktionen=None):
     """Rule 5: coils and contacts that do not pair up. A relay contact needs a driving device with the same
     identifier (coil, contactor, protective device, drive, PLC ... anything that is not itself a contact) with the same
@@ -234,7 +266,6 @@ def spulen_befunde(blaetter, einbauorte=None, tabelle=None, funktionen=None):
     Elements without a numbered identifier are left to the open-pin and identifier checks. blaetter: [(index, name, elements)].
     -> [(blatt_index, blatt_name, REGEL_SPULE, {"art", "ind"}, (x, y))] with art 'kontakt' or 'spule'."""
     from relaycad.electrical import funktionsklasse as F
-    from relaycad.electrical import kennzeichen as KZ
     from relaycad.model.core import BlockReferenz, ist_einpolig
     tabelle = F.bibliothek_klassen() if tabelle is None else tabelle
     kontakte, treiber, spulen = {}, set(), {}
@@ -260,9 +291,9 @@ def spulen_befunde(blaetter, einbauorte=None, tabelle=None, funktionen=None):
     for key, liste in kontakte.items():
         if key not in treiber:
             for idx, name, el in liste:
-                out.append((idx, name, REGEL_SPULE, {"art": "kontakt", "ind": el.attribute.get("IND", "").strip()}, (el.x, el.y)))
+                out.append((idx, name, REGEL_SPULE, _spule_kw("kontakt", el, key[0]), (el.x, el.y)))
     for key, liste in spulen.items():
         if key not in kontakte:
             for idx, name, el in liste:
-                out.append((idx, name, REGEL_SPULE, {"art": "spule", "ind": el.attribute.get("IND", "").strip()}, (el.x, el.y)))
+                out.append((idx, name, REGEL_SPULE, _spule_kw("spule", el, key[0]), (el.x, el.y)))
     return out

@@ -18,12 +18,12 @@ import csv
 ARTEN = ("geraete", "klemmen", "kabel", "adern")
 
 
-def etiketten(blaetter, nummer, einbauorte=None):
+def etiketten(blaetter, nummer, einbauorte=None, funktionen=None):
     """blaetter: [(idx, elements)] -> {kind: [{"text", "ziel", "einbauort"}]}."""
-    netz = netz_aufbauen(blaetter)
+    netz = netz_aufbauen(blaetter, einbauorte, funktionen)
     out = {a: [] for a in ARTEN}
     namen = {"geraet": "geraete", "klemme": "klemmen", "kabel": "kabel"}
-    for z in DL.etikettenliste(blaetter, nummer, netz, einbauorte, {k: k for k in namen}):
+    for z in DL.etikettenliste(blaetter, nummer, netz, einbauorte, {k: k for k in namen}, funktionen):
         art = namen[z["art"]]
         zeile = {"text": z["etikett"], "ziel": "", "einbauort": z["einbauort"]}
         out[art].extend([zeile] * (2 if art == "kabel" else 1))

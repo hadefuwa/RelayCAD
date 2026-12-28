@@ -69,8 +69,10 @@ def _freier_platz(s, segmente, name, hoehe):
 BRIDGE_ALT = {"Sammelschienenabgang": "1 2 3"}
 
 
-def netze(elemente):
+def netze(elemente, name=None):
     """-> list of {"segmente": [Leitung], "pins": ["-K1:A1", ...], "pfeile": [text], "fluid": bool}
+    name: optional function(attributes) -> designation; then every net also has "pins_voll", the same
+    pins with those designations.
     "fluid" is true for an air or oil line: every pin on the net belongs to a fluid power symbol (library folder 16)."""
     par = {}
 
@@ -114,7 +116,7 @@ def netze(elemente):
             innen = [R(v.x, v.y) for v in verbindungspunkte([e]) if str(v.wert) in namen] if namen else []
             for p in innen[1:]:
                 u(innen[0], p)
-    pins, pfeile, elektrisch = {}, {}, set()
+    pins, voll, pfeile, elektrisch = {}, {}, {}, set()
     try:
         from relaycad.electrical import funktionsklasse as FK
         tabelle = FK.bibliothek_klassen()
@@ -127,6 +129,8 @@ def netze(elemente):
             for vp in verbindungspunkte([e]):
                 w = f(R(vp.x, vp.y))
                 pins.setdefault(w, []).append(f"{ind}:{vp.wert}")
+                if name is not None:
+                    voll.setdefault(w, []).append(f"{name(e.attribute) if ind else ''}:{vp.wert}")
                 if not fluid:
                     elektrisch.add(w)
         elif isinstance(e, Querverweis) and e.text.strip():
@@ -138,6 +142,8 @@ def netze(elemente):
     for wurzel, n in out.items():
         n["pins"] = sorted(set(pins.get(wurzel, [])))
         n["pfeile"] = sorted(set(pfeile.get(wurzel, [])))
+        if name is not None:
+            n["pins_voll"] = sorted(set(voll.get(wurzel, [])))
         n["fluid"] = bool(n["pins"]) and wurzel not in elektrisch
     return list(out.values())
 

@@ -18,6 +18,7 @@ another tool wrote.
 import xml.etree.ElementTree as ET
 
 from relaycad.electrical import funktionsklasse as F
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.electrical import potentiale
 from relaycad.electrical.logic import verbindungspunkte
 from relaycad.model.core import BlockReferenz, Klemme, ist_einpolig
@@ -34,10 +35,11 @@ def _ind(el):
     return str(el.attribute.get("IND", "")).strip().lstrip("-")
 
 
-def exportieren(blaetter, projektname="", klassen=None):
+def exportieren(blaetter, projektname="", klassen=None, einbauorte=None, funktionen=None):
     """The netlist as XML text (utf-8 declaration included)."""
     from relaycad_skin import drahtnummern
     klassen = F.bibliothek_klassen() if klassen is None else klassen
+    namen = KZ.Namen(blaetter, einbauorte, funktionen)
     wurzel = ET.Element("relaycad-netlist", version=VERSION, project=str(projektname))
     geraete = ET.SubElement(wurzel, "devices")
     leisten_el = ET.SubElement(wurzel, "terminals")
@@ -55,6 +57,7 @@ def exportieren(blaetter, projektname="", klassen=None):
                 name = _ind(el)
                 if not name:
                     continue
+                name = namen.name(name, namen.struktur(el.attribute, b[0]))
                 d = dev.setdefault(name, {"class": "", "type": "", "manufacturer": "", "sheet": sheet, "pins": []})
                 if el.geraet_maske() is not None and el.geraet_maske().rolle == "haupt":
                     d["class"] = F.klasse_von_referenz(el, klassen)
@@ -72,6 +75,8 @@ def exportieren(blaetter, projektname="", klassen=None):
             elif isinstance(el, Klemme):
                 leiste = (leisten.get(id(el), "") or el.werte.get("IND", "").strip()).lstrip("-")
                 num = el.werte.get("NUM", "").strip()
+                if leiste:
+                    leiste = namen.name(leiste, namen.struktur(el.werte, b[0]))
                 if leiste or num:
                     strips.setdefault(leiste, []).append((num, el.werte.get("TYP", "").strip()))
     for name in sorted(dev, key=_nat):
@@ -86,8 +91,9 @@ def exportieren(blaetter, projektname="", klassen=None):
             ET.SubElement(s, "terminal", number=num, type=typ)
     for b in blaetter:
         sheet = str(b[0] + 1)
-        for k, n in enumerate(drahtnummern.netze(b[2])):
-            pins = [p for p in n["pins"] if p.split(":", 1)[0].strip()]
+        voll = lambda a, idx=b[0]: namen.name(str(a.get("IND", "")).strip(), namen.struktur(a, idx))
+        for k, n in enumerate(drahtnummern.netze(b[2], voll)):
+            pins = [p for p in n["pins_voll"] if p.split(":", 1)[0].strip()]
             pot = next((potentiale.potential(t) for t in n["pfeile"] if potentiale.potential(t)), "")
             if len(pins) + (1 if pot else 0) < 2:
                 continue

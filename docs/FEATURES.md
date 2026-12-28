@@ -24,7 +24,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Keep backup file (.bak) | 27 |
 | Quit | - |
 | Print... (Ctrl+P) | 27 |
-| Export... | 16, 20, 21, 27, 30, 36, 39, 43, 44, 45, 46 |
+| Export... | 7, 16, 20, 21, 27, 30, 36, 39, 43, 44, 45, 46 |
 | Export project as DWG / DXF / SVG… | 27 |
 | Import... | 16, 27, 36, 38, 44, 45 |
 | New | 27 |
@@ -239,7 +239,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Terminal strip from template ... | 42 |
 | Delete project... | - |
 | Multi-line from single-line | 37 |
-| Navigator ... | 3, 42 |
+| Navigator ... | 3, 7, 42 |
 | Export netlist (XML) ... | 45 |
 | Compare with netlist ... | 45 |
 | Number devices automatically | 3, 6, 16, 21 |

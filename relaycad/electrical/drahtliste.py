@@ -13,6 +13,9 @@ import csv
 import io
 import re
 
+from relaycad.electrical import kennzeichen as KZ
+from relaycad.reports.anwenden import csv_sicher
+
 SCHLEIFE = 100.0                # mm of service loop at each end
 STANDARD_QUERSCHNITT = 1.5      # mm2, control wires; override per potential in `querschnitte`
 FARBEN = {                      # colour by potential at either end (IEC 60445 / usual practice)
@@ -104,6 +107,7 @@ def nach_csv(drahte):
     w = csv.writer(out, delimiter=";", lineterminator="\n")
     w.writerow(["nr", "von", "nach", "querschnitt_mm2", "farbe", "laenge_mm"])
     for d in drahte:
-        w.writerow([d["nr"], d["von"], d["nach"], d["querschnitt"], d["farbe"], d["laenge_mm"]])
+        von, nach = (csv_sicher(t) if KZ.hat_struktur(t) else t for t in (d["von"], d["nach"]))
+        w.writerow([d["nr"], von, nach, d["querschnitt"], d["farbe"], d["laenge_mm"]])
     return out.getvalue()
 

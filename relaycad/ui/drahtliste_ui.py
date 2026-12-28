@@ -10,6 +10,7 @@ from tkinter import ttk, filedialog
 from relaycad.common.i18n import tr
 from relaycad.electrical import drahtliste as DR
 from relaycad.electrical import fussabdruck as FP
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.reports import seiten as SEI
 from relaycad.ui import meldung as messagebox
 
@@ -25,22 +26,29 @@ class DrahtlisteMixin:
         infos, indizes = self._zeichnungsblaetter_einlesen()
         if infos is None:
             return
-        schema, positionen = [], {}
+        schema, fussabdruecke = [], []
         for i, inf in zip(indizes, infos):
             if self._art_schluessel(p.blaetter[i].art) == "gestell":
                 for el in inf.elemente:
                     dev = str(getattr(el, "attribute", {}).get(FP.DEV, "")).strip().lstrip("-") if hasattr(el, "attribute") else ""
                     if dev:
                         x1, y1, x2, y2 = el.bbox()
-                        positionen[dev.lower()] = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
+                        wo = KZ.struktur(el.attribute, self._kz_blatt(i))
+                        fussabdruecke.append((dev, wo, ((x1 + x2) / 2.0, (y1 + y2) / 2.0)))
             else:
                 schema.append((i, inf.name, inf.elemente))
-        if not positionen:
+        if not fussabdruecke:
             messagebox.showinfo(tr("dlg.draht.titel"), tr("msg.draht.kein_layout"), parent=self.root)
         bl = [(k, el) for k, (_i, _n, el) in enumerate(schema)]
-        netz = SEI.netz_aufbauen(bl)
         eo = {k: p.blaetter[i].einbauort for k, (i, _n, _e) in enumerate(schema)}
-        verb = SEI.DL.verbindungsliste(netz, bl, lambda k: k + 1, eo)
+        fkt = {k: p.blaetter[i].funktion for k, (i, _n, _e) in enumerate(schema)}
+        netz = SEI.netz_aufbauen(bl, eo, fkt)
+        positionen = {}
+        for dev, wo, mitte in fussabdruecke:
+            namen = netz.namen.passend(dev, wo)
+            if len(namen) == 1:          # a footprint that could mean two devices places neither
+                positionen[KZ.kurz(namen[0]).lower()] = mitte
+        verb = SEI.DL.verbindungsliste(netz, bl, lambda k: k + 1, eo, fkt)
         drahte = DR.drahtliste(verb, positionen)
         baum_d = None
         win = tk.Toplevel(self.root)

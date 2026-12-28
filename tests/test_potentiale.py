@@ -81,7 +81,7 @@ check(P.netz_befunde([qx, qy, Leitung(*qx.basis_punkt(), *qy.basis_punkt())]) ==
 
 # the circuits below are deliberately half wired: leave the unconnected-pin rule (tests/test_offen.py) out
 _alle = P.netz_befunde
-P.netz_befunde = lambda els, regeln=tuple(r for r in P.ALLE_REGELN if r != P.REGEL_OFFEN), katalog=None: _alle(els, regeln, katalog)
+P.netz_befunde = lambda els, regeln=tuple(r for r in P.ALLE_REGELN if r != P.REGEL_OFFEN), katalog=None, blatt=("", ""): _alle(els, regeln, katalog, blatt)
 
 # --- rule 2: two PLC outputs on one net
 d1 = place("10 PLC/PLC channel DO.relayblock", 0, 0, "-A1")

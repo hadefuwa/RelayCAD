@@ -9,7 +9,8 @@
 - Neu: Variantenblöcke für Druckbegrenzungs-, Druckminder-, Zuschalt- und Senkbremsventile, Drossel- und Stromregelventile, Rückschlagventile (auch entsperrbar) und Drosselrückschlagventile (16 Fluid power).
 
 ## 1.8.7 (in Arbeit, noch nicht veröffentlicht)
-- Neu: Blätter haben neben dem Einbauort (+) eine Funktion (=); ein Gerät, eine Klemme oder ein Kabel kann beides selbst setzen. Die Gerätefenster zeigen das volle Kennzeichen wie =A1+CAB1-K1. Querverweise, „Alle Verwendungen“, Nummerierung, Einfügen und die Projektprüfung unterscheiden Geräte nach Funktion und Ort: K1 an zwei Orten sind zwei Geräte. Listen nutzen es noch nicht.
+- Neu: Blätter haben neben dem Einbauort (+) eine Funktion (=); ein Gerät, eine Klemme oder ein Kabel kann beides selbst setzen. Die Gerätefenster zeigen das volle Kennzeichen wie =A1+CAB1-K1. Querverweise, „Alle Verwendungen“, Nummerierung, Einfügen und die Projektprüfung unterscheiden Geräte nach Funktion und Ort: K1 an zwei Orten sind zwei Geräte.
+- Neu: Listen (Geräte, Klemmen, Kabel, Verbindungen, Stückliste, Stecker, SPS, Etiketten, Checkliste, Prüfprotokoll), Klemmen-, Kabel- und Steckerbild, Etiketten- und Netzlisten-Export, Drahtliste, Navigator und Geräteliste schreiben das volle Kennzeichen wie =A1+CAB1-K1, wo dasselbe kurze Kennzeichen an mehreren Orten vorkommt; die Projektprüfung zeigt es in ihren Meldungen. Geräte an verschiedenen Orten werden nicht mehr in eine Zeile zusammengefasst. Das gilt auch für Projekte, die bisher nur den Einbauort der Blätter nutzen. Lektion 7 zeigt es in der Geräteliste.
 - Behoben: eine noch offene Protokolldatei wird vor dem Neuanlegen geschlossen (unter Windows ließ sie sich nicht umbenennen). Drei Tests, die unter Windows fehlschlugen, laufen durch.
 
 ## 1.8.6 (RelayCAD)

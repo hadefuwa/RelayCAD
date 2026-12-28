@@ -9,7 +9,8 @@
 - New: variant blocks for relief, reducing, sequence and counterbalance valves, throttle and flow control valves, check valves (also pilot operated) and one-way flow control valves (16 Fluid power).
 
 ## 1.8.7 (in progress, not released)
-- New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices. Lists do not use it yet.
+- New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices.
+- New: the lists (devices, terminals, cables, connections, parts, plugs, PLC, labels, checklist, test certificate), the terminal, cable and plug drawings, label and netlist export, wire list, navigator and device list write the full designation such as =A1+CAB1-K1 where the same short tag occurs in more than one place; project check messages show it too. Devices in different places are no longer merged into one row. This also applies to projects that so far only use the sheets' installation location. Lesson 7 shows it in the device list.
 - Fixed: a log file that is still open is closed before a new one is started (Windows could not rename it). Three tests that failed on Windows now pass.
 
 ## 1.8.6 (RelayCAD)

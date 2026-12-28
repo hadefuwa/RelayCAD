@@ -1,6 +1,6 @@
 # Batch 3 plan
 
-Status: steps 1 and 2 of structure identifiers are built; the rest is a proposal.
+Status: steps 1 to 3 of structure identifiers (data, matching, output) are built; the rest is a proposal. Panel footprints (one per short tag) and pre-planning still go by the short tag.
 
 ## What exists today
 

@@ -16,6 +16,7 @@ from relaycad.electrical.logic import felder_aus_elementen, feld_an, _pos
 from relaycad.reports.netz import (natuerlich, ziele_texte, knoten_text,
                                    wert_gesetzt)
 from relaycad.reports import daten as D
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.electrical.klemmenleiste import zubehoer as klemmen_zubehoer
 
 
@@ -27,10 +28,6 @@ def _knoten_ort(felder, nummer, n):
     return ort_text((nummer(n.blatt), feld_an(felder.get(n.blatt, []), n.x, n.y)))
 
 
-def _eo(einbauorte, idx):
-    return str((einbauorte or {}).get(idx, "") or "").strip()
-
-
 # ------------------------------------------------------------------
 # Connection list
 # ------------------------------------------------------------------
@@ -40,11 +37,12 @@ def _lauf_ziele(netz, n, kante):
     return netz.ziele(n, ohne=andere)
 
 
-def verbindungsliste(netz, blaetter, nummer, einbauorte=None):
+def verbindungsliste(netz, blaetter, nummer, einbauorte=None, funktionen=None):
     """One row per point-to-point connection (pin/terminal to pin/terminal/
     potential). Nets with more than two end points are listed as a chain.
     Rows: pos, von, nach, kabel, ort, einbauort."""
     felder = _felder(blaetter)
+    namen = D.namen_von(netz, blaetter, einbauorte, funktionen)
     gesehen = set()
     paare = []
     for n in netz.knoten:
@@ -70,7 +68,7 @@ def verbindungsliste(netz, blaetter, nummer, einbauorte=None):
         kabel = " ".join(f"{c}/{ad}" if c else ad for c, ad in v)
         zeilen.append({"von": knoten_text(a), "nach": knoten_text(b),
                        "kabel": kabel, "ort": _knoten_ort(felder, nummer, a),
-                       "einbauort": _eo(einbauorte, a.blatt)})
+                       "einbauort": namen.ort(KZ.werte_von(a.bes), a.blatt)})
     zeilen.sort(key=lambda r: (natuerlich(r["einbauort"]), natuerlich(r["von"]),
                                natuerlich(r["nach"])))
     for i, z in enumerate(zeilen, 1):
@@ -90,7 +88,7 @@ def katalog_dict(katalog):
     return out
 
 
-def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=None):
+def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=None, funktionen=None):
     """Parts list: devices, single terminals and cables grouped by TYP.
     Manufacturer: the MAN field of the device, otherwise the catalogue entry of the TYP;
     order number / description come from the catalogue. The same TYP from different
@@ -110,7 +108,8 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=
         if kennz:
             gruppen[schl]["kz"].append(kennz)
 
-    for z in D.geraeteliste(blaetter, nummer, None, False, einbauorte):
+    namen = D.namen_von(netz, blaetter, einbauorte, funktionen)
+    for z in D.geraeteliste(blaetter, nummer, None, False, einbauorte, funktionen):
         zaehle(z["typ"], z["ind"], z.get("hersteller", ""))
     if netz is not None:
         for kl in netz.klemmen:
@@ -122,7 +121,8 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=
                    wert_gesetzt(k.werte.get("MAN"), "MAN"))
         for kb in netz.kabel:
             w = kb["obj"].werte
-            zaehle((w.get("TYP", "") or "").strip(), (w.get("CAB", "") or "").strip(),
+            zaehle((w.get("TYP", "") or "").strip(),
+                   namen.name((w.get("CAB", "") or "").strip(), namen.struktur(w, kb["blatt"])),
                    (w.get("MAN", "") or "").strip())
     zeilen = []
     for schl in reihenfolge:
@@ -146,18 +146,18 @@ def stueckliste(blaetter, nummer, netz, katalog=None, einbauorte=None, zubehoer=
     return zeilen
 
 
-def checkliste(netz, blaetter, nummer, einbauorte=None, namen=None):
+def checkliste(netz, blaetter, nummer, einbauorte=None, namen=None, funktionen=None):
     """The workshop's tick list: first every device and terminal strip to mount, then every connection to
     wire; the columns `erledigt` and `geprueft` stay empty for the pen. namen: {"montieren", "verdrahten"}.
     Rows: pos, arbeit, teil, von, nach, kabel, einbauort, erledigt, geprueft."""
     namen = namen or {"montieren": "mount", "verdrahten": "wire"}
     leer = {"teil": "", "von": "", "nach": "", "kabel": "", "einbauort": "", "erledigt": "", "geprueft": ""}
     zeilen = []
-    for z in D.geraeteliste(blaetter, nummer, netz, True, einbauorte):
+    for z in D.geraeteliste(blaetter, nummer, netz, True, einbauorte, funktionen):
         if z.get("ind"):
             teil = " ".join(t for t in (z["ind"], z.get("typ", "")) if t)
             zeilen.append(dict(leer, arbeit=namen["montieren"], teil=teil, einbauort=z.get("einbauort", "")))
-    for z in verbindungsliste(netz, blaetter, nummer, einbauorte):
+    for z in verbindungsliste(netz, blaetter, nummer, einbauorte, funktionen):
         zeilen.append(dict(leer, arbeit=namen["verdrahten"], von=z.get("von", ""), nach=z.get("nach", ""),
                            kabel=z.get("kabel", ""), einbauort=z.get("einbauort", "")))
     for i, z in enumerate(zeilen, 1):
@@ -171,7 +171,7 @@ ALLGEMEIN = ("polaritaet", "drehfeld", "funktion", "spannungsfall")
 UNTERSCHRIFT = ("pruefer", "datum", "unterschrift")
 
 
-def pruefprotokoll(netz, blaetter, nummer, einbauorte=None, t=lambda k: k):
+def pruefprotokoll(netz, blaetter, nummer, einbauorte=None, t=lambda k: k, funktionen=None):
     """The record of the initial verification after IEC 60364-6: the visual inspection, three measurements per
     protective device (designation -F.. or -Q..), the general tests and the signature; values stay empty.
     t(key) gives the text of 'pruef.<key>'. Rows: pos, pruefung, kreis, soll, messwert, ergebnis."""
@@ -182,8 +182,8 @@ def pruefprotokoll(netz, blaetter, nummer, einbauorte=None, t=lambda k: k):
                        "messwert": "", "ergebnis": ""})
     for k in SICHTPRUEFUNG:
         zeile(k)
-    for z in D.geraeteliste(blaetter, nummer, netz, False, einbauorte):
-        if str(z.get("ind", "")).lstrip("-").upper()[:1] in ("F", "Q"):
+    for z in D.geraeteliste(blaetter, nummer, netz, False, einbauorte, funktionen):
+        if KZ.kurz(KZ.zerlege(z.get("_kurz", ""))[2]).upper()[:1] in ("F", "Q"):
             kreis = " ".join(v for v in (z["ind"], z.get("typ", "")) if v)
             for k, soll in JE_KREIS:
                 zeile(k, kreis, soll)
@@ -288,27 +288,29 @@ _STECKER_WORTE = ("stecker", "buchse", "connector", "plug", "socket")
 def ist_stecker(kennz, typ=""):
     """Connector by designation (X5, -X5, +A1-X5 but not a terminal strip
     element) or by type text (Stecker, connector ...)."""
-    k = re.sub(r"^[=+][^-]*", "", str(kennz or "").strip()).lstrip("-").upper()
+    k = KZ.kurz(KZ.zerlege(kennz)[2]).upper()
     if k.startswith("X"):
         return True
     t = str(typ or "").lower()
     return any(w in t for w in _STECKER_WORTE)
 
 
-def steckeruebersicht(netz, blaetter, nummer, einbauorte=None):
+def steckeruebersicht(netz, blaetter, nummer, einbauorte=None, funktionen=None):
     """Pin assignment of all connectors (devices with pins whose designation
     starts with X or whose type is a connector).
     Rows: stecker, einbauort, pin, ziele (list), ort; `_gk` = group."""
     felder = _felder(blaetter)
+    namen = D.namen_von(netz, blaetter, einbauorte, funktionen)
     zeilen = []
     for n in netz.knoten:
         if n.art != "pin" or not n.kennz:
             continue
         a = getattr(n.bes, "attribute", None) or {}
         typ = str(a.get("TYP", "") or "") if isinstance(n.bes, BlockReferenz) else ""
-        if not ist_stecker(n.kennz, typ):
+        werte = KZ.werte_von(n.bes) or {}
+        if not ist_stecker(wert_gesetzt(werte.get("IND"), "IND") or n.kennz, typ):
             continue
-        eo = _eo(einbauorte, n.blatt)
+        eo = namen.ort(werte, n.blatt)
         zeilen.append({"stecker": n.kennz, "einbauort": eo, "_gk": (eo, n.kennz),
                        "pin": n.name or "?",
                        "ziele": ziele_texte(netz.ziele(n), n.bes),
@@ -321,11 +323,12 @@ def steckeruebersicht(netz, blaetter, nummer, einbauorte=None):
 # ------------------------------------------------------------------
 # Label list
 # ------------------------------------------------------------------
-def etikettenliste(blaetter, nummer, netz, einbauorte=None, art_namen=None):
+def etikettenliste(blaetter, nummer, netz, einbauorte=None, art_namen=None, funktionen=None):
     """All labels to be printed: devices, single terminals, cables.
     Rows: etikett, art, einbauort, typ, ort."""
     an = art_namen or {"geraet": "Gerät", "klemme": "Klemme", "kabel": "Kabel"}
     felder = _felder(blaetter)
+    namen = D.namen_von(netz, blaetter, einbauorte, funktionen)
     zeilen, gesehen = [], set()
 
     def neu(text, art, eo, typ, ort):
@@ -335,21 +338,21 @@ def etikettenliste(blaetter, nummer, netz, einbauorte=None, art_namen=None):
             zeilen.append({"etikett": text, "art": an[art], "einbauort": eo,
                            "typ": typ, "ort": ort})
 
-    for z in D.geraeteliste(blaetter, nummer, None, False, einbauorte):
+    for z in D.geraeteliste(blaetter, nummer, None, False, einbauorte, funktionen):
         neu(z["ind"], "geraet", z["einbauort"], z["typ"], z["ort"])
     if netz is not None:
         for kl in netz.klemmen:
             k = kl["obj"]
             nm = wert_gesetzt(k.werte.get("NUM"), "NUM")
             text = (kl["leiste"] + ":" + nm) if kl["leiste"] and nm else nm
-            neu(text, "klemme", _eo(einbauorte, kl["blatt"]),
+            neu(text, "klemme", namen.ort(k.werte, kl["blatt"]),
                 wert_gesetzt(k.werte.get("TYP"), "TYP"),
                 ort_text((nummer(kl["blatt"]),
                           feld_an(felder.get(kl["blatt"], []), *_pos(k)))))
         for kb in netz.kabel:
             k = kb["obj"]
-            neu((k.werte.get("CAB", "") or "").strip(), "kabel",
-                _eo(einbauorte, kb["blatt"]), (k.werte.get("TYP", "") or "").strip(),
+            neu(namen.name((k.werte.get("CAB", "") or "").strip(), namen.struktur(k.werte, kb["blatt"])),
+                "kabel", namen.ort(k.werte, kb["blatt"]), (k.werte.get("TYP", "") or "").strip(),
                 ort_text((nummer(kb["blatt"]),
                           feld_an(felder.get(kb["blatt"], []), *_pos(k)))))
     reihenfolge = {an["geraet"]: 0, an["klemme"]: 1, an["kabel"]: 2}

@@ -297,6 +297,8 @@ class Seitenleiste(ttk.Frame):
         self._geraete_sig = sig
         self._geraete_el = {}
         tree.delete(*tree.get_children())
+        lang = any(i.startswith(("=", "+")) for i, _t, _e in liste)     # full designations need more room
+        tree.column("ind", width=130 if lang else 70)
         for n, (ind, typ, el) in enumerate(liste):
             iid = str(n)
             self._geraete_el[iid] = el

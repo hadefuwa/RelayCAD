@@ -27,6 +27,7 @@ from relaycad.reports import daten as D
 from relaycad.reports import daten_listen as DL
 from relaycad.reports import daten_sps as DS
 from relaycad.reports import bilder as BI
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.reports.netz import Netz
 from relaycad.reports.tabelle import (Spalte, tabellen_seiten,
                                       zeilen_vorbereiten, TEXT, LINIE)
@@ -59,8 +60,9 @@ DATEN_SCHLUESSEL = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma",
 class BlattInfo:
     """A drawing sheet of the project (without report sheets)."""
 
-    def __init__(self, name, elemente, beschreibung="", einbauort="", art=""):
+    def __init__(self, name, elemente, beschreibung="", einbauort="", art="", funktion=""):
         self.einbauort = einbauort
+        self.funktion = funktion
         self.art = art
         self.name = name
         self.elemente = elemente
@@ -307,48 +309,51 @@ def deckblatt_inhalt(daten, projektname, flaeche, heute, sprache, skala=1.0):
 # Rows per report type (also for the CSV export)
 # ------------------------------------------------------------------
 def listen_zeilen(typ, blaetter, nummer, netz=None, klemmen_in_geraeteliste=True,
-                  einbauorte=None, katalog=None, projektdaten=None):
+                  einbauorte=None, katalog=None, projektdaten=None, funktionen=None):
     """Rows of a list report. blaetter: [(idx, elements)];
-    einbauorte: {idx: installation location of the sheet}."""
+    einbauorte / funktionen: {idx: installation location / function of the sheet}."""
     typ = BI.QUELLE.get(typ, typ)              # the diagrams draw the rows of their table
     if typ == "geraete":
         return D.geraeteliste(blaetter, nummer, netz, klemmen_in_geraeteliste,
-                              einbauorte)
+                              einbauorte, funktionen)
     if typ == "klemmen":
-        return D.klemmenplan(netz, blaetter, nummer, einbauorte)
+        return D.klemmenplan(netz, blaetter, nummer, einbauorte, funktionen)
     if typ == "kabel":
-        return D.kabelplan(netz, blaetter, nummer, einbauorte)
+        return D.kabelplan(netz, blaetter, nummer, einbauorte, funktionen)
     if typ == "verbindungen":
-        return DL.verbindungsliste(netz, blaetter, nummer, einbauorte)
+        return DL.verbindungsliste(netz, blaetter, nummer, einbauorte, funktionen)
     if typ == "stueckliste":
         namen = ({a: tr("rep.zub." + a) for a in ("halter", "platte", "trenn")}
                  if (projektdaten or {}).get("klemmenzubehoer") else None)
-        return DL.stueckliste(blaetter, nummer, netz, katalog, einbauorte, namen)
+        return DL.stueckliste(blaetter, nummer, netz, katalog, einbauorte, namen, funktionen)
     if typ == "querverweise":
         return DL.querverweisliste(netz, blaetter, nummer)
     if typ == "potenziale":
         return DL.potenzialuebersicht(netz, blaetter, nummer)
     if typ == "stecker":
-        return DL.steckeruebersicht(netz, blaetter, nummer, einbauorte)
+        return DL.steckeruebersicht(netz, blaetter, nummer, einbauorte, funktionen)
     if typ == "etiketten":
         return DL.etikettenliste(blaetter, nummer, netz, einbauorte,
                                  {"geraet": tr("rep.art.geraet"),
                                   "klemme": tr("rep.art.klemme"),
-                                  "kabel": tr("rep.art.kabel")})
+                                  "kabel": tr("rep.art.kabel")}, funktionen)
     if typ == "checkliste":
         return DL.checkliste(netz, blaetter, nummer, einbauorte,
-                             {a: tr("rep.arbeit." + a) for a in ("montieren", "verdrahten")})
+                             {a: tr("rep.arbeit." + a) for a in ("montieren", "verdrahten")}, funktionen)
     if typ == "pruefprotokoll":
-        return DL.pruefprotokoll(netz, blaetter, nummer, einbauorte, lambda k: tr("pruef." + k))
+        return DL.pruefprotokoll(netz, blaetter, nummer, einbauorte, lambda k: tr("pruef." + k), funktionen)
     if typ == "revisionen":
         return DL.revisionsuebersicht(projektdaten)
     if typ == "sps":
-        return DS.sps_liste(netz, blaetter, nummer, einbauorte)
+        return DS.sps_liste(netz, blaetter, nummer, einbauorte, funktionen)
     raise ValueError(typ)
 
 
-def netz_aufbauen(blaetter):
-    return Netz.aufbauen(blaetter)
+def netz_aufbauen(blaetter, einbauorte=None, funktionen=None):
+    """The net of the sheets. With the locations / functions of the sheets ({idx: text}, may be all
+    empty) its devices carry the designations of the lists (kennzeichen.Namen)."""
+    namen = None if einbauorte is None and funktionen is None else KZ.Namen(blaetter, einbauorte, funktionen)
+    return Netz.aufbauen(blaetter, namen)
 
 
 def _ohne_leere_einbauorte(spalten, zeilen):
@@ -361,10 +366,10 @@ def _ohne_leere_einbauorte(spalten, zeilen):
 
 
 def tabellen_fuer_export(blaetter, nummer, ordner=(), klemmen_in_geraeteliste=True,
-                         einbauorte=None, katalog=None, projektdaten=None):
+                         einbauorte=None, katalog=None, projektdaten=None, funktionen=None):
     """{type: (columns, rows)} for all lists (device list, terminal diagram,
     cable plan, connection list, parts list ...)."""
-    netz = netz_aufbauen(blaetter)
+    netz = netz_aufbauen(blaetter, einbauorte, funktionen)
     out = {}
     for typ in LISTEN:
         if typ in BI.TYPEN:                    # drawings have no table to export
@@ -372,7 +377,7 @@ def tabellen_fuer_export(blaetter, nummer, ordner=(), klemmen_in_geraeteliste=Tr
         spalten, _opt = lade_spalten(typ, ordner)
         zeilen = listen_zeilen(typ, blaetter, nummer, netz,
                                klemmen_in_geraeteliste, einbauorte,
-                               katalog, projektdaten)
+                               katalog, projektdaten, funktionen)
         out[typ] = (_ohne_leere_einbauorte(spalten, zeilen), zeilen)
     return out
 
@@ -409,7 +414,7 @@ def seitennamen(typ, basis, seiten):
         kopf = getattr(sp, "kopf", None)
         eo, leiste = kopf if isinstance(kopf, tuple) and len(kopf) == 2 else ("", "")
         t = leiste or "-"
-        labels.append((eo + " " if eo else "") + t)
+        labels.append((eo + " " if eo and not KZ.hat_struktur(t) else "") + t)
     zaehler, out = {}, []
     for lab in labels:
         zaehler[lab] = zaehler.get(lab, 0) + 1
@@ -447,7 +452,8 @@ def _berichte_erzeugen(blaetter, projektname, daten, aktiv, vorlage, sprache,
     einbauorte = {i: getattr(b, "einbauort", "") for i, b in enumerate(blaetter)}
     brauchen_netz = bool(aktiv & NETZ_LISTEN) or (
         "geraete" in aktiv and klemmen_in_geraeteliste)
-    netz = netz_aufbauen(basis) if brauchen_netz else None
+    funktionen = {i: getattr(b, "funktion", "") for i, b in enumerate(blaetter)}
+    netz = netz_aufbauen(basis, einbauorte, funktionen) if brauchen_netz else None
     namen = {t: tr("rep." + t) for t in TYPEN}
 
     n_deck = 1 if "deckblatt" in aktiv else 0
@@ -463,7 +469,7 @@ def _berichte_erzeugen(blaetter, projektname, daten, aktiv, vorlage, sprache,
             if typ in aktiv:
                 zeilen = listen_zeilen(typ, basis, nummer, netz,
                                        klemmen_in_geraeteliste, einbauorte,
-                                       katalog, ctx["daten"])
+                                       katalog, ctx["daten"], funktionen)
                 listen[typ] = _liste_tabelle(typ, zeilen, ordner, flaeche,
                                              namen[typ], skala)
         hinten_n = sum(len(p) for p in listen.values())

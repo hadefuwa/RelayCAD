@@ -71,9 +71,11 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
                            str((einbauorte or {}).get(b[0], "") or ""))
     st = lambda werte, b: KZ.struktur(werte, blatt_von(b))
 
-    def add(stufe, key, blatt, el, **kw):
+    def add(stufe, key, blatt, el, wo=("", ""), feld="per", **kw):
+        # the message shows the full designation; the ignore key keeps the values as before
         x, y = _pos(el)
-        res.append(Befund(stufe, tr(key, **kw), blatt[0], blatt[1], x, y, _schluessel(key, kw)))
+        anzeige = dict(kw, **{feld: KZ.zusammen(*wo, kw[feld])}) if kw.get(feld) else kw
+        res.append(Befund(stufe, tr(key, **anzeige), blatt[0], blatt[1], x, y, _schluessel(key, kw)))
 
     haupt = defaultdict(list)       # per -> [(sheet, el)]
     hilfs = []
@@ -106,25 +108,25 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
                 num = el.werte.get("NUM", "").strip()
                 if ind or num:
                     klemmen[(st(el.werte, b), ind, num, getattr(el, "ebene", 1))].append((b, el))
-                _klemme_offen(el, elemente, b, res, ind)
+                _klemme_offen(el, elemente, b, res, ind, st(el.werte, b))
             elif isinstance(el, Querverweis) and el.text.strip() and not el.extern:
                 qvs[el.text.strip()].append((b, el))
 
-    for (_eo, per), liste in haupt.items():
+    for (wo, per), liste in haupt.items():
         if len(liste) > 1 and not _stecker_auf_mehreren_blaettern(liste):
             for b, el in liste:
-                add(FEHLER, "pr.haupt_doppelt", b, el, per=per, n=len(liste))
-    for (_eo, c), liste in kabel.items():
+                add(FEHLER, "pr.haupt_doppelt", b, el, wo, per=per, n=len(liste))
+    for (wo, c), liste in kabel.items():
         if len(liste) > 1:
             for b, el in liste:
-                add(FEHLER, "pr.kabel_doppelt", b, el, per=c, n=len(liste))
+                add(FEHLER, "pr.kabel_doppelt", b, el, wo, per=c, n=len(liste))
     for wo, per, b, el in hilfs:
         if (wo, per) not in haupt:
-            add(FEHLER, "pr.hilfs_ohne_haupt", b, el, per=per)
-    for (_eo, ind, num, _ebene), liste in klemmen.items():
+            add(FEHLER, "pr.hilfs_ohne_haupt", b, el, wo, per=per)
+    for (wo, ind, num, _ebene), liste in klemmen.items():
         if len(liste) > 1:
             for b, el in liste:
-                add(FEHLER, "pr.klemme_doppelt", b, el, ind=ind, num=num)
+                add(FEHLER, "pr.klemme_doppelt", b, el, wo, "ind", ind=ind, num=num)
     for t, liste in qvs.items():
         n = len(liste)
         if n > 2:
@@ -143,17 +145,22 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
     if netz_regeln:
         for b in blaetter:
             try:
-                gefunden = potentiale.netz_befunde(b[2], netz_regeln, katalog)
+                gefunden = potentiale.netz_befunde(b[2], netz_regeln, katalog, blatt_von(b))
             except ImportError:            # the skin (net builder) is not installed: skip the net rules
                 break
             for regel, kw, (x, y) in gefunden:
-                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz." + regel, **kw), b[0], b[1], x, y,
+                kw = dict(kw)
+                anzeige = dict(kw, **kw.pop("_voll", {}))
+                kw.pop("_voll", None)
+                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz." + regel, **anzeige), b[0], b[1], x, y,
                                   _schluessel("pr.netz." + regel, kw)))
     if potentiale.REGEL_SPULE in (netz_regeln or ()):
         try:
             for idx, name, regel, kw, (x, y) in potentiale.spulen_befunde(blaetter, einbauorte,
                                                                                  funktionen=funktionen):
-                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz.spule." + kw["art"], ind=kw["ind"]),
+                kw = dict(kw)
+                voll = kw.pop("_voll", kw)
+                res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz.spule." + kw["art"], ind=voll["ind"]),
                                   idx, name, x, y, _schluessel("pr.netz.spule", kw)))
         except ImportError:
             pass
@@ -199,7 +206,7 @@ def _stecker_auf_mehreren_blaettern(liste):
     return True
 
 
-def _klemme_offen(k, elemente, b, res, ind=None):
+def _klemme_offen(k, elemente, b, res, ind=None, wo=("", "")):
     enden = []
     for l in elemente:
         if isinstance(l, Leitung):
@@ -209,7 +216,9 @@ def _klemme_offen(k, elemente, b, res, ind=None):
         if not any(_nahe(p, e) for e in enden):
             nm = ((k.werte.get("IND", "") if ind is None else ind) + ":"
                   + k.werte.get("NUM", "")).strip(":")
-            res.append(Befund(HINWEIS, tr("pr.klemme_offen", name=nm or "-",
+            strip = k.werte.get("IND", "") if ind is None else ind
+            voll = KZ.zusammen(*wo, nm) if nm and strip else nm
+            res.append(Befund(HINWEIS, tr("pr.klemme_offen", name=voll or "-",
                                           seite=tr("pr.seite." + name)),
                               b[0], b[1], k.x, k.y, _schluessel("pr.klemme_offen", {"name": nm, "seite": name})))
 

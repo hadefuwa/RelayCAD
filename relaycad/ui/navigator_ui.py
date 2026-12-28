@@ -50,7 +50,9 @@ class NavigatorMixin:
 
         def laden():
             infos, indizes = self._zeichnungsblaetter_einlesen()
-            daten["alle"] = NV.eintraege([(i, inf.name, inf.elemente) for i, inf in zip(indizes, infos)]) if infos else []
+            daten["alle"] = NV.eintraege([(i, inf.name, inf.elemente) for i, inf in zip(indizes, infos)],
+                                         {i: inf.einbauort for i, inf in zip(indizes, infos)},
+                                         {i: inf.funktion for i, inf in zip(indizes, infos)}) if infos else []
             filtern()
 
         def filtern(*_):

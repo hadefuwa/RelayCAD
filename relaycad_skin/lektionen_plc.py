@@ -837,6 +837,30 @@ def l7(w):
           ziel=lambda: t._rect_mm(*c2[0].rahmen(), pad=6),
           fertig=anderswo,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    def spule_gewaehlt():
+        b_ = c1[1].finden(t)
+        return b_ is not None and b_ in (getattr(a, "auswahl", None) or [])
+
+    def geraeteliste_rect():
+        try:
+            gt = a.seitenleiste.geraete_tree
+            return t._rect(gt.master) if gt is not None and gt.winfo_ismapped() else None
+        except Exception:
+            return None
+
+    w.add(titel=_x("Read it in the list", "In der Liste ablesen"),
+          text=_x("Look at the device list under the sheets. The contact is now listed as +FIELD-K4, the "
+                  "others stay K4: the full designation appears only where the short tag would mean two "
+                  "devices. Reports, the navigator and the netlist export do the same. Double-click the "
+                  "line of the K4 coil to jump to it.",
+                  "Sieh in die Geräteliste unter den Blättern. Der Kontakt steht jetzt als +FIELD-K4 darin, "
+                  "die anderen bleiben K4: Das volle Kennzeichen erscheint nur, wo das kurze zwei Geräte "
+                  "meinen würde. Auswertungen, Navigator und Netzlisten-Export machen es genauso. "
+                  "Doppelklicke die Zeile der Spule K4, um zu ihr zu springen."),
+          ziel=geraeteliste_rect,
+          nur_wenn=lambda: anderswo() and geraeteliste_rect() is not None,
+          fertig=spule_gewaehlt,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.add(titel=_x("Put it back", "Wieder zurück"),
           text=_x("Double-click the contact again and empty Location (+). It follows the sheet once more "
                   "and belongs to the K4 coil again.",

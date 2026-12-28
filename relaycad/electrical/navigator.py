@@ -5,6 +5,7 @@ relaycad/electrical/navigator.py - navigator lists of a project (B7 of docs/FEAT
 One flat list of everything you look for in a project: devices, terminals, cables and connectors, each with the sheet
 and position, so that a double click can jump to the symbol. suchen() filters it by kind and text.
 """
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.electrical.pruefung import _geraet_daten
 from relaycad.model.core import BlockReferenz, ElektroMaske, Kabel, Klemme, ist_einpolig
 from relaycad.reports.daten_listen import ist_stecker
@@ -14,13 +15,18 @@ GERAET, KLEMME, KABEL, STECKER = "device", "terminal", "cable", "connector"
 ARTEN = (GERAET, KLEMME, KABEL, STECKER)
 
 
-def eintraege(blaetter):
+def eintraege(blaetter, einbauorte=None, funktionen=None):
     """[{"art", "name", "info", "blatt", "blatt_name", "x", "y"}] for all sheets ([(index, name, elements)]), sorted
-    by kind, then name (natural order), then sheet."""
+    by kind, then name (natural order), then sheet. A name shows the full designation where the short tag alone
+    would be ambiguous."""
     out = []
+    namen = KZ.Namen(blaetter, einbauorte, funktionen)
 
-    def add(art, name, info, b, el):
-        out.append({"art": art, "name": str(name).strip(), "info": str(info or "").strip(), "blatt": b[0],
+    def add(art, tag, info, b, el, rest=""):
+        tag = str(tag).strip()
+        wo = namen.struktur(KZ.werte_von(el), b[0])
+        voll = (namen.name(tag, wo) if tag else "") + rest
+        out.append({"_folge": (_natuerlich(tag + rest), KZ.sortierschluessel(*wo, "")), "art": art, "name": voll, "info": str(info or "").strip(), "blatt": b[0],
                     "blatt_name": b[1], "x": float(getattr(el, "x", 0.0)), "y": float(getattr(el, "y", 0.0))})
     for b in blaetter:
         elemente = b[2]
@@ -44,8 +50,10 @@ def eintraege(blaetter):
                 leiste = leisten.get(id(el), "") or el.werte.get("IND", "").strip()
                 num = el.werte.get("NUM", "").strip()
                 if leiste or num:
-                    add(KLEMME, (leiste + ":" if leiste else "") + num, el.werte.get("TYP", ""), b, el)
-    out.sort(key=lambda e: (ARTEN.index(e["art"]), _natuerlich(e["name"]), e["blatt"]))
+                    add(KLEMME, leiste, el.werte.get("TYP", ""), b, el, (":" if leiste else "") + num)
+    out.sort(key=lambda e: (ARTEN.index(e["art"]), e["_folge"], e["blatt"]))
+    for e in out:
+        del e["_folge"]
     return out
 
 

@@ -10,6 +10,7 @@ from relaycad.common.i18n import tr
 from relaycad.model.core import Text, Linie, Rechteck, Kreis
 from relaycad.reports import tabelle as TAB
 from relaycad.reports.tabelle import TEXT, LINIE
+from relaycad.electrical import kennzeichen as KZ
 
 QUELLE = {"klemmenbild": "klemmen", "kabelbild": "kabel", "steckerbild": "stecker"}
 TYPEN = tuple(QUELLE)
@@ -20,6 +21,11 @@ def _kurz(wert, breite, h):
     s = ", ".join(str(v) for v in wert) if isinstance(wert, (list, tuple)) else str(wert or "")
     n = max(3, int(breite / (0.65 * h)))
     return s if len(s) <= n else s[:n - 2] + ".."
+
+
+def _ort(zeile, name):
+    """The location in a heading; left out if the designation itself already says it."""
+    return "" if KZ.hat_struktur(zeile.get(name)) else zeile.get("einbauort")
 
 
 class _Blatt:
@@ -70,7 +76,7 @@ def _klemmenbild(b, zeilen):
     bw, ziel, kh = 9.0 * k, 34.0 * k, 9.0 * k
     je = max(1, int((b.x2 - b.x1) // bw))
     for _gk, reihe in _gruppen(zeilen):
-        kopf = " ".join(t for t in (reihe[0].get("einbauort"), reihe[0].get("leiste")) if t) or "-"
+        kopf = " ".join(t for t in (_ort(reihe[0], "leiste"), reihe[0].get("leiste")) if t) or "-"
         for a in range(0, len(reihe), je):
             stueck = reihe[a:a + je]
             oben = b.platz(2 * ziel + kh + 14.0 * k)
@@ -105,7 +111,7 @@ def _kabelbild(b, zeilen):
     je = max(1, int((b.y2 - b.y1 - 16.0 * k) // zh))
     for _gk, adern in _gruppen(zeilen):
         z0 = adern[0]
-        kopf = " ".join(t for t in (z0.get("einbauort"), z0.get("cab"), z0.get("hersteller"), z0.get("typ")) if t)
+        kopf = " ".join(t for t in (_ort(z0, "cab"), z0.get("cab"), z0.get("hersteller"), z0.get("typ")) if t)
         for a in range(0, len(adern), je):
             stueck = adern[a:a + je]
             oben = b.platz(10.0 * k + len(stueck) * zh)
@@ -127,7 +133,7 @@ def _steckerbild(b, zeilen):
     zh, pw = 7.0 * k, 14.0 * k
     je = max(1, int((b.y2 - b.y1 - 16.0 * k) // zh))
     for _gk, pins in _gruppen(zeilen):
-        kopf = " ".join(t for t in (pins[0].get("einbauort"), pins[0].get("stecker")) if t) or "-"
+        kopf = " ".join(t for t in (_ort(pins[0], "stecker"), pins[0].get("stecker")) if t) or "-"
         for a in range(0, len(pins), je):
             stueck = pins[a:a + je]
             oben = b.platz(10.0 * k + len(stueck) * zh)

@@ -70,8 +70,10 @@ class RechnenMixin:
             from relaycad.reports import anwenden as _ANW      # noqa: F401  (keeps import order of app.py)
             from relaycad.reports import seiten as SEI
             bl = [(k, b.elemente) for k, b in enumerate(infos)]
-            netz = SEI.netz_aufbauen(bl)
-            zeilen = SEI.DL.stueckliste(bl, lambda k: k + 1, netz, p.daten.get("bauteile", []))
+            eo = {k: b.einbauort for k, b in enumerate(infos)}
+            fkt = {k: b.funktion for k, b in enumerate(infos)}
+            netz = SEI.netz_aufbauen(bl, eo, fkt)
+            zeilen = SEI.DL.stueckliste(bl, lambda k: k + 1, netz, p.daten.get("bauteile", []), eo, None, fkt)
         except Exception as ex:
             messagebox.showerror(tr("dlg.rechnen.waerme"), str(ex), parent=self.root)
             return

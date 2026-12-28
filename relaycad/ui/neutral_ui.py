@@ -40,6 +40,8 @@ class NeutralMixin:
         infos, indizes = self._zeichnungsblaetter_einlesen()
         if infos is None:
             return None
+        self._neutral_struktur = ({i: inf.einbauort for i, inf in zip(indizes, infos)},
+                                  {i: inf.funktion for i, inf in zip(indizes, infos)})
         return [(i, inf.name, inf.elemente) for i, inf in zip(indizes, infos)
                 if self._art_schluessel(p.blaetter[i].art) != "gestell"]
 
@@ -53,7 +55,7 @@ class NeutralMixin:
             return
         try:
             with open(pf, "w", encoding="utf-8", newline="\n") as fh:
-                xml = NE.exportieren(bl, self.projekt.name)
+                xml = NE.exportieren(bl, self.projekt.name, None, *self._neutral_struktur)
                 fh.write(NE.kicad_netzliste(NE.lesen(xml)) if pf.lower().endswith(".net") else xml)
         except OSError as e:
             messagebox.showerror(tr("menu.projekt.netz_export"), str(e), parent=self.root)
@@ -73,7 +75,7 @@ class NeutralMixin:
         except (OSError, NE.NeutralFehler) as e:
             messagebox.showerror(tr("menu.projekt.netz_vergleich"), str(e), parent=self.root)
             return
-        mein = NE.lesen(NE.exportieren(bl, self.projekt.name))
+        mein = NE.lesen(NE.exportieren(bl, self.projekt.name, None, *self._neutral_struktur))
         text = diff_text(NE.vergleichen(mein, datei))
         win = tk.Toplevel(self.root)
         win.title(tr("menu.projekt.netz_vergleich").rstrip(". "))

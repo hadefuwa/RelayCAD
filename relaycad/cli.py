@@ -94,12 +94,13 @@ def exportieren(app, fmt, ordner):
     infos, indizes = _blaetter(app)
     blaetter = [(k, b.elemente) for k, b in enumerate(infos)]
     orte = {k: b.einbauort for k, b in enumerate(infos)}
+    funktionen = {k: b.funktion for k, b in enumerate(infos)}
     nummer = lambda k: indizes[k] + 1
     if fmt in ("csv", "xlsx"):
         programm = os.path.dirname(app_modul.TB.program_folder())
         tabellen = SEI.tabellen_fuer_export(blaetter, nummer, SEI.spalten_ordner(programm, p.ordner),
                                             bool(p.doku.get("klemmen_geraete", True)), orte,
-                                            p.daten.get("bauteile", []), p.daten)
+                                            p.daten.get("bauteile", []), p.daten, funktionen)
         namen = {t: app_modul.tr("rep." + t) for t in tabellen}
         if fmt == "csv":
             return ANW.csv_exportieren(ordner, tabellen, namen)
@@ -108,13 +109,13 @@ def exportieren(app, fmt, ordner):
     if fmt == "labels":
         from relaycad.reports import etiketten_export as ET
         tr = app_modul.tr
-        return ET.schreiben(basis + "_labels.xlsx", ET.etiketten(blaetter, nummer, orte),
+        return ET.schreiben(basis + "_labels.xlsx", ET.etiketten(blaetter, nummer, orte, funktionen),
                             {a: tr("etik." + a) for a in ET.ARTEN},
                             {k: tr("etik.sp." + k) for k in ("text", "ziel", "einbauort")})
     from relaycad.reports import sps_export
     from relaycad.reports.daten_sps import sps_liste
     from relaycad.reports.seiten import netz_aufbauen
-    zeilen = sps_liste(netz_aufbauen(blaetter), blaetter, nummer, orte)
+    zeilen = sps_liste(netz_aufbauen(blaetter, orte, funktionen), blaetter, nummer, orte, funktionen)
     if not zeilen:
         return []
     ziel = "%s_%s%s" % (basis, fmt, sps_export.ENDUNG[fmt])

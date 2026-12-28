@@ -14,6 +14,7 @@ from relaycad.model.core import ElektroMaske, ort_text
 from relaycad.electrical.logic import (REF_FELD, geraete, felder_aus_elementen, feld_an,
                                        _pos)
 from relaycad.electrical.funktion import funktionen_je_blatt, funktion_an
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.reports.netz import (natuerlich, ziele_texte, ende_ziele, knoten_text,
                                    wert_gesetzt)
 
@@ -22,9 +23,11 @@ def _ort(nummer, idx, feld):
     return ort_text((nummer(idx), feld))
 
 
-def _eo(einbauorte, idx):
-    """Installation location of a sheet ('' if none)."""
-    return str((einbauorte or {}).get(idx, "") or "").strip()
+def namen_von(netz, blaetter, einbauorte, funktionen):
+    """The designation helper of the net, or a new one (kennzeichen.Namen)."""
+    if netz is not None and netz.namen is not None:
+        return netz.namen
+    return KZ.Namen(blaetter, einbauorte, funktionen)
 
 
 def _felder(blaetter):
@@ -52,12 +55,13 @@ def _hersteller(obj):
 
 
 def geraeteliste(blaetter, nummer, netz=None, klemmenleisten=True,
-                 einbauorte=None):
+                 einbauorte=None, funktionen=None):
     """One row per equipment identifier (IND). Main symbol and auxiliary
     parts with the same IND count as one device.
-    Same IND at different installation locations (sheet property) = different
-    devices.
+    Same IND with a different function or location (sheet, or the device's own
+    field) = different devices; their rows carry the full designation.
     Rows: pos, ind, einbauort, hersteller, typ, per, anzahl, orte (list), ort (text)."""
+    namen = namen_von(netz, blaetter, einbauorte, funktionen)
     gruppen = {}
     reihenfolge = []
     for idx, el in blaetter:
@@ -65,10 +69,12 @@ def geraeteliste(blaetter, nummer, netz=None, klemmenleisten=True,
             if g["rolle"] == "kabel":
                 continue
             ind = wert_gesetzt(g["per"], REF_FELD) if g["rolle"] != "kabel" else g["per"]
-            eo = _eo(einbauorte, idx)
-            schluessel = ("ind", eo, ind) if ind else ("ohne", id(g["obj"]))
+            werte = KZ.werte_von(g["obj"])
+            wo = namen.struktur(werte, idx)
+            schluessel = ("ind", wo, ind) if ind else ("ohne", id(g["obj"]))
             if schluessel not in gruppen:
-                gruppen[schluessel] = {"ind": ind, "eo": eo, "typ": "", "per": "", "man": "",
+                gruppen[schluessel] = {"ind": namen.name(ind, wo), "kurz": ind, "wo": wo,
+                                       "eo": namen.ort(werte, idx), "typ": "", "per": "", "man": "",
                                        "anzahl": 0, "orte": [], "haupt": None,
                                        "fpos": None}
                 reihenfolge.append(schluessel)
@@ -96,7 +102,7 @@ def geraeteliste(blaetter, nummer, netz=None, klemmenleisten=True,
         orte = [_ort(nummer, i, f) for _h, i, f in sorted(z["orte"])]
         fn = funktion_an(ftexte.get(z["fpos"][0], []), *z["fpos"][1:]) if z["fpos"] else []
         zeilen.append({"ind": z["ind"], "einbauort": z["eo"], "hersteller": z["man"],
-                       "typ": z["typ"],
+                       "typ": z["typ"], "_kurz": z["kurz"], "_wo": z["wo"],
                        "per": z["per"], "anzahl": str(z["anzahl"]),
                        "orte": orte, "ort": ", ".join(orte), "funktion": fn})
     if klemmenleisten and netz is not None:
@@ -107,8 +113,9 @@ def geraeteliste(blaetter, nummer, netz=None, klemmenleisten=True,
             kz = kl["leiste"]
             if not kz:
                 continue
-            eo = _eo(einbauorte, kl["blatt"])
-            z = leisten.setdefault((eo, kz), {"ind": kz, "eo": eo, "typ": "", "man": "",
+            wo = namen.struktur(k.werte, kl["blatt"])
+            z = leisten.setdefault((wo, kz), {"ind": kz, "kurz": kl["kurz"], "wo": wo,
+                                              "eo": namen.ort(k.werte, kl["blatt"]), "typ": "", "man": "",
                                               "per": "", "anzahl": 0,
                                               "orte": set(), "fn": None})
             if z["fn"] is None:
@@ -119,15 +126,15 @@ def geraeteliste(blaetter, nummer, netz=None, klemmenleisten=True,
             z["per"] = z["per"] or wert_gesetzt(k.werte.get("PER"), "PER")
             z["orte"].add((kl["blatt"], feld_an(felder.get(kl["blatt"], []),
                                                 *_pos(k))))
-        for (_eo_, kz), z in leisten.items():
+        for (_wo, kz), z in leisten.items():
             orte = [_ort(nummer, i, f) for i, f in sorted(z["orte"])]
-            zeilen.append({"ind": kz, "einbauort": z["eo"], "hersteller": z["man"], "typ": z["typ"],
+            zeilen.append({"ind": kz, "_kurz": z["kurz"], "_wo": z["wo"], "einbauort": z["eo"], "hersteller": z["man"], "typ": z["typ"],
                            "per": z["per"], "anzahl": str(z["anzahl"]),
                            "orte": orte, "ort": ", ".join(orte),
                            "funktion": z["fn"] or []})
     # Devices without identifier at the end, otherwise naturally sorted
     zeilen.sort(key=lambda r: (natuerlich(r["einbauort"]), r["ind"] == "",
-                               natuerlich(r["ind"])))
+                               natuerlich(r["_kurz"]), KZ.sortierschluessel(*r["_wo"], "")))
     for i, z in enumerate(zeilen, 1):
         z["pos"] = str(i)
     return zeilen
@@ -136,7 +143,7 @@ def geraeteliste(blaetter, nummer, netz=None, klemmenleisten=True,
 # ------------------------------------------------------------------
 # Terminal diagram
 # ------------------------------------------------------------------
-def klemmenplan(netz, blaetter, nummer, einbauorte=None):
+def klemmenplan(netz, blaetter, nummer, einbauorte=None, funktionen=None):
     """One row per terminal, sorted by terminal strip (IND) and number (NUM).
     Rows: leiste, einbauort, num, hersteller, typ, per, oben (list), unten (list), ort.
 
@@ -146,13 +153,15 @@ def klemmenplan(netz, blaetter, nummer, einbauorte=None):
     down)] for the bridge graphic."""
     felder = _felder(blaetter)
     ftexte = funktionen_je_blatt(blaetter)
+    namen = namen_von(netz, blaetter, einbauorte, funktionen)
     zeilen = []
     for kl in netz.klemmen:
         k = kl["obj"]
         w = k.werte
-        eo = _eo(einbauorte, kl["blatt"])
+        eo = namen.ort(w, kl["blatt"])
         zeilen.append({
             "leiste": kl["leiste"], "einbauort": eo, "_gk": (eo, kl["leiste"]),
+            "_kurz": kl["kurz"], "_wo": namen.struktur(w, kl["blatt"]),
             "num": wert_gesetzt(w.get("NUM"), "NUM"), "_ebene": getattr(k, "ebene", 1),
             "hersteller": wert_gesetzt(w.get("MAN"), "MAN"),
             "typ": wert_gesetzt(w.get("TYP"), "TYP"),
@@ -162,7 +171,7 @@ def klemmenplan(netz, blaetter, nummer, einbauorte=None):
             "funktion": funktion_an(ftexte.get(kl["blatt"], []), *_pos(k)),
             "_blatt": kl["blatt"], "_pos": _pos(k), "_kl": kl})
     zeilen.sort(key=lambda r: (natuerlich(r["einbauort"]), r["leiste"] == "",
-                               natuerlich(r["leiste"]),
+                               natuerlich(r["_kurz"]), KZ.sortierschluessel(*r["_wo"], ""),
                                natuerlich(r["num"]) if r["num"] else (), r["_ebene"],
                                r["_blatt"], -r["_pos"][1], r["_pos"][0]))
     _bruecken(netz, zeilen)
@@ -269,22 +278,26 @@ def _bruecken(netz, zeilen):
 # ------------------------------------------------------------------
 # Cable plan
 # ------------------------------------------------------------------
-def kabelplan(netz, blaetter, nummer, einbauorte=None):
+def kabelplan(netz, blaetter, nummer, einbauorte=None, funktionen=None):
     """One row per core (or per cable without detected cores).
     Von = end above the cable (supply), Nach = end below.
     Rows: cab, einbauort, hersteller, typ, ader, von (list), nach (list), ort."""
     felder = _felder(blaetter)
-    nach_cab = defaultdict(list)
+    namen = namen_von(netz, blaetter, einbauorte, funktionen)
+    nach_cab = defaultdict(list)          # (tag, (function, location)) -> occurrences
     for kb in netz.kabel:
-        nach_cab[(kb["obj"].werte.get("CAB", "") or "").strip()].append(kb)
+        w = kb["obj"].werte
+        nach_cab[((w.get("CAB", "") or "").strip(), namen.struktur(w, kb["blatt"]))].append(kb)
     zeilen = []
-    for cab in sorted(nach_cab, key=lambda c: (c == "", natuerlich(c))):
-        vorkommen = sorted(nach_cab[cab],
-                           key=lambda kb: (natuerlich(_eo(einbauorte, kb["blatt"])),
+    for tag, wo in sorted(nach_cab, key=lambda c: (c[0] == "", natuerlich(c[0]),
+                                                   KZ.sortierschluessel(*c[1], ""))):
+        cab = namen.name(tag, wo)
+        vorkommen = sorted(nach_cab[(tag, wo)],
+                           key=lambda kb: (natuerlich(namen.ort(kb["obj"].werte, kb["blatt"])),
                                            kb["blatt"], -kb["obj"].y, kb["obj"].x))
         for kb in vorkommen:
             obj = kb["obj"]
-            eo = _eo(einbauorte, kb["blatt"])
+            eo = namen.ort(obj.werte, kb["blatt"])
             typ = (obj.werte.get("TYP", "") or "").strip()
             hers = (obj.werte.get("MAN", "") or "").strip()
             ort = _ort(nummer, kb["blatt"],

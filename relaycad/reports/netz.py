@@ -25,6 +25,7 @@ from collections import defaultdict
 
 from relaycad.model.core import (BlockReferenz, Verbindungspunkt, Verbindung,
                                  Klemme, Querverweis, Leitung, Kabel, ist_einpolig)
+from relaycad.electrical import kennzeichen as KZ
 
 SUCH_TOL = 0.4          # mm: wire end -> connection point
 BERUEHRUNG = 0.1        # mm: coinciding connection points
@@ -94,7 +95,8 @@ def wert_gesetzt(wert, tag):
 
 
 class Netz:
-    def __init__(self):
+    def __init__(self, namen=None):
+        self.namen = namen       # kennzeichen.Namen: full designations where tags are ambiguous
         self.knoten = []
         self._raster = defaultdict(list)
         self.klemmen = []        # {"obj", "blatt", "oben", "unten"}
@@ -158,7 +160,7 @@ class Netz:
                              name=nm, seite="oben")
             unten = self._neu(blatt, ux, uy, "klemme", bes=bes, kennz=kz,
                               name=nm, seite="unten")
-            self.klemmen.append({"obj": k, "blatt": blatt, "leiste": kz,
+            self.klemmen.append({"obj": k, "blatt": blatt, "leiste": kz, "kurz": kz,
                                  "oben": oben, "unten": unten})
         elif isinstance(k, Querverweis):
             if k.art == "abgehend":
@@ -175,9 +177,14 @@ class Netz:
         zuordnung = leisten_ermitteln([kl["obj"] for kl in klemmen])
         for kl in klemmen:
             if not kl["leiste"] and zuordnung.get(id(kl["obj"])):
-                kl["leiste"] = zuordnung[id(kl["obj"])]
+                kl["leiste"] = kl["kurz"] = zuordnung[id(kl["obj"])]
                 kl["geerbt"] = True
                 kl["oben"].kennz = kl["unten"].kennz = kl["leiste"]
+
+    def _name(self, tag, werte, blatt):
+        if self.namen is None or not tag:
+            return tag
+        return self.namen.name(tag, self.namen.struktur(werte, blatt))
 
     def blatt_hinzufuegen(self, blatt, elemente):
         """`blatt`: arbitrary key (e.g. 0-based index)."""
@@ -187,13 +194,17 @@ class Netz:
             if ist_einpolig(el):
                 continue                 # single-pole second representation
             if isinstance(el, BlockReferenz):
-                kz = (wert_gesetzt(el.attribute.get("IND"), "IND")
+                kz = (self._name(wert_gesetzt(el.attribute.get("IND"), "IND"), el.attribute, blatt)
                       or str(el.block_name))
                 for k in el.aufgeloest():
                     self._anker(blatt, k, el, kz)
             else:
                 self._anker(blatt, el, el, "")
         self._leisten_erben(self.klemmen[start_kl:])
+        for kl in self.klemmen[start_kl:]:
+            if kl["leiste"]:
+                kl["leiste"] = self._name(kl["leiste"], kl["obj"].werte, blatt)
+                kl["oben"].kennz = kl["unten"].kennz = kl["leiste"]
         neue = self.knoten[start:]
         # coinciding connections of different objects
         for n in neue:
@@ -236,7 +247,8 @@ class Netz:
                 best = min(adern, key=lambda a: abs(a["x"] - l.x1))
                 if abs(best["x"] - l.x1) <= ADER_TOL:
                     kante = self._leitung[id(l)]
-                    kante.kabel = (kb.werte.get("CAB", "").strip(), best["name"])
+                    kante.kabel = (self._name(kb.werte.get("CAB", "").strip(), kb.werte, blatt),
+                                   best["name"])
                     best["kanten"].append(kante)
             self.kabel.append({"obj": kb, "blatt": blatt, "adern": adern})
 
@@ -259,9 +271,9 @@ class Netz:
                     n.partner = list(an)
 
     @classmethod
-    def aufbauen(cls, blaetter):
+    def aufbauen(cls, blaetter, namen=None):
         """blaetter: [(key, elements), ...]"""
-        netz = cls()
+        netz = cls(namen)
         for schluessel, elemente in blaetter:
             netz.blatt_hinzufuegen(schluessel, elemente)
         netz.abschliessen()

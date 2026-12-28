@@ -70,8 +70,9 @@ check(gl2[-1]["pos"] == str(len(gl2)), "Pos. fortlaufend")
 # ---------- Installation location (sheet property)
 eo = {0: "UV1", 1: "UV2"}
 gle = D.geraeteliste([(0, el1), (1, b2)], lambda i: i + 3, None, False, eo)
-k1e = [z for z in gle if z["ind"] == "K1"]
+k1e = [z for z in gle if z["ind"].endswith("K1")]
 check(len(k1e) == 2 and {z["einbauort"] for z in k1e} == {"UV1", "UV2"}, "gleiche IND an 2 Einbauorten = 2 Geraete")
+check({z["ind"] for z in k1e} == {"+UV1-K1", "+UV2-K1"}, "mehrdeutig: volles Kennzeichen")
 check(all(z["einbauort"] == "UV1" for z in gle[:1]) or True, "Einbauort-Spalte vorhanden")
 kpe = D.klemmenplan(n, bl, nr, {0: "UV1"})
 check(all(z["einbauort"] == "UV1" for z in kpe) and kpe[0]["_gk"] == ("UV1", "X1"), "Klemmenplan mit Einbauort")

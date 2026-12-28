@@ -9,6 +9,7 @@ from tkinter import ttk, filedialog
 from relaycad.common.i18n import tr
 from relaycad.electrical import drahtliste as DR
 from relaycad.electrical import fussabdruck as FP
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.electrical import plattenbericht as PL
 from relaycad.electrical.bauteile import zahl_mit_einheit
 from relaycad.reports import seiten as SEI
@@ -36,20 +37,28 @@ class PlattenberichtMixin:
                 dev = str(getattr(el, "attribute", {}).get(FP.DEV, "")).strip() if hasattr(el, "attribute") else ""
                 if dev:
                     x1, y1, x2, y2 = el.bbox()
-                    teile.append({"dev": dev.lstrip("-"), "x1": x1, "y1": y1, "x2": x2, "y2": y2})
+                    teile.append({"dev": dev.lstrip("-"), "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+                                  "wo": KZ.struktur(el.attribute, self._kz_blatt(i))})
         if not teile:
             self.status.set(tr("msg.panel.keine_fussabdruecke"))
             return None
         bl = [(k, el) for k, (_i, _n, el) in enumerate(schema)]
-        netz = SEI.netz_aufbauen(bl)
         eo = {k: p.blaetter[i].einbauort for k, (i, _n, _e) in enumerate(schema)}
+        fkt = {k: p.blaetter[i].funktion for k, (i, _n, _e) in enumerate(schema)}
+        netz = SEI.netz_aufbauen(bl, eo, fkt)
+        kurzname = {}
+        for t in teile:                  # the name the wires use for this footprint
+            namen = netz.namen.passend(t["dev"], t.pop("wo"))
+            kurz, t["dev"] = t["dev"], KZ.kurz(namen[0]) if len(namen) == 1 else t["dev"]
+            kurzname[t["dev"].lower()] = kurz.lower()
         mitten = {t["dev"].lower(): ((t["x1"] + t["x2"]) / 2.0, (t["y1"] + t["y2"]) / 2.0) for t in teile}
-        drahte = DR.drahtliste(SEI.DL.verbindungsliste(netz, bl, lambda k: k + 1, eo), mitten)
+        drahte = DR.drahtliste(SEI.DL.verbindungsliste(netz, bl, lambda k: k + 1, eo, fkt), mitten)
         katalog = katalog_dict(p.daten.get("bauteile", []))
         verlust = {}
         for g in FP.geraete_erfassen(schema):
             e = katalog.get(str(g.get("typ", "")).strip().upper(), {})
             verlust[g["ind"].lstrip("-").lower()] = zahl_mit_einheit(e.get("verlust"))
+        verlust = {name: verlust.get(kurz) for name, kurz in kurzname.items()}
         return teile, drahte, verlust
 
     def plattenbericht_dialog(self):

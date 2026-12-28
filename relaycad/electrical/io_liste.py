@@ -16,6 +16,7 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.reports import daten_sps as SPS
 
 ADRESSE = re.compile(r"^%?([A-Za-z]+?)(?:[ ]*)(\d+)(?:\.(\d+))?$")
@@ -140,6 +141,9 @@ def lesen(inhalt, name=""):
         if adresse_zerlegen(r["adresse"]) is None:
             continue
         r["art"] = art_von(r["adresse"])
+        modul = r["baugruppe"].lstrip("'")           # our CSV lists guard cells starting with = + -
+        if modul.startswith(("=", "+", "-")):
+            r["baugruppe"] = modul
         aus[r["adresse"]] = r
     return list(aus.values())
 
@@ -227,11 +231,13 @@ def module_planen(zeilen, praefix="A", start=1):
                 kan = [z["adresse"] for z in t]
                 while len(kan) < kap2:
                     kan.append(_weiter(kan[-1]))
-                ind = t[0]["baugruppe"] or "%s%d" % (praefix, n)
+                funktion, ort, ind = KZ.zerlege(t[0]["baugruppe"])
+                ind = ind or "%s%d" % (praefix, n)
                 if not t[0]["baugruppe"]:
                     n += 1
                 plan.append({"art": art, "block": block2, "ind": ind, "station": t[0]["station"],
-                             "platz": t[0]["platz"], "kanaele": kan, "zeilen": t})
+                             "platz": t[0]["platz"], "kanaele": kan, "zeilen": t,
+                             KZ.FUNKTION: funktion, KZ.ORT: ort})
     return plan
 
 
@@ -239,6 +245,7 @@ def referenz_attribute(modul, block_referenz_pins):
     """Attribute dict for a module block: SPS, IND, STATION, PLATZ, the channel addresses on the channel pins and
     VPn_SYM / VPn_KOM from the rows. `block_referenz_pins` = the channel pin tags of the block in order."""
     a = {"SPS": modul["art"], "IND": modul["ind"]}
+    KZ.setze(a, modul)
     if modul["station"]:
         a["STATION"] = modul["station"]
     if modul["platz"]:

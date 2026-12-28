@@ -766,7 +766,25 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                 out.append((ind, typ, el))
         out.sort(key=lambda t: [int(x) if x.isdigit() else x.lower()
                                 for x in re.split(r"(\d+)", t[0])])
+        mehrdeutig = self._kz_mehrdeutig()
+        if mehrdeutig:
+            blatt = self._kz_blatt()
+            out = [(KZ.zusammen(*KZ.struktur(KZ.werte_von(el), blatt), ind) if KZ.kurz(ind) in mehrdeutig else ind,
+                    typ, el) for ind, typ, el in out]
         return out
+
+    def _kz_mehrdeutig(self):
+        """Short tags that mean different devices in different structures, over all sheets."""
+        p = getattr(self, "projekt", None)
+        if not getattr(p, "blaetter", None):
+            return set()
+        stellen = {}
+        for j in range(len(p.blaetter)):
+            for eintrag in geraete_aus_blattdaten_liste(self, j):
+                per, ind = str(eintrag[0]), KZ.kurz(eintrag[2])
+                if ind and per.endswith(ind):
+                    stellen.setdefault(ind, set()).add(per[:-len(ind)].rstrip("-"))
+        return {ind for ind, wo in stellen.items() if len(wo) > 1}
 
     def geraet_anzeigen(self, el):
         """Device navigator: selects the device and centres it in the drawing area."""
@@ -14439,7 +14457,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             infos.append(SEI.BlattInfo(p.blaetter[i].name, ctx.elemente,
                                        p.blaetter[i].beschreibung,
                                        p.blaetter[i].einbauort,
-                                       p.blaetter[i].art))
+                                       p.blaetter[i].art,
+                                       getattr(p.blaetter[i], "funktion", "")))
             indizes.append(i)
         return infos, indizes
 
@@ -14590,7 +14609,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         self.status.set(tr("msg.doku.fertig", vorn=len(vorne), hinten=len(hinten)))
 
     def _auswertung_blaetter(self):
-        """([(idx, elements)], {idx: location}, sheet number function) of the drawing sheets of
+        """([(idx, elements)], {idx: location}, sheet number function, {idx: function}) of the drawing sheets of
         the active configuration, or None (no project / unreadable sheet)."""
         p = self.projekt
         if p is None:
@@ -14602,7 +14621,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         if infos is None:
             return None
         return ([(k, b.elemente) for k, b in enumerate(infos)],
-                {k: b.einbauort for k, b in enumerate(infos)}, lambda k: indizes[k] + 1)
+                {k: b.einbauort for k, b in enumerate(infos)}, lambda k: indizes[k] + 1,
+                {k: b.funktion for k, b in enumerate(infos)})
 
     def sps_variablen_exportieren(self, fmt, pfad=None):
         """PLC tags of all I/O modules as an import file for TIA Portal, Studio 5000, TwinCAT or
@@ -14613,8 +14633,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         daten = self._auswertung_blaetter()
         if daten is None:
             return
-        blaetter, orte, nummer = daten
-        zeilen = sps_liste(netz_aufbauen(blaetter), blaetter, nummer, orte)
+        blaetter, orte, nummer, funktionen = daten
+        zeilen = sps_liste(netz_aufbauen(blaetter, orte, funktionen), blaetter, nummer, orte, funktionen)
         titel = tr("menu.projekt.sps_" + fmt)
         if not zeilen:
             messagebox.showinfo(titel, tr("msg.sps.keine"), parent=self.root)
@@ -14640,8 +14660,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         daten = self._auswertung_blaetter()
         if daten is None:
             return
-        blaetter, orte, nummer = daten
-        labels = ET.etiketten(blaetter, nummer, orte)
+        blaetter, orte, nummer, funktionen = daten
+        labels = ET.etiketten(blaetter, nummer, orte, funktionen)
         if not any(labels.values()):
             messagebox.showinfo(tr("menu.projekt.etiketten"), tr("msg.etik.keine"), parent=self.root)
             return
@@ -14710,7 +14730,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                 SEI.spalten_ordner(programm, p.ordner),
                 bool(p.doku.get("klemmen_geraete", True)),
                 {k: b.einbauort for k, b in enumerate(infos)},
-                p.daten.get("bauteile", []), p.daten)
+                p.daten.get("bauteile", []), p.daten,
+                {k: b.funktion for k, b in enumerate(infos)})
         except Exception as e:
             import traceback
             traceback.print_exc()
