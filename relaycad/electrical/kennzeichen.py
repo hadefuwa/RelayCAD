@@ -70,6 +70,19 @@ def setze(werte, neu):
                 werte.pop(k, None)
 
 
+def struktur(werte, blatt=("", "")):
+    """(funktion, ort) of one object: its own fields, else those of the sheet."""
+    blatt = blatt or ("", "")
+    return (rein(werte.get(FUNKTION)) or rein(blatt[0]), rein(werte.get(ORT)) or rein(blatt[1]))
+
+
+def kennung(werte, blatt=("", ""), feld="IND"):
+    """What tells one device from another: the tag, with function and location in front where
+    set. "" without a tag. Without any structure fields this is the tag exactly as typed."""
+    kz = str(werte.get(feld, "") or "").strip()
+    return zusammen(*struktur(werte, blatt), kz) if kz else ""
+
+
 def teile(element, blatt_funktion="", blatt_ort=""):
     """(funktion, ort, kz) of a device, cable or terminal on a sheet with these defaults."""
     werte = getattr(element, "werte", None)

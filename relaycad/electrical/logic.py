@@ -11,9 +11,11 @@ from collections import Counter, defaultdict
 import math
 from copy import deepcopy
 
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.model.core import (Querverweis, Verbindungspunkt, BlockReferenz,
                            Verbindung, Klemme, ElektroMaske, Leitung,
                            Koordinatenfeld, Text, Kabel, E_LINES, ist_einpolig, einpolig_ignorieren)
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.common.i18n import tr
 
 
@@ -276,9 +278,10 @@ def _pins_von(block):
     return [str(v.wert) for v in verbindungspunkte([block])]
 
 
-def geraete(elemente, blatt_nr):
+def geraete(elemente, blatt_nr, blatt=("", "")):
     """All devices of a sheet: free electrical masks and blocks with an
-    electrical mask. -> list of dicts {obj, per, ind, rolle, blatt}."""
+    electrical mask. -> list of dicts {obj, per, ind, rolle, blatt}.
+    blatt: (function, location) of the sheet; `per` is what devices are matched by."""
     out = []
     felder = felder_aus_elementen(elemente)
     for el in elemente:
@@ -294,18 +297,18 @@ def geraete(elemente, blatt_nr):
             continue
         if isinstance(el, ElektroMaske):
             w = el.werte
-            out.append({"obj": el, "per": w.get(REF_FELD, "").strip(),
+            out.append({"obj": el, "per": KZ.kennung(w, blatt, REF_FELD),
                         "ind": w.get("IND", ""), "rolle": el.rolle,
                         "blatt": blatt_nr, "feld": feld_an(felder, *_pos(el))})
         elif isinstance(el, Kabel):
-            out.append({"obj": el, "per": el.werte.get("CAB", "").strip(),
+            out.append({"obj": el, "per": KZ.kennung(el.werte, blatt, "CAB"),
                         "ind": "", "rolle": "kabel", "blatt": blatt_nr,
                         "feld": feld_an(felder, *_pos(el))})
         elif isinstance(el, BlockReferenz):
             m = el.geraet_maske()
             if m is not None:
                 out.append({"obj": el,
-                            "per": str(el.attribute.get(REF_FELD, "")).strip(),
+                            "per": KZ.kennung(el.attribute, blatt, REF_FELD),
                             "ind": str(el.attribute.get("IND", "")),
                             "rolle": m.rolle, "blatt": blatt_nr,
                             "pins": _pins_von(el),
@@ -313,7 +316,7 @@ def geraete(elemente, blatt_nr):
     return out
 
 
-def geraete_aus_blattdaten(daten):
+def geraete_aus_blattdaten(daten, blatt=("", "")):
     """Devices of a (not loaded) sheet from the JSON data:
     list of (per, role, ind, "column/row")."""
     res = []
@@ -339,11 +342,11 @@ def geraete_aus_blattdaten(daten):
             continue
         if d.get("typ") == "maske":
             w = d.get("werte", {}) or {}
-            res.append((str(w.get(REF_FELD, "")).strip(), d.get("rolle", "haupt"),
+            res.append((KZ.kennung(w, blatt, REF_FELD), d.get("rolle", "haupt"),
                         str(w.get("IND", "")), feld_von(d)))
         elif d.get("typ") == "kabel":
             w = d.get("werte", {}) or {}
-            res.append((str(w.get("CAB", "")).strip(), "kabel", "", feld_von(d)))
+            res.append((KZ.kennung(w, blatt, "CAB"), "kabel", "", feld_von(d)))
         elif d.get("typ") == "block":
             for k in d.get("elemente", []) or []:
                 if isinstance(k, dict) and k.get("typ") == "maske":
@@ -351,7 +354,7 @@ def geraete_aus_blattdaten(daten):
                     pins = [str(a.get(v.get("tag"), v.get("wert", "")))
                             for v in d.get("elemente", []) or []
                             if isinstance(v, dict) and v.get("typ") == "vpunkt"]
-                    res.append((str(a.get(REF_FELD, "")).strip(),
+                    res.append((KZ.kennung(a, blatt, REF_FELD),
                                 k.get("rolle", "haupt"), str(a.get("IND", "")),
                                 feld_von(d), pins))
                     break
@@ -366,12 +369,12 @@ def verwendung_art(rolle, pins):
     return rolle
 
 
-def verwendungen_live(elemente, blatt_nr, per):
+def verwendungen_live(elemente, blatt_nr, per, blatt=("", "")):
     """All devices of the open sheet with the designation `per`.
     -> list of dicts {index, element, rolle, art, ind, feld, blatt}."""
     pos = {id(e): i for i, e in enumerate(elemente)}
     out = []
-    for g in geraete(elemente, blatt_nr):
+    for g in geraete(elemente, blatt_nr, blatt):
         if g["per"] and g["per"] == per:
             out.append({"index": pos.get(id(g["obj"])), "element": g["obj"],
                         "rolle": g["rolle"],
@@ -380,7 +383,7 @@ def verwendungen_live(elemente, blatt_nr, per):
     return out
 
 
-def verwendungen_aus_blattdaten(daten, blatt_nr, per):
+def verwendungen_aus_blattdaten(daten, blatt_nr, per, blatt=("", "")):
     """Same for a sheet that is not loaded (JSON data); `index` is the position in the sheet's
     element list. Single-pole second representations are skipped like in geraete()."""
     res = []
@@ -402,18 +405,18 @@ def verwendungen_aus_blattdaten(daten, blatt_nr, per):
             continue
         if typ == "maske":
             w = d.get("werte", {}) or {}
-            p, rolle, pins = str(w.get(REF_FELD, "")).strip(), d.get("rolle", "haupt"), []
+            p, rolle, pins = KZ.kennung(w, blatt, REF_FELD), d.get("rolle", "haupt"), []
             ind = str(w.get("IND", ""))
         elif typ == "kabel":
             w = d.get("werte", {}) or {}
-            p, rolle, pins, ind = str(w.get("CAB", "")).strip(), "kabel", [], ""
+            p, rolle, pins, ind = KZ.kennung(w, blatt, "CAB"), "kabel", [], ""
         elif typ == "block":
             kinder = d.get("elemente", []) or []
             masken = [k for k in kinder if isinstance(k, dict) and k.get("typ") == "maske"]
             if not masken or any(einpolig_ignorieren(k.get("einpolig")) for k in masken):
                 continue
             a = d.get("attribute", {}) or {}
-            p, rolle = str(a.get(REF_FELD, "")).strip(), masken[0].get("rolle", "haupt")
+            p, rolle = KZ.kennung(a, blatt, REF_FELD), masken[0].get("rolle", "haupt")
             ind = str(a.get("IND", ""))
             pins = [str(a.get(v.get("tag"), v.get("wert", ""))) for v in kinder
                     if isinstance(v, dict) and v.get("typ") == "vpunkt"]

@@ -288,8 +288,8 @@ def geraete_aus_blattdaten_liste(app, j):
     if j == p.aktiv:
         return [(g["per"], g["rolle"], g["ind"], g.get("feld", ""),
                  g.get("pins", []))
-                for g in geraete(app.elemente, j + 1)]
-    return app._geraete_blatt(p.blatt_pfad(j))
+                for g in geraete(app.elemente, j + 1, app._kz_blatt(j))]
+    return app._geraete_blatt(p.blatt_pfad(j), app._kz_blatt(j))
 
 
 MIN_FENSTER = (1010, 600)         # smallest window size in pixels (width, height)
@@ -1369,7 +1369,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             blaetter = [(p.aktiv if p is not None else 0, liste)]
             for i, _pfad, d in self._andere_blaetter_daten():
                 blaetter.append((i, d.get("elemente", []) or []))
-            return NUM.kopien_umnummerieren(neue, blaetter)
+            return NUM.kopien_umnummerieren(neue, blaetter, self._kz_struktur())
         except Exception:
             return {}
 
@@ -11767,7 +11767,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         or cable) that has a designation, else None."""
         if self._ist_layout() or len(self.auswahl) != 1:
             return None
-        g = EL_LOGIK.geraete(list(self.auswahl), 0)
+        g = EL_LOGIK.geraete(list(self.auswahl), 0, self._kz_blatt())
         if g and g[0]["per"]:
             return g[0]["obj"], g[0]["per"]
         return None
@@ -11782,9 +11782,9 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         per = w[1]
         p = self.projekt
         self._blatt_sichern()
-        eintraege = EL_LOGIK.verwendungen_live(self.elemente, p.aktiv, per)
+        eintraege = EL_LOGIK.verwendungen_live(self.elemente, p.aktiv, per, self._kz_blatt())
         for i, _pf, d in self._andere_blaetter_daten():
-            eintraege.extend(EL_LOGIK.verwendungen_aus_blattdaten(d, i, per))
+            eintraege.extend(EL_LOGIK.verwendungen_aus_blattdaten(d, i, per, self._kz_blatt(i)))
         eintraege.sort(key=lambda e: (e["blatt"], e["rolle"] != "haupt", e["feld"]))
         if not eintraege:
             self.status.set(tr("msg.verwendungen.keine", per=per))
@@ -13142,6 +13142,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                                  parent=self.root)
         self._dateien_angleichen()
         self._titelfelder_aktualisieren()
+        if getattr(self, "elemente", None):
+            self._geraete_aktualisieren()      # references depend on function and location
         if getattr(self, "layouts", None):
             self.redraw()
         self.seitenleiste.aktualisieren()
@@ -13259,13 +13261,19 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                     ref.sp_dx = ref.sp_dy = 0.0
                 m.spiegel = dlg.spiegel
 
-    def _kz_blatt(self):
-        """(function, location) of the sheet being edited, for the device dialogs."""
+    def _kz_struktur(self):
+        """{sheet index: (function, location)} of the project."""
+        p = getattr(self, "projekt", None)
+        return {i: (getattr(b, "funktion", ""), getattr(b, "einbauort", ""))
+                for i, b in enumerate(getattr(p, "blaetter", None) or [])}
+
+    def _kz_blatt(self, index=None):
+        """(function, location) of one sheet, by default the one being edited."""
         p = getattr(self, "projekt", None)
         if not getattr(p, "blaetter", None):
             return ("", "")
-        b = p.blaetter[p.aktiv]
-        return (b.funktion, b.einbauort)
+        b = p.blaetter[p.aktiv if index is None else index]
+        return (getattr(b, "funktion", ""), getattr(b, "einbauort", ""))
 
     def _varianten_abgleichen(self, ref):
         """Variants added to the block later also appear in already placed devices."""
@@ -13477,11 +13485,11 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
     # NEW (electrical): device references, pin/junction on wires,
     # junction, electrical mask, terminal
     # ========================================================
-    def _geraete_blatt(self, pfad):
+    def _geraete_blatt(self, pfad, blatt=("", "")):
         """(per, role, ind) of all devices of a non-active sheet."""
         try:
             st = os.stat(pfad)
-            key = (st.st_mtime_ns, st.st_size)
+            key = (st.st_mtime_ns, st.st_size, blatt)
         except OSError:
             return []
         if not hasattr(self, "_ge_cache"):
@@ -13491,7 +13499,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             return hit[1]
         try:
             with open(pfad, "r", encoding="utf-8") as f:
-                res = geraete_aus_blattdaten(json.load(f))
+                res = geraete_aus_blattdaten(json.load(f), blatt)
         except (OSError, ValueError):
             res = []
         self._ge_cache[pfad] = (key, res)
@@ -13499,7 +13507,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
 
     def _geraete_aktualisieren(self):
         eigene = geraete(self.elemente, 1 if self.projekt is None
-                         else self.projekt.aktiv + 1)
+                         else self.projekt.aktiv + 1, self._kz_blatt())
         if not eigene:
             return
         p = self.projekt
@@ -13508,7 +13516,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             nr = p.aktiv + 1
             for i in range(len(p.blaetter)):
                 if i != p.aktiv:
-                    andere[i + 1] = self._geraete_blatt(p.blatt_pfad(i))
+                    andere[i + 1] = self._geraete_blatt(p.blatt_pfad(i), self._kz_blatt(i))
         for g in eigene:
             g["blatt"] = nr
         geraete_referenzen(eigene, nr, andere)
@@ -14109,6 +14117,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                        for i, inf in zip(indizes, infos)],
                       {i: inf.einbauort for i, inf in zip(indizes, infos)},
                       netz_regeln=self._netz_regeln,
+                      funktionen={i: self._kz_blatt(i)[0] for i in indizes},
                       vorplanung=vorplanung.plan_lesen(self.projekt.daten),
                       katalog=katalog_dict(self.projekt.daten.get("bauteile", [])))
 
@@ -14253,7 +14262,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             querverweis_ziele(ctx.elemente, i + 1,
                               {n: t for n, t in texte.items() if n != i + 1})
             geraete_referenzen(
-                geraete(ctx.elemente, i + 1), i + 1,
+                geraete(ctx.elemente, i + 1, self._kz_blatt(i)), i + 1,
                 {j + 1: (geraete_aus_blattdaten_liste(self, j))
                  for j in range(len(p.blaetter)) if j != i})
             for lay in getattr(ctx, "layouts", []):
@@ -14467,7 +14476,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             daten[i] = (pfad, d)
             blaetter.append((i, d.get("elemente", [])))
         blaetter.sort(key=lambda b: b[0])
-        aend, ohne = NUM.plan(blaetter, {aktiv} if nur_aktiv else None)
+        aend, ohne = NUM.plan(blaetter, {aktiv} if nur_aktiv else None, struktur=self._kz_struktur())
         if not aend:
             self.status.set((tr("txt.0186", p0=ohne))
                             if ohne else

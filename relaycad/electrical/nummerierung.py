@@ -15,6 +15,8 @@ sheet files (other sheets).
 
 import re
 
+from relaycad.electrical import kennzeichen as KZ
+
 
 def _ign(flag):
     """single-pole copy left out? (project option may include it)"""
@@ -72,11 +74,12 @@ def zerlegen(ind):
     return s.rstrip("?*").strip() or None, None
 
 
-def plan(blaetter, ziel_blaetter=None, start=1):
+def plan(blaetter, ziel_blaetter=None, start=1, struktur=None):
     """Computes the new designations.
 
     blaetter:      [(blatt, elemente)] in project order (all sheets)
     ziel_blaetter: set of sheets to be numbered (None = all)
+    struktur:      {blatt: (function, location)}; every function/location counts on its own
     -> (aenderungen, ohne_praefix): aenderungen = [(holder, key, alt, neu,
     blatt)], ohne_praefix = number of main symbols with an empty IND."""
     hoechste = {}
@@ -90,29 +93,30 @@ def plan(blaetter, ziel_blaetter=None, start=1):
             holder, key, rolle, x, y = f
             wert = holder.get(key, "")
             praefix, nr = zerlegen(wert)
+            wo = KZ.struktur(holder, (struktur or {}).get(blatt))
             if praefix is None:
                 if rolle == "haupt" and (ziel_blaetter is None or blatt in ziel_blaetter):
                     ohne += 1
                 continue
             if nr is not None:
-                hoechste[praefix] = max(hoechste.get(praefix, start - 1), nr)
+                hoechste[(wo, praefix)] = max(hoechste.get((wo, praefix), start - 1), nr)
             elif rolle == "haupt" and (ziel_blaetter is None or blatt in ziel_blaetter):
                 try:
                     yy, xx = -float(y), float(x)
                 except (TypeError, ValueError):
                     yy, xx = 0.0, 0.0
-                offen.append((blatt, yy, xx, holder, key, praefix))
+                offen.append((blatt, yy, xx, holder, key, praefix, wo))
     order = {b: i for i, (b, _e) in enumerate(blaetter)}
     offen.sort(key=lambda o: (order.get(o[0], 0), round(o[1], 1), o[2]))
     aenderungen = []
-    for blatt, _y, _x, holder, key, praefix in offen:
-        n = hoechste.get(praefix, start - 1) + 1
-        hoechste[praefix] = n
+    for blatt, _y, _x, holder, key, praefix, wo in offen:
+        n = hoechste.get((wo, praefix), start - 1) + 1
+        hoechste[(wo, praefix)] = n
         aenderungen.append((holder, key, holder.get(key, ""), f"{praefix}{n}", blatt))
     return aenderungen, ohne
 
 
-def kopien_umnummerieren(neue, blaetter):
+def kopien_umnummerieren(neue, blaetter, struktur=None, neu_blatt=None):
     """Pasted / duplicated devices get the next free number when their designation (K1, -Q2 ...)
     is already used by a main symbol in the project, so a copied circuit becomes K2, Q2 ...
 
@@ -123,11 +127,16 @@ def kopien_umnummerieren(neue, blaetter):
     (contacts) with the same designation follow the main symbol. A lone contact copied next to
     its coil keeps its designation (it belongs to that coil). Designations without a number
     ('-K') are left for 'Number devices automatically'.
+    struktur:  {blatt: (function, location)}; a tag is only taken within the same function and location
+    neu_blatt: the sheet the new elements are on (default: the first one of `blaetter`)
     -> {old: new}"""
+    if neu_blatt is None and blaetter:
+        neu_blatt = blaetter[0][0]
+    hier = (struktur or {}).get(neu_blatt)
     neu_ids = {id(e) for e in neue}
     vorhanden = set()
     hoechste = {}
-    for _blatt, elemente in blaetter:
+    for blatt, elemente in blaetter:
         for el in elemente:
             if id(el) in neu_ids:
                 continue
@@ -139,9 +148,10 @@ def kopien_umnummerieren(neue, blaetter):
             praefix, nr = zerlegen(wert)
             if praefix is None or nr is None:
                 continue
-            hoechste[praefix] = max(hoechste.get(praefix, 0), nr)
+            wo = KZ.struktur(holder, (struktur or {}).get(blatt))
+            hoechste[(wo, praefix)] = max(hoechste.get((wo, praefix), 0), nr)
             if rolle == "haupt":
-                vorhanden.add(wert)
+                vorhanden.add((wo, wert))
     felder = [f for f in (geraete_felder(el) for el in neue) if f is not None]
     haupt = sorted((f for f in felder if f[2] == "haupt"),
                    key=lambda f: (-_zahl(f[4]), _zahl(f[3])))
@@ -149,16 +159,18 @@ def kopien_umnummerieren(neue, blaetter):
     for holder, key, _rolle, _x, _y in haupt:
         wert = str(holder.get(key, "") or "").strip()
         praefix, nr = zerlegen(wert)
-        if praefix is None or nr is None or wert not in vorhanden or wert in abbild:
+        wo = KZ.struktur(holder, hier)
+        if praefix is None or nr is None or (wo, wert) not in vorhanden or (wo, wert) in abbild:
             continue
-        n = hoechste.get(praefix, 0) + 1
-        hoechste[praefix] = n
-        abbild[wert] = f"{praefix}{n}"
+        n = hoechste.get((wo, praefix), 0) + 1
+        hoechste[(wo, praefix)] = n
+        abbild[(wo, wert)] = f"{praefix}{n}"
     for holder, key, _rolle, _x, _y in felder:
         wert = str(holder.get(key, "") or "").strip()
-        if wert in abbild:
-            holder[key] = abbild[wert]
-    return abbild
+        neu = abbild.get((KZ.struktur(holder, hier), wert))
+        if neu:
+            holder[key] = neu
+    return {alt: neu for (_wo, alt), neu in abbild.items()}
 
 
 def _zahl(v):

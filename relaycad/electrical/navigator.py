@@ -30,7 +30,7 @@ def eintraege(blaetter):
                 continue
             g = _geraet_daten(el)
             if g is not None:
-                per, rolle = g
+                per, rolle = g[0], g[1]
                 if rolle != "haupt" or not per:
                     continue
                 typ = el.werte.get("TYP", "") if isinstance(el, ElektroMaske) else el.attribute.get("TYP", "")

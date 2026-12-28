@@ -13,6 +13,7 @@ from relaycad.model.core import (Querverweis, BlockReferenz, ElektroMaske,
 from relaycad.common.i18n import tr
 from relaycad.electrical.logic import REF_FELD, _pos, _nahe
 from relaycad.reports.netz import leisten_ermitteln
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.electrical import potentiale
 
 FEHLER, WARNUNG, HINWEIS = "fehler", "warnung", "hinweis"
@@ -47,24 +48,28 @@ def teilen(befunde, ignoriert, datei_von):
 
 
 def _geraet_daten(el):
-    """-> (per, rolle) of a device element or None."""
+    """-> (tag, rolle, values) of a device element or None."""
     if isinstance(el, ElektroMaske):
-        return el.werte.get(REF_FELD, "").strip(), el.rolle
+        return el.werte.get(REF_FELD, "").strip(), el.rolle, el.werte
     if isinstance(el, BlockReferenz):
         m = el.geraet_maske()
         if m is not None:
-            return str(el.attribute.get(REF_FELD, "")).strip(), m.rolle
+            return str(el.attribute.get(REF_FELD, "")).strip(), m.rolle, el.attribute
     return None
 
 
-def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorplanung=None, katalog=None):
-    """blaetter: [(index, name, elements)]; einbauorte: {index: location}.
-    The same identifier at different installation locations is no duplicate.
+def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorplanung=None, katalog=None,
+           funktionen=None):
+    """blaetter: [(index, name, elements)]; einbauorte: {index: location}; funktionen: {index: function}.
+    The same identifier at different locations or with different functions is no duplicate; a device
+    may set its own (electrical/kennzeichen.py).
     netz_regeln: which net rules run (potentiale.ALLE_REGELN; () switches them off).
     katalog: {TYP.upper(): entry} for the voltage rule (reports.daten_listen.katalog_dict).
     vorplanung: the pre-planning list (electrical/vorplanung.py); planned but undrawn devices are reported."""
     res = []
-    eo_von = lambda b: str((einbauorte or {}).get(b[0], "") or "").strip()
+    blatt_von = lambda b: (str((funktionen or {}).get(b[0], "") or ""),
+                           str((einbauorte or {}).get(b[0], "") or ""))
+    st = lambda werte, b: KZ.struktur(werte, blatt_von(b))
 
     def add(stufe, key, blatt, el, **kw):
         x, y = _pos(el)
@@ -84,23 +89,23 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
                 continue                 # second representation: no duplicate
             g = _geraet_daten(el)
             if g is not None:
-                per, rolle = g
+                per, rolle, werte = g
                 if rolle == "haupt":
                     if not per:
                         add(WARNUNG, "pr.haupt_ohne_ind", b, el)
                     else:
-                        haupt[(eo_von(b), per)].append((b, el))
+                        haupt[(st(werte, b), per)].append((b, el))
                 elif rolle == "hilfs" and per:
-                    hilfs.append((per, b, el))
+                    hilfs.append((st(werte, b), per, b, el))
             elif isinstance(el, Kabel):
                 c = el.werte.get("CAB", "").strip()
                 if c:
-                    kabel[(eo_von(b), c)].append((b, el))
+                    kabel[(st(el.werte, b), c)].append((b, el))
             elif isinstance(el, Klemme):
                 ind = leisten.get(id(el), "") or el.werte.get("IND", "").strip()
                 num = el.werte.get("NUM", "").strip()
                 if ind or num:
-                    klemmen[(eo_von(b), ind, num, getattr(el, "ebene", 1))].append((b, el))
+                    klemmen[(st(el.werte, b), ind, num, getattr(el, "ebene", 1))].append((b, el))
                 _klemme_offen(el, elemente, b, res, ind)
             elif isinstance(el, Querverweis) and el.text.strip() and not el.extern:
                 qvs[el.text.strip()].append((b, el))
@@ -113,8 +118,8 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
         if len(liste) > 1:
             for b, el in liste:
                 add(FEHLER, "pr.kabel_doppelt", b, el, per=c, n=len(liste))
-    for per, b, el in hilfs:
-        if (eo_von(b), per) not in haupt:
+    for wo, per, b, el in hilfs:
+        if (wo, per) not in haupt:
             add(FEHLER, "pr.hilfs_ohne_haupt", b, el, per=per)
     for (_eo, ind, num, _ebene), liste in klemmen.items():
         if len(liste) > 1:
@@ -146,7 +151,8 @@ def pruefe(blaetter, einbauorte=None, netz_regeln=potentiale.ALLE_REGELN, vorpla
                                   _schluessel("pr.netz." + regel, kw)))
     if potentiale.REGEL_SPULE in (netz_regeln or ()):
         try:
-            for idx, name, regel, kw, (x, y) in potentiale.spulen_befunde(blaetter, einbauorte):
+            for idx, name, regel, kw, (x, y) in potentiale.spulen_befunde(blaetter, einbauorte,
+                                                                                 funktionen=funktionen):
                 res.append(Befund(potentiale.STUFE.get(regel, FEHLER), tr("pr.netz.spule." + kw["art"], ind=kw["ind"]),
                                   idx, name, x, y, _schluessel("pr.netz.spule", kw)))
         except ImportError:

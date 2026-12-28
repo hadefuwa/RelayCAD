@@ -821,6 +821,30 @@ def l7(w):
             "einem Kontakt oder an einem Motor und gleicht über das Gerätekennzeichen ab, ein falsch "
             "geschriebenes Kennzeichen fehlt also in der Liste."),
            ziel=lambda: t._rect_mm(*c1[1].rahmen(), pad=6))
+
+    def anderswo():
+        b_ = c2[0].finden(t)
+        return bool(getattr(b_, "attribute", {}).get("KZ_ORT")) if b_ is not None else False
+
+    w.add(titel=_x("Same name, another place", "Gleicher Name, anderer Ort"),
+          text=_x("A device is only the same if its location matches too. Double-click the K4 interlock "
+                  "contact and set Location (+) to FIELD. It is now +FIELD-K4, another device: the coil's "
+                  "references no longer count it, and the project check would report it.",
+                  "Ein Gerät ist nur dasselbe, wenn auch der Einbauort passt. Doppelklicke den "
+                  "Verriegelungskontakt K4 und trage bei Einbauort (+) FIELD ein. Er ist jetzt +FIELD-K4, "
+                  "ein anderes Gerät: Die Querverweise der Spule zählen ihn nicht mehr, und die "
+                  "Projektprüfung würde ihn melden."),
+          ziel=lambda: t._rect_mm(*c2[0].rahmen(), pad=6),
+          fertig=anderswo,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Put it back", "Wieder zurück"),
+          text=_x("Double-click the contact again and empty Location (+). It follows the sheet once more "
+                  "and belongs to the K4 coil again.",
+                  "Doppelklicke den Kontakt noch einmal und leere Einbauort (+). Er folgt wieder dem "
+                  "Blatt und gehört wieder zur Spule K4."),
+          ziel=lambda: t._rect_mm(*c2[0].rahmen(), pad=6),
+          nur_wenn=anderswo,
+          fertig=lambda: not anderswo())
     w.info(("Number the wires", "Die Leitungen nummerieren"),
            ("Electricians trace wires by their numbers. Choose {menu.elektro} > Number wires "
             "and RelayCAD numbers every wire of the sheet, the same number along one potential. The "

@@ -1,6 +1,6 @@
 # Batch 3 plan
 
-Status: step 1 of structure identifiers is built; the rest is a proposal.
+Status: steps 1 and 2 of structure identifiers are built; the rest is a proposal.
 
 ## What exists today
 

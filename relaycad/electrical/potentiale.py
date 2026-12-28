@@ -227,25 +227,26 @@ def schutz_befunde(elemente, tabelle=None):
     return out
 
 
-def spulen_befunde(blaetter, einbauorte=None, tabelle=None):
+def spulen_befunde(blaetter, einbauorte=None, tabelle=None, funktionen=None):
     """Rule 5: coils and contacts that do not pair up. A relay contact needs a driving device with the same
-    identifier (coil, contactor, protective device, drive, PLC ... anything that is not itself a contact) in the same
-    installation location; a relay coil (designation K..., not a contactor or a valve coil) needs at least one contact with its identifier.
+    identifier (coil, contactor, protective device, drive, PLC ... anything that is not itself a contact) with the same
+    function and location; a relay coil (designation K..., not a contactor or a valve coil) needs at least one contact with its identifier.
     Elements without a numbered identifier are left to the open-pin and identifier checks. blaetter: [(index, name, elements)].
     -> [(blatt_index, blatt_name, REGEL_SPULE, {"art", "ind"}, (x, y))] with art 'kontakt' or 'spule'."""
     from relaycad.electrical import funktionsklasse as F
+    from relaycad.electrical import kennzeichen as KZ
     from relaycad.model.core import BlockReferenz, ist_einpolig
     tabelle = F.bibliothek_klassen() if tabelle is None else tabelle
     kontakte, treiber, spulen = {}, set(), {}
     for idx, name, elemente in blaetter:
-        eo = str((einbauorte or {}).get(idx, "") or "").strip()
+        blatt = (str((funktionen or {}).get(idx, "") or ""), str((einbauorte or {}).get(idx, "") or ""))
         for el in elemente:
             if not isinstance(el, BlockReferenz) or ist_einpolig(el):
                 continue
             ind = str(el.attribute.get("IND", "")).strip()
             if not any(ch.isdigit() for ch in ind):       # empty or the placeholder "-K": not yet numbered
                 continue
-            key = (eo, ind.upper())
+            key = (KZ.struktur(el.attribute, blatt), ind.upper())
             c = F.klasse_von_referenz(el, tabelle)
             if c == F.KONTAKT:
                 kontakte.setdefault(key, []).append((idx, name, el))

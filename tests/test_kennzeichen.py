@@ -67,6 +67,53 @@ with tempfile.TemporaryDirectory() as tmp:
     check([(x.funktion, x.einbauort) for x in q.blaetter] == [("A1", "CAB1")] * 2 and kopie.funktion == "A1",
           "function saved, loaded and copied with the sheet")
 
+# ---- matching: a device is the same only if function, location and tag agree
+from relaycad.electrical import logic as L, nummerierung as NUM
+from relaycad.electrical.pruefung import pruefe
+
+
+def M(ind, rolle="haupt", **kz):
+    return core.ElektroMaske(0, 0, dict({"IND": ind}, **kz), rolle=rolle)
+
+
+check(L.geraete([M("K1")], 1)[0]["per"] == "K1", "without fields: matched by the tag as typed")
+check(L.geraete([M("K1")], 1, ("", "CAB1"))[0]["per"] == "+CAB1-K1", "with a location it is part of the match")
+
+
+def refs(kontakt_blatt, **kz):
+    spule, kontakt = M("K1"), M("K1", "hilfs", **kz)
+    eigene = L.geraete([spule], 1, ("", "CAB1"))
+    daten = {"elemente": [dict(kontakt.to_dict(), typ="maske")]}
+    L.geraete_referenzen(eigene, 1, {2: L.geraete_aus_blattdaten(daten, ("", kontakt_blatt))})
+    return [b for b, _f in spule.refs]
+
+
+check(refs("CAB1") == [2], "contact in the same location belongs to the coil")
+check(refs("FIELD") == [], "another location: another device")
+check(refs("FIELD", KZ_ORT="CAB1") == [2], "the contact's own location counts before the sheet's")
+daten = {"elemente": [dict(M("K1", "hilfs").to_dict(), typ="maske")]}
+check(L.verwendungen_aus_blattdaten(daten, 1, "+CAB1-K1", ("", "CAB1")) and
+      not L.verwendungen_aus_blattdaten(daten, 1, "+CAB1-K1", ("", "FIELD")), "Show all uses")
+
+zwei = [(0, "A", [M("K1")]), (1, "B", [M("K1")])]
+doppelt = lambda **k: [b for b in pruefe(zwei, netz_regeln=(), **k) if b.stufe == "fehler"]
+check(len(doppelt()) == 2, "check: same tag twice")
+check(not doppelt(funktionen={0: "A1", 1: "A2"}), "check: different functions are different devices")
+check(not doppelt(einbauorte={0: "+CAB1", 1: "FIELD"}), "check: different locations")
+check(len(doppelt(einbauorte={0: "+CAB1", 1: "CAB1"})) == 2, "check: '+CAB1' and 'CAB1' are one place")
+
+# numbering counts every place on its own
+a, b, c = M("-K1"), M("-K"), M("-K")
+struktur = {0: ("", "CAB1"), 1: ("", "FIELD")}
+NUM.anwenden(NUM.plan([(0, [a, b]), (1, [c])], struktur=struktur)[0])
+check((b.werte["IND"], c.werte["IND"]) == ("-K2", "-K1"), (b.werte["IND"], c.werte["IND"]))
+# pasting: the tag is only taken within the same place
+alt, neu_ = M("K1"), M("K1")
+check(NUM.kopien_umnummerieren([neu_], [(1, [neu_]), (0, [alt])], struktur) == {} and neu_.werte["IND"] == "K1",
+      "pasted into another place: keeps K1")
+alt, neu_ = M("K1"), M("K1")
+check(NUM.kopien_umnummerieren([neu_], [(0, [alt, neu_])], struktur) == {"K1": "K2"}, "same place: K2")
+
 # ---- texts in all four languages
 for sprache in ("de", "en", "es", "fr"):
     for key in ("dlg.blatt.funktion", "dlg.kz.funktion", "dlg.kz.ort", "dlg.kz.voll"):
