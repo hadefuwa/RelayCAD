@@ -8,6 +8,7 @@
 - Neu: Variantenblöcke für Zylinder einfachwirkend und doppeltwirkend (16 Fluid power): Federrückstellung oder ausfahrende Feder, Dämpfung, durchgehende Kolbenstange, Magnetkolben, Teleskop und weitere.
 - Neu: Variantenblöcke für Druckbegrenzungs-, Druckminder-, Zuschalt- und Senkbremsventile, Drossel- und Stromregelventile, Rückschlagventile (auch entsperrbar) und Drosselrückschlagventile (16 Fluid power).
 - Neu: Variantenblöcke für Hydro- und Druckluftmotoren (konstant oder verstellbar, eine oder zwei Drehrichtungen), Kompressor und Vakuumpumpe (16 Fluid power).
+- Neu: Variantenblöcke für Filter (Ablassarten, Verschmutzungsanzeige), Druckspeicher (Gas, Feder, Gewicht), Kühler, Vorwärmer und Aufbereitungseinheit (16 Fluid power).
 
 ## 1.8.7 (in Arbeit, noch nicht veröffentlicht)
 - Neu: Blätter haben neben dem Einbauort (+) eine Funktion (=); ein Gerät, eine Klemme oder ein Kabel kann beides selbst setzen. Die Gerätefenster zeigen das volle Kennzeichen wie =A1+CAB1-K1. Querverweise, „Alle Verwendungen“, Nummerierung, Einfügen und die Projektprüfung unterscheiden Geräte nach Funktion und Ort: K1 an zwei Orten sind zwei Geräte.

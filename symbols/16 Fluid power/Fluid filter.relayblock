@@ -1,0 +1,2642 @@
+{
+  "dateityp": "block",
+  "format": "katiecad-block",
+  "version": 1,
+  "block": {
+    "name": "Filter, Aufbereitung",
+    "basispunkt": [
+      0.0,
+      0.0
+    ],
+    "elemente": [
+      {
+        "typ": "linie",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "x1": 0,
+        "y1": 3.5,
+        "x2": 0,
+        "y2": 7.5
+      },
+      {
+        "typ": "vpunkt",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.25,
+        "x": 0,
+        "y": 7.5,
+        "inhalt": "2",
+        "hoehe": 2.0,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_links",
+        "tag": "VP1",
+        "prompt": "Pin 1",
+        "wert": "2",
+        "sichtbar": true,
+        "text_dx": 0.0,
+        "text_dy": 0.0,
+        "richtungen": null,
+        "radius": 0.5
+      },
+      {
+        "typ": "linie",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "x1": 0,
+        "y1": -3.5,
+        "x2": 0,
+        "y2": -7.5
+      },
+      {
+        "typ": "vpunkt",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.25,
+        "x": 0,
+        "y": -7.5,
+        "inhalt": "1",
+        "hoehe": 2.0,
+        "winkel": 0.0,
+        "schriftart": "Arial",
+        "einfuegepunkt": "mitte_links",
+        "tag": "VP2",
+        "prompt": "Pin 2",
+        "wert": "1",
+        "sichtbar": true,
+        "text_dx": 0.0,
+        "text_dy": 0.0,
+        "richtungen": null,
+        "radius": 0.5
+      },
+      {
+        "typ": "polylinie",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "punkte": [
+          [
+            0,
+            3.5
+          ],
+          [
+            3.5,
+            0.0
+          ],
+          [
+            0,
+            -3.5
+          ],
+          [
+            -3.5,
+            0.0
+          ]
+        ],
+        "geschlossen": true
+      },
+      {
+        "typ": "linie",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Strichlinie (verdeckt)",
+        "eig_farbe": true,
+        "staerke": 0.35,
+        "x1": -3.5,
+        "y1": 0,
+        "x2": 3.5,
+        "y2": 0
+      },
+      {
+        "typ": "maske",
+        "layer": "0",
+        "farbe": "#c29bff",
+        "linientyp": "Volllinie (schmal)",
+        "eig_farbe": true,
+        "staerke": null,
+        "x": -6.0,
+        "y": -5.0,
+        "versatz": {},
+        "werte": {
+          "IND": "-F",
+          "MAN": "MAN",
+          "TYP": "TYP",
+          "PER": "PER"
+        },
+        "ausgeblendet": [],
+        "platzhalter": true,
+        "rolle": "haupt",
+        "spiegel": "liste",
+        "sp_dx": 0.0,
+        "sp_dy": 0.0
+      }
+    ],
+    "varianten": [
+      {
+        "name": "Ohne Ablass",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Ablass von Hand",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                1.75,
+                -1.75
+              ],
+              [
+                3.5,
+                -3.5
+              ],
+              [
+                3.5,
+                -5.5
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 2.5,
+            "y1": -5.5,
+            "x2": 4.5,
+            "y2": -5.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 3.5,
+            "y1": -5.5,
+            "x2": 3.5,
+            "y2": -6.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 2.8,
+            "y1": -6.5,
+            "x2": 4.2,
+            "y2": -6.5
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Automatischer Ablass",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                1.75,
+                -1.75
+              ],
+              [
+                3.5,
+                -3.5
+              ],
+              [
+                3.5,
+                -5.5
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                2.4,
+                -5.5
+              ],
+              [
+                4.6,
+                -5.5
+              ],
+              [
+                3.5,
+                -7.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "kreis",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "cx": 3.5,
+            "cy": -5.9,
+            "r": 0.4
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Wasserabscheider, Ablass von Hand",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -1.75,
+            "y1": -1.75,
+            "x2": 1.75,
+            "y2": -1.75
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                1.75,
+                -1.75
+              ],
+              [
+                3.5,
+                -3.5
+              ],
+              [
+                3.5,
+                -5.5
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 2.5,
+            "y1": -5.5,
+            "x2": 4.5,
+            "y2": -5.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 3.5,
+            "y1": -5.5,
+            "x2": 3.5,
+            "y2": -6.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 2.8,
+            "y1": -6.5,
+            "x2": 4.2,
+            "y2": -6.5
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Wasserabscheider, automatischer Ablass",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -1.75,
+            "y1": -1.75,
+            "x2": 1.75,
+            "y2": -1.75
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                1.75,
+                -1.75
+              ],
+              [
+                3.5,
+                -3.5
+              ],
+              [
+                3.5,
+                -5.5
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                2.4,
+                -5.5
+              ],
+              [
+                4.6,
+                -5.5
+              ],
+              [
+                3.5,
+                -7.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "kreis",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "cx": 3.5,
+            "cy": -5.9,
+            "r": 0.4
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Mit Verschmutzungsanzeige",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 2.6,
+            "y1": 0.9,
+            "x2": 5.2,
+            "y2": 0.9
+          },
+          {
+            "typ": "kreis",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "cx": 6.7,
+            "cy": 0.9,
+            "r": 1.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 5.65,
+            "y1": -0.15,
+            "x2": 7.75,
+            "y2": 1.95
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 5.65,
+            "y1": 1.95,
+            "x2": 7.75,
+            "y2": -0.15
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Mit elektrischer Verschmutzungsanzeige",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 2.6,
+            "y1": 0.9,
+            "x2": 5.0,
+            "y2": 0.9
+          },
+          {
+            "typ": "rechteck",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 5.0,
+            "y1": -1.6,
+            "x2": 9.0,
+            "y2": 3.4
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 7.0,
+            "y1": -1.6,
+            "x2": 7.0,
+            "y2": 0.0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 7.0,
+            "y1": 0.0,
+            "x2": 5.8,
+            "y2": 2.0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 7.0,
+            "y1": 1.8,
+            "x2": 7.0,
+            "y2": 3.4
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Mit Differenzdruckanzeige",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                5.5
+              ],
+              [
+                6.5,
+                5.5
+              ],
+              [
+                6.5,
+                1.6
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                -5.5
+              ],
+              [
+                6.5,
+                -5.5
+              ],
+              [
+                6.5,
+                -1.6
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "kreis",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "cx": 6.5,
+            "cy": 0,
+            "r": 1.6
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 6.5,
+            "y1": 0,
+            "x2": 7.492,
+            "y2": 0.992
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 7.492,
+            "y1": 0.992,
+            "x2": 6.912444504226559,
+            "y2": 0.8367085729384875
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 7.492,
+            "y1": 0.992,
+            "x2": 7.3367085729384875,
+            "y2": 0.412444504226559
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Mit Umgehungsventil",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                -5.5
+              ],
+              [
+                7.0,
+                -5.5
+              ],
+              [
+                7.0,
+                -1.7
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                7.0,
+                2.6
+              ],
+              [
+                7.0,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "kreis",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "cx": 7.0,
+            "cy": 0.0,
+            "r": 0.9
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                5.6,
+                0.0
+              ],
+              [
+                7.0,
+                -1.7
+              ],
+              [
+                8.4,
+                0.0
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                7.0,
+                0.9
+              ],
+              [
+                6.4,
+                1.3250000000000002
+              ],
+              [
+                7.6,
+                1.75
+              ],
+              [
+                6.4,
+                2.1750000000000003
+              ],
+              [
+                7.0,
+                2.6
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "schraffur",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "punkte": [
+              [
+                0.45,
+                -5.5
+              ],
+              [
+                0.38971143170299744,
+                -5.275
+              ],
+              [
+                0.22500000000000006,
+                -5.110288568297003
+              ],
+              [
+                2.7554552980815448e-17,
+                -5.05
+              ],
+              [
+                -0.2249999999999999,
+                -5.110288568297003
+              ],
+              [
+                -0.38971143170299744,
+                -5.275
+              ],
+              [
+                -0.45,
+                -5.5
+              ],
+              [
+                -0.3897114317029974,
+                -5.725
+              ],
+              [
+                -0.2250000000000002,
+                -5.889711431702997
+              ],
+              [
+                -8.266365894244634e-17,
+                -5.95
+              ],
+              [
+                0.22500000000000006,
+                -5.889711431702997
+              ],
+              [
+                0.38971143170299727,
+                -5.7250000000000005
+              ]
+            ],
+            "muster": "solid",
+            "winkel": 45.0,
+            "abstand": 5.0
+          },
+          {
+            "typ": "schraffur",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "punkte": [
+              [
+                0.45,
+                5.5
+              ],
+              [
+                0.38971143170299744,
+                5.725
+              ],
+              [
+                0.22500000000000006,
+                5.889711431702997
+              ],
+              [
+                2.7554552980815448e-17,
+                5.95
+              ],
+              [
+                -0.2249999999999999,
+                5.889711431702997
+              ],
+              [
+                -0.38971143170299744,
+                5.725
+              ],
+              [
+                -0.45,
+                5.5
+              ],
+              [
+                -0.3897114317029974,
+                5.275
+              ],
+              [
+                -0.2250000000000002,
+                5.110288568297003
+              ],
+              [
+                -8.266365894244634e-17,
+                5.05
+              ],
+              [
+                0.22500000000000006,
+                5.110288568297003
+              ],
+              [
+                0.38971143170299727,
+                5.2749999999999995
+              ]
+            ],
+            "muster": "solid",
+            "winkel": 45.0,
+            "abstand": 5.0
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Mit Umgehungsventil und elektrischer Verschmutzungsanzeige",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                -5.5
+              ],
+              [
+                7.0,
+                -5.5
+              ],
+              [
+                7.0,
+                -1.7
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                7.0,
+                2.6
+              ],
+              [
+                7.0,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "kreis",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "cx": 7.0,
+            "cy": 0.0,
+            "r": 0.9
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                5.6,
+                0.0
+              ],
+              [
+                7.0,
+                -1.7
+              ],
+              [
+                8.4,
+                0.0
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                7.0,
+                0.9
+              ],
+              [
+                6.4,
+                1.3250000000000002
+              ],
+              [
+                7.6,
+                1.75
+              ],
+              [
+                6.4,
+                2.1750000000000003
+              ],
+              [
+                7.0,
+                2.6
+              ]
+            ],
+            "geschlossen": false
+          },
+          {
+            "typ": "schraffur",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "punkte": [
+              [
+                0.45,
+                -5.5
+              ],
+              [
+                0.38971143170299744,
+                -5.275
+              ],
+              [
+                0.22500000000000006,
+                -5.110288568297003
+              ],
+              [
+                2.7554552980815448e-17,
+                -5.05
+              ],
+              [
+                -0.2249999999999999,
+                -5.110288568297003
+              ],
+              [
+                -0.38971143170299744,
+                -5.275
+              ],
+              [
+                -0.45,
+                -5.5
+              ],
+              [
+                -0.3897114317029974,
+                -5.725
+              ],
+              [
+                -0.2250000000000002,
+                -5.889711431702997
+              ],
+              [
+                -8.266365894244634e-17,
+                -5.95
+              ],
+              [
+                0.22500000000000006,
+                -5.889711431702997
+              ],
+              [
+                0.38971143170299727,
+                -5.7250000000000005
+              ]
+            ],
+            "muster": "solid",
+            "winkel": 45.0,
+            "abstand": 5.0
+          },
+          {
+            "typ": "schraffur",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "punkte": [
+              [
+                0.45,
+                5.5
+              ],
+              [
+                0.38971143170299744,
+                5.725
+              ],
+              [
+                0.22500000000000006,
+                5.889711431702997
+              ],
+              [
+                2.7554552980815448e-17,
+                5.95
+              ],
+              [
+                -0.2249999999999999,
+                5.889711431702997
+              ],
+              [
+                -0.38971143170299744,
+                5.725
+              ],
+              [
+                -0.45,
+                5.5
+              ],
+              [
+                -0.3897114317029974,
+                5.275
+              ],
+              [
+                -0.2250000000000002,
+                5.110288568297003
+              ],
+              [
+                -8.266365894244634e-17,
+                5.05
+              ],
+              [
+                0.22500000000000006,
+                5.110288568297003
+              ],
+              [
+                0.38971143170299727,
+                5.2749999999999995
+              ]
+            ],
+            "muster": "solid",
+            "winkel": 45.0,
+            "abstand": 5.0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -2.6,
+            "y1": 0.9,
+            "x2": -5.0,
+            "y2": 0.9
+          },
+          {
+            "typ": "rechteck",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -9.0,
+            "y1": -1.6,
+            "x2": -5.0,
+            "y2": 3.4
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -7.0,
+            "y1": -1.6,
+            "x2": -7.0,
+            "y2": 0.0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -7.0,
+            "y1": 0.0,
+            "x2": -8.2,
+            "y2": 2.0
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -7.0,
+            "y1": 1.8,
+            "x2": -7.0,
+            "y2": 3.4
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -10.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      },
+      {
+        "name": "Mit Magnetabscheider",
+        "elemente": [
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": 3.5,
+            "x2": 0,
+            "y2": 7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": 7.5,
+            "inhalt": "2",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP1",
+            "prompt": "Pin 1",
+            "wert": "2",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": 0,
+            "y1": -3.5,
+            "x2": 0,
+            "y2": -7.5
+          },
+          {
+            "typ": "vpunkt",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.25,
+            "x": 0,
+            "y": -7.5,
+            "inhalt": "1",
+            "hoehe": 2.0,
+            "winkel": 0.0,
+            "schriftart": "Arial",
+            "einfuegepunkt": "mitte_links",
+            "tag": "VP2",
+            "prompt": "Pin 2",
+            "wert": "1",
+            "sichtbar": true,
+            "text_dx": 0.0,
+            "text_dy": 0.0,
+            "richtungen": null,
+            "radius": 0.5
+          },
+          {
+            "typ": "polylinie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "punkte": [
+              [
+                0,
+                3.5
+              ],
+              [
+                3.5,
+                0.0
+              ],
+              [
+                0,
+                -3.5
+              ],
+              [
+                -3.5,
+                0.0
+              ]
+            ],
+            "geschlossen": true
+          },
+          {
+            "typ": "linie",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Strichlinie (verdeckt)",
+            "eig_farbe": true,
+            "staerke": 0.35,
+            "x1": -3.5,
+            "y1": 0,
+            "x2": 3.5,
+            "y2": 0
+          },
+          {
+            "typ": "schraffur",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "punkte": [
+              [
+                -1.0,
+                -2.2
+              ],
+              [
+                1.0,
+                -2.2
+              ],
+              [
+                1.0,
+                -1.4
+              ],
+              [
+                -1.0,
+                -1.4
+              ]
+            ],
+            "muster": "solid",
+            "winkel": 45.0,
+            "abstand": 5.0
+          },
+          {
+            "typ": "maske",
+            "layer": "0",
+            "farbe": "#c29bff",
+            "linientyp": "Volllinie (schmal)",
+            "eig_farbe": true,
+            "staerke": null,
+            "x": -6.0,
+            "y": -5.0,
+            "versatz": {},
+            "werte": {
+              "IND": "-F",
+              "MAN": "MAN",
+              "TYP": "TYP",
+              "PER": "PER"
+            },
+            "ausgeblendet": [],
+            "platzhalter": true,
+            "rolle": "haupt",
+            "spiegel": "liste",
+            "sp_dx": 0.0,
+            "sp_dy": 0.0
+          }
+        ]
+      }
+    ]
+  }
+}

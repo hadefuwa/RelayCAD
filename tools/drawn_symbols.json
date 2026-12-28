@@ -683,5 +683,30 @@
   "symbol": "16 Fluid power/Vacuum pump.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Fluid filter.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Accumulator.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Fluid cooler.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Fluid heater.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Air preparation unit.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]
