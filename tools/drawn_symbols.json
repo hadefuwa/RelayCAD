@@ -623,5 +623,45 @@
   "symbol": "16 Fluid power/Cylinder double-acting.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Relief valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Pressure reducing valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Sequence valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Counterbalance valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Flow control valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Non-return valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Non-return valve pilot operated.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/One-way flow control valve.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]
