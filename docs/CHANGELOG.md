@@ -1,6 +1,7 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Neu: Variantenblöcke für Wegeventile 2/2 und 3/2 (je Grundstellung gesperrt oder offen), 4/2, 5/2, 4/3 und 5/3 (16 Fluid power), mit Varianten für die Betätigung (Magnet, Druckluft, hydraulisch, Taster, Hebel, Rolle, Pedal, Feder) und die Mittelstellungen.
 - Neu: MCP-Werkzeug und Skriptbefehl `create_block_variant` speichert gezeichnete Elemente als benannte Variante eines Blocks, mit Anschlüssen und Betriebsmittelkennzeichen.
 - Behoben: Ein Block mit nur einer Variante behält deren Namen, statt nach dem Hinzufügen der nächsten „A“ zu zeigen.
 - Neu: Bibliothekssymbol „Hydropumpe“ (16 Fluid power) mit 15 Varianten: konstant und verstellbar, zwei Förderrichtungen, Leckölanschluss, druckgeregelt, Load-Sensing, Pumpe-Motor, mit Elektromotor, Handpumpe, Doppelpumpe und Verdichter. Doppelklick auf die Pumpe wählt aus; die Namen folgen der Oberflächensprache.

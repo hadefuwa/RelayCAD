@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- New: variant blocks for directional valves 2/2 and 3/2 (normally closed or open), 4/2, 5/2, 4/3 and 5/3 (16 Fluid power), with variants for actuation (solenoid, air pilot, hydraulic, button, lever, roller, pedal, spring) and centre positions.
 - New: MCP tool and script command `create_block_variant` saves drawn elements as a named variant of a block, with pins and a device tag.
 - Fixed: a block with a single variant keeps that variant's own name instead of showing "A" after the next one is added.
 - New: library symbol "Hydraulic pump" (16 Fluid power) with 15 variants: fixed and variable, reversible, case drain, pressure compensated, load sensing, pump-motor, electric motor driven, hand pump, double pump and compressor. Double-click the pump to choose; the names follow the interface language.
