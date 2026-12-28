@@ -708,5 +708,65 @@
   "symbol": "16 Fluid power/Air preparation unit.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Push-button with head NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Push-button with head NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Latching switch with head NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "02 Contacts and switches/Latching switch with head NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Sensor PNP NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Sensor PNP NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Sensor NPN NO.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "15 Sensors and field devices/Sensor NPN NC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Motor 3-phase add-ons.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Motor 3-phase wired brake.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Motor 3-phase wired fan.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "05 Motors and drives/Motor 3-phase wired brake and fan.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]
