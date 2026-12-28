@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 import stub  # noqa: E402,F401
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import relaycad.ui.app as A  # noqa: E402
-from relaycad.model.blocks import block_laden  # noqa: E402
+from relaycad.model.blocks import block_laden, variantenanzeige  # noqa: E402
+from relaycad.common.i18n import setze_sprache  # noqa: E402
 from relaycad.model.core import (Linie, Kreis, Bogen, Rechteck, Polylinie, Schraffur, Text,  # noqa: E402
                                  Verbindungspunkt, ElektroMaske)
 
@@ -92,6 +93,7 @@ def strichlinie(d, p, q, farbe, breite):
 
 
 def main(ausgabe, pfade):
+    setze_sprache("en")          # das Blatt zeigt nur englische Namen
     halter = types.SimpleNamespace()
     halter._dict_zu_element = lambda d: A.CadApp._dict_zu_element(halter, d)
     bloecke = []
@@ -118,7 +120,7 @@ def main(ausgabe, pfade):
     y0 = 0
     for (name, datei, varianten, r), (zw, zh, spalten, zeilen) in zip(bloecke, masse):
         d.rectangle([0, y0, bild.width, y0 + 39], fill="#222222")
-        d.text((10, y0 + 9), "%s  /  %s  (%d)" % (datei, name, len(varianten)), fill="white", font=schrift(18))
+        d.text((10, y0 + 9), "%s  (%d)" % (datei, len(varianten)), fill="white", font=schrift(18))
         y0 += 40
         for i, (vn, (linien, flaechen, texte, pins)) in enumerate(varianten):
             ox, oy = (i % SPALTEN) * zw, y0 + (i // SPALTEN) * zh
@@ -126,7 +128,7 @@ def main(ausgabe, pfade):
             def t(p, ox=ox, oy=oy):
                 return (ox + (p[0] - r[0]) * M, oy + 26 + (r[3] - p[1]) * M)
             d.rectangle([ox, oy, ox + zw - 1, oy + zh - 1], outline="#bbbbbb")
-            d.text((ox + 6, oy + 5), "%d. %s" % (i + 1, vn), fill="black", font=schrift(14))
+            d.text((ox + 6, oy + 5), "%d. %s" % (i + 1, variantenanzeige(vn)), fill="black", font=schrift(14))
             gx = math.ceil(r[0] / 2.5) * 2.5
             while gx <= r[2]:
                 gy = math.ceil(r[1] / 2.5) * 2.5
