@@ -1,6 +1,6 @@
 # Batch 3 plan
 
-Status: proposal, nothing built yet.
+Status: step 1 of structure identifiers is built; the rest is a proposal.
 
 ## What exists today
 
@@ -40,8 +40,9 @@ Each step ends with tests, changelog lines and a release that is usable on its o
   prefix breaks them, so they must go through the new module.
 - The CSV export guards against formulas by prefixing an apostrophe to text starting with `=`. Full designations need a
   way through that keeps the guard.
-- KatieCAD compatibility: the new fields are extra keys. Whether KatieCAD keeps them on save is not checked yet; check it
-  in step 1.
+- KatieCAD compatibility (checked in its code): it opens the files, but drops the new fields when it saves. The device
+  fields are stored inside the value list for that reason; a new key on the element itself would make KatieCAD skip the
+  whole device.
 
 ## 2. Page configurator
 

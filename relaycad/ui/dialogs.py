@@ -16,6 +16,7 @@ import sys
 import tkinter as tk
 from tkinter import ttk, colorchooser, filedialog
 from relaycad.ui import meldung as messagebox
+from relaycad.electrical import kennzeichen as KZ
 
 from relaycad.common.i18n import tr, SPRACHE
 from relaycad.model.blocks import anzeigename, variantenanzeige
@@ -799,6 +800,31 @@ class SeiteEinrichtenDialog(tk.Toplevel):
         self.wait_window(self)
 
 
+def kennzeichen_zeilen(f, zeile, werte, blatt, kz_var):
+    """Rows "function", "location" and the full designation of one device (electrical/kennzeichen.py).
+    blatt = (function, location) of the sheet, used where a field is empty. -> (vars, next row)."""
+    blatt = blatt or ("", "")
+    variablen = {}
+    for schluessel, text, pady in ((KZ.FUNKTION, "dlg.kz.funktion", (10, 2)), (KZ.ORT, "dlg.kz.ort", 2)):
+        ttk.Label(f, text=tr(text)).grid(row=zeile, column=0, sticky=tk.W, pady=pady, padx=(0, 10))
+        var = tk.StringVar(value=werte.get(schluessel, ""))
+        ttk.Entry(f, textvariable=var, width=20).grid(row=zeile, column=1, sticky=tk.W, pady=pady)
+        variablen[schluessel] = var
+        zeile += 1
+    voll = tk.StringVar()
+
+    def zeigen(*_):
+        voll.set(tr("dlg.kz.voll", text=KZ.zusammen(
+            variablen[KZ.FUNKTION].get() or blatt[0], variablen[KZ.ORT].get() or blatt[1],
+            kz_var.get() if kz_var is not None else "") or "-"))
+    for var in list(variablen.values()) + ([kz_var] if kz_var is not None else []):
+        var.trace_add("write", zeigen)
+    zeigen()
+    ttk.Label(f, textvariable=voll, style="Hint.TLabel", wraplength=360, justify=tk.LEFT).grid(
+        row=zeile, column=0, columnspan=3, sticky=tk.W, pady=(2, 2))
+    return variablen, zeile + 1
+
+
 # ============================================================
 # Sheet properties (name + installation location)
 # ============================================================
@@ -807,11 +833,12 @@ class BlattEigenschaftenDialog(tk.Toplevel):
     result = (name, einbauort, art, beschreibung) or None."""
 
     def __init__(self, parent, titel, name, einbauort="", vorschlaege=(),
-                 mit_ort=True, art="", beschreibung="", art_vorschlaege=(), app=None):
+                 mit_ort=True, art="", beschreibung="", art_vorschlaege=(), app=None,
+                 funktion="", funktionen=()):
         super().__init__(parent)
         self.result = None
         self.title(titel)
-        self.geometry("440x370" if app is None else "460x520")
+        self.geometry("440x420" if app is None else "460x570")
         self.transient(parent)
         _modal(self)
         self.configure(bg=FARBEN["bg_mittel"])
@@ -832,6 +859,10 @@ class BlattEigenschaftenDialog(tk.Toplevel):
         ttk.Label(f, text=tr("dlg.blatt.einbauort_hinweis" if mit_ort
                              else "dlg.blatt.nur_zeichnung"),
                   wraplength=400, justify=tk.LEFT).pack(anchor=tk.W, pady=(2, 0))
+        ttk.Label(f, text=tr("dlg.blatt.funktion")).pack(anchor=tk.W, pady=(8, 0))
+        self.funktion_var = tk.StringVar(value=funktion)
+        ttk.Combobox(f, textvariable=self.funktion_var, width=38, values=list(funktionen),
+                     state="normal" if mit_ort else "disabled").pack(fill=tk.X, pady=(2, 2))
         ttk.Label(f, text=tr("dlg.blatt.art")).pack(anchor=tk.W, pady=(8, 0))
         self.art_var = tk.StringVar(value=art)
         ttk.Combobox(f, textvariable=self.art_var, width=38,
@@ -856,7 +887,8 @@ class BlattEigenschaftenDialog(tk.Toplevel):
 
     def _ok(self):
         self.result = (self.name_var.get().strip(), self.ort_var.get().strip(),
-                       self.art_var.get().strip(), self.beschr_var.get().strip())
+                       self.art_var.get().strip(), self.beschr_var.get().strip(),
+                       self.funktion_var.get().strip())
         self.destroy()
 
 
@@ -2311,9 +2343,11 @@ class BlockAttributeDialog(tk.Toplevel):
     result: dict {TAG: value} or None.
     """
 
-    def __init__(self, parent, ref, titel=None, ausschliessen=(), logo=None):
+    def __init__(self, parent, ref, titel=None, ausschliessen=(), logo=None, blatt=None):
         super().__init__(parent)
         self.result = None
+        self.kennzeichen = None       # {KZ_FKT, KZ_ORT} of a device after OK
+        self._kz_vars = None
         self.logo_neu = None          # None = unchanged, dict = new picture, False = remove
         self._logo = logo             # None (no logo field) or {"bild": dict | None, "projekt": bool}
         self.ausgeblendet = set()
@@ -2442,6 +2476,10 @@ class BlockAttributeDialog(tk.Toplevel):
                 self._v_einpolig.trace_add("write", pole_status)
                 pole_status()
 
+        if maske is not None:
+            self._kz_vars, zeile = kennzeichen_zeilen(
+                f, zeile, ref.attribute, blatt, self._vars.get("IND") or self._vars.get("CAB"))
+
         bf = ttk.Frame(aussen)                        # buttons stay visible
         bf.pack(pady=(10, 0))
         ttk.Button(bf, text=tr("dlg.ok"), command=self._ok).pack(
@@ -2489,6 +2527,8 @@ class BlockAttributeDialog(tk.Toplevel):
         self._logo_text(None)
 
     def _ok(self):
+        if self._kz_vars:
+            self.kennzeichen = {k: v.get() for k, v in self._kz_vars.items()}
         if self._v_variante is not None:
             try:
                 self.variante = self._variantennamen.index(self._v_variante.get())
@@ -4046,7 +4086,7 @@ class FestMaskeDialog(tk.Toplevel):
 
     def __init__(self, parent, titel, felder, werte=None, rolle=None, hinweis="",
                  zusatz=(), spiegel=None, ausgeblendet=None, einpolig=None, pole=None,
-                 darstellung=None):
+                 darstellung=None, blatt=None):
         super().__init__(parent)
         self.result = None
         werte = werte or {}
@@ -4127,6 +4167,10 @@ class FestMaskeDialog(tk.Toplevel):
                     state="normal" if self.v_einpolig.get() else "disabled")
             self.v_einpolig.trace_add("write", pole_status)
             pole_status()
+        self._kz_vars = None
+        if "IND" in self._vars or "CAB" in self._vars:
+            self._kz_vars, row = kennzeichen_zeilen(
+                f, row, werte, blatt, self._vars.get("IND") or self._vars.get("CAB"))
         self._zvars = {}
         for key, label, wert in zusatz:       # further input fields (e.g. cores)
             ttk.Label(f, text=label).grid(row=row, column=0, sticky=tk.W, pady=2, padx=(0, 10))
@@ -4152,7 +4196,10 @@ class FestMaskeDialog(tk.Toplevel):
         self.wait_window(self)
 
     def _ok(self):
-        self.result = {"werte": {t: v.get().strip() for t, v in self._vars.items()},
+        werte = {t: v.get().strip() for t, v in self._vars.items()}
+        if self._kz_vars:
+            werte.update({k: KZ.rein(v.get()) for k, v in self._kz_vars.items()})
+        self.result = {"werte": werte,
                        "rolle": self.v_rolle.get() if self._rolle else None,
                        "spiegel": self.v_spiegel.get() if self._spiegel else None,
                        "einpolig": bool(self.v_einpolig.get()) if self._einpolig else None,

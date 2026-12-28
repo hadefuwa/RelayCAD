@@ -17,6 +17,7 @@ import math, os, sys, time, zlib
 from copy import deepcopy
 
 from relaycad.common.i18n import tr, SPRACHE
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.model.geom2d import ellipse_punkte, spline_punkte
 from relaycad.model import schriften as SCHRIFTEN
 from relaycad.model import normschrift as NORMSCHRIFT
@@ -5378,6 +5379,8 @@ class _FestMaske(Element):
         for t, v in (werte or {}).items():
             if t in self.FELDER:
                 self.werte[t] = "" if v is None else str(v)
+        # optional function / location of this object (only stored when filled in)
+        KZ.setze(self.werte, werte or {})
         self.ausgeblendet = {t for t in (ausgeblendet or []) if t in self.FELDER}
         self.platzhalter = bool(platzhalter)     # show empty fields as <TAG>
         self.refs = []                           # Sheet numbers (computed)
@@ -5423,6 +5426,7 @@ class _FestMaske(Element):
         for t, v in werte.items():
             if t in self.FELDER:
                 self.werte[t] = str(v)
+        KZ.setze(self.werte, werte)
 
     def _stil(self):
         return dict(layer=self.layer, farbe=self.farbe,

@@ -145,7 +145,7 @@ def _json_schreiben(pfad, daten):
 
 class Blatt:
     def __init__(self, name, datei, bericht=None, einbauort="", art="",
-                 beschreibung=""):
+                 beschreibung="", funktion=""):
         self.name = name
         # Kind of sheet for the table of contents ("" = circuit diagram) and
         # a free description of the sheet.
@@ -154,6 +154,8 @@ class Blatt:
         # Installation location (e.g. "Verteiler UV1"): applies to every object
         # on this sheet; derived when needed (title block, lists), not copied.
         self.einbauort = str(einbauort or "").strip()
+        # Function aspect "=" of the designations on this sheet (see electrical/kennzeichen.py)
+        self.funktion = str(funktion or "").strip().lstrip("=").strip()
         self.datei = datei          # File name relative to the project folder
         # None = drawing sheet; otherwise type of a generated report sheet
         # ("deckblatt", "inhalt", "geraete", "klemmen", "kabel")
@@ -169,6 +171,8 @@ class Blatt:
             d["art"] = self.art
         if self.beschreibung:
             d["beschreibung"] = self.beschreibung
+        if self.funktion:
+            d["funktion"] = self.funktion
         return d
 
 
@@ -257,7 +261,8 @@ class Projekt:
                                       bd["datei"], bd.get("bericht") or None,
                                       bd.get("einbauort") or "",
                                       bd.get("art") or "",
-                                      bd.get("beschreibung") or ""))
+                                      bd.get("beschreibung") or "",
+                                      bd.get("funktion") or ""))
         p = cls(name, ordner, blaetter,
                 aktiv=int(d.get("aktiv", 0) or 0),
                 naechste_id=int(d.get("naechste_id", len(blaetter) + 1)),
@@ -417,6 +422,7 @@ class Projekt:
         b.einbauort = self.blaetter[index].einbauort
         b.art = self.blaetter[index].art
         b.beschreibung = self.blaetter[index].beschreibung
+        b.funktion = self.blaetter[index].funktion
         try:
             shutil.copy2(quelle, self.blatt_pfad(b))
         except OSError:

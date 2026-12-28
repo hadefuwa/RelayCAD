@@ -445,7 +445,7 @@ class ZeichnenMixin:
 
     def set_sheet_info(self, r):
         """Sheet properties of sheet `index` (default active): `name`, `description`,
-        `location` (installation place), `kind`."""
+        `location` (installation place), `function` (the "=" aspect), `kind`."""
         p = self._projekt()
         i = int(p.aktiv if r.get("index") is None else r["index"])
         bl = p.blaetter[i]
@@ -455,6 +455,8 @@ class ZeichnenMixin:
             bl.beschreibung = str(r["description"])
         if r.get("location") is not None:
             bl.einbauort = str(r["location"])
+        if r.get("function") is not None:
+            bl.funktion = str(r["function"]).strip().lstrip("=").strip()
         if r.get("kind") is not None:
             bl.art = str(r["kind"])
         p.speichern()

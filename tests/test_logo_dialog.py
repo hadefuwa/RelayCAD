@@ -36,7 +36,7 @@ def lauf(projekt, neu):
     a.redraw = lambda: None
     a.status = MagicMock()
     gesehen = {}
-    def fake(root, ref, ausschliessen=(), logo=None):
+    def fake(root, ref, ausschliessen=(), logo=None, blatt=None):
         gesehen["logo"] = logo
         return Dlg(neu)
     A.BlockAttributeDialog = fake

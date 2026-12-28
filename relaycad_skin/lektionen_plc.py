@@ -164,6 +164,23 @@ def l3(w):
           fertig=lambda: art() == "uebersicht",
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
+    def struktur():
+        b = blatt()
+        return (getattr(b, "funktion", ""), b.einbauort) if b is not None else ("", "")
+
+    w.add(titel=_x("Say what and where", "Was und wo festlegen"),
+          text=_x("Press F2 once more. Set Function (=) to A1 and Installation location to CAB1. A device "
+                  "K1 on this sheet then has the full designation =A1+CAB1-K1 (IEC 81346). A single device "
+                  "can have its own function or location: double-click it, and its window shows the full "
+                  "designation.",
+                  "Drücke noch einmal F2. Trage bei Funktion (=) A1 ein und bei Einbauort CAB1. Ein Gerät "
+                  "K1 auf diesem Blatt hat dann das volle Kennzeichen =A1+CAB1-K1 (IEC 81346). Ein "
+                  "einzelnes Gerät kann eine eigene Funktion oder einen eigenen Ort haben: Doppelklicke es, "
+                  "sein Fenster zeigt das volle Kennzeichen."),
+          ziel=lambda: t._rect_baum(),
+          fertig=lambda: all(struktur()),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
     # ---- 3 plant data
     felder = ("anlage", "kunde", "auftrag", "zeichnungsnummer", "firma", "gezeichnet")
 

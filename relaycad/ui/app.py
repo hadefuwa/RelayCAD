@@ -76,6 +76,7 @@ from relaycad.ui.plattenbericht_ui import PlattenberichtMixin
 from relaycad.ui.nachweise_ui import NachweiseMixin
 from relaycad.ui.beispiele_ui import BeispieleMixin, beispiele
 from relaycad.ui import projektmenue as PM
+from relaycad.electrical import kennzeichen as KZ
 from relaycad.ui.mehrpolig_ui import MehrpoligMixin
 from relaycad.ui.navigator_ui import NavigatorMixin
 from relaycad.ui.systeme_ui import SystemeMixin
@@ -13102,6 +13103,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             index = p.aktiv
         b = p.blaetter[index]
         orte = sorted({x.einbauort for x in p.blaetter if x.einbauort})
+        funktionen = sorted({x.funktion for x in p.blaetter if x.funktion})
         standard_art = tr("rep.art.zeichnung")
         arten = [standard_art, tr("blatt.art.gestell"), tr("blatt.art.uebersicht"),
                  tr("blatt.art.layout")]
@@ -13110,10 +13112,12 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             self.root, tr("msg.blatt.umbenennen"), b.name, b.einbauort, orte,
             mit_ort=not b.bericht, art=b.art or standard_art,
             beschreibung=b.beschreibung, art_vorschlaege=arten,
+            funktion=b.funktion, funktionen=funktionen,
             app=self if (self._eplan() and not b.bericht and index == p.aktiv) else None).result
         if res is None:
             return
-        name, ort, art, beschr = res
+        name, ort, art, beschr, *rest = res
+        funktion = KZ.rein(rest[0]) if rest else b.funktion
         if art in (tr("rep.art.zeichnung"), "Schaltplan", "Circuit diagram"):
             art = ""                      # default kind
         if not name:
@@ -13121,14 +13125,15 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                                 tr("msg.blatt.name_leer"), parent=self.root)
             return
         if b.bericht:
-            ort, art, beschr = b.einbauort, b.art, b.beschreibung
+            ort, art, beschr, funktion = b.einbauort, b.art, b.beschreibung, b.funktion
         if (name == b.name and ort == b.einbauort and art == b.art
-                and beschr == b.beschreibung):
+                and beschr == b.beschreibung and funktion == b.funktion):
             return
         b.name = name
         art_alt = b.art
         if not b.bericht:
             b.einbauort, b.art, b.beschreibung = ort, art, beschr
+            b.funktion = funktion
         try:
             p.speichern()
         except OSError as e:
@@ -13235,8 +13240,9 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         if not [ad for ad in ref.attribut_definitionen() if ad.tag not in aus] \
                 and not ref.varianten:
             return
-        dlg = BlockAttributeDialog(self.root, ref, ausschliessen=aus)
+        dlg = BlockAttributeDialog(self.root, ref, ausschliessen=aus, blatt=self._kz_blatt())
         if dlg.result:
+            KZ.setze(ref.attribute, getattr(dlg, "kennzeichen", None))
             if dlg.variante is not None:
                 ref.setze_variante(dlg.variante)
             ref.setze_attribute(dlg.result)
@@ -13252,6 +13258,14 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                 if m.spiegel != dlg.spiegel:
                     ref.sp_dx = ref.sp_dy = 0.0
                 m.spiegel = dlg.spiegel
+
+    def _kz_blatt(self):
+        """(function, location) of the sheet being edited, for the device dialogs."""
+        p = getattr(self, "projekt", None)
+        if not getattr(p, "blaetter", None):
+            return ("", "")
+        b = p.blaetter[p.aktiv]
+        return (b.funktion, b.einbauort)
 
     def _varianten_abgleichen(self, ref):
         """Variants added to the block later also appear in already placed devices."""
@@ -13280,7 +13294,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         if felder:
             logo = {"bild": felder[0].bild, "projekt": self.projekt is not None}
         dlg = BlockAttributeDialog(self.root, ref,
-                                   ausschliessen=self._attr_ausschluss(ref), logo=logo)
+                                   ausschliessen=self._attr_ausschluss(ref), logo=logo,
+                                   blatt=self._kz_blatt())
         if dlg.result is None:
             return
         self._snapshot()
@@ -13290,6 +13305,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             ref._cache = None
         if dlg.variante is not None:
             ref.setze_variante(dlg.variante)
+        KZ.setze(ref.attribute, getattr(dlg, "kennzeichen", None))
         ref.setze_attribute(dlg.result)
         ref.setze_ausgeblendet(dlg.ausgeblendet)
         m = ref.geraet_maske()
@@ -13590,7 +13606,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
 
     def _maske_platzieren(self, x, y):
         dlg = FestMaskeDialog(self.root, tr("dlg.maske.titel"),
-                              ElektroMaske.FELDER, self._mk_werte,
+                              ElektroMaske.FELDER, self._mk_werte, blatt=self._kz_blatt(),
                               rolle=self._mk_rolle,
                               hinweis=tr("dlg.maske.hinweis"),
                               spiegel=getattr(self, "_mk_spiegel", "liste"),
@@ -13619,7 +13635,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
     def _klemme_platzieren(self, x, y):
         vor = dict(self._kl_werte)
         dlg = FestMaskeDialog(self.root, tr("dlg.klemme.titel"),
-                              Klemme.FELDER, vor,
+                              Klemme.FELDER, vor, blatt=self._kz_blatt(),
                               hinweis=tr("dlg.klemme.hinweis"),
                               ausgeblendet=getattr(self, "_kl_aus", set()),
                               einpolig=getattr(self, "_kl_einpolig", False),
@@ -13669,7 +13685,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             self.status.set(tr("msg.kabel.ende"))
             return
         dlg = FestMaskeDialog(self.root, tr("dlg.kabel.titel"), Kabel.FELDER,
-                              self._kb_werte, hinweis=tr("dlg.kabel.hinweis"),
+                              self._kb_werte, hinweis=tr("dlg.kabel.hinweis"), blatt=self._kz_blatt(),
                               einpolig=False, ausgeblendet=getattr(self, "_kb_aus", set()))
         if dlg.result is None:
             return
@@ -13694,7 +13710,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         zusatz = [(k, tr("dlg.kabel.ader", n=i + 1, abstand=k), n)
                   for i, (k, n) in enumerate(kreuz)]
         dlg = FestMaskeDialog(self.root, tr("dlg.kabel.titel"), Kabel.FELDER,
-                              el.werte, hinweis=tr("dlg.kabel.hinweis"),
+                              el.werte, hinweis=tr("dlg.kabel.hinweis"), blatt=self._kz_blatt(),
                               zusatz=zusatz, einpolig=el.einpolig, ausgeblendet=el.ausgeblendet)
         if dlg.result is None:
             return
@@ -13730,7 +13746,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         dlg = FestMaskeDialog(
             self.root,
             tr("dlg.maske.titel") if ist_maske else tr("dlg.klemme.titel"),
-            el.FELDER, el.werte, rolle=el.rolle if ist_maske else None,
+            el.FELDER, el.werte, blatt=self._kz_blatt(), rolle=el.rolle if ist_maske else None,
             spiegel=el.spiegel if ist_maske else None,
             hinweis=tr("dlg.maske.hinweis") if ist_maske
             else tr("dlg.klemme.hinweis"),

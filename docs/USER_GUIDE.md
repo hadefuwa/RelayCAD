@@ -530,6 +530,8 @@ Help › About shows the logo, version and license. **License** opens the licens
 ## Installation location (sheet properties)
 Press **F2**, double-click a sheet or right-click > *Sheet properties…* to set the sheet name and its **installation location** (e.g. "Panel UV1"). It applies to every object on the sheet automatically and is not copied into the objects: change it and the title block and lists follow at once. In the title block an attribute with the tag `PLACE` (German `EINBAUORT`) shows it. The device, terminal and cable lists get a *Location* column (only if at least one sheet has a location); the same equipment identifier at different locations counts as different devices. Report sheets have no location.
 
+**Structured designations (IEC 81346).** A sheet can also have a **function** (=), for example A1. With location CAB1 the device -K1 is then =A1+CAB1-K1. The window of a device, terminal or cable has its own *Function* and *Location* fields; empty fields follow the sheet, and the window shows the full designation. Cross-references, numbering and lists do not use the full designation yet. KatieCAD opens such a project but drops these fields when it saves.
+
 Dimensions: **Insert > Dimension > Radius dimension (DR)** and **Diameter dimension (DD)** - click a circle or arc, then the text position.
 
 ## Terminal diagram: bridges
