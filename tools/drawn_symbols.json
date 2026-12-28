@@ -663,5 +663,25 @@
   "symbol": "16 Fluid power/One-way flow control valve.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Motor hydraulic.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Motor pneumatic.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Air compressor.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "16 Fluid power/Vacuum pump.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]

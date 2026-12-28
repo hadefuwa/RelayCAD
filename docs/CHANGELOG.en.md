@@ -7,6 +7,7 @@
 - New: library symbol "Hydraulic pump" (16 Fluid power) with 15 variants: fixed and variable, reversible, case drain, pressure compensated, load sensing, pump-motor, electric motor driven, hand pump, double pump and compressor. Double-click the pump to choose; the names follow the interface language.
 - New: variant blocks for single-acting and double-acting cylinders (16 Fluid power): spring return or extend, cushioning, through rod, magnetic piston, telescopic and more.
 - New: variant blocks for relief, reducing, sequence and counterbalance valves, throttle and flow control valves, check valves (also pilot operated) and one-way flow control valves (16 Fluid power).
+- New: variant blocks for hydraulic and pneumatic motors (fixed or variable, one or two directions), air compressor and vacuum pump (16 Fluid power).
 
 ## 1.8.7 (in progress, not released)
 - New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices.
