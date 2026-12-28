@@ -1,6 +1,9 @@
 # Changes
 
-## Unreleased
+## 1.8.7 (RelayCAD)
+- New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices.
+- New: the lists (devices, terminals, cables, connections, parts, plugs, PLC, labels, checklist, test certificate), the terminal, cable and plug drawings, label and netlist export, wire list, navigator and device list write the full designation such as =A1+CAB1-K1 where the same short tag occurs in more than one place; project check messages show it too. Devices in different places are no longer merged into one row. This also applies to projects that so far only use the sheets' installation location. Lesson 7 shows it in the device list.
+- Fixed: a log file that is still open is closed before a new one is started (Windows could not rename it). Three tests that failed on Windows now pass.
 - New: variant blocks for directional valves 2/2 and 3/2 (normally closed or open), 4/2, 5/2, 4/3 and 5/3 (16 Fluid power), with variants for actuation (solenoid, air pilot, hydraulic, button, lever, roller, pedal, spring) and centre positions.
 - New: MCP tool and script command `create_block_variant` saves drawn elements as a named variant of a block, with pins and a device tag.
 - Fixed: a block with a single variant keeps that variant's own name instead of showing "A" after the next one is added.
@@ -10,11 +13,6 @@
 - New: variant blocks for hydraulic and pneumatic motors (fixed or variable, one or two directions), air compressor and vacuum pump (16 Fluid power).
 - New: variant blocks for filters (drain types, clogging indicator), accumulators (gas, spring, weight), coolers, heaters and the air preparation unit (16 Fluid power).
 - New: variant blocks for push-buttons and latching switches (mushroom, key, turn and more), PNP and NPN sensors, and three-phase motors with brake, encoder and separate fan.
-
-## 1.8.7 (in progress, not released)
-- New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices.
-- New: the lists (devices, terminals, cables, connections, parts, plugs, PLC, labels, checklist, test certificate), the terminal, cable and plug drawings, label and netlist export, wire list, navigator and device list write the full designation such as =A1+CAB1-K1 where the same short tag occurs in more than one place; project check messages show it too. Devices in different places are no longer merged into one row. This also applies to projects that so far only use the sheets' installation location. Lesson 7 shows it in the device list.
-- Fixed: a log file that is still open is closed before a new one is started (Windows could not rename it). Three tests that failed on Windows now pass.
 
 ## 1.8.6 (RelayCAD)
 - Changed: the Project menu is grouped into sub menus (Sheets, Devices and terminals, Control cabinet, Calculations, Export and compare, Project settings).
