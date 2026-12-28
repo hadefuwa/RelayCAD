@@ -10,8 +10,9 @@ import os
 
 from relaycad.model.core import (AttributDefinition, BlockDefinition, BlockReferenz,
                                  Bild, E_DEVICES, E_LINES, Kreis, Layout, Leitung,
-                                 Linie, Polylinie, Rechteck, Schraffur, Text, Viewport,
-                                 ZEICHNUNGSFORMATE, schrift_setzen)
+                                 Linie, Polylinie, Rechteck, Schraffur, Text, Verbindungspunkt, Viewport,
+                                 ZEICHNUNGSFORMATE, schrift_setzen, vp_tags_eindeutig)
+from relaycad.model.blocks import block_laden, block_speichern, vorschlag_dateiname
 from relaycad.model import titleblock as TB
 
 # English names for the text insertion points
@@ -42,7 +43,56 @@ def _format_name(fmt):
 class ZeichnenMixin:
     BEFEHLE = ("draw_hatch", "draw_styled", "draw_table", "draw_image",
                "place_black_box", "setup_sheet_layout", "set_project_data",
-               "export_project_pdf", "set_sheet_info")
+               "export_project_pdf", "set_sheet_info", "create_block_variant")
+
+    # ---- block variants ------------------------------------------------
+    def create_block_variant(self, r):
+        """Drawn elements -> one named variant of a block file (a new block if the file does not exist).
+        The drawing itself stays as it is."""
+        a = self.app
+        name = str(r.get("block") or "").strip()
+        variante = str(r.get("variant") or "").strip()
+        if not name or not variante:
+            raise ValueError("'block' and 'variant' must not be empty")
+        liste = a._ziel_liste()
+        indices = list(dict.fromkeys(int(i) for i in r.get("indices") or []))
+        if not indices or any(not 0 <= i < len(liste) for i in indices):
+            raise ValueError("'indices' needs at least one element of list_elements")
+        bx, by = float(r["base_x"]), float(r["base_y"])
+        els = []
+        for i in indices:
+            k = a._dict_zu_element(liste[i].to_dict())
+            if k is not None:
+                k.verschieben(-bx, -by)
+                els.append(k)
+        for n, pin in enumerate(r.get("pins") or [], 1):
+            text = str(pin["name"])
+            els.append(Verbindungspunkt(float(pin["x"]) - bx, float(pin["y"]) - by, text, 2.0, 0.0, "Arial",
+                                        tag=f"VP{n}", prompt=f"Pin {n}", wert=text, sichtbar=True,
+                                        layer="0", farbe="#c29bff", eig_farbe=False, staerke=0.25, radius=0.5))
+        tag = str(r.get("tag") or "").strip()
+        if tag:                                  # device tag left of the symbol, like the library
+            links = min(e.bbox()[0] for e in els)
+            els.append(a._dict_zu_element({
+                "typ": "maske", "layer": "0", "farbe": "#c29bff", "eig_farbe": False,
+                "linientyp": "Volllinie (schmal)", "staerke": None, "x": links - 1.0, "y": 0.0,
+                "versatz": {}, "werte": {"IND": tag, "MAN": "MAN", "TYP": "TYP", "PER": "PER"},
+                "ausgeblendet": [], "platzhalter": True, "rolle": "haupt", "spiegel": "liste",
+                "sp_dx": 0.0, "sp_dy": 0.0}))
+        vp_tags_eindeutig(els)
+
+        ordner = str(r.get("folder") or "") or a._block_speicherordner()
+        pfad = os.path.join(os.path.abspath(ordner), vorschlag_dateiname(name))
+        if os.path.exists(pfad):
+            d = block_laden(pfad, a._dict_zu_element)
+            if variante in [n for n, _e in d.variante_liste()] and not r.get("replace"):
+                raise ValueError(f"variant {variante!r} exists already (replace=true overwrites it)")
+            d.variante_hinzufuegen(variante, els)
+        else:
+            d = BlockDefinition(name, (0.0, 0.0), els, [(variante, els)])
+        block_speichern(pfad, d)
+        a.block_bibliothek.setze(d, persistieren=False)
+        return {"path": pfad, "block": d.name, "variants": [n for n, _e in d.variante_liste()]}
 
     # ---- styles ------------------------------------------------------
     def _stil(self, r, standard_breite=None):

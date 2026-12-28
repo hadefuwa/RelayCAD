@@ -31,6 +31,8 @@ Tools:
 - Electrical: `list_symbols`, `place_symbol`, `get_pins`, `draw_wire` (optional colour and
   width), `place_black_box` (a device as a box with named pins: PLC cards, power supplies,
   network switches), `place_terminal`, `draw_cross_reference`, `number_wires`, `list_nets`.
+- Blocks: `create_block_variant` (drawn elements -> a named variant of a block file, with pins and
+  device tag; one call per variant).
 - Projects: `create_project`, `add_sheet`, `set_sheet_info`, `set_project_data`,
   `setup_sheet_layout` (paper format, 1:1 viewport and title block), `export_project_pdf`
   (all sheets in one PDF).

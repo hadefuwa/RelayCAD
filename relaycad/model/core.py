@@ -3655,11 +3655,14 @@ class BlockDefinition:
         self.elemente = list(elemente)
         # Variants (like EPLAN): [(variant name, [elements])]; empty = only one variant.
         # `elemente` is always the first variant.
-        self.varianten = [(str(n), list(e)) for n, e in (varianten or [])]
-        if len(self.varianten) < 2:
-            self.varianten = []
-        else:
+        self.varianten = self._nur_echte([(str(n), list(e)) for n, e in (varianten or [])])
+        if self.varianten:
             self.elemente = self.varianten[0][1]
+
+    @staticmethod
+    def _nur_echte(liste):
+        """A single variant is only kept if it has a name of its own (not the default "A")."""
+        return liste if len(liste) > 1 or (liste and liste[0][0] != "A") else []
 
     def variante_liste(self):
         """All variants [(name, elements)] (at least one)."""
@@ -3676,7 +3679,7 @@ class BlockDefinition:
                 break
         else:
             liste.append(neu)
-        self.varianten = liste if len(liste) > 1 else []
+        self.varianten = self._nur_echte(liste)
         self.elemente = liste[0][1]
         return name
 

@@ -47,6 +47,7 @@ running window knows. The main ones:
 |---|---|
 | Draw | `draw_line`, `draw_circle`, `draw_rectangle`, `draw_arc`, `draw_polyline`, `draw_text`, `draw_wire`, `draw_cross_reference`, `add_coordinate_frame` |
 | Symbols | `list_symbols`, `place_symbol`, `get_pins`, `set_symbol_values`, `place_terminal`, `place_cable`, `pick_symbol` |
+| Blocks | `create_block_variant` |
 | Elements | `list_elements`, `find_elements`, `get_element`, `move_element`, `rotate_element`, `mirror_element`, `delete_elements`, `undo`, `zoom_extents` |
 | Nets | `number_wires`, `list_nets` |
 | Project | `create_project`, `open_project`, `save_project`, `list_sheets`, `add_sheet`, `switch_sheet` |

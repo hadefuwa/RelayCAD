@@ -1,6 +1,8 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Neu: MCP-Werkzeug und Skriptbefehl `create_block_variant` speichert gezeichnete Elemente als benannte Variante eines Blocks, mit Anschlüssen und Betriebsmittelkennzeichen.
+- Behoben: Ein Block mit nur einer Variante behält deren Namen, statt nach dem Hinzufügen der nächsten „A“ zu zeigen.
 - Neu: Bibliothekssymbol „Hydropumpe“ (16 Fluid power) mit 15 Varianten: konstant und verstellbar, zwei Förderrichtungen, Leckölanschluss, druckgeregelt, Load-Sensing, Pumpe-Motor, mit Elektromotor, Handpumpe, Doppelpumpe und Verdichter. Doppelklick auf die Pumpe wählt aus; die Namen folgen der Oberflächensprache.
 
 ## 1.8.6 (RelayCAD)

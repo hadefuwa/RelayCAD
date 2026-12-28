@@ -92,6 +92,21 @@ def draw_text(x: float, y: float, text: str, height: float = 3.5,
 
 
 @mcp.tool()
+def create_block_variant(block: str, variant: str, indices: list[int], base_x: float, base_y: float,
+                         pins: list[dict] | None = None, tag: str = "", folder: str = "",
+                         replace: bool = False) -> dict:
+    """Save drawn elements (indices from list_elements) as one named variant of a block; call it once
+    per variant with the same `block` name. The first call creates the block file, later ones add to
+    it. (base_x, base_y) becomes the insertion point: use the same spot on every variant's drawing,
+    e.g. the centre of the symbol. `pins` = connection points [{"name": "P", "x": .., "y": ..}] in
+    drawing coordinates, on the 2.5 mm grid relative to the base point; `tag` adds a device tag such
+    as "-P". The file goes to the project's block folder, or `folder`. The drawing stays unchanged;
+    a variant name that exists is only overwritten with replace=true."""
+    return _call("create_block_variant", block=block, variant=variant, indices=indices, base_x=base_x,
+                 base_y=base_y, pins=pins or [], tag=tag, folder=folder, replace=replace)
+
+
+@mcp.tool()
 def list_symbols(category: str = "") -> dict:
     """List the electrical symbol library (contactors, relays, fuses, motors,
     switches, ...) by category. `category` filters by substring."""

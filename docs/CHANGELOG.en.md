@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+- New: MCP tool and script command `create_block_variant` saves drawn elements as a named variant of a block, with pins and a device tag.
+- Fixed: a block with a single variant keeps that variant's own name instead of showing "A" after the next one is added.
 - New: library symbol "Hydraulic pump" (16 Fluid power) with 15 variants: fixed and variable, reversible, case drain, pressure compensated, load sensing, pump-motor, electric motor driven, hand pump, double pump and compressor. Double-click the pump to choose; the names follow the interface language.
 
 ## 1.8.6 (RelayCAD)
