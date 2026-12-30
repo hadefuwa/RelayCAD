@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- PLC symbols have layout variants: channels on top or at the bottom, supply pins M, L+ and M, two of each, L+ only or none (CPU: top or bottom). Double-click a module to choose; channel addresses and comments are kept. Lesson 12 shows it.
+
 ## 1.8.7 (RelayCAD)
 - New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices.
 - New: the lists (devices, terminals, cables, connections, parts, plugs, PLC, labels, checklist, test certificate), the terminal, cable and plug drawings, label and netlist export, wire list, navigator and device list write the full designation such as =A1+CAB1-K1 where the same short tag occurs in more than one place; project check messages show it too. Devices in different places are no longer merged into one row. This also applies to projects that so far only use the sheets' installation location. Lesson 7 shows it in the device list.

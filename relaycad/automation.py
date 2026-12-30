@@ -249,7 +249,7 @@ class _Bruecke(ZeichnenMixin):
         d = block_laden(self._symbol_pfad(r["name"]), a._dict_zu_element)
         a.block_bibliothek.setze(d, persistieren=False)
         a._snapshot()
-        ref = BlockReferenz(r["x"], r["y"], d.name, d.elemente,
+        ref = BlockReferenz(r["x"], r["y"], d.name, d.elemente, varianten=d.varianten,
                             skalierung=r.get("scale", 1.0),
                             winkel=r.get("rotation", 0.0),
                             gespiegelt=bool(r.get("mirrored", False)),

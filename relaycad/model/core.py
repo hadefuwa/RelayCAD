@@ -3786,8 +3786,14 @@ class BlockReferenz(Element):
         neu = getattr(definition, "varianten", None) or []
         if not neu:
             return False
-        alt_namen = self.variantennamen() or ["A"]
         neu_namen = [n for n, _e in neu]
+        alt_namen = self.variantennamen()
+        if not alt_namen:
+            # placed before the block had variants: its drawing is the first one if the pins agree
+            def pins(els):
+                return sorted((e.tag, round(e.x, 3), round(e.y, 3)) for e in els if isinstance(e, Verbindungspunkt))
+            gleich = bool(pins(self.elemente)) and pins(self.elemente) == pins(neu[0][1])
+            alt_namen = [neu_namen[0]] if gleich else ["A"]
         if len(neu_namen) <= len(alt_namen) or not set(alt_namen) <= set(neu_namen):
             return False
         aktiv = alt_namen[self.variante] if self.varianten else alt_namen[0]

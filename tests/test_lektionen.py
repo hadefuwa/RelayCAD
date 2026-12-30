@@ -235,6 +235,27 @@ for automatisch in (False, True):              # the app wires facing pins by it
 
 
 from relaycad.electrical.logic import leitungen_einrasten
+# lesson 12: the placed DO 8 carries its layouts, and turning the outputs down completes the step
+w12 = L.Werkbank(fake_tutorial(12))
+liste12 = []
+w12.t._liste = lambda: liste12
+w12.a._snapshot = w12.a.redraw = lambda: None
+w12.a._einrasten = lambda refs: None
+w12.a._ziel_liste = lambda: liste12
+w12.a._dict_zu_element = _app_klasse._dict_zu_element.__get__(w12.a)
+w12.a.block_bibliothek = types.SimpleNamespace(setze=lambda d, persistieren=True: None)
+w12.a._block_layer = lambda elemente: "0"
+w12.a.zeichenfarbe, w12.a._staerke_neu = "#000000", lambda: None
+w12.a.linientyp = types.SimpleNamespace(get=lambda: "Volllinie")
+w12.a.eigene_farbe = types.SimpleNamespace(get=lambda: False)
+P.LEKTIONEN[12](w12)
+next(g for g in w12.alle if g.ind == "A3").setzen(w12.t)
+check(len(liste12) == 1 and len(liste12[0].varianten) == 10, "Lektion 12: DO 8 hat Aufbauten")
+drehen = next(st for st in w12.s if st["titel"].startswith("Turn the outputs"))
+check(not drehen["fertig"](), "Lektion 12: noch nicht gedreht")
+liste12[0].setze_variante(liste12[0].variantennamen().index("Kanäle unten, L+ und M"))
+check(drehen["fertig"](), "Lektion 12: Schritt erfuellt")
+
 # lesson 6: paste lesson 5 anywhere sensible, then its own buttons give a complete circuit
 for versatz in ((0.0, 0.0), (15.0, -10.0)):
     for automatisch in (False, True):

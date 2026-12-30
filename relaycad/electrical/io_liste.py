@@ -284,7 +284,7 @@ def referenzen_bauen(plan, lade_block, x0=0.0, y0=0.0, abstand=10.0):
         tags = kanal_pins(d.elemente, m["art"])
         if len(tags) < len(m["kanaele"]):
             m = dict(m, kanaele=m["kanaele"][:len(tags)])
-        ref = BlockReferenz(x, y0, d.name, d.elemente)
+        ref = BlockReferenz(x, y0, d.name, d.elemente, varianten=d.varianten)
         ref.attribute.update(referenz_attribute(m, tags))
         refs.append(ref)
         try:

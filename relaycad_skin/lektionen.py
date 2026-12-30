@@ -164,7 +164,7 @@ class Geraet:
         a._snapshot()
         d = self.laden(a)
         a.block_bibliothek.setze(d, persistieren=False)
-        ref = BlockReferenz(self.x, self.y, d.name, d.elemente, layer=a._block_layer(d.elemente),
+        ref = BlockReferenz(self.x, self.y, d.name, d.elemente, varianten=d.varianten, layer=a._block_layer(d.elemente),
                             farbe=a.zeichenfarbe, linientyp=a.linientyp.get(),
                             eig_farbe=a.eigene_farbe.get(), staerke=a._staerke_neu())
         werte = dict(self.felder)

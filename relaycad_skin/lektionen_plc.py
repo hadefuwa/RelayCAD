@@ -1513,6 +1513,24 @@ def l11(w):
             "Feld SPS. Mehr Elektrik brauchst du hier nicht."),
            ziel=lambda: t._rect_mm(*mods[0].rahmen(), pad=6))
 
+    def ausgang_gedreht():
+        return any(b.varianten and b.variante and str(b.attribute.get("SPS", "")) == "DO" for b in _bloecke(t))
+
+    w.add(titel=_x("Turn the outputs to the bottom", "Die Ausgänge nach unten setzen"),
+          text=_x("The PLC symbols come in several layouts. Double-click the DO 8 module, choose "
+                  "\"Channels at bottom, L+ and M\" under Variant and press OK. The outputs keep their "
+                  "order and addresses, and the module now has its supply pins on top. Pick the layout "
+                  "before you wire it: wires stay where they are.",
+                  "Die SPS-Symbole gibt es in mehreren Aufbauten. Doppelklicke das Modul DO 8, wähle bei "
+                  "Variante \"Kanäle unten, L+ und M\" und bestätige mit OK. Die Ausgänge behalten "
+                  "Reihenfolge und Adressen, und die Versorgung sitzt jetzt oben. Wähle den Aufbau vor dem "
+                  "Verdrahten: Leitungen bleiben, wo sie sind."),
+          ziel=lambda: t._rect_mm(*mods[2].rahmen(), pad=6),
+          dialog_text=_x("Choose \"Channels at bottom, L+ and M\" under Variant, then press OK.",
+                         "Wähle bei Variante \"Kanäle unten, L+ und M\" und bestätige mit OK."),
+          fertig=ausgang_gedreht,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
     # ---- helpers that read real app state (safe where the app has no such attribute)
     def lw_an():
         try:

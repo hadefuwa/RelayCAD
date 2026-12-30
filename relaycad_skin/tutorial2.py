@@ -130,7 +130,7 @@ def _starter_zeichnen(t):
         pfad = os.path.join(symbol_ordner(), g["ordner"], g["symbol"] + ".relayblock")
         d = block_laden(pfad, a._dict_zu_element)
         a.block_bibliothek.setze(d, persistieren=False)
-        ref = BlockReferenz(SPALTE_X, g["y"], d.name, d.elemente, layer=a._block_layer(d.elemente),
+        ref = BlockReferenz(SPALTE_X, g["y"], d.name, d.elemente, varianten=d.varianten, layer=a._block_layer(d.elemente),
                             farbe=a.zeichenfarbe, linientyp=a.linientyp.get(),
                             eig_farbe=a.eigene_farbe.get(), staerke=a._staerke_neu())
         m = ref.geraet_maske()

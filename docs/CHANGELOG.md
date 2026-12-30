@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Die SPS-Symbole haben Aufbau-Varianten: Kanäle oben oder unten, Versorgung M, L+ und M, je zwei, nur L+ oder keine (CPU: oben oder unten). Ein Doppelklick auf das Modul wählt; Adressen und Kommentare bleiben erhalten. Lektion 12 zeigt es.
+
 ## 1.8.7 (RelayCAD)
 - Neu: Blätter haben neben dem Einbauort (+) eine Funktion (=); ein Gerät, eine Klemme oder ein Kabel kann beides selbst setzen. Die Gerätefenster zeigen das volle Kennzeichen wie =A1+CAB1-K1. Querverweise, „Alle Verwendungen“, Nummerierung, Einfügen und die Projektprüfung unterscheiden Geräte nach Funktion und Ort: K1 an zwei Orten sind zwei Geräte.
 - Neu: Listen (Geräte, Klemmen, Kabel, Verbindungen, Stückliste, Stecker, SPS, Etiketten, Checkliste, Prüfprotokoll), Klemmen-, Kabel- und Steckerbild, Etiketten- und Netzlisten-Export, Drahtliste, Navigator und Geräteliste schreiben das volle Kennzeichen wie =A1+CAB1-K1, wo dasselbe kurze Kennzeichen an mehreren Orten vorkommt; die Projektprüfung zeigt es in ihren Meldungen. Geräte an verschiedenen Orten werden nicht mehr in eine Zeile zusammengefasst. Das gilt auch für Projekte, die bisher nur den Einbauort der Blätter nutzen. Lektion 7 zeigt es in der Geräteliste.
