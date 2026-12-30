@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.8.9 (RelayCAD)
 
 - Fixed: the block attributes window showed German field names and internal codes (SPS, VP1_SYM) for PLC modules in every language. Lesson 12 has you comment a channel there.
 - Block browser: size and attribute names of the chosen block are behind a Details switch, closed at first. Lesson 31 shows it.

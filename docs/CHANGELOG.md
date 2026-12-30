@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 1.8.9 (RelayCAD)
 
 - Behoben: Das Attributfenster zeigte bei SPS-Modulen interne Kürzel (VP1_SYM) und in allen Sprachen deutsche Feldnamen. In Lektion 12 beschreibst du dort einen Kanal.
 - Symbolleiste: Größe und Attributnamen des gewählten Blocks stehen hinter dem Schalter Details, zuerst zugeklappt. Lektion 31 zeigt es.
