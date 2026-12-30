@@ -768,5 +768,80 @@
   "symbol": "05 Motors and drives/Motor 3-phase wired brake and fan.relayblock",
   "source": "drawn for RelayCAD",
   "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1200/S7-1200 CPU 1214C supply.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1200/S7-1200 CPU 1214C inputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1200/S7-1200 CPU 1214C outputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1200/S7-1200 CPU 1214C analog inputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1500/S7-1500 DI 16x24VDC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1500/S7-1500 DI 32x24VDC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1500/S7-1500 DQ 16x24VDC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens S7-1500/S7-1500 DQ 32x24VDC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens ET 200SP/ET 200SP DI 16x24VDC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Siemens ET 200SP/ET 200SP DQ 16x24VDC.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Allen-Bradley 1769/1769-IQ16 inputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Allen-Bradley 1769/1769-IQ32 inputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Allen-Bradley 1769/1769-OB16 outputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Allen-Bradley 1769/1769-OB32 outputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
+ },
+ {
+  "symbol": "10 PLC/Allen-Bradley 1769/1769-OF4 analog outputs.relayblock",
+  "source": "drawn for RelayCAD",
+  "licence": "own work"
  }
 ]

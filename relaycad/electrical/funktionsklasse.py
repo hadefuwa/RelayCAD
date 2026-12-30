@@ -94,6 +94,8 @@ def bibliothek_klassen(symbol_dir=None):
     for wurzel, dirs, dateien in os.walk(symbol_dir):
         dirs.sort()
         kat = os.path.basename(wurzel)[:2]
+        if os.path.relpath(wurzel, symbol_dir).startswith("10 "):
+            kat = "10"                              # PLC hardware sits in maker sub-folders
         for f in sorted(dateien):
             if not f.endswith(".relayblock"):
                 continue

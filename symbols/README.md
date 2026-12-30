@@ -315,3 +315,7 @@ are ignored by the electrical rules of the project check (they have the function
 | Valve 5_2 double solenoid | Wegeventil 5/2, zwei Magnete (Impulsventil) | A, B, R, P, S |
 | Valve 5_2 solenoid spring | Wegeventil 5/2, Magnet, Feder | A, B, R, P, S |
 | Valve 5_3 closed centre solenoid spring | Wegeventil 5/3, Mittelstellung gesperrt, Magnet, Feder | A, B, R, P, S |
+
+## PLC hardware symbols
+
+The symbols under `10 PLC/<maker> <series>` are RelayCAD's own drawings. Product and company names are trademarks of their owners and only say which hardware the terminal names fit; there is no endorsement. Check terminal names against the maker's manual before wiring.

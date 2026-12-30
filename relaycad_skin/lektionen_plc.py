@@ -1531,6 +1531,18 @@ def l11(w):
           fertig=ausgang_gedreht,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
+    w.add(titel=_x("Place a real module", "Ein echtes Modul setzen"),
+          text=_x("The library also has common hardware: in the {sym} list open 10 PLC, then Siemens S7-1200, "
+                  "S7-1500, ET 200SP or Allen-Bradley 1769. Drag \"S7-1200 CPU 1214C outputs\" onto free space. "
+                  "Its variants put the outputs on top or bottom, with 3L+ and 3M beside or opposite.",
+                  "Die Bibliothek hat auch gängige Geräte: Öffne in der Symbolliste 10 PLC und darin Siemens "
+                  "S7-1200, S7-1500, ET 200SP oder Allen-Bradley 1769. Ziehe \"S7-1200 CPU 1214C outputs\" "
+                  "auf eine freie Stelle. Die Varianten setzen die Ausgänge oben oder unten, mit 3L+ und 3M "
+                  "daneben oder gegenüber.").replace("{sym} list", "symbol list"),
+          fertig=lambda: any(b.block_name.startswith(("S7-1200", "S7-1500", "ET 200SP", "1769-"))
+                             for b in _bloecke(t)),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
     # ---- helpers that read real app state (safe where the app has no such attribute)
     def lw_an():
         try:

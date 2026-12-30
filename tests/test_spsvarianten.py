@@ -69,4 +69,30 @@ d = block_laden(os.path.join(vp.ROOT, "symbols", "10 PLC", "PLC DO 8.relayblock"
 alt = BlockReferenz(0, 0, d.name, d.elemente)
 check(alt.varianten_abgleichen(d) and len(alt.varianten) == 10 and alt.variante == 0, "old instance gets the variants")
 
+# vendor modules (Siemens, Allen-Bradley): every variant keeps the same pins and channel addresses
+dateien = []
+for wurzel, _d, fs in os.walk(os.path.join(vp.ROOT, "symbols", "10 PLC")):
+    if os.path.basename(wurzel) != "10 PLC":
+        dateien += [os.path.join(wurzel, f) for f in fs if f.endswith(".relayblock")]
+check(len(dateien) == 15, "15 vendor symbols (got %d)" % len(dateien))
+for pfad in dateien:
+    datei = os.path.basename(pfad)
+    d = block_laden(pfad, vp.holder._dict_zu_element)
+    soll = None
+    for name, els in d.variante_liste():
+        pins = [e for e in els if isinstance(e, Verbindungspunkt)]
+        ist = {p.tag: p.wert for p in pins}
+        soll = soll or ist
+        check(ist == soll and len(ist) == len(pins), "%s / %s: same pins" % (datei, name))
+        check(len({(p.x, p.y) for p in pins}) == len(pins), "%s / %s: pins apart" % (datei, name))
+        enden = vp._linien_enden(els)
+        check(all((round(p.x, 3), round(p.y, 3)) in enden for p in pins), "%s / %s: lines" % (datei, name))
+        for sprache in ("de", "en", "es", "fr"):
+            check("var." + name in i18n.TEXTE[sprache], "%s: %s text for %s" % (datei, sprache, name))
+    ref = BlockReferenz(0, 0, d.name, d.elemente, varianten=d.varianten)
+    kanaele = SPS.kanaele(ref)
+    check(bool(SPS.sps_art(ref) or ref.attribut_definitionen()), datei + ": PLC module")
+    if "supply" not in datei:
+        check(all(p.tag + "_SYM" in {a.tag for a in ref.attribut_definitionen()} for p in kanaele), datei + ": channels")
+
 print("test_spsvarianten: %d Pruefungen bestanden" % vp.ok)

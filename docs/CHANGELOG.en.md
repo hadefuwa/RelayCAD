@@ -3,6 +3,7 @@
 ## Unreleased
 
 - PLC symbols have layout variants: channels on top or at the bottom, supply pins M, L+ and M, two of each, L+ only or none (CPU: top or bottom). Double-click a module to choose; channel addresses and comments are kept. Lesson 12 shows it.
+- New PLC symbols: Siemens S7-1200 CPU 1214C (supply, inputs, outputs, analog), S7-1500 and ET 200SP digital modules, Allen-Bradley 1769-IQ16, IQ32, OB16, OB32 and OF4, each with layout variants.
 
 ## 1.8.7 (RelayCAD)
 - New: sheets have a function (=) next to the installation location (+); a device, terminal or cable can set its own. The device windows show the full designation such as =A1+CAB1-K1. Cross-references, Show all uses, numbering, pasting and the project check tell devices apart by function and location: K1 in two places are two devices.
