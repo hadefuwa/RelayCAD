@@ -1474,6 +1474,26 @@ def l10(w):
           dialog_text=_x("Choose B under Variant, then press OK.", "Wähle bei Variante das B und bestätige mit OK."),
           fertig=lambda: any(b.varianten and b.variante == 1 for b in kopien()),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    def verwaltung_genutzt():
+        f = getattr(a, "_variantenfenster", None)
+        try:
+            return bool(f.winfo_exists()) and any(not e.ohne_varianten for e, _n in f._gewaehlt())
+        except Exception:
+            return False
+
+    w.add(titel=_x("See all your variants", "Alle Varianten ansehen"),
+          text=_x("Choose {menu.bloecke} > {menu.bloecke.varverw} and click your pump block: both versions "
+                  "are drawn side by side. In this window you also rename, delete, copy, export and import "
+                  "variants, and \"Only blocks without variants\" shows what is still missing. Close it "
+                  "when you are done.",
+                  "Wähle {menu.bloecke} > {menu.bloecke.varverw} und klicke deinen Pumpenblock an: Beide "
+                  "Ausführungen stehen nebeneinander. Hier kannst du Varianten auch umbenennen, löschen, "
+                  "kopieren, exportieren und importieren, und \"Nur Blöcke ohne Varianten\" zeigt, was noch "
+                  "fehlt. Schließe das Fenster danach."),
+          ziel=lambda: t._rect_menue("menu.bloecke"),
+          fertig=verwaltung_genutzt,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.ende(("Motor protection done", "Motorschutz fertig"),
            ("Next: the PLC, and the view settings that change how the drawing looks on your screen.",
             "Als Nächstes: die SPS, und die Ansichtseinstellungen, die ändern, wie die Zeichnung auf "

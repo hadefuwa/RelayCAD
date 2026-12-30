@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**202 of 271 menu items are taught by at least one tutorial.**
+**203 of 272 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -24,9 +24,9 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Keep backup file (.bak) | 27 |
 | Quit | - |
 | Print... (Ctrl+P) | 27 |
-| Export... | 7, 16, 20, 21, 27, 30, 36, 39, 43, 44, 45, 46 |
+| Export... | 7, 11, 16, 20, 21, 27, 30, 36, 39, 43, 44, 45, 46 |
 | Export project as DWG / DXF / SVG… | 27 |
-| Import... | 16, 27, 36, 38, 44, 45 |
+| Import... | 11, 16, 27, 36, 38, 44, 45 |
 | New | 27 |
 | Open... | 27, 28 |
 | Save | 27 |
@@ -182,6 +182,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Save block/device to file... | - |
 | Symbol wizard ... | 35 |
 | Add variant to block... | 11 |
+| Manage variants... | 11 |
 | External references (XREF)... | 23, 29 |
 | Attach reference... | 23, 29 |
 

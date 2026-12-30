@@ -1900,6 +1900,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         m_bloecke.add_command(label=tr("menu.bloecke.symass"), command=self.symbol_assistent)
         m_bloecke.add_command(label=tr("menu.bloecke.variante"),
                               command=self.variante_hinzufuegen)
+        m_bloecke.add_command(label=tr("menu.bloecke.varverw"),
+                              command=self.varianten_verwalten)
         m_bloecke.add_separator()
         m_bloecke.add_command(label=tr("menu.bloecke.attdef"),
                               command=self.attdef_erstellen)
@@ -14814,6 +14816,16 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         self.block_erzeugen()
         if self._block_erzeuge_auswahl is not None:
             self._variante_modus = True
+
+    def varianten_verwalten(self):
+        """Window with every library block and its variants (preview, bulk changes, export, import)."""
+        from relaycad.ui.variantenfenster import VariantenFenster
+        fenster = getattr(self, "_variantenfenster", None)
+        if fenster is not None and fenster.winfo_exists():
+            fenster.neu_laden()
+            fenster.lift()
+            return
+        self._variantenfenster = VariantenFenster(self)
 
     def block_erzeugen(self, geraet=False):
         self._variante_modus = False

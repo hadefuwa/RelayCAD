@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Neu: **Blöcke > Varianten verwalten** listet alle Blöcke der Bibliothek mit ihren Varianten und Vorschaubildern und filtert auf Blöcke ohne Varianten. Gewählte Varianten lassen sich umbenennen, löschen, zum Standard machen oder in andere Blöcke kopieren, mit Rückgängig. Export schreibt ein Variantenpaket (`.relayvariants`); der Import zeigt vorher, was er tut, und ersetzt keine Variante, wenn du das nicht wählst. Lektion 11 zeigt es.
+
 ## 1.8.9 (RelayCAD)
 
 - Behoben: Das Attributfenster zeigte bei SPS-Modulen interne Kürzel (VP1_SYM) und in allen Sprachen deutsche Feldnamen. In Lektion 12 beschreibst du dort einen Kanal.
