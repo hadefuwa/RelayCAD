@@ -1501,16 +1501,16 @@ def l11(w):
             G(SPS, "PLC DO 8", "A3", "DO 8", spalte=2, x=160.0, y=150.0),
             G(SPS, "PLC AI4", "A4", "AI 4", spalte=3, x=225.0, y=150.0)]
     w.geraete(mods, (40.0, 95.0, 160.0, 225.0), 150.0, draehte=False)
-    ch = [G(SPS, "PLC channel DI", "S11", spalte=0, x=60.0, y=80.0, felder={"SPS": "I0.0"}),
-          G(SPS, "PLC channel DO", "K11", spalte=1, x=130.0, y=80.0, felder={"SPS": "Q0.0"})]
+    ch = [G(SPS, "PLC channel DI", "S11", spalte=0, x=60.0, y=80.0),
+          G(SPS, "PLC channel DO", "K11", spalte=1, x=130.0, y=80.0)]
     w.geraete(ch, (60.0, 130.0), 80.0, draehte=False)
     w.info(("A PLC is a CPU plus modules", "Eine SPS ist eine CPU plus Module"),
            ("The CPU takes 24 V from the supply of lesson 4, and the modules carry the channels: inputs "
-            "I0.0 and up, outputs Q0.0 and up. The two channel symbols below carry their address in the "
-            "SPS field. That is all the electrics you need here.",
+            "I0.0 and up, outputs Q0.0 and up. The two channel symbols below carry their address on their "
+            "top pin. That is all the electrics you need here.",
             "Die CPU nimmt 24 V von der Versorgung aus Lektion 4, und die Module tragen die Kanäle: "
-            "Eingänge ab I0.0, Ausgänge ab Q0.0. Die beiden Kanalsymbole unten tragen ihre Adresse im "
-            "Feld SPS. Mehr Elektrik brauchst du hier nicht."),
+            "Eingänge ab I0.0, Ausgänge ab Q0.0. Die beiden Kanalsymbole unten tragen ihre Adresse am "
+            "oberen Anschluss. Mehr Elektrik brauchst du hier nicht."),
            ziel=lambda: t._rect_mm(*mods[0].rahmen(), pad=6))
 
     def ausgang_gedreht():
@@ -1541,6 +1541,19 @@ def l11(w):
                   "daneben oder gegenüber.").replace("{sym} list", "symbol list"),
           fertig=lambda: any(b.block_name.startswith(("S7-1200", "S7-1500", "ET 200SP", "1769-"))
                              for b in _bloecke(t)),
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
+    def kommentiert():
+        return any(k.endswith("_KOM") and str(v).strip() for b in _bloecke(t) for k, v in b.attribute.items())
+
+    w.add(titel=_x("Name a channel", "Einen Kanal beschreiben"),
+          text=_x("Double-click a PLC module, type a few words in \"Channel 1 comment\", for example Start "
+                  "button, and press OK. The comment goes into the PLC list with its channel.",
+                  "Doppelklicke ein SPS-Modul, trage bei \"Kommentar Kanal 1\" ein paar Worte ein, zum "
+                  "Beispiel Start-Taster, und bestätige mit OK. Der Kommentar erscheint mit seinem Kanal in "
+                  "der SPS-Liste."),
+          ziel=lambda: t._rect_mm(*mods[1].rahmen(), pad=6),
+          fertig=kommentiert,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
     # ---- helpers that read real app state (safe where the app has no such attribute)

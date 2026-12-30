@@ -117,6 +117,14 @@ def l30(w):
           ziel=t._rect_blockleiste,
           fertig=lambda: "key" in _n3_suche(t) and "switch" in _n3_suche(t),
           knoepfe=_ueberspringen())
+    w.add(titel=_x("Open the details", "Die Details aufklappen"),
+          text=_x("Under the preview click Details. It opens the size of the symbol and the names of its "
+                  "attributes. It stays open until you click it again.",
+                  "Klicke unter der Vorschau auf Details. Darunter erscheinen die Größe des Symbols und die "
+                  "Namen seiner Attribute. Es bleibt offen, bis du noch einmal klickst."),
+          ziel=t._rect_blockleiste,
+          fertig=lambda: bool(getattr(getattr(a, "_blockleiste", None), "_details_offen", False)),
+          knoepfe=_ueberspringen())
     spalte = [G(SCHUTZ, "Thermal-magnetic breaker 1-pole", "F30", "B10"),
               G(KONT, "Key switch NO", "S30"),
               G("04 Coils and actuators", "Relay coil", "K30")]

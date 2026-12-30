@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Fixed: the block attributes window showed German field names and internal codes (SPS, VP1_SYM) for PLC modules in every language. Lesson 12 has you comment a channel there.
+- Block browser: size and attribute names of the chosen block are behind a Details switch, closed at first. Lesson 31 shows it.
+
 ## 1.8.8 (RelayCAD)
 
 - PLC symbols have layout variants: channels on top or at the bottom, supply pins M, L+ and M, two of each, L+ only or none (CPU: top or bottom). Double-click a module to choose; channel addresses and comments are kept. Lesson 12 shows it.

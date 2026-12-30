@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory() as d:
     b = types.SimpleNamespace(wurzeln=[("Lib", d)], liste=FakeListe(("name", "datum")), vorschau=None,
                               info=FakeInfo(), _dateien={}, _suche_idx=None,
                               _knoepfe=lambda: None)
+    b._meldung = lambda text: b.info.config(text=text)
     import relaycad.ui.dialogs as D
     D.zeichne_block_vorschau = lambda *a, **k: None
     for fn in ("_suche_index_bauen", "_suche_zeigen"):

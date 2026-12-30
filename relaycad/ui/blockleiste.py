@@ -116,9 +116,7 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
         self.vorschau.pack(fill=tk.X, pady=(8, 0))
         self._vorschau_breite = None
         self.vorschau.bind("<Configure>", self._vorschau_neu)
-        self.info = ttk.Label(unten, text="", style="Hint.TLabel", justify=tk.LEFT,
-                              wraplength=self.breite - 20)
-        self.info.pack(anchor=tk.W, pady=(4, 0))
+        self._details_bauen(unten, self.breite - 20).pack(anchor=tk.W, fill=tk.X, pady=(4, 0))
         knoepfe = ttk.Frame(unten)
         knoepfe.pack(fill=tk.X, pady=(6, 0))
         self.btn_ein = ttk.Button(knoepfe, text=tr("dlg.bb.einfuegen"), command=self._einfuegen)
@@ -263,6 +261,7 @@ class Blockleiste(BlockBrowserBasis, ttk.Frame):
             self.breite = neu
             self.configure(width=neu)
             self.info.configure(wraplength=neu - 20)
+            self.details.configure(wraplength=neu - 20)
             if self._schnell_groesse() != kante:
                 self.schnell_aktualisieren()
 

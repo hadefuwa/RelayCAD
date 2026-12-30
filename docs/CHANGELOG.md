@@ -1,5 +1,10 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Behoben: Das Attributfenster zeigte bei SPS-Modulen interne Kürzel (VP1_SYM) und in allen Sprachen deutsche Feldnamen. In Lektion 12 beschreibst du dort einen Kanal.
+- Symbolleiste: Größe und Attributnamen des gewählten Blocks stehen hinter dem Schalter Details, zuerst zugeklappt. Lektion 31 zeigt es.
+
 ## 1.8.8 (RelayCAD)
 
 - Die SPS-Symbole haben Aufbau-Varianten: Kanäle oben oder unten, Versorgung M, L+ und M, je zwei, nur L+ oder keine (CPU: oben oder unten). Ein Doppelklick auf das Modul wählt; Adressen und Kommentare bleiben erhalten. Lektion 12 zeigt es.

@@ -12,6 +12,7 @@ NEW (electrical base): ProjektNeuDialog, AttributDefinitionDialog,
 import json
 import math
 import os
+import re
 import sys
 import tkinter as tk
 from tkinter import ttk, colorchooser, filedialog
@@ -2337,6 +2338,22 @@ class AttributDefinitionDialog(tk.Toplevel):
         self.destroy()
 
 
+def feldname(ad):
+    """Label of a block attribute in the interface language. Internal codes (SPS, VP1_SYM ...) and the
+    German labels stored in the symbol files are not shown."""
+    name = tr("dlg.feld." + ad.tag)
+    if name != "dlg.feld." + ad.tag:
+        return name
+    kanal = re.match(r"VP\d+_(SYM|KOM)$", ad.tag)
+    if kanal:
+        nr = re.search(r"\d+", ad.prompt or "") or re.search(r"\d+", ad.tag)
+        return tr("dlg.feld.kanal_" + kanal.group(1).lower(), n=nr.group(0))
+    anschluss = re.match(r"(?:Pin|Broche) (\d+)$", ad.prompt or "")
+    if anschluss and re.match(r"VP\d+$", ad.tag):
+        return "%s %s" % (tr("vp.prompt"), anschluss.group(1))
+    return "%s  [%s]" % (ad.prompt, ad.tag) if ad.prompt and ad.prompt != ad.tag else ad.tag
+
+
 class BlockAttributeDialog(tk.Toplevel):
     """Prompt for / edit the attributes of a block reference.
 
@@ -2386,11 +2403,7 @@ class BlockAttributeDialog(tk.Toplevel):
             if ad.tag in gesehen or ad.tag in self._ausschluss:
                 continue
             gesehen.add(ad.tag)
-            name = tr("dlg.feld." + ad.tag)          # full name instead of the abbreviation
-            if name == "dlg.feld." + ad.tag:         # no translation for this tag
-                name = f"{ad.prompt}  [{ad.tag}]" \
-                    if ad.prompt and ad.prompt != ad.tag else ad.tag
-            text = name
+            text = feldname(ad)                      # full name instead of the abbreviation
             ttk.Label(f, text=text).grid(row=zeile, column=0, sticky=tk.W,
                                          pady=3, padx=(0, 10))
             var = tk.StringVar(value=ref.attribute.get(ad.tag, ad.wert))
@@ -3496,6 +3509,48 @@ class BlockBrowserBasis:
     (label), self.btn_ein / self.btn_del (may be None) and sets self.wurzeln, self._lader and
     self._dateien; it provides _einfuegen()."""
 
+    # Details of the chosen block (size, attributes): closed until the user opens them
+    _details_text = ""
+    _details_offen = False
+
+    def _details_bauen(self, eltern, breite):
+        """Creates self.info (messages such as "no blocks"), the Details switch and the details text."""
+        from relaycad.common.config import lade_konfiguration
+        self._details_offen = bool(lade_konfiguration().get("block_details_offen"))
+        rahmen = ttk.Frame(eltern)
+        self.info = ttk.Label(rahmen, text="", style="Hint.TLabel", justify=tk.LEFT, wraplength=breite)
+        self.details_knopf = ttk.Label(rahmen, text="", style="Hint.TLabel", cursor="hand2")
+        self.details_knopf.bind("<Button-1>", lambda e: self.details_umschalten())
+        self.details = ttk.Label(rahmen, text="", style="Hint.TLabel", justify=tk.LEFT, wraplength=breite)
+        return rahmen
+
+    def _details_zeigen(self):
+        """Packs what belongs on screen: a message, or the switch and (opened) the details."""
+        for w in (self.info, self.details_knopf, self.details):
+            w.pack_forget()
+        if not self._details_text:
+            self.info.pack(anchor=tk.W)
+            return
+        self.details_knopf.config(text=("\u25be " if self._details_offen else "\u25b8 ") + tr("dlg.bb.details"))
+        self.details_knopf.pack(anchor=tk.W)
+        if self._details_offen:
+            self.details.config(text=self._details_text)
+            self.details.pack(anchor=tk.W)
+
+    def _meldung(self, text):
+        """A message instead of block details."""
+        self._details_text = ""
+        self.info.config(text=text)
+        self._details_zeigen()
+
+    def details_umschalten(self):
+        from relaycad.common.config import lade_konfiguration, speichere_konfiguration
+        self._details_offen = not self._details_offen
+        cfg = lade_konfiguration()
+        cfg["block_details_offen"] = self._details_offen
+        speichere_konfiguration(cfg)
+        self._details_zeigen()
+
     # Folder tree
     def _baum_aufbauen(self, auswahl=None):
         from relaycad.model.blocks import unterordner
@@ -3603,7 +3658,7 @@ class BlockBrowserBasis:
             self.liste.selection_set(kids[0])
         else:
             zeichne_block_vorschau(self.vorschau, None)
-            self.info.config(text=tr("dlg.bb.suche_leer", q=q))
+            self._meldung(tr("dlg.bb.suche_leer", q=q))
         self._knoepfe()
 
     def _liste_aktualisieren(self):
@@ -3635,7 +3690,7 @@ class BlockBrowserBasis:
             self.liste.selection_set(kids[0])
         else:
             zeichne_block_vorschau(self.vorschau, None)
-            self.info.config(text=tr("dlg.bb.keine"))
+            self._meldung(tr("dlg.bb.keine"))
         self._knoepfe()
 
     def _datei(self):
@@ -3657,19 +3712,22 @@ class BlockBrowserBasis:
             geom = vorschau_geometrie(d)
         except Exception as e:
             zeichne_block_vorschau(self.vorschau, None)
-            self.info.config(text=tr("dlg.bb.fehler", fehler=e))
+            self._meldung(tr("dlg.bb.fehler", fehler=e))
             return
         zeichne_block_vorschau(self.vorschau, geom, *self._vorschau_groesse())
         bb = geom["bbox"] or (0, 0, 0, 0)
         text = tr("dlg.bb.info", n=len(d.elemente), b=round(bb[2] - bb[0], 1),
                   h=round(bb[3] - bb[1], 1))
         try:
-            tags = [a.tag for a in d.attribut_definitionen()]
+            # the fields of the block by name; its pins and their channel fields are left out
+            tags = list(dict.fromkeys(feldname(a) for a in d.attribut_definitionen()
+                                      if not a.tag.startswith("VP")))
         except Exception:
             tags = []
         if tags:
             text += "\n" + tr("dlg.bb.attribute", liste=", ".join(tags))
-        self.info.config(text=text)
+        self._details_text = text
+        self._details_zeigen()
 
     def _knoepfe(self):
         st = ["!disabled"] if self._datei() else ["disabled"]
@@ -3778,9 +3836,7 @@ class BlockBrowserDialog(BlockBrowserBasis, tk.Toplevel):
         rf.grid(row=1, column=2, sticky="n")
         self.vorschau = tk.Canvas(rf, width=320, height=300, highlightthickness=1)
         self.vorschau.pack()
-        self.info = ttk.Label(rf, text="", style="Hint.TLabel", wraplength=320,
-                              justify=tk.LEFT)
-        self.info.pack(anchor=tk.W, pady=(6, 0))
+        self._details_bauen(rf, 320).pack(anchor=tk.W, pady=(6, 0))
 
         ttk.Label(f, text=tr("dlg.bb.hinweis"), style="Hint.TLabel",
                   wraplength=900, justify=tk.LEFT).grid(
