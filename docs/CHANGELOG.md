@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 1.8.8 (RelayCAD)
 
 - Die SPS-Symbole haben Aufbau-Varianten: Kanäle oben oder unten, Versorgung M, L+ und M, je zwei, nur L+ oder keine (CPU: oben oder unten). Ein Doppelklick auf das Modul wählt; Adressen und Kommentare bleiben erhalten. Lektion 12 zeigt es.
 - Neue SPS-Symbole: Siemens S7-1200 CPU 1214C (Versorgung, Eingänge, Ausgänge, Analog), Digitalmodule S7-1500 und ET 200SP, Allen-Bradley 1769-IQ16, IQ32, OB16, OB32 und OF4, jeweils mit Aufbau-Varianten.
