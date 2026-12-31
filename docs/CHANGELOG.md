@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Lektion 13 ist neu: Du verdrahtest zwei Taster, einen Endschalter, einen Wahlschalter und zwei Sensoren in eine SPS-Eingangskarte. Sie ersetzt die Zeichenformen, die Lektion 22 lehrt.
 - SPS-Module: Jede Versorgung (M, L+ und M, 2× L+ und M, L+) gibt es jetzt auch auf der Kanalseite, oben oder unten.
 
 ## 1.8.10 (RelayCAD)

@@ -1684,112 +1684,128 @@ def l11(w):
           fertig=lambda: anders_als(z["ansicht0"]),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.ende(("View settings done", "Ansichtseinstellungen fertig"),
-           ("Next: digital inputs and outputs, and the drawing shapes of the Insert menu.",
-            "Als Nächstes: digitale Ein- und Ausgänge, und die Zeichenformen des Menüs Einfügen."), 13)
+           ("Next: wiring sensors and switches into the PLC inputs.",
+            "Als Nächstes: Sensoren und Schalter in die SPS-Eingänge verdrahten."), 13)
 
 
 # ================================================================== 13
-@lektion(13, ("digital I/O and shapes", "Digitale E/A und Formen"),
-         ("digital I/O, shapes", "Digitale E/A, Formen"))
+@lektion(13, ("wiring the PLC inputs", "SPS-Eingänge verdrahten"),
+         ("PLC input wiring", "SPS-Eingänge"))
 def l12(w):
     t = w.t
-    from relaycad.model.core import Bogen, Ellipse, Linie, Polylinie
-    w.intro(("Lesson 13: digital I/O and drawing shapes", "Lektion 13: Digitale E/A und Zeichenformen"),
-            ("You place the buttons and sensors of the input side and the fuses, coils and diode of the "
-             "output side, then mark up the sheet with the shapes of the Insert menu (line, polyline, "
-             "ellipse, arc) and take them back with undo and redo. About fifteen minutes.",
-             "Du setzt Taster und Sensoren der Eingangsseite und Sicherungen, Spulen und Diode der "
-             "Ausgangsseite und beschriftest das Blatt dann mit den Formen des Menüs Einfügen (Linie, "
-             "Polylinie, Ellipse, Bogen). Mit Rückgängig und Wiederholen nimmst du sie zurück und holst "
-             "sie wieder. Etwa fünfzehn Minuten."))
+    a = t.app
+    w.intro(("Lesson 13: wire the PLC inputs", "Lektion 13: SPS-Eingänge verdrahten"),
+            ("You build one input sheet: a digital input card, two push-buttons, a limit switch, a selector "
+             "switch and two sensors, all wired into the card from above. Place all for me on the first "
+             "symbol card skips the placing. About fifteen minutes.",
+             "Du baust ein Eingangsblatt: eine digitale Eingangskarte, zwei Taster, einen Endschalter, einen "
+             "Wahlschalter und zwei Sensoren, alle von oben in die Karte verdrahtet. Mit Alle für mich "
+             "platzieren auf der ersten Symbolkarte sparst du dir das Setzen. Etwa fünfzehn Minuten."))
     w.projekt()
-    w.blatt("Digital I/O", "Digitale E/A")
+    w.blatt("Digital inputs", "Digitale Eingänge")
     w.blockleiste()
-    dev = [G(KONT, "NO push-button switch", "S12", spalte=0, x=30.0, y=150.0),
-           G(SENS, "Limit switch NO", "S13", spalte=1, x=65.0, y=150.0),
-           G(SENS, "Proximity sensor PNP", "B1", spalte=2, x=100.0, y=150.0),
-           G(SENS, "Photoelectric sensor PNP", "B2", spalte=3, x=135.0, y=150.0),
-           G(SENS, "Selector switch 3-position", "S14", spalte=4, x=170.0, y=150.0)]
-    w.geraete(dev, (30.0, 65.0, 100.0, 135.0, 170.0), 150.0, draehte=False)
-    a = [G(SCHUTZ, "Fuse 1-pole", "F7", "2 A"), G(SPULE, "Coil", "K12"), G(HALBL, "Diode", "V1")]
-    b = [G(SCHUTZ, "Fuse 1-pole", "F8", "2 A", spalte=1), G(SPULE, "Soelnoid valve coil", "Y1", "24 V", spalte=1)]
-    c = [G(SCHUTZ, "Fuse 1-pole", "F9", "1 A", spalte=2), G(SPULE, "Indicator Lamp", "H3", "24 V", spalte=2)]
-    w.geraete(a + b + c, (210.0, 240.0, 270.0), 160.0)
-    w.info(("Inputs left, outputs right", "Eingänge links, Ausgänge rechts"),
-           ("Sensors and buttons bring a signal in; each output sends power out through a fuse. The diode "
-            "across coil K12 absorbs the voltage spike when the coil switches off. That is the electrics "
-            "of this lesson; the rest is drawing.",
-            "Sensoren und Taster bringen ein Signal herein; jeder Ausgang schickt Leistung über eine "
-            "Sicherung hinaus. Die Diode über der Spule K12 nimmt die Spannungsspitze beim Abschalten auf. "
-            "Das ist die Elektrik dieser Lektion; der Rest ist Zeichnen."),
-           ziel=lambda: t._rect_mm(*a[2].rahmen(), pad=8))
+    karte = G(SPS, "PLC DI 8", "A7", "DI 8", x=130.0, y=80.0)
+    s1 = G(KONT, "NO push-button switch", "S12", x=20.0, y=150.0)
+    s2 = G(KONT, "NC  push-button switch", "S17", x=45.0, y=150.0)
+    s3 = G(SENS, "Limit switch NO", "S13", x=70.0, y=145.0)
+    s4 = G(SENS, "Selector switch 3-position", "S14", x=95.0, y=145.0)
+    b1 = G(SENS, "Proximity sensor PNP", "B1", x=190.0, y=145.0)
+    b2 = G(SENS, "Photoelectric sensor PNP", "B2", x=225.0, y=145.0)
+    w.geraete([karte, s1, s2, s3, s4, b1, b2], (130.0,), 80.0, draehte=False)
 
-    # ---- the features: the shapes of the Insert menu, then undo and redo
-    def anzahl_form(klasse):
-        return sum(1 for e in t._liste() if type(e) is klasse)
+    # ---- the two sensors have their connections on top; turned round they feed the card downwards
+    def gedreht(g):
+        e = g.finden(t)
+        return e is not None and abs(e.winkel % 360.0 - 180.0) < 1.0
 
-    def formen():
-        return sum(anzahl_form(k) for k in (Linie, Polylinie, Ellipse, Bogen))
+    def drehen(g):
+        g.setzen(t)
+        e = g.finden(t)
+        if not gedreht(g):
+            a._snapshot()
+            e.drehen(e.x, e.y, 180.0 - e.winkel)
+            a.redraw()
 
-    z = {}
+    for g in (b1, b2):
+        w.add(titel=_x("Turn %s round" % g.ind, "%s umdrehen" % g.ind),
+              text=_x("The card is below, but the connections of %s point up. Click %s to select it, choose "
+                      "{menu.bearbeiten} > {menu.bearbeiten.drehen}, click the exact middle of the symbol, "
+                      "then type 180 and press Enter." % (g.ind, g.ind),
+                      "Die Karte liegt darunter, aber die Anschlüsse von %s zeigen nach oben. Klicke %s an, wähle "
+                      "{menu.bearbeiten} > {menu.bearbeiten.drehen}, klicke genau in die Mitte des Symbols, "
+                      "tippe dann 180 und drücke Enter." % (g.ind, g.ind)),
+              ziel=lambda g=g: t._rect_mm(*g.rahmen(), pad=4),
+              nur_wenn=lambda g=g: not gedreht(g),
+              fertig=lambda g=g: gedreht(g),
+              hinweis=lambda g=g: ("" if g.da(t) else _x(
+                  "%s has moved. Press Ctrl+Z and click its exact middle as the centre." % g.ind,
+                  "%s ist verrutscht. Drücke Strg+Z und klicke genau seine Mitte als Drehpunkt." % g.ind)),
+              knoepfe=[(_x("Turn it for me", "Für mich drehen"), lambda g=g: drehen(g)),
+                       (_x("Skip this step", "Schritt überspringen"), "weiter")])
 
-    def form(titel, text, klasse, ziel=None):
-        w.add(titel=_x(*titel), text=_x(*text),
-              ziel=ziel or (lambda: t._rect_menue("menu.einfuegen")),
-              vorher=lambda: z.update(**{klasse.__name__: anzahl_form(klasse)}),
-              fertig=lambda: anzahl_form(klasse) > z.get(klasse.__name__, 0),
-              knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-
-    form(("Draw a line", "Eine Linie zeichnen"),
-         ("Choose {menu.einfuegen} > {menu.einfuegen.linie}, click a start point and then an end point: a "
-          "plain line, not a wire. Draw a divider between the input side on the left and the output "
-          "side on the right.",
-          "Wähle {menu.einfuegen} > {menu.einfuegen.linie}, klicke einen Anfangs- und dann einen "
-          "Endpunkt: eine einfache Linie, keine Leitung. Zeichne eine Trennlinie zwischen die "
-          "Eingangsseite links und die Ausgangsseite rechts."),
-         Linie, ziel=lambda: t._rect_mm(186, 40, 196, 200, pad=4))
-    form(("Draw a polyline", "Eine Polylinie zeichnen"),
-         ("Choose {menu.einfuegen} > {menu.einfuegen.polylinie} and click the corners of an outline around "
-          "the three output columns. Finish with a right-click (or Enter). All segments are one object "
-          "that you can select in one click.",
-          "Wähle {menu.einfuegen} > {menu.einfuegen.polylinie} und klicke die Ecken eines Umrisses um die "
-          "drei Ausgangsspalten. Beende mit einem Rechtsklick (oder Enter). Alle Teilstücke sind ein "
-          "Objekt, das du mit einem Klick wählst."),
-         Polylinie, ziel=lambda: t._rect_mm(198, 40, 292, 200, pad=4))
-    form(("Draw an ellipse", "Eine Ellipse zeichnen"),
-         ("Choose {menu.einfuegen} > {menu.einfuegen.ellipse}. Click the centre, then the end of the first "
-          "axis, then a point for the length of the second semi-axis. Put it around the diode V1.",
-          "Wähle {menu.einfuegen} > {menu.einfuegen.ellipse}. Klicke den Mittelpunkt, dann das Ende der "
-          "ersten Achse und dann einen Punkt für die Länge der zweiten Halbachse. Lege sie um die Diode "
-          "V1."),
-         Ellipse, ziel=lambda: t._rect_mm(*a[2].rahmen(), pad=10))
-    form(("Draw an arc", "Einen Bogen zeichnen"),
-         ("Choose {menu.einfuegen} > {menu.einfuegen.bogen} and click three points. The status line at the "
-          "bottom tells you what each click means. Draw it anywhere free, for example as a curved "
-          "arrow above the sensors.",
-          "Wähle {menu.einfuegen} > {menu.einfuegen.bogen} und klicke drei Punkte. Die Statuszeile unten "
-          "sagt dir, was jeder Klick bedeutet. Zeichne ihn an eine freie Stelle, zum Beispiel als "
-          "gebogenen Pfeil über den Sensoren."),
-         Bogen)
-    w.add(titel=_x("Take the last shape back", "Die letzte Form zurücknehmen"),
-          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.undo}, or press Ctrl+Z. The arc disappears. "
-                  "Every drawing step has its own undo step.",
-                  "Wähle {menu.bearbeiten} > {menu.bearbeiten.undo} oder drücke Strg+Z. Der Bogen "
-                  "verschwindet. Jeder Zeichenschritt hat seinen eigenen Rückgängig-Schritt."),
-          ziel=lambda: t._rect_menue("menu.bearbeiten"),
-          vorher=lambda: z.update(n_undo=formen()),
-          fertig=lambda: formen() < z.get("n_undo", 0),
-          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.add(titel=_x("And bring it back", "Und wieder zurückholen"),
-          text=_x("Choose {menu.bearbeiten} > {menu.bearbeiten.redo}, or press Ctrl+Y. The arc is back.",
-                  "Wähle {menu.bearbeiten} > {menu.bearbeiten.redo} oder drücke Strg+Y. Der Bogen ist "
-                  "wieder da."),
-          ziel=lambda: t._rect_menue("menu.bearbeiten"),
-          nur_wenn=lambda: z.get("n_undo") is not None and formen() < z["n_undo"],
-          vorher=lambda: z.update(n_redo=formen()),
-          fertig=lambda: formen() > z.get("n_redo", 0),
-          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
-    w.ende(("Outputs drawn", "Ausgänge gezeichnet"),
+    # ---- the wiring: +24 V on top, one signal by hand, the rest, then the sensor supply
+    plus, null = 175.0, 167.5
+    w.pfeile(("The two supply rails", "Die zwei Versorgungen"),
+             ("Every input is fed from +24 V, and the sensors and the card also need 0 V. Choose Place them "
+              "for me to get the two supply arrows at the left edge.",
+              "Jeder Eingang wird aus +24 V gespeist, die Sensoren und die Karte brauchen auch 0 V. Mit Für "
+              "mich platzieren bekommst du die zwei Versorgungspfeile am linken Rand."),
+             [("+24V", 10.0, plus, 0), ("0V", 10.0, null, 0)],
+             ("The arrows mark where +24 V and 0 V come from.",
+              "Die Pfeile zeigen, woher +24 V und 0 V kommen."))
+    w.werkzeug(("Pick the Wire tool", "Das Leitungs-Werkzeug wählen"),
+               ("Click the Wire tool. A wire starts with a click, turns with a click and ends on a connection.",
+                "Klicke das Leitungs-Werkzeug. Eine Leitung beginnt mit einem Klick, knickt mit einem Klick "
+                "und endet an einem Anschluss."), "leitung")
+    w.netz(("Feed the switches from +24 V", "Die Schalter an +24 V legen"),
+           ("Draw a wire from the +24V arrow to the right, then from that rail straight down to the top of "
+            "S12, S17, S13 and both sides of S14. A dot appears wherever a wire branches off.",
+            "Zeichne eine Leitung vom Pfeil +24V nach rechts, dann von dieser Schiene senkrecht hinunter zum "
+            "oberen Anschluss von S12, S17, S13 und beiden Seiten von S14. Wo eine Leitung abzweigt, "
+            "erscheint ein Punkt."),
+           [["@+24V", "S12:13", "S17:21", "S13:13", "S14:13", "S14:23"]],
+           [[(10, plus), (100, plus)], [(20, plus), (20, 150)], [(45, plus), (45, 150)],
+            [(70, plus), (70, 152.5)], [(95, plus), (95, 152.5)], [(100, plus), (100, 152.5)]])
+    w.netz(("Wire the first input", "Den ersten Eingang verdrahten"),
+           ("Now the signal of S12: click its lower connection (14), click a corner well below it, click a "
+            "corner above I0.0, then click I0.0 on the card.",
+            "Jetzt das Signal von S12: Klicke den unteren Anschluss (14), klicke eine Ecke weit darunter, "
+            "eine Ecke über I0.0 und dann I0.0 an der Karte."),
+           [["S12:14", "A7:I0.0"]], [[(20, 135), (20, 100), (130, 100), (130, 80)]])
+    w.netz(("Wire the other switches", "Die anderen Schalter verdrahten"),
+           ("Do the same in order: S17 to I0.1, S13 to I0.2, the two sides of S14 to I0.3 and I0.4. Turn "
+            "each wire a little higher than the one before, so the signal wires never cross.",
+            "Ebenso der Reihe nach: S17 nach I0.1, S13 nach I0.2, die beiden Seiten von S14 nach I0.3 und "
+            "I0.4. Knicke jede Leitung etwas höher als die davor, dann kreuzen sich die Signale nie."),
+           [["S17:22", "A7:I0.1"], ["S13:14", "A7:I0.2"], ["S14:14", "A7:I0.3"], ["S14:24", "A7:I0.4"]],
+           [[(45, 135), (45, 105), (135, 105), (135, 80)], [(70, 137.5), (70, 110), (140, 110), (140, 80)],
+            [(95, 137.5), (95, 115), (145, 115), (145, 80)], [(100, 137.5), (100, 120), (150, 120), (150, 80)]])
+    w.netz(("Wire the sensor signals", "Die Sensorsignale verdrahten"),
+           ("The black wire (BK) of a PNP sensor is its signal. Wire B1 to I0.5 and B2 to I0.6. On this side "
+            "of the card the outer sensor turns lowest.",
+            "Die schwarze Ader (BK) eines PNP-Sensors ist sein Signal. Verdrahte B1 nach I0.5 und B2 nach "
+            "I0.6. Auf dieser Seite der Karte knickt der äußere Sensor am tiefsten."),
+           [["B1:BK", "A7:I0.5"], ["B2:BK", "A7:I0.6"]],
+           [[(190, 137.5), (190, 110), (155, 110), (155, 80)], [(225, 137.5), (225, 100), (160, 100), (160, 80)]])
+    w.netz(("Give the sensors +24 V", "Den Sensoren +24 V geben"),
+           ("Brown (BN) is the sensor's plus. From BN of B1 and B2 go down a little, to the right and up to "
+            "the +24 V rail. Where the wire crosses the other rail it makes a small hop: not connected.",
+            "Braun (BN) ist das Plus des Sensors. Gehe von BN bei B1 und B2 ein Stück nach unten, nach rechts "
+            "und hinauf zur Schiene +24 V. Wo die Leitung die andere Schiene kreuzt, macht sie einen kleinen "
+            "Bogen: nicht verbunden."),
+           [["@+24V", "B1:BN", "B2:BN"]],
+           [[(100, plus), (202.5, plus), (237.5, plus)], [(195, 137.5), (195, 132.5), (202.5, 132.5), (202.5, plus)],
+            [(230, 137.5), (230, 132.5), (237.5, 132.5), (237.5, plus)]])
+    w.netz(("Connect 0 V", "0 V anschließen"),
+           ("Draw the 0 V rail from its arrow. Take blue (BU) of both sensors up to it, to the left of each "
+            "sensor. Then wire M at the bottom of the card down, left and up to the 0V arrow.",
+            "Zeichne die Schiene 0 V ab ihrem Pfeil. Führe Blau (BU) beider Sensoren links am Sensor hinauf. "
+            "Verdrahte dann M unten an der Karte nach unten, nach links und hinauf zum Pfeil 0V."),
+           [["@0V", "B1:BU", "B2:BU", "A7:M"]],
+           [[(10, null), (177.5, null), (212.5, null)], [(185, 137.5), (185, 132.5), (177.5, 132.5), (177.5, null)],
+            [(220, 137.5), (220, 132.5), (212.5, 132.5), (212.5, null)], [(130, 60), (130, 50), (10, 50), (10, null)]])
+    w.auswahl()
+    w.ende(("The inputs are wired", "Die Eingänge sind verdrahtet"),
            ("Next: analog signals, 4-20 mA and 0-10 V.",
             "Als Nächstes: analoge Signale, 4-20 mA und 0-10 V."), 14)
 
@@ -1948,15 +1964,15 @@ def l14(w):
     w.blatt("Safety", "Sicherheit")
     w.blockleiste()
     s0 = G(KONT, "Emergency stop 2-channel", "S15", spalte=0, x=40.0, y=150.0)
-    k20 = G(REL, "Safety relay 2-channel", "K13", spalte=1, x=110.0, y=100.0)
-    ct = G(REL, "Safety relay contact NO", "K13", spalte=2, x=170.0, y=100.0)
-    k1 = G(SPULE, "Coil", "K14", spalte=3, x=210.0, y=100.0)
+    k20 = G(REL, "Safety relay 2-channel", "K12", spalte=1, x=110.0, y=100.0)
+    ct = G(REL, "Safety relay contact NO", "K12", spalte=2, x=170.0, y=100.0)
+    k1 = G(SPULE, "Coil", "K13", spalte=3, x=210.0, y=100.0)
     w.geraete([s0, k20, ct, k1], (40.0, 110.0, 170.0, 210.0), 150.0, draehte=False)
     w.info(("What these four do", "Was diese vier tun"),
-           ("The two channels of the E-stop S15 feed the safety relay K13, whose release contact "
-            "enables the coil K14. This is a drawing exercise, not a safety design.",
-            "Die zwei Kanäle des Not-Aus S15 speisen das Sicherheitsrelais K13, dessen Freigabekontakt "
-            "die Spule K14 freigibt. Das ist eine Zeichenübung, kein Sicherheitsentwurf."),
+           ("The two channels of the E-stop S15 feed the safety relay K12, whose release contact "
+            "enables the coil K13. This is a drawing exercise, not a safety design.",
+            "Die zwei Kanäle des Not-Aus S15 speisen das Sicherheitsrelais K12, dessen Freigabekontakt "
+            "die Spule K13 freigibt. Das ist eine Zeichenübung, kein Sicherheitsentwurf."),
            ziel=lambda: t._rect_mm(*ct.rahmen(), pad=8))
 
     # ---- the feature: select, delete, undo, redo
@@ -2202,7 +2218,7 @@ def l16(w):
            fp("Panel contactor 3-pole", "-K4", 100.0),
            fp("Panel motor protection switch", "-Q6", 150.0),
            fp("Panel power supply 24 V", "-G1", 210.0),
-           fp("Panel interface relay", "-K12", 260.0),
+           fp("Panel interface relay", "-K11", 260.0),
            fp("Panel PLC module", "-A1", 320.0),
            fp("Panel terminal block", "-X1", 370.0),
            fp("Panel VFD", "-U1", 440.0)]

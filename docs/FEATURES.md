@@ -43,8 +43,8 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Align | 47 |
 | Cut (Ctrl+X) | 15 |
 | Delete selection (Del) | 15 |
-| Rotate... | 18, 22 |
-| Rotate (base point) | 18, 22 |
+| Rotate... | 13, 18, 22 |
+| Rotate (base point) | 13, 18, 22 |
 | Duplicate (Ctrl+D, with offset) | 7, 21, 39 |
 | Match properties (MA) | 22 |
 | Properties… (Ctrl+1) | - |
@@ -63,7 +63,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Manipulator | 18, 47 |
 | Change dimension text... | - |
 | Measure (MEASURE / DI) | 17, 22, 29, 49 |
-| Redo (Ctrl+Y) | 13, 15, 49 |
+| Redo (Ctrl+Y) | 15, 49 |
 | Array... | 22 |
 | Draw order | 47 |
 | Send to back | 47 |
@@ -76,7 +76,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Stretch (STRETCH) | 22 |
 | Find and replace… (Ctrl+F) | 8 |
 | Reset text positions | 48 |
-| Undo (Ctrl+Z) | 13, 15, 49 |
+| Undo (Ctrl+Z) | 15, 49 |
 | Offset (OFFSET / O) | 22 |
 | Move (base point) | - |
 | Show all uses... | 7 |
@@ -143,20 +143,20 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Insert block/device... (I) | 1, 23, 24 |
 | Create block... (B) | 11, 23 |
 | Block list... (BL) | 23 |
-| Arc | 13, 22 |
+| Arc | 22 |
 | Roof (slope, height)… | 29 |
 | Floor / ceiling (thickness, height)… | 29 |
 | Wall opening | 29 |
 | Diameter dimension (DD) | 22 |
-| Ellipse | 13, 22 |
+| Ellipse | 22 |
 | Window in wall | 29 |
 | Cable duct (2D/3D)... | 18, 19 |
 | Join cable ducts | 19 |
 | Chain dimension (KETTE) | 17, 22 |
 | Circle | 3, 11, 18, 22, 24, 27, 47 |
-| Line | 13, 22 |
+| Line | 22 |
 | Logo field (frame with picture) | - |
-| Polyline | 11, 13, 22, 49 |
+| Polyline | 11, 22, 49 |
 | Radius dimension (DR) | 22 |
 | Frame + title block... | 3, 28 |
 | Room (number, name, area) | 29 |
