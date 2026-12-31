@@ -739,6 +739,8 @@ def leitungen_einrasten(elemente, neue, tol=0.5):
             b.x1, b.y1 = letzt[1], letzt[2]
             i = elemente.index(l)
             elemente[i:i + 1] = [a, b]
+            if isinstance(obj, Verbindung) and _gestylt(l):
+                obj.farbe, obj.eig_farbe = l.farbe, l.eig_farbe
             n += 1
     return n
 
@@ -983,6 +985,55 @@ def _behalten(vorhanden, k, l, weg):
         vorhanden[k] = l
     else:
         weg.append(l)
+
+
+# ------------------------------------------------------------ colour of a whole wire
+def netz_farbe(elemente, quellen):
+    """A recoloured wire (or junction) gives its colour to every wire and junction connected to it.
+    Devices do not connect their pins; a crossing without dot keeps its two lines apart.
+    Returns the number of objects changed."""
+    quellen = [q for q in quellen if isinstance(q, (Leitung, Verbindung))]
+    if not quellen:
+        return 0
+    eltern = {}
+
+    def finde(a):
+        eltern.setdefault(a, a)
+        while eltern[a] != a:
+            eltern[a] = eltern[eltern[a]]
+            a = eltern[a]
+        return a
+
+    def verbinde(punkte):
+        for p in punkte[1:]:
+            ra, rb = finde(punkte[0]), finde(p)
+            if ra != rb:
+                eltern[ra] = rb
+
+    def punkte_von(e):
+        """The connected groups of an object: [[point, ...], ...]"""
+        if isinstance(e, Leitung):
+            return [[_netz_schluessel(e.x1, e.y1), _netz_schluessel(e.x2, e.y2)]]
+        arme = {d: _netz_schluessel(x, y) for (x, y, d) in e.anschluesse()}
+        if len(arme) == 4 and not e.punkt:
+            return [[arme[0], arme[180]], [arme[90], arme[270]]]
+        return [list(arme.values())]
+
+    teile = [e for e in elemente if isinstance(e, (Leitung, Verbindung))]
+    for e in teile:
+        for gruppe in punkte_von(e):
+            verbinde(gruppe)
+    n = 0
+    for q in quellen:
+        netze = {finde(g[0]) for g in punkte_von(q)}
+        for e in teile:
+            gruppen = {finde(g[0]) for g in punkte_von(e)}
+            if e is q or not gruppen <= netze:
+                continue
+            if (e.farbe, e.eig_farbe) != (q.farbe, q.eig_farbe):
+                e.farbe, e.eig_farbe = q.farbe, q.eig_farbe
+                n += 1
+    return n
 
 
 # ------------------------------------------------------------ wires follow moved symbols

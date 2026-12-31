@@ -1212,6 +1212,7 @@ class PropertiesDialog(tk.Toplevel):
     def _ok(self):
         el = self.el
         try:
+            vorher_farbe = (el.farbe, el.eig_farbe)
             el.layer = self.layer_var.get()
             el.farbe = self.farbe_var.get()
             el.linientyp = self.linientyp_var.get()
@@ -1274,6 +1275,9 @@ class PropertiesDialog(tk.Toplevel):
                 el.modell_zentrum_x = self.geo_vars["mcx"].get()
                 el.modell_zentrum_y = self.geo_vars["mcy"].get()
                 el.zoom = self.geo_vars["zoom"].get()
+            if (el.farbe, el.eig_farbe) != vorher_farbe:       # the whole wire follows
+                from relaycad.electrical.logic import netz_farbe
+                netz_farbe(self.app._aktuelle_elemente_liste(), [el])
             self.result = True
             self.destroy()
         except Exception as e:

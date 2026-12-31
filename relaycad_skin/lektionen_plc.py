@@ -11,7 +11,7 @@ the one above it, so facing pins line up and the red wires draw themselves.  Wir
 """
 
 from relaycad.electrical.logic import verbindungspunkte
-from relaycad.model.core import (BlockReferenz, Kabel, Klemme, Koordinatenfeld, Kreis, Linie,
+from relaycad.model.core import (BlockReferenz, Kabel, Klemme, Koordinatenfeld, Kreis, Leitung, Linie,
                                  Polylinie)
 from relaycad_skin.lektionen import Geraet as G, berichte, netz_ok, projekt, sub, wert
 
@@ -452,6 +452,15 @@ def l4(w):
           ziel=lambda: t._rect_mm(*h1.rahmen(), pad=12),
           vorher=lambda: z.update(x=h1.x),
           fertig=lambda: abs(h1.x - z["x"]) > 2.0,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+    w.add(titel=_x("Colour a whole wire", "Eine ganze Leitung färben"),
+          text=_x("Double-click the wire you drew on N and pick black. Every wire and junction dot connected "
+                  "to it turns black too.",
+                  "Doppelklicke die Leitung, die du an N gezeichnet hast, und wähle Schwarz. Alle damit "
+                  "verbundenen Leitungen und Verbindungspunkte werden ebenfalls schwarz."),
+          ziel=lambda: t._rect_mm(*g1.rahmen(), pad=12),
+          fertig=lambda: any(isinstance(e, Leitung) and str(e.farbe).lower() == "#000000"
+                             for e in t.app.elemente),
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.info(("+24V and 0V", "+24V und 0V"),
            ("The + output of G1 feeds the 24 V rail, the - output is 0 V. Protect every branch (PLC, "

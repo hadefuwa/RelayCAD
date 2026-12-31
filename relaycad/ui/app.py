@@ -10912,6 +10912,8 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             return
         self._snapshot()
         n = anwenden(self.auswahl, feld, wert)
+        if feld == "farbe":
+            EL_LOGIK.netz_farbe(self._aktuelle_elemente_liste(), self.auswahl)
         self.redraw()
         pal = getattr(self, "_eig_palette", None)
         if pal is not None:
@@ -10930,6 +10932,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         for el in ziele:
             el.staerke = st
             el.linientyp = self.linientyp.get()
+        EL_LOGIK.netz_farbe(self._aktuelle_elemente_liste(), ziele)
         self.redraw()
         st_txt = tr("tb.von_layer") if st is None else f"{st} mm"
         self.status.set((tr("txt.0041", p0=st_txt, p1=self.linientyp.get(), p2=len(ziele))))
@@ -15394,6 +15397,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             return
         self._snapshot()
         if self._eigenschaften_anwenden(pp["quelle"], el):
+            EL_LOGIK.netz_farbe(self._aktuelle_elemente_liste(), [el])
             pp["anzahl"] += 1
         self.redraw()
 

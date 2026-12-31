@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Wird die Farbe einer Leitung geändert, übernehmen alle verbundenen Leitungen und Verbindungspunkte sie. Lektion 4 zeigt es.
 - Leitungen folgen beim Verschieben eines Symbols (Ziehen, Pfeiltasten, Schieben) und knicken rechtwinklig ab. Lektion 4 zeigt es.
 - Behoben: Eine selbst gezeichnete Leitung lässt sich löschen. Sie bleibt gelöscht, bis eines ihrer beiden Symbole verschoben wird. Lektion 4 zeigt es.
 

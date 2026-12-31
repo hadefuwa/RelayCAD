@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Changing a wire's colour colours every wire and junction connected to it. Lesson 4 shows it.
 - Wires follow when you move a symbol (drag, arrow keys, Move), and bend at right angles. Lesson 4 shows it.
 - Fixed: a wire that drew itself can be deleted. It stays deleted until one of its two symbols is moved. Lesson 4 shows it.
 
