@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Edit > Rotate is now a submenu: 90°, 180°, a typed angle, or around a picked point. A single symbol turns on the spot. Lesson 13 uses it.
+
 ## 1.8.11 (RelayCAD)
 
 - Lesson 13 is new: you wire two push-buttons, a limit switch, a selector switch and two sensors into a PLC input card. It replaces the drawing shapes, which lesson 22 teaches.

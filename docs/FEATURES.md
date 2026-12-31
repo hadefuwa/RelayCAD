@@ -11,7 +11,7 @@ Not covered here: toolbar-only tools, right-click menus, keyboard shortcuts and 
 commands (see [COMMAND_LINE.md](COMMAND_LINE.md) and the [user guide](USER_GUIDE.md)), and the
 symbol library (see the README).
 
-**203 of 272 menu items are taught by at least one tutorial.**
+**204 of 275 menu items are taught by at least one tutorial.**
 
 Tutorials: 1-2 first steps; 3-21 PLC controls series; 22-30 CAD tools series; 31-49 new features series.
 Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
@@ -43,8 +43,11 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 | Align | 47 |
 | Cut (Ctrl+X) | 15 |
 | Delete selection (Del) | 15 |
-| Rotate... | 13, 18, 22 |
+| Rotate | 13, 18, 22 |
+| Rotate 180° | 13 |
+| Rotate 90° | - |
 | Rotate (base point) | 13, 18, 22 |
+| Rotate X°... | - |
 | Duplicate (Ctrl+D, with offset) | 7, 21, 39 |
 | Match properties (MA) | 22 |
 | Properties… (Ctrl+1) | - |
@@ -388,7 +391,7 @@ Titles are in `docs/TUTORIAL_PLAN.md` and Help > Tutorials.
 - **3D:** Busbar (BUSBAR)
 - **View:** Block browser bar; Dock left; Dock right; Collapse / expand the bottom bars; Page (model); Model; Grid colour...; Reset grid colour (default); Manage fonts…; Collapse/expand side bar (F4); Place toolbars (symbols); 3D; Show all toolbars; Show; Left (next to the sidebar); Top; Right; Restore the default layout; Tools; Interface size; Full screen
 - **Align:** Centre horizontally; Centre vertically; Align right; Align bottom
-- **Edit:** Delete all; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy with base point (Ctrl+Shift+C); Copy; Change dimension text...; Move (base point)
+- **Edit:** Delete all; Rotate 90°; Rotate X°...; Properties… (Ctrl+1); Paste (Ctrl+V, interactive); Copy (Ctrl+C); Copy with base point (Ctrl+Shift+C); Copy; Change dimension text...; Move (base point)
 - **Dimensions:** Decimal places
 - **Blocks:** Save block/device to file...
 - **File:** Quit

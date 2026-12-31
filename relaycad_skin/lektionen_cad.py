@@ -368,14 +368,14 @@ def l21(w):
              ziel=lambda: t._rect_menue("menu.bearbeiten"))
     _schritt_pruefen(w, ("Scale, rotate and mirror", "Skalieren, Drehen und Spiegeln"),
              ("Select an object, then use each command from the Edit menu. {menu.bearbeiten.skalieren}: "
-              "click a base point and type a factor such as 2 or 0.5. {menu.bearbeiten.drehen}: click a base "
+              "click a base point and type a factor such as 2 or 0.5. {menu.bearbeiten.drehen} > {menu.bearbeiten.drehen_basis}: click a base "
               "point away from the object's own centre, then type an angle in degrees or click a direction. "
               "{menu.bearbeiten.spiegeln}: click two points of the mirror line, then answer whether to "
               "delete the original (No leaves a mirrored copy). Without a selection the command first "
               "asks you to pick objects: finish with Enter or a right-click.",
               "Wähle ein Objekt und nutze dann jeden Befehl aus dem Menü Bearbeiten. "
               "{menu.bearbeiten.skalieren}: Klicke einen Basispunkt und tippe einen Faktor wie 2 oder 0,5. "
-              "{menu.bearbeiten.drehen}: Klicke einen Basispunkt abseits des Objektmittelpunkts, tippe dann "
+              "{menu.bearbeiten.drehen} > {menu.bearbeiten.drehen_basis}: Klicke einen Basispunkt abseits des Objektmittelpunkts, tippe dann "
               "einen Winkel in Grad oder klicke eine Richtung. {menu.bearbeiten.spiegeln}: Klicke zwei "
               "Punkte der Spiegellinie und antworte dann, ob das Original gelöscht werden soll (Nein "
               "lässt eine gespiegelte Kopie stehen). Ohne Auswahl fordert der Befehl dich zuerst auf, "

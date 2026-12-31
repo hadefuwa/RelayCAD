@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Bearbeiten > Drehen ist jetzt ein Untermenü: 90°, 180°, ein eingetippter Winkel oder um einen gewählten Punkt. Ein einzelnes Symbol dreht sich an Ort und Stelle. Lektion 13 nutzt es.
+
 ## 1.8.11 (RelayCAD)
 
 - Lektion 13 ist neu: Du verdrahtest zwei Taster, einen Endschalter, einen Wahlschalter und zwei Sensoren in eine SPS-Eingangskarte. Sie ersetzt die Zeichenformen, die Lektion 22 lehrt.

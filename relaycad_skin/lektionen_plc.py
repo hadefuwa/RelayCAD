@@ -1728,12 +1728,12 @@ def l12(w):
 
     for g in (b1, b2):
         w.add(titel=_x("Turn %s round" % g.ind, "%s umdrehen" % g.ind),
-              text=_x("The card is below, but the connections of %s point up. Click %s to select it, choose "
-                      "{menu.bearbeiten} > {menu.bearbeiten.drehen}, click the exact middle of the symbol, "
-                      "then type 180 and press Enter." % (g.ind, g.ind),
-                      "Die Karte liegt darunter, aber die Anschlüsse von %s zeigen nach oben. Klicke %s an, wähle "
-                      "{menu.bearbeiten} > {menu.bearbeiten.drehen}, klicke genau in die Mitte des Symbols, "
-                      "tippe dann 180 und drücke Enter." % (g.ind, g.ind)),
+              text=_x("The card is below, but the connections of %s point up. Click %s to select it, then choose "
+                      "{menu.bearbeiten} > {menu.bearbeiten.drehen} > {menu.bearbeiten.drehen_180}. It turns on "
+                      "the spot." % (g.ind, g.ind),
+                      "Die Karte liegt darunter, aber die Anschlüsse von %s zeigen nach oben. Klicke %s an und wähle "
+                      "{menu.bearbeiten} > {menu.bearbeiten.drehen} > {menu.bearbeiten.drehen_180}. Es dreht sich "
+                      "an Ort und Stelle." % (g.ind, g.ind)),
               ziel=lambda g=g: t._rect_mm(*g.rahmen(), pad=4),
               nur_wenn=lambda g=g: not gedreht(g),
               fertig=lambda g=g: gedreht(g),

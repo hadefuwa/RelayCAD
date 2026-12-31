@@ -1678,8 +1678,10 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         #    trim, break, fillet, chamfer, align
         m_bearb.add_command(label=tr("menu.bearbeiten.verschieben"),
                             command=lambda: self._op_start("move"))
-        m_bearb.add_command(label=tr("menu.bearbeiten.drehen"),
-                            command=lambda: self._op_start("rotate"))
+        m_bearb.add_cascade(label=tr("menu.bearbeiten.drehen"),
+                            menu=self._drehen_menue(
+                                m_bearb, tearoff=0, bg=FARBEN["bg_mittel"], fg=FARBEN["cyan"],
+                                activebackground=FARBEN["cyan"], activeforeground=FARBEN["bg_dunkel"]))
         m_bearb.add_command(label=tr("menu.bearbeiten.skalieren"),
                             command=lambda: self._op_start("scale"))
         m_bearb.add_command(label=tr("menu.bearbeiten.spiegeln"),
@@ -10916,6 +10918,57 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         st_txt = tr("tb.von_layer") if st is None else f"{st} mm"
         self.status.set((tr("txt.0041", p0=st_txt, p1=self.linientyp.get(), p2=len(ziele))))
 
+    def _drehen_menue(self, eltern, **stil):
+        """Submenu "Rotate": fixed angles, a typed angle, or a base point picked in the drawing."""
+        m = tk.Menu(eltern, **stil)
+        for grad in (90, 180):
+            m.add_command(label=tr("menu.bearbeiten.drehen_%d" % grad),
+                          command=lambda g=grad: self.auswahl_drehen(g))
+        m.add_command(label=tr("menu.bearbeiten.drehen_x"), command=self.auswahl_drehen_frei)
+        m.add_separator()
+        m.add_command(label=tr("menu.bearbeiten.drehen_basis"), command=lambda: self._op_start("rotate"))
+        return m
+
+    def _dreh_auswahl(self):
+        """The objects to rotate: the selection, or those of a running edit command."""
+        op = getattr(self, "_op", None)
+        return list((op or {}).get("objekte") or self.auswahl)
+
+    def auswahl_drehen(self, grad):
+        """Rotates the selection counter-clockwise by grad degrees: a single symbol about its insertion
+        point (it stays where it is), several objects about the middle of their common frame."""
+        if self._ctx()[0] == "vp":
+            self.status.set(tr("txt.0119"))
+            return
+        sel = self._dreh_auswahl()
+        if not sel:
+            self.status.set(tr("msg.drehen.nichts"))
+            return
+        if len(sel) == 1 and hasattr(sel[0], "x") and hasattr(sel[0], "y"):
+            px, py = sel[0].x, sel[0].y
+        else:
+            rahmen = [e.bbox() for e in sel]
+            px = (min(b[0] for b in rahmen) + max(b[2] for b in rahmen)) / 2.0
+            py = (min(b[1] for b in rahmen) + max(b[3] for b in rahmen)) / 2.0
+        self._op = None
+        self._clear_temp()
+        self._snapshot()
+        for el in sel:
+            el.drehen(px, py, -grad)
+        self.auswahl = sel
+        self.redraw()
+        self.status.set(tr("txt.0177", p0=grad, p1=px, p2=py))
+
+    def auswahl_drehen_frei(self):
+        """Asks for the angle and rotates the selection by it."""
+        if not self._dreh_auswahl():
+            self.status.set(tr("msg.drehen.nichts"))
+            return
+        grad = simpledialog.askfloat(tr("menu.bearbeiten.drehen"), tr("msg.drehen.winkel"),
+                                     initialvalue=45.0, minvalue=-360.0, maxvalue=360.0, parent=self.root)
+        if grad is not None:
+            self.auswahl_drehen(grad)
+
     def _op_start(self, typ):
         kind, vp = self._ctx()
         if kind == "vp":
@@ -11642,8 +11695,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
                           command=lambda: self._op_start("copybase"))
             m.add_command(label=(tr("txt.0185")),
                           command=lambda: self._op_start("array"))
-            m.add_command(label=tr("menu.bearbeiten.drehen_basis"),
-                          command=lambda: self._op_start("rotate"))
+            m.add_cascade(label=tr("menu.bearbeiten.drehen"), menu=self._drehen_menue(m, **stil))
             m.add_command(label=tr("menu.bearbeiten.skalieren"),
                           command=lambda: self._op_start("scale"))
             m.add_command(label=tr("menu.bearbeiten.spiegeln"),
