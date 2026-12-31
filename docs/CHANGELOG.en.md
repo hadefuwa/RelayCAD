@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.8.12 (RelayCAD)
 
 - Edit > Rotate is now a submenu: 90°, 180°, a typed angle, or around a picked point. A single symbol turns on the spot. Lesson 13 uses it.
 
