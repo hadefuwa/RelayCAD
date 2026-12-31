@@ -5367,6 +5367,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         liste = self._aktuelle_elemente_liste()
         vorher = vollstaendige_verbindungen(liste)
         vorher_l = vollstaendige_leitungen(liste)
+        EL_LOGIK.auto_leitungen_sperren(liste, self.auswahl)     # deleted auto wires stay deleted
         for el in self.auswahl:
             if el in liste:
                 liste.remove(el)

@@ -419,6 +419,22 @@ def l4(w):
              G(SPULE, "Indicator Lamp", "H1", "24 V")]
     w.geraete(liste, (60.0,), 160.0)
     q10, g1 = liste[0], liste[1]
+    z = {"n": 0, "weg": False}
+
+    def geloescht_und_zurueck():
+        n = t._anzahl_leitungen()
+        z["weg"] = z["weg"] or n < z["n"]
+        return z["weg"] and n >= z["n"]
+
+    w.add(titel=_x("Delete a wire that drew itself", "Eine selbst gezeichnete Leitung löschen"),
+          text=_x("Click one of the red wires and press Delete. It stays deleted until you move one of its "
+                  "two symbols. Now press Ctrl+Z to get it back.",
+                  "Klicke eine der roten Leitungen an und drücke Entf. Sie bleibt gelöscht, bis du eines der "
+                  "beiden Symbole verschiebst. Drücke jetzt Strg+Z, um sie zurückzuholen."),
+          ziel=lambda: t._rect_mm(*g1.rahmen(), pad=12),
+          vorher=lambda: z.update(n=t._anzahl_leitungen(), weg=False),
+          fertig=geloescht_und_zurueck,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.drahtschritt(("Join the neutral", "Neutralleiter verbinden"),
                    ("The power supply's N input is 6 mm to the right of the breaker's second pole, so no "
                     "wire drew itself. Click the Wire tool, then pin 4 of Q1, then pin N of G1.",

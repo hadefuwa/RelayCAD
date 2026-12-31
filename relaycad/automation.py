@@ -342,11 +342,13 @@ class _Bruecke(ZeichnenMixin):
         return {"elements": out}
 
     def delete_elements(self, r):
+        from relaycad.electrical.logic import auto_leitungen_sperren
         liste = self.app._ziel_liste()
         idx = sorted(set(int(i) for i in r["indices"]), reverse=True)
         if any(i < 0 or i >= len(liste) for i in idx):
             raise ValueError("index out of range")
         self.app._snapshot()
+        auto_leitungen_sperren(liste, [liste[i] for i in idx])
         for i in idx:
             del liste[i]
         self.app.redraw()

@@ -5387,6 +5387,8 @@ class _FestMaske(Element):
                 self.werte[t] = "" if v is None else str(v)
         # optional function / location of this object (only stored when filled in)
         KZ.setze(self.werte, werte or {})
+        if (werte or {}).get("#ohne_auto"):          # deleted auto wires (electrical/logic.py)
+            self.werte["#ohne_auto"] = str(werte["#ohne_auto"])
         self.ausgeblendet = {t for t in (ausgeblendet or []) if t in self.FELDER}
         self.platzhalter = bool(platzhalter)     # show empty fields as <TAG>
         self.refs = []                           # Sheet numbers (computed)

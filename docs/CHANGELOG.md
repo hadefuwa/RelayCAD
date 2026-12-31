@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Behoben: Eine selbst gezeichnete Leitung lässt sich löschen. Sie bleibt gelöscht, bis eines ihrer beiden Symbole verschoben wird. Lektion 4 zeigt es.
+
 ## 1.8.12 (RelayCAD)
 
 - Bearbeiten > Drehen ist jetzt ein Untermenü: 90°, 180°, ein eingetippter Winkel oder um einen gewählten Punkt. Ein einzelnes Symbol dreht sich an Ort und Stelle. Lektion 13 nutzt es.

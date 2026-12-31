@@ -859,7 +859,7 @@ def _cluster(werte, key):
 
 def gewuenschte_leitungen(elemente):
     """All wire pieces that must exist automatically:
-    [(x1, y1, x2, y2, owner)]. Two neighbouring connection points on a
+    [(x1, y1, x2, y2, owner, other_owner)]. Two neighbouring connection points on a
     horizontal/vertical line are connected if they belong to
     different objects and their directions match.
     A connection point in between (also of a device) interrupts it."""
@@ -871,14 +871,14 @@ def gewuenschte_leitungen(elemente):
             if lo[3] == hi[3] or hi[1] - lo[1] < TOL:
                 continue
             if (lo[2] is None or 90 in lo[2]) and (hi[2] is None or 270 in hi[2]):
-                soll.append((lo[0], lo[1], lo[0], hi[1], lo[4]))
+                soll.append((lo[0], lo[1], lo[0], hi[1], lo[4], hi[4]))
     for gr in _cluster(anker, key=lambda a: a[1]):          # horizontal
         gr.sort(key=lambda a: a[0])
         for lo, hi in zip(gr, gr[1:]):
             if lo[3] == hi[3] or hi[0] - lo[0] < TOL:
                 continue
             if (lo[2] is None or 0 in lo[2]) and (hi[2] is None or 180 in hi[2]):
-                soll.append((lo[0], lo[1], hi[0], lo[1], lo[4]))
+                soll.append((lo[0], lo[1], hi[0], lo[1], lo[4], hi[4]))
     return soll
 
 
@@ -985,6 +985,61 @@ def _behalten(vorhanden, k, l, weg):
         weg.append(l)
 
 
+# ------------------------------------------------------------ deleted automatic wires
+# A wire the user deleted must not come back while the two symbols stay where they are. The piece is
+# noted on one of its symbols, inside the free dictionary it saves anyway (block attributes, terminal
+# values), so files stay readable for older versions.
+SPERRE = "#ohne_auto"
+
+
+def _sperr_speicher(e):
+    for name in ("attribute", "werte"):
+        d = getattr(e, name, None)
+        if isinstance(d, dict):
+            return d
+    return None
+
+
+def _sperr_text(k):
+    return "%.2f,%.2f,%.2f,%.2f" % (k[0] + k[1])
+
+
+def _sperren_pflegen(elemente, soll, vorhanden):
+    """The pieces that must not be created. A note is dropped as soon as its piece is no longer
+    possible (a symbol was moved) or a wire was drawn there again."""
+    gesperrt = set()
+    offen = {_sperr_text(k) for k in soll if k not in vorhanden}
+    for e in elemente:
+        d = _sperr_speicher(e)
+        if not d or SPERRE not in d:
+            continue
+        noch = [t for t in str(d[SPERRE]).split(";") if t in offen]
+        if noch:
+            d[SPERRE] = ";".join(noch)
+            gesperrt.update(noch)
+        else:
+            del d[SPERRE]
+    return gesperrt
+
+
+def auto_leitungen_sperren(elemente, geloeschte):
+    """Call before wires are deleted by the user: notes those the program would draw again."""
+    besitzer = {}
+    for (x1, y1, x2, y2, a, b) in gewuenschte_leitungen(elemente):
+        besitzer.setdefault(_seg_key(x1, y1, x2, y2), (a, b))
+    for l in geloeschte:
+        if not isinstance(l, Leitung):
+            continue
+        k = _seg_key(l.x1, l.y1, l.x2, l.y2)
+        for e in besitzer.get(k, ()):
+            d = _sperr_speicher(e)
+            if d is None or any(e is g for g in geloeschte):
+                continue
+            alt = [t for t in str(d.get(SPERRE, "")).split(";") if t]
+            d[SPERRE] = ";".join(dict.fromkeys(alt + [_sperr_text(k)]))
+            break
+
+
 def leitungen_automatisch(elemente):
     """Reconciles the automatic wires with the connection points (in
     place): missing ones are created, no longer possible ones removed.
@@ -993,7 +1048,7 @@ def leitungen_automatisch(elemente):
     as they still apply.
     Returns: (created, removed, removed_objects)."""
     soll = {}
-    for (x1, y1, x2, y2, bes) in gewuenschte_leitungen(elemente):
+    for (x1, y1, x2, y2, bes, _b2) in gewuenschte_leitungen(elemente):
         soll.setdefault(_seg_key(x1, y1, x2, y2), (x1, y1, x2, y2, bes))
     pe = dict(getattr(_auto_anker, "pe", {}))         # set by gewuenschte_leitungen just before
     vorhanden = {}
@@ -1043,9 +1098,10 @@ def leitungen_automatisch(elemente):
             gezeichnet.remove(l)
     for l in weg:
         elemente.remove(l)
+    gesperrt = _sperren_pflegen(elemente, soll, vorhanden)
     neu = 0
     for k, (x1, y1, x2, y2, bes) in soll.items():
-        if k in vorhanden:
+        if k in vorhanden or _sperr_text(k) in gesperrt:
             continue
         if _abgedeckt(x1, y1, x2, y2, gezeichnet):
             continue

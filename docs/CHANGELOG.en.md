@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Fixed: a wire that drew itself can be deleted. It stays deleted until one of its two symbols is moved. Lesson 4 shows it.
+
 ## 1.8.12 (RelayCAD)
 
 - Edit > Rotate is now a submenu: 90°, 180°, a typed angle, or around a picked point. A single symbol turns on the spot. Lesson 13 uses it.
