@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- SPS-Module: Jede Versorgung (M, L+ und M, 2× L+ und M, L+) gibt es jetzt auch auf der Kanalseite, oben oder unten.
+
 ## 1.8.10 (RelayCAD)
 
 - SPS-Module haben einen neuen Aufbau: Kanäle unten und auch L+ und M unten. Lektion 12 nutzt ihn.

@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- PLC modules: every supply option (M, L+ and M, 2× L+ and M, L+) is now also available on the same side as the channels, top or bottom.
+
 ## 1.8.10 (RelayCAD)
 
 - PLC modules have a new layout: channels at the bottom with L+ and M at the bottom too. Lesson 12 uses it.

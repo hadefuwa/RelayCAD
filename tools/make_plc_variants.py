@@ -112,38 +112,58 @@ def modul(name):
     speichern(pfad, d, varianten)
 
 
-GLEICHE_SEITE = "Kanäle unten, L+ und M unten"
+GLEICHE_SEITE = ("M", "L+ und M", "2× L+ und M", "L+")    # Aufbauten mit Versorgung auf der Kanalseite
 
 
-def versorgung_gleiche_seite(name):
-    """Kanaele und L+/M unten: die Versorgung steht rechts neben dem letzten Kanal, der Kasten waechst mit."""
-    pfad, d = laden(name)
-    varianten = list(d.variante_liste())
-    if GLEICHE_SEITE in [n for n, _e in varianten]:
-        return
-    els = deepcopy(dict(varianten)["Kanäle unten, L+ und M"])
+def _gleiche_seite(varianten, oben, art):
+    """Aufbau "Kanaele X, Versorgung art" mit der Versorgung rechts neben dem letzten Kanal."""
+    seite = "oben" if oben else "unten"
+    els = deepcopy(dict(varianten)["Kanäle %s, %s" % (seite, art)])
     pins = {p.wert: p for p in els if isinstance(p, Verbindungspunkt)}
-    kanaele = sorted((p for n, p in pins.items() if n not in ("L+", "M")), key=lambda p: p.x)
-    letzter = kanaele[-1]
+    versorgung = VERSORGUNG[art]
+    letzter = max((p for n, p in pins.items() if n not in versorgung), key=lambda p: p.x)
     kasten = next(e for e in els if isinstance(e, Polylinie))
-    unten = min(y for _x, y in kasten.punkte)
+    ys = [y for _x, y in kasten.punkte]
+    kante = max(ys) if oben else min(ys)
     links = min(x for x, _y in kasten.punkte)
     rechts = max(x for x, _y in kasten.punkte)
     stiche = [e for e in els if isinstance(e, Linie)]
-    for wert, abstand in (("L+", 10.0), ("M", 15.0)):
+    for j, wert in enumerate(versorgung):
         p = pins[wert]
-        stich = next(s for s in stiche if abs(s.x1 - p.x) < 0.01 and abs(s.y2 - p.y) < 0.01)
-        x = letzter.x + abstand
-        stich.x1, stich.y1, stich.x2, stich.y2 = x, unten, x, letzter.y
+        stich = next(s for s in stiche if any(abs(sx - p.x) < 0.01 and abs(sy - p.y) < 0.01
+                                              for sx, sy in ((s.x1, s.y1), (s.x2, s.y2))))
+        x = letzter.x + 10.0 + 5.0 * j
+        stich.x1, stich.y1, stich.x2, stich.y2 = x, kante, x, letzter.y
         p.x, p.y, p.winkel = x, letzter.y, letzter.winkel
         p.text_dx, p.text_dy, p.richtungen = letzter.text_dx, letzter.text_dy, list(letzter.richtungen)
-    neu_rechts = max(rechts, letzter.x + 20.0)
+    neu_rechts = max(rechts, letzter.x + 10.0 + 5.0 * len(versorgung))
     kasten.punkte = [(neu_rechts if abs(x - rechts) < 0.01 else x, y) for x, y in kasten.punkte]
     for e in els:                                    # Beschriftung in der Kastenmitte mitnehmen
         if not isinstance(e, (Verbindungspunkt, Linie, Polylinie)) and hasattr(e, "inhalt") \
                 and abs(e.x - (links + rechts) / 2.0) < 1.0:
             e.x += (neu_rechts - rechts) / 2.0
-    speichern(pfad, d, varianten + [(GLEICHE_SEITE, els)])
+    return els
+
+
+def versorgung_gleiche_seite(name):
+    """Ergaenzt zu jedem Aufbau mit Versorgung den mit Versorgung auf derselben Seite, direkt dahinter."""
+    pfad, d = laden(name)
+    varianten = list(d.variante_liste())
+    vorhandene = dict(varianten)
+    ziel = {"Kanäle %s, %s" % (s, art): ("Kanäle %s, %s %s" % (s, art, s), s == "oben", art)
+            for s in ("oben", "unten") for art in GLEICHE_SEITE}
+    neue_namen = {n for n, _o, _a in ziel.values()}
+    if neue_namen <= set(vorhandene):
+        return
+    neu = []
+    for n, els in varianten:
+        if n in neue_namen:
+            continue
+        neu.append((n, els))
+        if n in ziel:
+            zn, oben, art = ziel[n]
+            neu.append((zn, vorhandene.get(zn) or _gleiche_seite(varianten, oben, art)))
+    speichern(pfad, d, neu)
 
 
 def einzelkanal(name):
