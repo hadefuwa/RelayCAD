@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- PLC modules have a new layout: channels at the bottom with L+ and M at the bottom too. Lesson 12 uses it.
 - New: **Blocks > Manage variants** lists every block of the library with its variants and previews, and filters to blocks without variants. Selected variants can be renamed, deleted, made the default or copied to other blocks, with undo. Export writes a variant package (`.relayvariants`); import shows what it will do first and replaces no variant unless you choose that. Lesson 11 shows it.
 
 ## 1.8.9 (RelayCAD)

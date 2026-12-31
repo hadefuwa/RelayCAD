@@ -250,11 +250,15 @@ w12.a.linientyp = types.SimpleNamespace(get=lambda: "Volllinie")
 w12.a.eigene_farbe = types.SimpleNamespace(get=lambda: False)
 P.LEKTIONEN[12](w12)
 next(g for g in w12.alle if g.ind == "A3").setzen(w12.t)
-check(len(liste12) == 1 and len(liste12[0].varianten) == 10, "Lektion 12: DO 8 hat Aufbauten")
+check(len(liste12) == 1 and len(liste12[0].varianten) == 11, "Lektion 12: DO 8 hat Aufbauten")
 drehen = next(st for st in w12.s if st["titel"].startswith("Turn the outputs"))
 check(not drehen["fertig"](), "Lektion 12: noch nicht gedreht")
 liste12[0].setze_variante(liste12[0].variantennamen().index("Kanäle unten, L+ und M"))
 check(drehen["fertig"](), "Lektion 12: Schritt erfuellt")
+versorgung = next(st for st in w12.s if st["titel"].startswith("Supply pins at the bottom"))
+check(not versorgung["fertig"](), "Lektion 12: Versorgung noch oben")
+liste12[0].setze_variante(liste12[0].variantennamen().index("Kanäle unten, L+ und M unten"))
+check(versorgung["fertig"](), "Lektion 12: Versorgung unten")
 
 # lesson 6: paste lesson 5 anywhere sensible, then its own buttons give a complete circuit
 for versatz in ((0.0, 0.0), (15.0, -10.0)):

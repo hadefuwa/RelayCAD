@@ -11,8 +11,8 @@ from relaycad.model.core import BlockReferenz, Verbindungspunkt
 from relaycad.reports import daten_sps as SPS
 
 # Datei: (Zahl der Varianten, Zahl der Kanaele)
-BLOECKE = {"PLC DI 8": (10, 8), "PLC DI 16": (10, 16), "PLC DO 8": (10, 8), "PLC DO 16": (10, 16),
-           "PLC AI4": (10, 4), "PLC AO 4": (10, 4), "PLC channel DI": (4, 1), "PLC channel DO": (4, 1),
+BLOECKE = {"PLC DI 8": (11, 8), "PLC DI 16": (11, 16), "PLC DO 8": (11, 8), "PLC DO 16": (11, 16),
+           "PLC AI4": (11, 4), "PLC AO 4": (11, 4), "PLC channel DI": (4, 1), "PLC channel DO": (4, 1),
            "PLC CPU": (6, 0)}
 
 for datei, (anzahl, kanalzahl) in BLOECKE.items():
@@ -67,7 +67,13 @@ for datei, (anzahl, kanalzahl) in BLOECKE.items():
 # a module placed before the block had variants picks them up (same pins as the first variant)
 d = block_laden(os.path.join(vp.ROOT, "symbols", "10 PLC", "PLC DO 8.relayblock"), vp.holder._dict_zu_element)
 alt = BlockReferenz(0, 0, d.name, d.elemente)
-check(alt.varianten_abgleichen(d) and len(alt.varianten) == 10 and alt.variante == 0, "old instance gets the variants")
+check(alt.varianten_abgleichen(d) and len(alt.varianten) == 11 and alt.variante == 0, "old instance gets the variants")
+
+# supply at the bottom too: every pin of the module sits on the same side
+for datei in (d for d, (n, _k) in BLOECKE.items() if n == 11):
+    d = block_laden(os.path.join(vp.ROOT, "symbols", "10 PLC", datei + ".relayblock"), vp.holder._dict_zu_element)
+    els = dict(d.variante_liste())["Kanäle unten, L+ und M unten"]
+    check(len({p.y for p in els if isinstance(p, Verbindungspunkt)}) == 1, datei + ": all pins at the bottom")
 
 # vendor modules (Siemens, Allen-Bradley): every variant keeps the same pins and channel addresses
 dateien = []

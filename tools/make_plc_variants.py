@@ -8,7 +8,7 @@ Anders als die uebrigen Variantenbloecke wechselt hier auch die LAGE der Anschlu
 Symbolnamen und Kommentare beim Umschalten erhalten bleiben, hat jeder Anschluss in allen Varianten
 dieselbe Kennung (tag): die vorhandenen Anschluesse wie bisher, jede neue Versorgungsklemme eine eigene.
 Die bisherige Zeichnung bleibt unveraendert die erste Variante. Bloecke, die schon Varianten haben,
-werden nicht angefasst. Die Masse (Kasten, Lage der Anschluesse) kommen aus der vorhandenen Zeichnung.
+werden nur um fehlende Aufbauten ergaenzt. Die Masse (Kasten, Lage der Anschluesse) kommen aus der vorhandenen Zeichnung.
 """
 import os
 import sys
@@ -112,6 +112,40 @@ def modul(name):
     speichern(pfad, d, varianten)
 
 
+GLEICHE_SEITE = "Kanäle unten, L+ und M unten"
+
+
+def versorgung_gleiche_seite(name):
+    """Kanaele und L+/M unten: die Versorgung steht rechts neben dem letzten Kanal, der Kasten waechst mit."""
+    pfad, d = laden(name)
+    varianten = list(d.variante_liste())
+    if GLEICHE_SEITE in [n for n, _e in varianten]:
+        return
+    els = deepcopy(dict(varianten)["Kanäle unten, L+ und M"])
+    pins = {p.wert: p for p in els if isinstance(p, Verbindungspunkt)}
+    kanaele = sorted((p for n, p in pins.items() if n not in ("L+", "M")), key=lambda p: p.x)
+    letzter = kanaele[-1]
+    kasten = next(e for e in els if isinstance(e, Polylinie))
+    unten = min(y for _x, y in kasten.punkte)
+    links = min(x for x, _y in kasten.punkte)
+    rechts = max(x for x, _y in kasten.punkte)
+    stiche = [e for e in els if isinstance(e, Linie)]
+    for wert, abstand in (("L+", 10.0), ("M", 15.0)):
+        p = pins[wert]
+        stich = next(s for s in stiche if abs(s.x1 - p.x) < 0.01 and abs(s.y2 - p.y) < 0.01)
+        x = letzter.x + abstand
+        stich.x1, stich.y1, stich.x2, stich.y2 = x, unten, x, letzter.y
+        p.x, p.y, p.winkel = x, letzter.y, letzter.winkel
+        p.text_dx, p.text_dy, p.richtungen = letzter.text_dx, letzter.text_dy, list(letzter.richtungen)
+    neu_rechts = max(rechts, letzter.x + 20.0)
+    kasten.punkte = [(neu_rechts if abs(x - rechts) < 0.01 else x, y) for x, y in kasten.punkte]
+    for e in els:                                    # Beschriftung in der Kastenmitte mitnehmen
+        if not isinstance(e, (Verbindungspunkt, Linie, Polylinie)) and hasattr(e, "inhalt") \
+                and abs(e.x - (links + rechts) / 2.0) < 1.0:
+            e.x += (neu_rechts - rechts) / 2.0
+    speichern(pfad, d, varianten + [(GLEICHE_SEITE, els)])
+
+
 def einzelkanal(name):
     pfad, d = laden(name)
     if vorhanden(name, d):
@@ -155,6 +189,7 @@ def cpu():
 def main():
     for name in MODULE:
         modul(name)
+        versorgung_gleiche_seite(name)
     for name in ("PLC channel DI", "PLC channel DO"):
         einzelkanal(name)
     cpu()

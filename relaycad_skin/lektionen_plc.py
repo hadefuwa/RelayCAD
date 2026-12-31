@@ -1551,6 +1551,22 @@ def l11(w):
           fertig=ausgang_gedreht,
           knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
 
+    def alles_unten():
+        return any(b.varianten and b.varianten[b.variante][0] == "Kanäle unten, L+ und M unten"
+                   for b in _bloecke(t))
+
+    w.add(titel=_x("Supply pins at the bottom too", "Auch die Versorgung nach unten"),
+          text=_x("For a module wired from one side, double-click DO 8 again, choose \"Channels at bottom, "
+                  "L+ and M at bottom\" under Variant and press OK. L+ and M move next to the last output.",
+                  "Für ein Modul, das von einer Seite verdrahtet wird: Doppelklicke DO 8 noch einmal, wähle bei "
+                  "Variante \"Kanäle unten, L+ und M unten\" und bestätige mit OK. L+ und M stehen dann neben "
+                  "dem letzten Ausgang."),
+          ziel=lambda: t._rect_mm(*mods[2].rahmen(), pad=6),
+          dialog_text=_x("Choose \"Channels at bottom, L+ and M at bottom\" under Variant, then press OK.",
+                         "Wähle bei Variante \"Kanäle unten, L+ und M unten\" und bestätige mit OK."),
+          fertig=alles_unten,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
+
     w.add(titel=_x("Place a real module", "Ein echtes Modul setzen"),
           text=_x("The library also has common hardware: in the {sym} list open 10 PLC, then Siemens S7-1200, "
                   "S7-1500, ET 200SP or Allen-Bradley 1769. Drag \"S7-1200 CPU 1214C outputs\" onto free space. "
