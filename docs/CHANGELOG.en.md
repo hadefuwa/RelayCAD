@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.8.11 (RelayCAD)
 
 - Lesson 13 is new: you wire two push-buttons, a limit switch, a selector switch and two sensors into a PLC input card. It replaces the drawing shapes, which lesson 22 teaches.
 - PLC modules: every supply option (M, L+ and M, 2× L+ and M, L+) is now also available on the same side as the channels, top or bottom.
