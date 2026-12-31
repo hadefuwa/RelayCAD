@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Leitungen folgen beim Verschieben eines Symbols (Ziehen, Pfeiltasten, Schieben) und knicken rechtwinklig ab. Lektion 4 zeigt es.
 - Behoben: Eine selbst gezeichnete Leitung lässt sich löschen. Sie bleibt gelöscht, bis eines ihrer beiden Symbole verschoben wird. Lektion 4 zeigt es.
 
 ## 1.8.12 (RelayCAD)

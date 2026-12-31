@@ -22,6 +22,7 @@ class Var:
 def neu(snap=True, fokus_klasse="Canvas"):
     a = types.SimpleNamespace()
     a.auswahl = []
+    a._aktuelle_elemente_liste = lambda: list(a.auswahl)
     a.grid_snap, a.ortho, a.fang_mm = Var(snap), Var(False), Var(5.0)
     a.aktives_werkzeug = Var("auswahl")
     a.status = Var("")

@@ -487,6 +487,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         self.auswahl = []
         self._auswahl_rechteck_start = None
         self._move_drag = None          # click-and-drag move of selected objects
+        self._griff_mitzug = None       # wires following a symbol moved by its grip
         self._auswahl_rechteck_id = None
         self._auswahl_richtung = None
         self._drag_modus = None
@@ -5411,8 +5412,11 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             return
         self._snapshot()
         dx, dy = rx * schritt, ry * schritt
+        mitzug = EL_LOGIK.Mitzug(self._aktuelle_elemente_liste(), bewegbar)
         for el in bewegbar:
             el.verschieben(dx, dy)
+        mitzug.anwenden(dx, dy)
+        mitzug.fertig()
         self._einrasten(bewegbar)
         self._mark_dirty()
         self.redraw()
@@ -5691,6 +5695,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             symbole = [o for o in [d.get("gegriffen")] + bewegbar if isinstance(o, BlockReferenz)]
             d["anker"] = (symbole[0].x, symbole[0].y) if symbole else None
             self._snapshot()
+            d["mitzug"] = EL_LOGIK.Mitzug(self._aktuelle_elemente_liste(), bewegbar)
         x_mm, y_mm = self.px_to_mm(event.x, event.y)
         dx, dy = x_mm - d["start_mm"][0], y_mm - d["start_mm"][1]
         frei_x = frei_y = True
@@ -5712,6 +5717,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             return
         for o in d["objekte"]:
             o.verschieben(ddx, ddy)
+        d["mitzug"].anwenden(dx, dy)
         d["dx"], d["dy"] = dx, dy
         self.redraw()
 
@@ -5721,6 +5727,7 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
         if d is None:
             return
         if d["aktiv"]:
+            d["mitzug"].fertig()
             self._einrasten(d["objekte"])
             self._mark_dirty()
             self.redraw()
@@ -6504,6 +6511,9 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             self._vpw_loslassen(event)
             return
         if self._griff_drag_el is not None:
+            if self._griff_mitzug is not None:
+                self._griff_mitzug[0].fertig()
+                self._griff_mitzug = None
             self._griff_drag_el = None
             self._griff_drag_id = None
             self._snap_ausschluss = None
@@ -10738,7 +10748,12 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             elif isinstance(el, Linie) and gid in ("p1", "p2"):
                 ref = (el.x2, el.y2) if gid == "p1" else (el.x1, el.y1)   # Ortho to the other end
         pt = self._eingabepunkt(event, ref, marker=False)
+        if gid == "p" and isinstance(el, (BlockReferenz, Klemme)) and self._griff_mitzug is None:
+            self._griff_mitzug = (EL_LOGIK.Mitzug(self._aktuelle_elemente_liste(), [el]), el.x, el.y)
         self._griff_drag_el.griff_bewegen(self._griff_drag_id, pt[0], pt[1])
+        if self._griff_mitzug is not None:
+            zug, x0, y0 = self._griff_mitzug
+            zug.anwenden(el.x - x0, el.y - y0)
         self.redraw()                                      # redraw wipes the snap marker ...
         x, y = self._px_zu_ctx(event.x, event.y)
         snap = self._snap_ctx(x, y, ref)
@@ -11157,8 +11172,11 @@ class CadApp(TabsMixin, BlockleisteMixin, EtagenleisteMixin, MakroMixin, Rechnen
             self._snapshot()
             ziel = self._ziel_liste()
             if op["typ"] == "move":
+                mitzug = EL_LOGIK.Mitzug(ziel, op["objekte"])
                 for el in op["objekte"]:
                     el.verschieben(dx, dy)
+                mitzug.anwenden(dx, dy)
+                mitzug.fertig()
                 n_ein = self._einrasten(op["objekte"])
                 self._op_beenden(
                     (tr("txt.0178", p0=dx / self._einh_faktor(), p1=dy / self._einh_faktor(), p2=self.einheit.get())))

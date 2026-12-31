@@ -443,6 +443,16 @@ def l4(w):
                     "Anschluss N von G1."),
                    1, (q10.x, g1.y - 5, g1.x + 10, q10.y), "leitung")
     w.auswahl()
+    h1 = liste[3]
+    w.add(titel=_x("Move a symbol, the wires follow", "Symbol verschieben, Leitungen folgen"),
+          text=_x("Drag the lamp H1 a few squares to the right. Its wires stay connected and bend to follow "
+                  "it. Ctrl+Z puts it back.",
+                  "Ziehe die Lampe H1 ein paar Kästchen nach rechts. Ihre Leitungen bleiben angeschlossen und "
+                  "knicken mit. Strg+Z setzt sie zurück."),
+          ziel=lambda: t._rect_mm(*h1.rahmen(), pad=12),
+          vorher=lambda: z.update(x=h1.x),
+          fertig=lambda: abs(h1.x - z["x"]) > 2.0,
+          knoepfe=[(_x("Skip this step", "Schritt überspringen"), "weiter")])
     w.info(("+24V and 0V", "+24V und 0V"),
            ("The + output of G1 feeds the 24 V rail, the - output is 0 V. Protect every branch (PLC, "
             "outputs, field devices) with its own fuse or breaker, like F1 here, so one fault does not "

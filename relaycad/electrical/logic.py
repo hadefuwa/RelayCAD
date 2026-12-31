@@ -985,6 +985,137 @@ def _behalten(vorhanden, k, l, weg):
         weg.append(l)
 
 
+# ------------------------------------------------------------ wires follow moved symbols
+def _am_punkt(a, b):
+    return abs(a[0] - b[0]) <= 0.05 and abs(a[1] - b[1]) <= 0.05
+
+
+class Mitzug:
+    """Wires ending on a connection point of a moved object go with it, horizontal and vertical.
+
+    Build it BEFORE the objects are moved, then call `anwenden(dx, dy)` with the total offset from the
+    start (as often as needed while dragging) and `fertig()` at the end."""
+
+    def __init__(self, elemente, bewegt):
+        self.liste, self.neu, self.faelle = elemente, [], []
+        ids = {id(e) for e in bewegt}
+        anker = _auto_anker(elemente)
+        mit = [(a[0], a[1]) for a in anker if id(a[4]) in ids]
+        fest = [(a[0], a[1]) for a in anker]
+        leitungen = [l for l in elemente if isinstance(l, Leitung) and id(l) not in ids]
+        self.alt = {}
+        for l in leitungen:
+            enden = [(l.x1, l.y1), (l.x2, l.y2)]
+            dran = [any(_am_punkt(e, p) for p in mit) for e in enden]
+            if not any(dran):
+                continue
+            self._merken(l)
+            if all(dran):
+                self.faelle.append((l, None, None, None))
+                continue
+            i = dran.index(True)
+            p, q = enden[i], enden[1 - i]
+            nachbarn = [(m, j) for m in leitungen if m is not l
+                        for j, e in enumerate(((m.x1, m.y1), (m.x2, m.y2))) if _am_punkt(e, q)]
+            ecke = None
+            if len(nachbarn) == 1 and not any(_am_punkt(q, f) for f in fest):
+                m, j = nachbarn[0]
+                senkrecht = abs(p[0] - q[0]) <= TOL
+                quer = abs(m.y1 - m.y2) <= TOL if senkrecht else abs(m.x1 - m.x2) <= TOL
+                if quer:                      # an existing corner: slide it instead of adding one
+                    ecke = (m, j)
+                    self._merken(m)
+            self.faelle.append((l, p, q, ecke))
+
+    def _merken(self, l):
+        self.alt.setdefault(id(l), (l, (l.x1, l.y1, l.x2, l.y2, l.auto)))
+
+    def _zuruecksetzen(self):
+        for o in self.neu:
+            if o in self.liste:
+                self.liste.remove(o)
+        self.neu = []
+        for l, (l.x1, l.y1, l.x2, l.y2, l.auto) in self.alt.values():
+            if l not in self.liste:
+                self.liste.append(l)
+
+    def _setzen(self, l, punkte):
+        """The wire `l` becomes the route through `punkte` (further pieces are copies of it)."""
+        stuecke = [(a, b) for a, b in zip(punkte, punkte[1:]) if not _am_punkt(a, b)]
+        if not stuecke:
+            self.liste.remove(l)
+            return
+        if len(stuecke) > 1:
+            l.auto = False                    # a bent route is a drawn wire
+        for n, (a, b) in enumerate(stuecke):
+            o = l if n == 0 else deepcopy(l)
+            o.x1, o.y1, o.x2, o.y2 = a[0], a[1], b[0], b[1]
+            if n:
+                self.liste.append(o)
+                self.neu.append(o)
+
+    def anwenden(self, dx, dy):
+        self._zuruecksetzen()
+        if abs(dx) < 1e-9 and abs(dy) < 1e-9:
+            return
+        for l, p, q, ecke in self.faelle:
+            if p is None:                     # both ends move: the whole wire moves
+                l.verschieben(dx, dy)
+                continue
+            neu = (p[0] + dx, p[1] + dy)
+            senkrecht = abs(p[0] - q[0]) <= TOL
+            waagrecht = abs(p[1] - q[1]) <= TOL
+            if ecke:
+                m, j = ecke
+                c = (neu[0], q[1]) if senkrecht else (q[0], neu[1])
+                if j == 0:
+                    m.x1, m.y1 = c
+                else:
+                    m.x2, m.y2 = c
+                m.auto = False
+                l.auto = False
+                self._setzen(l, [neu, c])
+                if _am_punkt((m.x1, m.y1), (m.x2, m.y2)):
+                    self.liste.remove(m)
+            elif senkrecht and abs(neu[0] - q[0]) > TOL:
+                y = round((neu[1] + q[1]) / 5.0) * 2.5
+                if not min(neu[1], q[1]) < y < max(neu[1], q[1]):
+                    y = (neu[1] + q[1]) / 2.0
+                self._setzen(l, [neu, (neu[0], y), (q[0], y), q])
+            elif waagrecht and abs(neu[1] - q[1]) > TOL:
+                x = round((neu[0] + q[0]) / 5.0) * 2.5
+                if not min(neu[0], q[0]) < x < max(neu[0], q[0]):
+                    x = (neu[0] + q[0]) / 2.0
+                self._setzen(l, [neu, (x, neu[1]), (x, q[1]), q])
+            else:
+                self._setzen(l, [neu, q])
+
+    def fertig(self):
+        """Joins pieces that ended up in one straight line again (symbol moved back)."""
+        betroffen = [l for l, _a in self.alt.values()] + self.neu
+        fest = [(a[0], a[1]) for a in _auto_anker(self.liste)]
+        weiter = True
+        while weiter:
+            weiter = False
+            alle = [l for l in self.liste if isinstance(l, Leitung)]
+            for l in [l for l in alle if l in betroffen]:
+                for p, q in (((l.x1, l.y1), (l.x2, l.y2)), ((l.x2, l.y2), (l.x1, l.y1))):
+                    an_p = [m for m in alle if m is not l
+                            and (_am_punkt((m.x1, m.y1), p) or _am_punkt((m.x2, m.y2), p))]
+                    if len(an_p) != 1 or any(_am_punkt(p, f) for f in fest):
+                        continue
+                    m = an_p[0]
+                    r = (m.x2, m.y2) if _am_punkt((m.x1, m.y1), p) else (m.x1, m.y1)
+                    if (abs(q[0] - r[0]) <= TOL and abs(p[0] - q[0]) <= TOL) or (
+                            abs(q[1] - r[1]) <= TOL and abs(p[1] - q[1]) <= TOL):
+                        l.x1, l.y1, l.x2, l.y2 = q[0], q[1], r[0], r[1]
+                        self.liste.remove(m)
+                        weiter = True
+                        break
+                if weiter:
+                    break
+
+
 # ------------------------------------------------------------ deleted automatic wires
 # A wire the user deleted must not come back while the two symbols stay where they are. The piece is
 # noted on one of its symbols, inside the free dictionary it saves anyway (block attributes, terminal
