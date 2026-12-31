@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 1.8.10 (RelayCAD)
 
 - SPS-Module haben einen neuen Aufbau: Kanäle unten und auch L+ und M unten. Lektion 12 nutzt ihn.
 - Neu: **Blöcke > Varianten verwalten** listet alle Blöcke der Bibliothek mit ihren Varianten und Vorschaubildern und filtert auf Blöcke ohne Varianten. Gewählte Varianten lassen sich umbenennen, löschen, zum Standard machen oder in andere Blöcke kopieren, mit Rückgängig. Export schreibt ein Variantenpaket (`.relayvariants`); der Import zeigt vorher, was er tut, und ersetzt keine Variante, wenn du das nicht wählst. Lektion 11 zeigt es.
