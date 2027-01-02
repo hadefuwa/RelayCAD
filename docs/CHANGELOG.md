@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 1.8.13 (RelayCAD)
 
 - Wird die Farbe einer Leitung geändert, übernehmen alle verbundenen Leitungen und Verbindungspunkte sie. Lektion 4 zeigt es.
 - Leitungen folgen beim Verschieben eines Symbols (Ziehen, Pfeiltasten, Schieben) und knicken rechtwinklig ab. Lektion 4 zeigt es.

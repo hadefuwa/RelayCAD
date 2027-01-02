@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.8.13 (RelayCAD)
 
 - Changing a wire's colour colours every wire and junction connected to it. Lesson 4 shows it.
 - Wires follow when you move a symbol (drag, arrow keys, Move), and bend at right angles. Lesson 4 shows it.
